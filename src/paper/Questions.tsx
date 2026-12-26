@@ -16,7 +16,8 @@ interface Props {
   /** Which of the open questions, counted in turn. */
   turn: number
   onTurn: () => void
-  onAnswer: (q: Question, answer: string) => void
+  /** Also for a single name of a list: "apart:payroll". */
+  onAnswer: (q: { id: string }, answer: string | undefined) => void
   onTry: (q: Question, answer: string | undefined) => void
 }
 
@@ -47,7 +48,17 @@ export function Questions({ report, w, turn, onTurn, onAnswer, onTry }: Props) {
       </p>
       <h3>{text.title}</h3>
       <p>{text.evidence}</p>
-      {q.from === 'model' && <p className="read">{w.model.question(MODEL.name, says ? w.quote(says) : '')}</p>}
+      {q.from === 'model' && <p className="read">{q.groups ? w.model.sorted(MODEL.name) : w.model.question(MODEL.name, says ? w.quote(says) : '')}</p>}
+      {q.groups && (
+        <dl className="names" tabIndex={0} aria-label={text.evidence}>
+          {q.groups.map((g) => (
+            <div key={g.name}>
+              <dt>{g.name}</dt>
+              <dd>{g.members.map((m) => <button key={m.key} type="button" aria-pressed={!m.apart} onClick={() => onAnswer({ id: `apart:${m.key}` }, m.apart ? undefined : 'yes')}>{m.name}</button>)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <div className="answers">
         {q.options.filter((o) => text.options[o]).map((o) => (
           <button key={o} type="button" onClick={() => onAnswer(q, o)} onPointerEnter={(e) => e.pointerType === 'mouse' && onTry(q, o)} onPointerLeave={() => onTry(q, undefined)} onFocus={(e) => e.target.matches(':focus-visible') && onTry(q, o)} onBlur={() => onTry(q, undefined)}>

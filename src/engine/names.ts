@@ -9,10 +9,24 @@ const ONLY_LEGAL = new RegExp(`^(?:${FORMS})$`)
 /** Little words between two others: "Müßig u. Partner". At the end they are part of the name: "Halle E". */
 const SMALL = /\b(?:und|and|u|et|e|der|die|das|the)\b(?= )/g
 
+/** Sizes in the smallest unit: "3 dl" and "300 ml" are the same mug. */
+const UNITS: Record<string, [string, number]> = { ml: ['ml', 1], cl: ['ml', 10], dl: ['ml', 100], l: ['ml', 1000], mm: ['mm', 1], cm: ['mm', 10], m: ['mm', 1000], g: ['g', 1], kg: ['g', 1000] }
+const SIZE = /(?<![\d.,])(\d{1,4}(?:[.,]\d{1,2})?) ?(ml|cl|dl|l|mm|cm|m|g|kg)(?![\p{L}\d])/giu
+function smallest(amount: string, unit: string): string {
+  const [base, factor] = UNITS[unit.toLowerCase()]
+  return `${Math.round(Number(amount.replace(',', '.')) * factor * 100) / 100}${base}`
+}
+
+/** Two articles with different sizes are never the same, whatever they are called. */
+export function otherSize(a: string, b: string): boolean {
+  const [x, y] = [a, b].map((name) => [...name.matchAll(SIZE)].map((m) => smallest(m[1], m[2])).sort().join())
+  return !!x && !!y && x !== y
+}
+
 /** The part of a name that counts: "VENNEMANN PAPIERHAUS" and "Papierhaus Vennemann GmbH" agree. */
 export function nameKey(name: string): string {
   // "10022 Falke" has the customer's number in front, "Rabatt Falke" what the row is about.
-  const words = fold(name).replace(/^\d{4,} (?=[a-z]{2})/, '').replace(/^(?:rabatt|nachlass|skonto|bonus|gutschrift|storno|korrektur|discount|rebate|refund|credit(?: note)?) (?:(?:fuer|an|for|to) )?(?=[a-z]{3})/, '').replace(LEGAL, ' ').replace(SMALL, ' ').trim().split(/\s+/).filter(Boolean)
+  const words = fold(name.replace(SIZE, (_, amount, unit) => smallest(amount, unit))).replace(/^\d{4,} (?=[a-z]{2})/, '').replace(/^(?:rabatt|nachlass|skonto|bonus|gutschrift|storno|korrektur|discount|rebate|refund|credit(?: note)?) (?:(?:fuer|an|for|to) )?(?=[a-z]{3})/, '').replace(LEGAL, ' ').replace(SMALL, ' ').trim().split(/\s+/).filter(Boolean)
   return [...new Set(words)].sort().join(' ') || fold(name)
 }
 
@@ -31,7 +45,7 @@ export function edits(a: string, b: string): number {
 
 const plain = (name: string) => fold(name).replace(LEGAL, '').replace(/ /g, '')
 
-export type Likeness = 'typo' | 'part' | 'initials'
+export type Likeness = 'typo' | 'part' | 'initials' | 'cut'
 
 /** Why two different names could mean the same company, if at all. */
 export function alike(a: string, b: string): Likeness | undefined {
@@ -46,6 +60,9 @@ export function alike(a: string, b: string): Likeness | undefined {
     if (Math.min(v.length, w.length) >= 5 && !/\d/.test(v + w) && edits(v, w) <= (Math.min(v.length, w.length) >= 9 ? 2 : 1)) return 'typo'
   }
   if (few.length !== many.length && plain(a) === plain(b)) return 'typo'
+  // Old systems cut names off: "Wohnbaugenossenschaft Ellern" goes on as "Ellerngrund".
+  const [start, whole] = [fold(a), fold(b)].sort((v, w) => v.length - w.length)
+  if (start.length >= 15 && whole.startsWith(start) && /^[a-z]/.test(whole.slice(start.length))) return 'cut'
   // "SW Altmühlberg", "Harrowmead Clng": without its vowels, one word is short for the other.
   if (onlyFew.length === 1 && onlyMany.length === 1 && few.length > 1 && [onlyFew, onlyMany].some(([v], i) => shortFor(v, [onlyMany, onlyFew][i][0]))) return 'initials'
   if (few.join('').length >= 5 && few.every((word) => many.includes(word))) return 'part'
@@ -78,10 +95,9 @@ function initials(short: string, long: string): boolean {
 /** The spelling to show: written with care rather than in capitals, and without the legal form. */
 export function bestSpelling(names: string[]): string {
   const score = (n: string) => Number(/\p{Ll}/u.test(n)) * 4 + Number(/[äöüß]/i.test(n)) + nameKey(n).length / 100 - n.length / 1000
-  const best = [...names].sort((a, b) => score(b) - score(a))[0]
-  const words = best.split(/[ ,]+/)
-  while (words.length > 1 && ONLY_LEGAL.test(fold(words[words.length - 1]))) words.pop()
-  const name = words.join(' ').replace(/ (&|und|u\.)$/, '')
+  let name = [...names].sort((a, b) => score(b) - score(a))[0].trim()
+  for (let end; (end = /[ ,]+([^ ,]+)$/.exec(name)) && ONLY_LEGAL.test(fold(end[1])); ) name = name.slice(0, end.index)
+  name = name.replace(/ (&|und|u\.)$/, '')
   // Old systems shout. "HEFTEREI KOLBENZ" is easier to read as "Hefterei Kolbenz"; short words may be initials.
   return /\p{Ll}/u.test(name) ? name : name.replace(/\p{Lu}{4,}/gu, (w) => w[0] + w.slice(1).toLowerCase())
 }

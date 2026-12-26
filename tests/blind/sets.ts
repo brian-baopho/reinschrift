@@ -46,8 +46,8 @@ export function load(name: string) {
   return {
     books,
     key: json<Key>(join(folder, 'key.json'), undefined!),
-    /** What the language model read in the notes, kept so that nobody needs a key to repeat this. */
-    hints: { notes: json<Hints['notes']>(join(folder, 'readings.json'), {}) } as Hints,
+    /** What the language model read in the notes and how it sorted the names, kept so that nobody needs a key to repeat this. */
+    hints: { notes: json(join(folder, 'readings.json'), {}), names: json(join(folder, 'names.json'), {}) } as Hints,
     /** What the person would answer, taken from human.md. */
     answers: json<Record<string, string>>(join(folder, 'answers.json'), {}),
   }

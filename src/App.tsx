@@ -37,6 +37,8 @@ interface Job {
 
 /** Three beats for every line of the calculation: find the cells, mark them, write the line. */
 const BEATS = [520, 380, 560]
+/** All lines are written, also those that an answer adds later. */
+const WRITTEN = 1e6
 
 export function App({ lang: first, books: sample }: Start) {
   const [lang, setLang] = useState(first)
@@ -58,12 +60,12 @@ export function App({ lang: first, books: sample }: Start) {
     return lang === 'de' ? de(formats('de'), sampleWords) : en(formats('en'), sampleWords)
   }, [lang, job.kind])
   const saved = job.kind === 'own' ? undefined : kept
-  const model: Model = { saved, heard, onHeard: (more) => setHeard((all) => ({ notes: more.notes ? { ...all?.notes, ...more.notes } : all?.notes, comments: { ...all?.comments, ...more.comments } })) }
-  const read = (saved ?? heard)?.notes
-  const close = (more = {}) => closeMonth({ books: job.books, memory: job.memory, hints: { notes: read }, answers: { ...answers, ...more } })!
-  const report = useMemo(() => close(), [job, answers, read])
+  const model: Model = { saved, heard, onHeard: (more) => setHeard((all) => ({ notes: more.notes ? { ...all?.notes, ...more.notes } : all?.notes, names: more.names ?? all?.names, comments: { ...all?.comments, ...more.comments } })) }
+  const { notes, names } = saved ?? heard ?? {}
+  const close = (more = {}) => closeMonth({ books: job.books, memory: job.memory, hints: { notes, names }, answers: { ...answers, ...more } })!
+  const report = useMemo(() => close(), [job, answers, notes, names])
   const preview = useMemo(() => (guess ? close(guess) : report), [report, guess])
-  const leaves = useMemo(() => leavesOf(report.parts.now, report.parts.before), [job])
+  const leaves = useMemo(() => leavesOf(report), [job])
   const files = new Set(report.parts.now.map((p) => p.table.book.file)).size
   const numbers = JSON.stringify([report.month, report.total, answers])
 
@@ -76,7 +78,7 @@ export function App({ lang: first, books: sample }: Start) {
   useEffect(() => {
     if (!running) return
     const haste = Math.max(0.62, 1.12 - at * 0.09)
-    const timer = setTimeout(() => setBeat((b) => b + 1), BEATS[beat % BEATS.length] * haste)
+    const timer = setTimeout(() => setBeat(beat + 1 < end ? beat + 1 : WRITTEN), BEATS[beat % BEATS.length] * haste)
     return () => clearTimeout(timer)
   }, [beat, running])
 
@@ -94,7 +96,7 @@ export function App({ lang: first, books: sample }: Start) {
     setTurn(0)
     setGuess(undefined)
     setView(undefined)
-    setBeat(still() ? 1e6 : 0)
+    setBeat(still() ? WRITTEN : 0)
     scrollTo({ top: 0 })
   }
   // The squared pad and the sheets slide from where they lay to their working places.
@@ -115,7 +117,7 @@ export function App({ lang: first, books: sample }: Start) {
   const marked = useMemo(() => {
     if (open) return []
     const written = running ? lines.slice(0, Math.floor((beat + 2) / 3)) : lines
-    const doubts = running ? [] : openOnes(report).filter((q) => q.kind !== 'same' && !lines.some((l) => l.question === q)).map((q) => ({ cause: q.kind as Cause, entries: q.entries, open: true }))
+    const doubts = running ? [] : openOnes(report).filter((q) => q.kind !== 'same' && q.kind !== 'names' && !lines.some((l) => l.question === q)).map((q) => ({ cause: q.kind as Cause, entries: q.entries, open: true }))
     return [...doubts, ...written.map((l) => ({ ...l, open: !!l.question && !l.question.answer }))]
   }, [report, open, running, beat])
   const write = useCallback((cause: Cause, e: Entry) => {
@@ -123,7 +125,7 @@ export function App({ lang: first, books: sample }: Start) {
     return cause === 'currency' ? `× ${w.f.number(Number(why?.rate))}` : cause === 'scale' ? `× ${w.f.number(Number(why?.factor))}` : w.f.amount(worth(e))
   }, [w])
 
-  const answer = (q: Question, value: string | undefined) => {
+  const answer = (q: { id: string }, value: string | undefined) => {
     setGuess(undefined)
     setView(undefined)
     setAnswers(({ [q.id]: _, ...rest }) => (value === undefined ? rest : { ...rest, [q.id]: value }))
@@ -196,7 +198,7 @@ export function App({ lang: first, books: sample }: Start) {
           <>
             <div className="top"><h1>{w.run.title}</h1><p>{w.f.month(report.month)}. {w.run.hint}</p></div>
             <Calculation report={report} files={files} shown={running ? Math.floor((beat + 1) / 3) : lines.length} live={running} w={w} onShow={(l) => point(l.entries)} />
-            {running && <button type="button" className="link skip" onClick={() => setBeat(end)}>{w.run.skip}</button>}
+            {running && <button type="button" className="link skip" onClick={() => setBeat(WRITTEN)}>{w.run.skip}</button>}
           </>
         )}
         {!open && !running && (
@@ -206,7 +208,7 @@ export function App({ lang: first, books: sample }: Start) {
               <p aria-live="polite">{verdict(preview, story)} {pending ? w.result.open(pending) : job.kind === 'second' ? w.next.nothing : w.result.done}</p>
               {job.kind === 'own' && <Notes report={report} memory={job.memory} refused={job.refused} w={w} />}
             </div>
-            {job.kind === 'own' && <Offer {...{ report, w, model }} onShow={point} />}
+            {job.kind === 'own' && <Offer {...{ report, w, model }} onShow={point} onAsk={(q) => { setTurn(openOnes(report).indexOf(q)); setView(undefined) }} />}
             <Questions report={report} w={w} turn={turn} onTurn={() => { setTurn(turn + 1); setView(undefined) }} onAnswer={answer} onTry={(q, a) => setGuess(a ? { [q.id]: a } : undefined)} />
             <Report report={report} w={w} originals={job.kind === 'own' ? undefined : originals} onShow={point} onAnswer={answer} model={model}>
               <Files key={`${lang} ${numbers}`} {...{ report, w, model }} signed={signed?.numbers === numbers ? signed : undefined} onSign={(by) => setSigned(by && { ...by, numbers })} />
@@ -249,9 +251,9 @@ function Next({ report, w, onGo }: { report: Data; w: ReturnType<typeof en>; onG
   )
 }
 
-/** The cells that raised a question. For two spellings of a name these are the names, not the amounts. */
+/** The cells that raised a question. For the spellings of a name these are the names, not the amounts. */
 function spotsOf(q: Question, leaves: ReturnType<typeof leavesOf>): Spot[] {
-  if (q.kind !== 'same') return q.entries
+  if (q.kind !== 'same' && q.kind !== 'names') return q.entries
   const rare = q.entries.filter((e) => String(q.why.b).toLowerCase() === e.party.toLowerCase())
   return (rare.length ? rare : q.entries).map((e) => ({ ...e, column: leaves.find((l) => l.key === `${e.file}|${e.sheet}`)?.names ?? e.column }))
 }

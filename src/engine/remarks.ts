@@ -50,7 +50,7 @@ const UNDONE = /^ (?:[a-z]+ ){0,2}(?:zurueckgenommen|zurueckgezogen|aufgehoben|r
 /** Something else was cancelled or came back: the insurance, the pallets, an appointment. */
 const ELSE = w('(?:transport)?versicherung|insurance|express\\w*|termin|appointment|meeting|besichtigung|palett\\w*|pallets?|leergut|verpackung\\w*|packaging|empties|kisten|crates')
 /** Somebody has taken care of it, or it is only a part of something. */
-const SETTLED = /\b(?:schon|bereits|already)\b.*\b(?:abgezogen|beruecksichtigt|verrechnet|deducted|considered|settled|offset)\b|\b(?:haelfte|half|anteil|anteilig|aufgeteilt|split|share)\b/
+const SETTLED = /\b(?:schon|bereits|already)\b.*\b(?:abgezogen|beruecksichtigt|verrechnet|deducted|considered|settled|offset)\b|\bnur einmal (?:gebucht|erfasst|berechnet|gezaehlt|bezahlt)\b|\bonly (?:booked|entered|counted|posted|paid) once\b|\b(?:haelfte|half|anteil|anteilig|aufgeteilt|split|share)\b/
 const HARMLESS = w('reverse charge|(?:ohne|excl|plus|zzgl) (?:\\d+ ?% )?(?:ust|mwst|vat|umsatzsteuer)|steuerfrei|tax free|vat exempt|nachlass|rabatt|skonto|discount|(?:abzgl|abzueglich|minus|less) \\d+(?: \\d+)? ?%|sonderpreis|special price|preis (?:un)?veraendert|price (?:un)?changed|korrigiert|corrected|(?:bestell|auftrags|liefer|order|po|delivery) ?(?:nr|nummer|no|number|schein|note) (?:fehlt|folgt|missing|follows|to follow)(?: noch)?')
 
 /** What rules make of a note. Undefined if none of them knows it. */

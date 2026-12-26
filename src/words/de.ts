@@ -153,7 +153,8 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
         case 'move': return { title: cost ? 'Wohin gehören diese Kosten?' : 'Wohin gehört dieser Umsatz?', evidence: `${who}, ${f.amount(Number(why.amount))}: ${quote(why.remark)}`, options: Object.fromEntries(q.options.map((o) => [o, { label: unit(o), effect: o === why.target ? 'wie in der Notiz' : 'wie in der Datei' }])) }
         case 'renamed': return { title: `Heißt ${unit(String(why.a))} jetzt ${unit(String(why.b))}?`, evidence: `${unit(String(why.a))} steht in den Zahlen vom ${f.monthName(r.previous)} und fehlt jetzt. ${unit(String(why.b))} ist neu.`, options: { yes: { label: 'Ja', effect: 'beide vergleichen' }, no: { label: 'Nein', effect: `${unit(String(why.a))} fehlt noch` } } }
         case 'returned': return { title: 'Zählt ein Umsatz, wenn die Ware zurückkommt?', evidence: `${who}, ${unit(String(why.unit))}: ${quote(why.remark)}`, options: { out: { label: 'Nein', effect: 'weglassen' }, in: { label: 'Ja', effect: 'bis die Gutschrift kommt' } } }
-        case 'same': return { title: `Ist das ${same[0]}?`, evidence: why.how === 'initials' ? `${quote(why.b)} sieht nach einer Kurzform von ${quote(why.a)} aus.` : `${quote(why.a)} und ${quote(why.b)}`, options: { yes: { label: same[1], effect: `zusammen ${f.amount(Number(why.amountA) + Number(why.amountB))}` }, no: { label: same[2], effect: 'getrennt lassen' } } }
+        case 'same': return { title: `Ist das ${same[0]}?`, evidence: why.how === 'initials' || why.how === 'cut' ? `${quote(why.b)} sieht nach einer Kurzform von ${quote(why.a)} aus.` : `${quote(why.a)} und ${quote(why.b)}`, options: { yes: { label: same[1], effect: `zusammen ${f.amount(Number(why.amountA) + Number(why.amountB))}` }, no: { label: same[2], effect: 'getrennt lassen' } } }
+        case 'names': return { title: 'Bedeuten diese Namen dasselbe?', evidence: `Jeder Bereich hat seine eigenen Wörter: ${some(Number(why.names), 'ein Name', 'Namen')} für ${why.groups === 1 ? `eine ${kind}` : `${few(Number(why.groups))} ${partner(r, true)}`}.`, options: { yes: { label: 'Ja', effect: 'zusammen zählen' }, no: { label: 'Nein', effect: 'alle getrennt lassen' } } }
         case 'version': return { title: `Welche Datei aus ${unit(String(why.unit))} gilt?`, evidence: 'Beide enthalten fast dieselben Zeilen, und nichts verrät, welche neuer ist.', options: Object.fromEntries(q.options.map((o) => [o, { label: o }])) }
         case 'duplicate': return { title: 'Ist das aus Versehen doppelt?', evidence: `${who}, ${f.amount(Number(why.amount))}: ${why.how === 'number' ? `${why.id} steht zweimal da, mit zwei verschiedenen Daten` : why.how === 'mention' ? `Die Nummer ${why.number} kommt zweimal vor, verschieden geschrieben` : why.how === 'name' ? 'derselbe Name und derselbe Betrag in zwei Zeilen' : why.how === 'elsewhere' ? `In der Notiz steht ${quote(why.remark)}, und ${why.other} steht in der Liste von ${unit(String(why.b))}` : 'gleiches Datum, gleicher Betrag, keine Rechnungsnummer'}.`, options: { out: { label: 'Aus Versehen', effect: 'einmal zählen' }, in: { label: 'Zwei Buchungen', effect: 'beide zählen' } } }
         case 'typo': return { title: 'Welcher Betrag stimmt?', evidence: why.months ? `${who}: In den anderen ${few(Number(why.months))} Monaten sind es etwa ${f.amount(Number(why.other))}.` : why.usual ? `${who}: Hier kostet das Stück ${f.amount(Math.round(Number(why.price) * 100))}, in allen anderen Zeilen ${f.amount(Math.round(Number(why.usual) * 100))}.` : why.quantity ? `${who}: ${times(why)} ergibt nicht den Betrag aus der Datei.` : why.note ? `${who}: Im Text steht ${quote(why.note)}.` : why.proof === 'columns' ? `${who}: Die anderen Spalten der Zeile ergeben einen anderen Betrag.` : `${who}: Dieser Betrag liegt weit über allen anderen in der Liste.`, options: { as_is: { label: f.amount(Number(why.written)), effect: 'wie in der Datei' }, other: { label: f.amount(Number(why.other)), effect: why.usual ? 'mit dem üblichen Preis' : why.quantity ? 'Menge mal Preis' : why.proof === 'columns' ? 'aus den anderen Spalten' : 'das Komma ist verrutscht' } } }
@@ -186,6 +187,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
         case 'rate': return `Ein ${q.why.currency} sind ${f.number(Number(answer))} ${q.why.to}.`
         case 'returned': return answer === 'out' ? 'Ein Umsatz zählt nicht, wenn die Ware zurückkommt.' : 'Ein Umsatz zählt, bis die Gutschrift kommt.'
         case 'same': return answer === 'yes' ? `${q.why.b} ist ${q.why.a}.` : `${q.why.b} ist nicht ${q.why.a}.`
+        case 'names': return answer === 'yes' ? `${big(some(Number(q.why.names), 'ein Name', 'Namen'))} aus den Dateien ${q.why.names === 1 ? 'zählt' : 'zählen'} zu ${q.why.groups === 1 ? `einer ${partner(r)}` : `${few(Number(q.why.groups))} ${partner(r, true)}`}.` : 'Jeder Name in den Dateien steht für sich.'
         default: {
           const text = de(f, sample).ask(q, r)
           return `${text.title} ${text.options[answer]?.label ?? answer}`
@@ -235,7 +237,8 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
           return `${name} hat den Monat am stärksten bewegt`
         },
         others: (n, r) => `${f.count(n)} andere ${partner(r, true)}`,
-        spellings: (name, n) => `In den Dateien steht ${name} in ${few(n)} Schreibweisen:`,
+        spellings: (name, n) => `${name} hat in den Dateien ${few(n)} Namen:`,
+        foreign: (r) => `Die ${partner(r, true)} heißen anders als im ${f.monthName(r.previous)}. Deshalb vergleicht dieser Bericht sie nicht einzeln.`,
         change: (month) => `Veränderung gegenüber ${f.monthName(month)}`,
       },
       why: (name, r) => {
@@ -353,8 +356,13 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       effect: (x) => (x.signal !== 'none' ? 'Zu dieser Buchung fragt die App nach.' : x.clue === 'less' ? 'Das könnte ein Grund für weniger Bestellungen sein.' : 'Das könnte ein Grund für mehr Bestellungen sein.'),
       harmless: (n) => (n === 1 ? 'Die andere ändert nichts' : `Die anderen ${few(n)} ändern nichts`),
       hint: (n) => (n === 1 ? 'Eine Notiz könnte ein Hinweis sein:' : `${big(few(n))} Notizen könnten ein Hinweis sein:`),
-      offer: (n) => (n === 1 ? 'Soll das Sprachmodell eine Notiz lesen?' : `Soll das Sprachmodell ${few(n)} Notizen lesen?`),
-      offerText: (name) => `Keine Regel versteht sie. ${name} findet darin vielleicht Buchungen, die eine Frage wert sind. Das Modell läuft bei Cloudflare, und genau diese Zeilen würden dorthin gehen:`,
+      sorted: (name) => `${name} hat sie zugeordnet. Ein Klick auf einen Namen lässt ihn für sich stehen.`,
+      offer: (notes, names) => `Soll das Sprachmodell ${[notes && `${some(notes, 'eine Notiz', 'Notizen')} lesen`, names && `${some(names, 'einen Namen', 'Namen')} zuordnen`].filter(Boolean).join(' und ')}?`,
+      offerNotes: 'Diese Notizen versteht keine Regel. Manche sind vielleicht eine Frage wert.',
+      offerNames: (r) => `Keine Regel weiß, dass das andere Wörter für die ${partner(r, true)} im Bericht sind:`,
+      offerText: (name, month) => `${name} läuft bei Cloudflare. Genau diese Zeilen und der Monat, ${f.month(month)}, würden dorthin gehen.`,
+      heard: (name, questions) => `${name} ist alles durchgegangen. ${questions ? `${big(some(questions, 'eine Frage', 'Fragen'))} ${questions === 1 ? 'hat' : 'haben'} sich daraus ergeben.` : 'Daraus ergibt sich keine Frage.'}`,
+      see: (n) => (n === 1 ? 'Zur Frage' : 'Zu den Fragen'),
       send: (n) => (n === 1 ? 'Diese Zeile senden' : `Diese ${few(n)} Zeilen senden`),
       unread: (n) => (n === 1 ? 'Eine Notiz sollten Sie selbst lesen' : `${big(few(n))} Notizen sollten Sie selbst lesen`),
       kept: 'Keine Regel versteht sie, und Sie haben sie hier behalten.',

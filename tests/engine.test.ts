@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { groupNames } from '../src/engine/names.ts'
-import { asked, book, broken, causes, close, day, euros, formula, francs, parties, sheet, struck, units } from './desk.ts'
+import { tell } from '../src/engine/story.ts'
+import { asked, book, broken, causes, close, day, euros, formula, francs, parties, sheet, struck, units, type Value } from './desk.ts'
 
 const HEAD = ['Rechnung', 'Datum', 'Kunde', 'Menge', 'Preis', 'Betrag']
 /** Eight ordinary invoices of May 2026, 100 each, with rising numbers. */
@@ -291,5 +292,44 @@ describe('product groups', () => {
   it('are one group with and without the number in front', () => {
     const name = groupNames(['20 STIFTE', 'Stifte', '10 HEFTE', 'Hefte', '6310 Miete'])
     expect(['20 STIFTE', 'Stifte', '10 HEFTE', '6310 Miete'].map(name)).toEqual(['Stifte', 'Stifte', 'Hefte', '6310 Miete'])
+  })
+})
+
+describe('names that every office writes in its own words', () => {
+  const october = book('Kostenbericht_Oktober_2026.xlsx', [['Bereich', 'Kostenart', 'Betrag'], ['Linz', 'Personal', 1000], ['Linz', 'Energie', 300], ['Dayton', 'Personal', 900], ['Dayton', 'Energie', 200]])
+  const linz = (month: string, rows: Value[][]) => book(`Kosten_Linz_${month}_2026.xlsx`, [['Kostenart', 'Betrag'], ...rows])
+  const files = [october, linz('November', [['Löhne', 700], ['Gehälter', 350], ['Strom', 310]]), book('Costs_Dayton_November_2026.xlsx', [['Cost type', 'Amount'], ['Payroll', 910], ['Utilities', 220]])]
+  const names = { loehne: 'Personal', gehaelter: 'Personal', payroll: 'Personal', strom: 'Energie', utilities: 'Energie' }
+  it('are not compared as long as nobody has sorted them', () => {
+    const report = close(files)
+    expect([report.total, asked(report), report.detailed, tell(report).mover]).toEqual([249000, [], false, undefined])
+  })
+  it('are one question for the whole list, and single names can stay apart', () => {
+    const open = close(files, {}, { hints: { names } })
+    expect(open.questions.map((q) => [q.kind, q.from, q.groups!.map((g) => [g.name, g.members.map((m) => m.name)])])).toEqual([['names', 'model', [['Personal', ['Löhne', 'Gehälter', 'Payroll']], ['Energie', ['Strom', 'Utilities']]]]])
+    expect(parties(open)).toEqual({ Payroll: 910, Löhne: 700, Gehälter: 350, Strom: 310, Utilities: 220 })
+    const report = close(files, { names: 'yes' }, { hints: { names } })
+    expect(parties(report)).toEqual({ Personal: 1960, Energie: 530 })
+    expect([tell(report).mover?.party.name, tell(report).mover?.change]).toEqual(['Personal', 6000])
+    expect(parties(close(files, { names: 'yes', 'apart:utilities': 'yes' }, { hints: { names } }))).toEqual({ Personal: 1960, Energie: 310, Utilities: 220 })
+    expect(parties(close(files, { names: 'no' }, { hints: { names } }))).toEqual(parties(open))
+  })
+  it('are known the month after, by the name of the report', () => {
+    const { memory } = close(files, { names: 'yes' }, { hints: { names } })
+    const next = close([linz('Dezember', [['Löhne', 720], ['Gehälter', 350], ['Strom', 330]])], {}, { memory })
+    expect([parties(next), asked(next)]).toEqual([{ Personal: 1070, Energie: 330 }, []])
+  })
+  it('never join two sizes, but know that 3 dl are 300 ml', () => {
+    const month = (name: string, rows: Value[][]) => book(`Umsatz_${name}_November_2026.xlsx`, [['Artikel', 'Umsatz'], ...rows])
+    const shops = [month('Ulm', [['Krug 1,2 l', 100], ['Becher 300 ml', 50]]), month('Bonn', [['Becher 300 ml', 5]]), month('Basel', [['Teekrug 10 dl', 80], ['Becher 3 dl', 40]])]
+    const report = close(shops, { names: 'yes' }, { hints: { names: { '1000ml teekrug': 'Krug 1,2 l' } } })
+    expect([parties(report), asked(report)]).toEqual([{ 'Krug 1,2 l': 100, 'Becher 300 ml': 95, 'Teekrug 10 dl': 80 }, []])
+  })
+  it('that a system has cut off belong to the one name that goes on', () => {
+    const list = (name: string, customers: string[]) => book(`Umsatz_${name}_November_2026.xlsx`, [['Kunde', 'Umsatz'], ...customers.map((c, i) => [c, 100 + i])])
+    const old = list('Magdeburg', ['Adler', 'Biber GmbH', 'Dachs & Sohn', 'Fuchs', 'Wohnbaugenossenschaft Ellern'])
+    expect(parties(close([old, list('Kassel', ['Wohnbaugenossenschaft Ellerngrund eG'])]))['Wohnbaugenossenschaft Ellerngrund']).toBe(204)
+    // Two names go on like this, so nobody can tell.
+    expect(Object.keys(parties(close([old, list('Kassel', ['Wohnbaugenossenschaft Ellerngrund eG', 'Wohnbaugenossenschaft Ellernried eG'])])))).toHaveLength(7)
   })
 })

@@ -4,7 +4,7 @@
 import type { Memory, Report, Share } from './close.ts'
 import { isAccount } from './columns.ts'
 import { type Hints, sumOf } from './desk.ts'
-import { alike, bestSpelling, nameKey } from './names.ts'
+import { alike, bestSpelling, nameKey, otherSize } from './names.ts'
 import type { Part } from './sort.ts'
 import { type Entry, type Question, worth } from './types.ts'
 import { unitKey } from './words.ts'
@@ -96,6 +96,7 @@ export function groupUnits(entries: Entry[], earlier: Entry[], past?: Memory): S
 // ---- customers, suppliers, product groups -----------------------------------------------------------------------
 
 interface Known {
+  partner: Report['partner']
   past?: Memory
   hints: Hints
   answers: Record<string, string>
@@ -104,12 +105,15 @@ interface Known {
   same: [string, string][]
 }
 
-export function groupParties(entries: Entry[], earlier: Entry[], { past, hints, answers, memory, same }: Known) {
+export function groupParties(entries: Entry[], earlier: Entry[], { partner, past, hints, answers, memory, same }: Known) {
   // Spellings that are certainly the same: equal keys, or the same customer number.
   const parent = new Map<string, string>()
   const root = (key: string): string => (parent.get(key) === key || !parent.has(key) ? key : root(parent.get(key)!))
   const join = (a: string, b: string) => root(a) !== root(b) && parent.set(root(b), root(a))
-  const names = new Map<string, Map<string, number>>()
+  /** By key: every spelling, and the files that use it. */
+  const names = new Map<string, Map<string, Set<string>>>()
+  /** Names that stay as they were in last month's report, by their key. */
+  const titles = new Map<string, string>()
   const accounts = new Map<string, Map<string, Set<string>>>()
   const now = entries.filter((e) => worth(e) && e.name)
   const old = earlier.filter((e) => worth(e) && e.name)
@@ -117,18 +121,27 @@ export function groupParties(entries: Entry[], earlier: Entry[], { past, hints, 
     const key = nameKey(name)
     if (!parent.has(key)) parent.set(key, key)
     if (!names.has(key)) names.set(key, new Map())
-    names.get(key)!.set(name, (names.get(key)!.get(name) ?? 0) + 1)
+    names.get(key)!.set(name, (names.get(key)!.get(name) ?? new Set()).add(file))
     if (!account) return
     if (!accounts.has(account)) accounts.set(account, new Map())
     accounts.get(account)!.set(file, (accounts.get(account)!.get(file) ?? new Set()).add(key))
   }
   for (const e of [...now, ...old]) learn(e.name, e.account, e.file)
   for (const p of past?.parties ?? []) {
-    for (const m of p.members) learn(m)
-    for (const m of p.members) join(nameKey(p.members[0]), nameKey(m))
+    for (const m of p.members) {
+      learn(m)
+      join(nameKey(p.members[0]), nameKey(m))
+      titles.set(nameKey(m), p.name)
+    }
   }
   for (const [a, b] of same) join(nameKey(b), nameKey(a))
   const spelled = (key: string) => [...names.get(key)!.keys()]
+  /** The spelling to show. If one office speaks another language, or measures in decilitres, it is the word most files use. */
+  const best = (members: string[]) => {
+    const files = (name: string) => names.get(nameKey(name))!.get(name)!.size
+    const most = partner === 'group' || partner === 'item' ? Math.max(...members.map(files)) : 0
+    return bestSpelling(members.filter((m) => files(m) >= most))
+  }
   const likeness = (a: string, b: string) => spelled(a).flatMap((x) => spelled(b).map((y) => alike(x, y))).find(Boolean)
   // One number in one file is one customer. Another file may count differently, so there the names have to fit, too.
   for (const files of accounts.values()) {
@@ -136,20 +149,46 @@ export function groupParties(entries: Entry[], earlier: Entry[], { past, hints, 
     for (const [first, ...rest] of groups) for (const key of rest) join(first, key)
     for (const [first] of groups.slice(1)) if (likeness(groups[0][0], first)) join(groups[0][0], first)
   }
+  // "Wohnbaugenossenschaft Ellern": a system that cuts names off has no longer one in its file, and only one name goes on like this.
+  const limits = new Map([...Map.groupBy([...now, ...old], (e) => e.file)].map(([file, list]) => [file, new Set(list.map((e) => e.name)).size < 5 ? 0 : Math.max(...list.map((e) => e.name.length))]))
+  for (const key of new Set([...now, ...old].filter((e) => e.name.length === limits.get(e.file)).map((e) => nameKey(e.name)))) {
+    const whole = [...names.keys()].filter((other) => other.length > key.length && likeness(other, key) === 'cut')
+    if (new Set(whole.map(root)).size === 1) join(whole[0], key)
+  }
   const numbered = (key: string) => [...accounts.values()].flatMap((files) => [...files].filter(([, keys]) => keys.has(key)).map(([file]) => file))
+
+  // Words of other offices, sorted by the language model. One question for the whole list, and nobody has to accept all of it.
+  const questions: Question[] = []
+  const foreign = Object.entries(hints.names ?? {}).filter(([key, name]) => names.has(key) && names.has(nameKey(name)) && root(key) !== root(nameKey(name)) && !otherSize(spelled(key)[0], name))
+  const apart = new Map(parent)
+  if (foreign.length) {
+    const groups = [...Map.groupBy(foreign, ([, name]) => nameKey(name))].map(([title, list]) => ({
+      name: titles.get(title) ?? best(spelled(title)), members: list.map(([key]) => ({ key, name: best(spelled(key)), apart: answers[`apart:${key}`] === 'yes' })),
+    }))
+    const moves = groups.flatMap((g) => g.members.filter((m) => !m.apart).map((m) => m.key))
+    questions.push({
+      id: 'names', kind: 'names', entries: now.filter((e) => moves.includes(nameKey(e.name))), options: ['yes', 'no'], suggest: 'yes', apply: () => undefined, groups,
+      why: { names: moves.length, groups: groups.filter((g) => g.members.some((m) => !m.apart)).length }, from: 'model', answer: answers.names, by: answers.names ? 'you' : undefined, matters: true,
+    })
+    if (answers.names !== 'no') {
+      for (const [key, name] of foreign) if (moves.includes(key)) join(nameKey(name), key)
+      for (const g of groups) titles.set(root(nameKey(g.name)), g.name)
+    }
+  }
 
   // Pairs that could be the same company.
   const keys = [...names.keys()].slice(0, 500)
-  const pairs: { a: string; b: string; how: string; from: Question['from'] }[] = []
+  const pairs: { a: string; b: string; how: string }[] = []
   keys.forEach((a, i) => keys.slice(i + 1).forEach((b) => {
     if (root(a) === root(b)) return
     const how = likeness(a, b)
     // Two numbers in one file are two customers on purpose.
-    if (how && !numbered(a).some((file) => numbered(b).includes(file))) pairs.push({ a, b, how, from: 'rule' })
+    if (how && !numbered(a).some((file) => numbered(b).includes(file))) pairs.push({ a, b, how })
   }))
-  for (const [x, y] of hints.same ?? []) {
-    const [a, b] = [nameKey(x), nameKey(y)]
-    if (names.has(a) && names.has(b) && root(a) !== root(b) && !pairs.some((p) => (p.a === a && p.b === b) || (p.a === b && p.b === a))) pairs.push({ a, b, how: 'model', from: 'model' })
+  // Until somebody has looked at the list, all its names stay apart.
+  if (foreign.length && !answers.names) {
+    parent.clear()
+    for (const [key, up] of apart) parent.set(key, up)
   }
 
   const shares = () => {
@@ -178,22 +217,17 @@ export function groupParties(entries: Entry[], earlier: Entry[], { past, hints, 
       s.before = (s.before ?? 0) + worth(e)
       s.earlier.push(e)
     }
-    const list = [...map.values()].map((s) => ({ ...s, name: bestSpelling(same.length ? usual(s.members) : s.members) }))
+    const list = [...map].map(([key, s]) => ({ ...s, name: titles.get(key) ?? s.members.map((m) => titles.get(nameKey(m))).find(Boolean) ?? best(s.members) }))
     return list.sort((x, y) => y.now - x.now || (y.before ?? 0) - (x.before ?? 0))
-  }
-  /** If one file speaks another language, the word most files use is the name. */
-  const usual = (members: string[]) => {
-    const files = (name: string) => new Set([...now, ...old].filter((e) => nameKey(e.name) === nameKey(name)).map((e) => e.file)).size
-    const most = Math.max(...members.map(files))
-    return members.filter((m) => files(m) === most)
   }
   /** What the report shows about customers: the largest ones, and who moved the result most. */
   const headline = (list: Share[]) => JSON.stringify([list.slice(0, 5).map((s) => [s.members.length, s.now]), [...list].sort((x, y) => Math.abs(y.now - (y.before ?? y.now)) - Math.abs(x.now - (x.before ?? x.now)))[0]?.now])
 
-  const questions: Question[] = []
-  for (const { a, b, how, from } of pairs) {
+  for (const { how, ...pair } of pairs) {
+    // The short form comes second, whichever file was read first.
+    const [a, b] = (how === 'initials' || how === 'cut') && pair.a.length < pair.b.length ? [pair.b, pair.a] : [pair.a, pair.b]
     const id = `same:${[a, b].sort().join('|')}`
-    const [x, y] = [bestSpelling(spelled(a)), bestSpelling(spelled(b))]
+    const [x, y] = [best(spelled(a)), best(spelled(b))]
     const answer = answers[id] ?? memory?.answers[id]
     const plain = headline(shares())
     const saved = new Map(parent)
@@ -206,7 +240,7 @@ export function groupParties(entries: Entry[], earlier: Entry[], { past, hints, 
     const amount = (key: string) => sumOf(now.filter((e) => nameKey(e.name) === key))
     questions.push({
       id, kind: 'same', entries: now.filter((e) => [a, b].includes(nameKey(e.name))), options: ['yes', 'no'], suggest: how === 'part' ? 'no' : 'yes', apply: () => undefined,
-      why: { a: x, b: y, how, amountA: amount(a), amountB: amount(b) }, from, answer, by: answers[id] ? 'you' : answer ? 'memory' : undefined, matters,
+      why: { a: x, b: y, how, amountA: amount(a), amountB: amount(b) }, from: 'rule', answer, by: answers[id] ? 'you' : answer ? 'memory' : undefined, matters,
     })
   }
   return { parties: shares(), questions }

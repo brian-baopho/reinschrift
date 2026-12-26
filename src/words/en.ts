@@ -178,7 +178,8 @@ export const en = (f: Formats, sample: Sample = {}) => {
         case 'move': return { title: `Where does this ${cost ? 'cost' : 'sale'} belong?`, evidence: `${who}, ${f.amount(Number(why.amount))}: ${quote(why.remark)}`, options: Object.fromEntries(q.options.map((o) => [o, { label: unit(o), effect: o === why.target ? 'as the note asks' : 'as in the file' }])) }
         case 'renamed': return { title: `Is ${unit(String(why.b))} the new name of ${unit(String(why.a))}?`, evidence: `${unit(String(why.a))} was in the figures for ${f.monthName(r.previous)} and is missing now. ${unit(String(why.b))} is new.`, options: { yes: { label: 'Yes', effect: 'compare the two' }, no: { label: 'No', effect: `${unit(String(why.a))} is still missing` } } }
         case 'returned': return { title: 'Does a sale count if the goods are coming back?', evidence: `${who}, ${unit(String(why.unit))}: ${quote(why.remark)}`, options: { out: { label: 'No', effect: 'leave it out' }, in: { label: 'Yes', effect: 'until the credit note arrives' } } }
-        case 'same': return { title: `Are these the same ${party(r)}?`, evidence: why.how === 'initials' ? `${quote(why.b)} looks like a short form of ${quote(why.a)}.` : `${quote(why.a)} and ${quote(why.b)}`, options: { yes: { label: `The same ${party(r)}`, effect: `${f.amount(Number(why.amountA) + Number(why.amountB))} together` }, no: { label: `Two ${party(r, true)}`, effect: 'keep them apart' } } }
+        case 'same': return { title: `Are these the same ${party(r)}?`, evidence: why.how === 'initials' || why.how === 'cut' ? `${quote(why.b)} looks like a short form of ${quote(why.a)}.` : `${quote(why.a)} and ${quote(why.b)}`, options: { yes: { label: `The same ${party(r)}`, effect: `${f.amount(Number(why.amountA) + Number(why.amountB))} together` }, no: { label: `Two ${party(r, true)}`, effect: 'keep them apart' } } }
+        case 'names': return { title: 'Do these names mean the same?', evidence: `Every office has its own words: ${some(Number(why.names), 'name')} for ${some(Number(why.groups), party(r))}.`, options: { yes: { label: 'Yes', effect: 'count them together' }, no: { label: 'No', effect: 'keep all of them apart' } } }
         case 'version': return { title: `Which file from ${unit(String(why.unit))} is the right one?`, evidence: 'Both hold mostly the same rows, and nothing says which one is newer.', options: Object.fromEntries(q.options.map((o) => [o, { label: o }])) }
         case 'duplicate': return { title: 'Is this in the files twice by mistake?', evidence: `${who}, ${f.amount(Number(why.amount))}: ${why.how === 'number' ? `${why.id} is there twice, with two dates` : why.how === 'mention' ? `the number ${why.number} is there twice, written in two ways` : why.how === 'name' ? `two rows with the same ${party(r)} and the same amount` : why.how === 'elsewhere' ? `the note says ${quote(why.remark)}, and ${why.other} is in the list of ${unit(String(why.b))}` : 'the same date, the same amount, no invoice number'}.`, options: { out: { label: 'By mistake', effect: 'count it once' }, in: { label: 'Two bookings', effect: 'count both' } } }
         case 'typo': return { title: 'Which amount is right?', evidence: why.months ? `${who}: in the other ${few(Number(why.months))} months it is about ${f.amount(Number(why.other))}.` : why.usual ? `${who}: the price is ${f.amount(Math.round(Number(why.price) * 100))} here and ${f.amount(Math.round(Number(why.usual) * 100))} in all other rows.` : why.quantity ? `${who}: ${times(why)} does not give the amount in the file.` : why.note ? `${who}: the text says ${quote(why.note)}.` : why.proof === 'columns' ? `${who}: the other columns of the row give another amount.` : `${who}: this amount is far above everything else in the list.`, options: { as_is: { label: f.amount(Number(why.written)), effect: 'as in the file' }, other: { label: f.amount(Number(why.other)), effect: why.usual ? 'with the usual price' : why.quantity ? 'quantity times price' : why.proof === 'columns' ? 'from the other columns' : 'the decimal point slipped' } } }
@@ -212,6 +213,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
         case 'rate': return `One ${q.why.currency} is worth ${f.number(Number(answer))} ${q.why.to}.`
         case 'returned': return answer === 'out' ? 'A sale does not count if the goods are coming back.' : 'A sale counts until the credit note arrives.'
         case 'same': return answer === 'yes' ? `${q.why.b} is ${q.why.a}.` : `${q.why.b} is not ${q.why.a}.`
+        case 'names': return answer === 'yes' ? `${big(some(Number(q.why.names), 'name'))} from the files ${q.why.names === 1 ? 'counts' : 'count'} under ${some(Number(q.why.groups), party(r))}.` : 'Every name in the files stays on its own.'
         default: {
           const text = en(f, sample).ask(q, r)
           return `${text.title} ${text.options[answer]?.label ?? answer}`
@@ -260,7 +262,8 @@ export const en = (f: Formats, sample: Sample = {}) => {
           return `${name} moved the month the most`
         },
         others: (n: number, r: Report) => `${f.count(n)} other ${party(r, n !== 1)}`,
-        spellings: (name: string, n: number) => `The files write ${name} in ${few(n)} ways:`,
+        spellings: (name: string, n: number) => `${name} has ${few(n)} names in the files:`,
+        foreign: (r: Report) => `The ${party(r, true)} have other names than in ${f.monthName(r.previous)}, so nothing here compares them one by one.`,
         change: (month: string) => `Change against ${f.monthName(month)}`,
       },
       why: (name: string, r: Report) => `Why did ${name} ${{ customer: 'order', supplier: 'charge', group: r.measure === 'cost' ? 'cost' : 'sell', item: r.measure === 'cost' ? 'cost' : 'sell' }[r.partner]} ${tell(r).mover!.change < 0 ? 'less' : 'more'}? The files do not say.`,
@@ -375,8 +378,13 @@ export const en = (f: Formats, sample: Sample = {}) => {
       effect: (x: Reading): string => (x.signal !== 'none' ? 'The app asks you about this booking.' : x.clue === 'less' ? 'It could be a reason for fewer orders.' : 'It could be a reason for more orders.'),
       harmless: (n: number) => (n === 1 ? 'The other one changes nothing' : `The other ${few(n)} change nothing`),
       hint: (n: number) => (n === 1 ? 'One note could be a hint:' : `${Few(n)} notes could be a hint:`),
-      offer: (n: number) => (n === 1 ? 'Should the language model read one note?' : `Should the language model read ${few(n)} notes?`),
-      offerText: (name: string) => `No rule understands them. ${name} may find bookings among them that are worth a question. It runs at Cloudflare, and exactly these lines would go there:`,
+      sorted: (name: string) => `${name} sorted them. Click a name to keep it apart.`,
+      offer: (notes: number, names: number) => `Should the language model ${[notes && `read ${some(notes, 'note')}`, names && `sort ${some(names, 'name')}`].filter(Boolean).join(' and ')}?`,
+      offerNotes: 'No rule understands these notes. Some of them may be worth a question.',
+      offerNames: (r: Report) => `No rule knows that these are other words for the ${party(r, true)} in the report:`,
+      offerText: (name: string, month: string) => `${name} runs at Cloudflare. Exactly these lines and the month, ${f.month(month)}, would go there.`,
+      heard: (name: string, questions: number) => `${name} has gone through them. ${questions ? `${questions === 1 ? 'One question' : `${Few(questions)} questions`} came of it.` : 'Nothing in them needs a question.'}`,
+      see: (n: number): string => (n === 1 ? 'See the question' : 'See the questions'),
       send: (n: number) => (n === 1 ? 'Send this line' : `Send these ${few(n)} lines`),
       unread: (n: number) => (n === 1 ? 'One note needs your eyes' : `${Few(n)} notes need your eyes`),
       kept: 'No rule understands them, and you kept them here.',

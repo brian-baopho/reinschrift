@@ -141,7 +141,7 @@ export const worth = (entry: Entry): Cents => entry.steps.reduce((sum, s) => sum
 
 export type Doubt =
   | 'version' | 'duplicate' | 'typo' | 'cutoff' | 'returned' | 'cancelled' | 'sign' | 'month' | 'hidden' | 'remark' | 'broken'
-  | 'rate' | 'scale' | 'gross' | 'sum' | 'same' | 'unit' | 'counts' | 'period' | 'move' | 'renamed' | 'stale' | 'amounts' | 'odd' | 'column'
+  | 'rate' | 'scale' | 'gross' | 'sum' | 'same' | 'names' | 'unit' | 'counts' | 'period' | 'move' | 'renamed' | 'stale' | 'amounts' | 'odd' | 'column'
 
 /** Something the files alone cannot settle. */
 export interface Question {
@@ -164,6 +164,8 @@ export interface Question {
   by?: Judge
   /** False if no answer changes anything the report shows. Then it is only noted. */
   matters: boolean
+  /** For a whole list of names at once: what the report calls it, and the words of the files. Single ones can stay apart. */
+  groups?: { name: string; members: { key: string; name: string; apart: boolean }[] }[]
 }
 
 /** Something worth knowing that needs no answer. */

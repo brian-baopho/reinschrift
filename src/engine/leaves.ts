@@ -1,6 +1,6 @@
 // The sheets behind a report. They lie on the desk, and they go along in the Excel file.
 
-import type { Part } from './sort.ts'
+import type { Report } from './close.ts'
 import type { Book, Column, Entry, Sheet } from './types.ts'
 
 export interface Leaf {
@@ -20,14 +20,14 @@ export interface Leaf {
 export const keyOf = (s: Pick<Entry, 'file' | 'sheet'>) => `${s.file}|${s.sheet}`
 
 /** Every sheet that says something about this month or the one before, in the order of the files. */
-export function leavesOf(now: Part[], before: Part[]): Leaf[] {
+export function leavesOf({ parts: { now, before }, partner }: Pick<Report, 'parts' | 'partner'>): Leaf[] {
   const list = new Map<string, Leaf>()
   for (const part of [...now, ...before]) {
     const { book, sheet, columns, header } = part.table
     const key = `${book.file}|${sheet.name}`
     if (list.has(key)) continue
     const at = (role: string) => columns.find((c) => c.role === role)?.index
-    list.set(key, { key, name: book.sheets.length > 1 ? `${book.file}, ${sheet.name}` : book.file, book, sheet, columns, header: header.at(-1) ?? 0, dates: at('date'), names: at('party'), earlier: !now.includes(part) })
+    list.set(key, { key, name: book.sheets.length > 1 ? `${book.file}, ${sheet.name}` : book.file, book, sheet, columns, header: header.at(-1) ?? 0, dates: at('date'), names: at(partner === 'group' || partner === 'item' ? partner : 'party'), earlier: !now.includes(part) })
   }
   return [...list.values()].sort((a, b) => Number(a.earlier) - Number(b.earlier))
 }

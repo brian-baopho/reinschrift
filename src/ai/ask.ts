@@ -12,7 +12,8 @@ import { type Comment, commentOf, shapeKey, shapeOf } from './comment.ts'
 export interface Answers {
   /** The day the answers were saved. Undefined if they are from just now. */
   date?: string
-  notes?: NonNullable<Hints['notes']>
+  notes?: Hints['notes']
+  names?: Hints['names']
   /** Comments with gaps, by the kind of month. */
   comments: Record<string, string>
 }

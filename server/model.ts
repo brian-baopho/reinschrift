@@ -1,4 +1,4 @@
-// Passes the two jobs of the language model on to its host. The key stays here, and so do the prompts
+// Passes the three jobs of the language model on to its host. The key stays here, and so do the prompts
 // and the limits. Nothing a visitor sends is written to a log or a file.
 
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -15,7 +15,7 @@ const OVERTAKE = 6_000
 
 const WAYS = [undefined, -1, 0, 1]
 const CHOICES: Record<keyof Omit<Shape, 'month'>, unknown[]> = {
-  measure: ['revenue', 'cost'], partner: ['customer', 'supplier', 'item'], senders: ['region', 'area'], change: [-1, 0, 1],
+  measure: ['revenue', 'cost'], partner: ['customer', 'supplier', 'group', 'item'], senders: ['region', 'area'], change: [-1, 0, 1],
   units: [undefined, 'fell', 'grew', 'mixed'], far: WAYS, mover: WAYS, again: [undefined, false, true], others: WAYS, missing: [0, 1, 2],
 }
 
@@ -27,11 +27,12 @@ export function checkTask(body: unknown): Task {
     return x
   }
   const lang = b.lang === 'de' ? 'de' : 'en'
-  if (b.task === 'read') {
-    const { notes } = b
-    if (!Array.isArray(notes) || !notes.length || notes.length > MOST.notes || !notes.every((n) => typeof n === 'string' && n.trim() && n.length <= MOST.letters)) throw new Error('notes')
-    return { task: 'read', month: month(b.month), notes: notes.map((n: string) => n.replace(/\s+/g, ' ')) }
+  const lines = (x: unknown, most: number) => {
+    if (!Array.isArray(x) || !x.length || x.length > most || !x.every((n) => typeof n === 'string' && n.trim() && n.length <= MOST.letters)) throw new Error('lines')
+    return x.map((n: string) => n.replace(/\s+/g, ' '))
   }
+  if (b.task === 'read') return { task: 'read', month: month(b.month), notes: lines(b.notes, MOST.notes) }
+  if (b.task === 'sort') return { task: 'sort', kind: b.kind === 'item' ? 'item' : 'group', report: lines(b.report, MOST.names), names: lines(b.names, MOST.names) }
   if (b.task !== 'write') throw new Error('task')
   const s = (b.shape ?? {}) as Record<string, unknown>
   const picked = Object.entries(CHOICES).map(([name, choices]) => {

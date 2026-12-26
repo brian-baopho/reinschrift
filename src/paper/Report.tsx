@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { cluesFor } from '../ai/notes.ts'
 import type { Model } from '../ai/ask.ts'
 import type { Spot } from '../desk/Desk.tsx'
-import type { Report as Data, Share } from '../engine/close.ts'
+import { type Report as Data, sameWords, type Share } from '../engine/close.ts'
 import { openOnes, share, tell, unsettled } from '../engine/story.ts'
 import { type Question, worth } from '../engine/types.ts'
 import { signed, type Words } from '../words/en.ts'
@@ -45,7 +45,7 @@ export function Report({ report: r, w, onShow, onAnswer, model, originals, child
         <h3>{w.report.units.title(r)}</h3>
         <Squares bars={units} w={w} currency={r.currency} caption={(square) => (r.comparable ? w.report.units.square(square, r.previous) : w.report.units.plain(square))} />
       </section>
-      {story.mover && <Mover {...{ r, w, onShow }} />}
+      {story.mover ? <Mover {...{ r, w, onShow }} /> : r.comparable && !sameWords(r.parties) && /group|item/.test(r.partner) && <p className="pencilled">{w.report.parties.foreign(r)}</p>}
       {r.absent.map((u) => <Missing key={u.name} u={u} r={r} w={w} />)}
       <Sources {...{ report: r, w, originals, onShow }} />
       <Read {...{ report: r, w, model, onShow }} />

@@ -23,8 +23,8 @@ export interface Reading {
 export interface Hints {
   /** By note, in folded form. */
   notes?: Record<string, Reading>
-  /** Pairs of names that could be the same company. */
-  same?: [string, string][]
+  /** Names from the files, as keys, and the name in the report that means the same. */
+  names?: Record<string, string>
 }
 
 /** Upper case or umlauts make no difference, and the end of a very long note does not either. */

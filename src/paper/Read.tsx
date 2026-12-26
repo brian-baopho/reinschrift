@@ -1,12 +1,13 @@
-// Notes in the files that no rule understands. For the sample the language model has read them. From
-// a visitor's own files it gets nothing until they have seen the exact lines and agreed.
+// What no rule understands. For the sample the language model has read the notes. From a visitor's own
+// files it gets nothing until they have seen the exact lines and agreed.
 
-import { useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { ask, connected, type Model, type Trouble } from '../ai/ask.ts'
-import { MODEL, readings } from '../ai/model.ts'
-import { matters, meaningOf, type Unknown, unknownNotes } from '../ai/notes.ts'
+import { MODEL, readings, sorted } from '../ai/model.ts'
+import { foreignNames, matters, meaningOf, type Unknown, unknownNotes } from '../ai/notes.ts'
 import type { Spot } from '../desk/Desk.tsx'
 import type { Report } from '../engine/close.ts'
+import type { Entry, Question } from '../engine/types.ts'
 import type { Words } from '../words/en.ts'
 
 interface Props {
@@ -43,9 +44,9 @@ export function Read({ report: r, w, model, onShow }: Props) {
   )
 }
 
-/** The note as it stands in its cell. */
-export const Snippet = ({ n, w, onShow }: { n: Unknown; w: Words; onShow: Props['onShow'] }) => (
-  <span className="snippets"><button type="button" onClick={() => onShow(n.entries)} title={w.report.source(n.entries.length)}><span>{n.note}</span><span>{w.unit(n.entries[0].unit)}</span></button></span>
+/** A note or a name as it stands in its cells. */
+export const Snippet = ({ n, w, onShow }: { n: { note: string; entries: Entry[] }; w: Words; onShow: Props['onShow'] }) => (
+  <span className="snippets"><button type="button" onClick={() => onShow(n.entries)} title={w.report.source(n.entries.length)}><span>{n.note}</span><span>{[...new Set(n.entries.map((e) => w.unit(e.unit)))].slice(0, 2).join(', ')}</span></button></span>
 )
 
 export const meaning = (n: Unknown, w: Words) => {
@@ -54,34 +55,52 @@ export const meaning = (n: Unknown, w: Words) => {
 }
 
 /** Asks before anything leaves the computer, and shows it line by line. It comes before the questions,
-    because the notes can raise some. */
-export function Offer({ report: r, w, model, onShow }: Props) {
+    because notes can raise some, and names can only be compared once they are sorted. */
+export function Offer({ report: r, w, model, onShow, onAsk }: Props & { onAsk: (q: Question) => void }) {
   const t = w.model
-  const notes = unknownNotes(r).filter((n) => !n.reading)
-  /** Notes that stay here. */
+  const box = useRef<HTMLElement>(null)
+  const { report, names } = model.heard?.names ? { report: [], names: [] } : foreignNames(r)
+  const lists = [model.heard?.notes ? [] : unknownNotes(r).filter((n) => !n.reading), names.map((note) => ({ note, entries: r.parties.find((p) => p.name === note)!.entries }))]
+  /** Lines that stay here. */
   const [left, setLeft] = useState<string[]>([])
-  const [state, setState] = useState<'asking' | Trouble>()
-  if (!connected() || model.heard?.notes || !notes.length) return null
-  const sent = notes.map((n) => n.note).filter((n) => !left.includes(n))
+  const [state, setState] = useState<'asking' | 'heard' | Trouble>()
+  // The list was long and is gone now: what came of it stands where the button was.
+  useEffect(() => void (state === 'heard' && box.current?.scrollIntoView({ block: 'center' })), [state])
+  if (!connected()) return null
+  if (!lists.some((list) => list.length)) {
+    const raised = r.questions.filter((q) => q.from === 'model')
+    const next = raised.find((q) => !q.answer)
+    return state === 'heard' ? <section ref={box} className="offer heard"><p role="status">{t.heard(MODEL.name, raised.length)} {next && <button type="button" className="link" onClick={() => onAsk(next)}>{t.see(raised.length)}</button>}</p></section> : null
+  }
+  const [notes, words] = lists.map((list) => list.map((n) => n.note).filter((n) => !left.includes(n)))
   const send = async () => {
     setState('asking')
-    const answers = await ask({ task: 'read', month: r.month, notes: sent })
-    if (typeof answers === 'string') return setState(answers)
-    model.onHeard({ notes: readings(sent, answers) })
+    const [read, sort] = await Promise.all([
+      notes.length ? ask({ task: 'read', month: r.month, notes }) : [],
+      words.length ? ask({ task: 'sort', kind: r.partner === 'item' ? 'item' : 'group', report, names: words }) : [],
+    ])
+    // What has arrived counts, even if the other half has not.
+    model.onHeard({ ...(typeof read !== 'string' && { notes: readings(notes, read) }), ...(typeof sort !== 'string' && { names: sorted(words, report, sort) }) })
+    setState([read, sort].find((x) => typeof x === 'string') ?? 'heard')
   }
   return (
     <section className="offer">
-      <h3>{t.offer(notes.length)}</h3>
-      <p>{t.offerText(MODEL.name)}</p>
-      <ul>
-        {notes.map((n) => (
-          <li key={n.note}>
-            <input type="checkbox" checked={!left.includes(n.note)} onChange={(e) => setLeft(e.target.checked ? left.filter((x) => x !== n.note) : [...left, n.note])} aria-label={n.note} />
-            <Snippet {...{ n, w, onShow }} />
-          </li>
-        ))}
-      </ul>
-      <p><button type="button" className="go" disabled={state === 'asking' || !sent.length} onClick={send}>{state === 'asking' ? t.asking : t.send(sent.length)}</button> <span role="status">{state && state !== 'asking' && t.trouble[state]}</span></p>
+      <h3>{t.offer(lists[0].length, lists[1].length)}</h3>
+      {lists.map((list, i) => list.length > 0 && (
+        <Fragment key={i}>
+          <p>{i ? <>{t.offerNames(r)} {report.join(', ')}.</> : t.offerNotes}</p>
+          <ul>
+            {list.map((n) => (
+              <li key={n.note}>
+                <input type="checkbox" checked={!left.includes(n.note)} onChange={(e) => setLeft(e.target.checked ? left.filter((x) => x !== n.note) : [...left, n.note])} aria-label={n.note} />
+                <Snippet {...{ n, w, onShow }} />
+              </li>
+            ))}
+          </ul>
+        </Fragment>
+      ))}
+      <p>{t.offerText(MODEL.name, r.month)}</p>
+      <p><button type="button" className="go" disabled={state === 'asking' || !(notes.length + words.length)} onClick={send}>{state === 'asking' ? t.asking : t.send(notes.length + words.length)}</button> <span role="status">{(state === 'spent' || state === 'down') && t.trouble[state]}</span></p>
     </section>
   )
 }

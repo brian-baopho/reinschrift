@@ -8,6 +8,7 @@
  "typo:Fachhandel_RgAusgang_Nov25.xlsx|Rechnungen|I75": "other",
  "duplicate:onlineshop_2025-11_teil2.csv|CSV|G39": "out",
  "counts:fachhandel|consignment": "out",
- "same:26 cm linde teller|26 cm teller": "yes",
- "same:26 birke cm teller|26 cm teller": "no"
+ "same:260mm linde teller|260mm teller": "yes",
+ "same:260mm birke teller|260mm teller": "no",
+ "names": "yes"
 }

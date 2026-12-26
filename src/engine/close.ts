@@ -77,7 +77,7 @@ export interface Report {
   missing: string[]
   /** Only regions that reported in both months, so that a missing file does not look like a loss. */
   comparable: { now: Cents; before: Cents } | undefined
-  /** Is last month known customer by customer? Totals alone do not tell who moved the month. */
+  /** Is last month known customer by customer, and by the same names? Totals alone do not tell who moved the month. */
   detailed: boolean
   hints: Hints
   memory: Memory
@@ -138,7 +138,7 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
   const doubts = outOfLine(entries, earlier, old)
   answer(doubts, answers, memory)
   desk.questions.push(...doubts)
-  const { parties, questions } = groupParties(entries, earlier.filter((e) => !blind.has(unitKey(e.unit))), { past: old, hints, answers, memory, same: partner === 'group' ? same : [] })
+  const { parties, questions } = groupParties(entries, earlier.filter((e) => !blind.has(unitKey(e.unit))), { partner, past: old, hints, answers, memory, same: partner === 'group' ? same : [] })
   const units = groupUnits(entries, earlier, old)
   const [present, absent] = [units.filter((u) => counted(u.entries).length), units.filter((u) => !counted(u.entries).length)]
   const both = present.filter((u) => u.before !== undefined)
@@ -152,11 +152,17 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
     outcomes: outcomes(total, desk.questions), unknown: desk.questions.some((q) => !q.answer && q.input === 'rate'),
     questions: asked, asides: all.filter((q) => q.kind === 'same' && !asked.includes(q)), notes, units: present, parties, absent, missing: absent.map((u) => u.name),
     comparable: both.length ? { now: both.reduce((s, u) => s + u.now, 0), before: both.reduce((s, u) => s + u.before!, 0) } : undefined,
-    detailed: both.every((u) => !blind.has(unitKey(u.name))),
+    detailed: both.every((u) => !blind.has(unitKey(u.name))) && (partner === 'customer' || partner === 'supplier' || sameWords(parties)),
     hints, memory: { month, answers: {}, total, units: [], parties: [], left: [] },
   }
   report.memory = remember(report, memory)
   return report
+}
+
+/** Kinds of cost that every office calls something else cannot be compared: "Wages" did not fall to nothing, it is "Löhne" now. */
+export function sameWords(parties: Share[]): boolean {
+  const last = (list: Share[]) => list.reduce((s, p) => s + Math.abs(p.before ?? 0), 0)
+  return last(parties.filter((p) => p.now)) >= last(parties) / 2
 }
 
 /** No title and no arithmetic says which column holds the amounts. The likeliest is taken, and the reader is asked. */

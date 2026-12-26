@@ -44,7 +44,7 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed):
   const [now, before] = [month(r.month), month(r.previous)]
 
   // ---- the files as they arrived
-  const leaves = leavesOf(r.parts.now, r.parts.before)
+  const leaves = leavesOf(r)
   const copies = new Map(leaves.map((leaf) => {
     const base = leaf.book.file.replace(/\.\w+$/, '')
     const name = sheetName(leaf.book.sheets.length > 1 ? `${base} ${leaf.sheet.name}` : base, names)

@@ -1,8 +1,9 @@
-// The notes no rule understands: which ones there are, and what the language model makes of them.
+// What no rule understands: notes that somebody typed next to a booking, and names that every office
+// writes in its own words. Which ones there are, and what the language model makes of them.
 
 import { noteKey, type Reading, readingOf } from '../engine/desk.ts'
 import type { Report, Share } from '../engine/close.ts'
-import type { Entry } from '../engine/types.ts'
+import { type Entry, worth } from '../engine/types.ts'
 import { signalIn } from '../engine/remarks.ts'
 import { MOST } from './model.ts'
 
@@ -35,6 +36,24 @@ export function meaningOf(note: string, reading: Reading | undefined, lang: 'en'
   const says = reading?.says?.[lang] ?? ''
   const bare = (text: string) => text.toLowerCase().replace(/[^\p{L}\d]/gu, '')
   return bare(note).includes(bare(says)) ? '' : says
+}
+
+/**
+ * Kinds of cost or products that are not in the report by that name, and the names they could belong
+ * to: those of last month's report, or of the longest list if there is none. Names of customers are
+ * the same in every language, so they are left to the rules.
+ */
+export function foreignNames(r: Report): { report: string[]; names: string[] } {
+  const none = { report: [], names: [] }
+  if (r.partner !== 'group' && r.partner !== 'item') return none
+  const parties = r.parties.filter((p) => p.now || p.before)
+  const size = (list: Entry[]) => list.reduce((s, e) => s + Math.abs(worth(e)), 0)
+  const tables = (of: (p: Share) => Entry[]) => [...Map.groupBy(parties.flatMap((party) => of(party).map((e) => ({ party, e }))), ({ e }) => `${e.file}|${e.sheet}`).values()]
+  const [last] = tables((p) => p.earlier).sort((a, b) => size(b.map((x) => x.e)) - size(a.map((x) => x.e)))
+  const [longest] = tables((p) => p.entries).sort((a, b) => new Set(b.map((x) => x.party)).size - new Set(a.map((x) => x.party)).size)
+  const known = new Set(parties.some((p) => Object.keys(p.last).length) ? parties.filter((p) => Object.keys(p.last).length) : (last ?? longest ?? []).map((x) => x.party))
+  const names = parties.filter((p) => !known.has(p)).sort((a, b) => Math.abs(b.now) - Math.abs(a.now))
+  return names.length && known.size ? { report: [...known].map((p) => p.name).slice(0, MOST.names), names: names.map((p) => p.name).slice(0, MOST.names) } : none
 }
 
 /** Notes on this customer's rows that could explain why it buys less, or more. A guess, never a proof. */

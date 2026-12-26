@@ -147,6 +147,13 @@ a { color: inherit }
 .ask .count { display: flex; justify-content: space-between; color: var(--soft); font-size: 16px }
 .ask h3 { font-size: 24px; line-height: 30px; font-weight: 700; margin-top: 6px }
 .ask h3 + p { margin-top: 6px }
+.names { margin-top: 14px; max-height: min(34vh, 340px); overflow: auto; border-top: 1px solid var(--square) }
+.names > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 0 12px; padding: 7px 0; border-bottom: 1px solid var(--square); line-height: 24px }
+.names dt { font-weight: 700 }
+.names dd { display: flex; flex-wrap: wrap; gap: 2px 14px }
+.names button { text-align: left; text-decoration: underline; text-decoration-color: var(--square); text-underline-offset: 4px }
+.names button:hover { text-decoration-color: currentColor }
+.names [aria-pressed='false'] { color: var(--lead); text-decoration: line-through }
 .answers { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 18px; border: 2px solid var(--ink) }
 .answers:has(> :nth-child(3)) { grid-auto-flow: row }
 .answers:has(> :nth-child(3)) > * + * { border-left: 0; border-top: 2px solid var(--ink) }
@@ -155,7 +162,9 @@ a { color: inherit }
 .answers > button span { font-size: 16px; color: var(--soft) }
 .answers > button:hover, .answers > button:focus-visible { background: var(--ink); color: var(--clean) }
 .answers > button:hover span, .answers > button:focus-visible span { color: inherit }
-.answers form { display: flex; align-items: center; gap: 8px; padding: 9px 16px }
+.answers form { display: flex; align-items: center; gap: 12px; padding: 9px 9px 9px 16px }
+.answers form button { background: var(--ink); color: var(--clean); font-weight: 650; line-height: 40px; padding: 0 18px }
+.answers form button:disabled { background: none; color: var(--soft); box-shadow: inset 0 0 0 2px var(--square); cursor: default }
 .answers input { width: 100%; min-width: 0; background: none; border: 0; border-bottom: 1px solid var(--ink); font-size: 22px; line-height: 36px }
 
 /* ---- the clean copy ---- */

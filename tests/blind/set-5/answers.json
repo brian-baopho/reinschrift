@@ -10,5 +10,6 @@
  "counts:plant linz|internal": "out",
  "rate:USD": "0.9217",
  "rate:GBP": "1.1682",
- "same:benefits payroll taxes|payroll": "yes"
+ "same:benefits payroll taxes|payroll": "yes",
+ "names": "yes"
 }

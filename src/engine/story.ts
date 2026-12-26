@@ -101,7 +101,7 @@ export function sourcesOf(r: Report): Source[] {
 
 /** Is a number still in pencil, because an open question could change it? */
 export const unsettled = (r: Report, of: { unit?: string; party?: Share } = {}) =>
-  r.questions.some((q) => !q.answer && q.kind !== 'same' && q.kind !== 'renamed' && q.entries.some((e) => (!of.unit || e.unit === of.unit) && (!of.party || of.party.members.includes(e.name)))
-    || (!q.answer && q.kind === 'same' && !!of.party && [q.why.a, q.why.b].some((name) => of.party!.members.some((m) => m.toLowerCase().includes(String(name).toLowerCase())))))
+  r.questions.some((q) => !q.answer && q.kind !== 'same' && q.kind !== 'names' && q.kind !== 'renamed' && q.entries.some((e) => (!of.unit || e.unit === of.unit) && (!of.party || of.party.members.includes(e.name)))
+    || (!q.answer && q.kind === 'names' && !!of.party) || (!q.answer && q.kind === 'same' && !!of.party && [q.why.a, q.why.b].some((name) => of.party!.members.some((m) => m.toLowerCase().includes(String(name).toLowerCase())))))
 
 export const openOnes = (r: Report): Question[] => r.questions.filter((q) => !q.answer)
