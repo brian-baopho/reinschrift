@@ -1,4 +1,5 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { get as ask } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -46,6 +47,14 @@ describe('server', () => {
     const policy = (await get('/')).headers.get('content-security-policy')!
     expect(policy).toContain("connect-src 'self'")
     expect(policy).toContain("script-src 'self';")
+  })
+  it('gives link previews a full address, and believes only names', async () => {
+    const page = (host: string) => new Promise<string>((done) => ask(speaking, { headers: { host } }, (res) => {
+      let text = ''
+      res.on('data', (part) => (text += part)).on('end', () => done(text))
+    }))
+    expect(await page('reinschrift.example.com')).toContain('content="https://reinschrift.example.com/share-en.png"')
+    expect(await page('x.com"><script>alert(1)</script>')).toContain('content="/share-en.png"')
   })
   it('says on the page whether a language model is connected', async () => {
     expect(await (await get('/')).text()).not.toContain('language-model')

@@ -56,10 +56,11 @@ export function createApp(root: string, model?: (req: IncomingMessage, res: Serv
       // Whoever reads German gets German, unless they chose English.
       if (url.pathname === '/' && !url.searchParams.has('lang') && /^de\b/i.test(String(req.headers['accept-language'] ?? ''))) return say(302, '', { location: '/de/', vary: 'Accept-Language' })
       const entry = file(url.pathname === '/' ? 'index.html' : 'de/index.html')!
-      const host = String(req.headers.host ?? '')
-      if (!model && !/^[\w.-]+\.\w+$/.test(host)) return give(entry, { 'content-type': TYPES['.html'], 'cache-control': 'no-cache' })
+      // Only a real name goes into the page, never whatever else a request may call its host.
+      const host = /^[\w-]+(\.[\w-]+)+$/.exec(String(req.headers.host))?.[0]
+      if (!model && !host) return give(entry, { 'content-type': TYPES['.html'], 'cache-control': 'no-cache' })
       // The page says itself whether there is a model, and link previews need full addresses.
-      const html = entry.body.toString('utf8').replace('<head>', model ? '<head>\n    <meta name="language-model" content="on" />' : '<head>').replaceAll('content="/', `content="https://${host}/`)
+      const html = entry.body.toString('utf8').replace('<head>', model ? '<head>\n    <meta name="language-model" content="on" />' : '<head>').replaceAll('content="/', host ? `content="https://${host}/` : 'content="/')
       return give(pack(html), { 'content-type': TYPES['.html'], 'cache-control': 'no-cache' })
     }
     let name = ''
