@@ -16,7 +16,7 @@ export interface Memory {
   answers: Record<string, string>
   total: Cents
   units: { name: string; total: Cents }[]
-  parties: { name: string; total: Cents; members: string[] }[]
+  parties: { name: string; total: Cents; before?: Cents; members: string[] }[]
   /** Amounts that did not count, because a credit note or another month will take care of them. */
   left: { reason: 'returned' | 'cutoff'; key: string; id: string; party: string; group: string; unit: string; amount: Cents }[]
 }
@@ -36,6 +36,8 @@ export interface Share {
   members: string[]
   now: Cents
   before?: Cents
+  /** How much it had moved the month before, if last month's report is there. */
+  moved?: Cents
   entries: Entry[]
   earlier: Entry[]
 }
@@ -66,6 +68,7 @@ export interface Report {
   missing: string[]
   /** Only regions that reported in both months, so that a missing file does not look like a loss. */
   comparable: { now: Cents; before: Cents } | undefined
+  hints: Hints
   memory: Memory
 }
 
@@ -115,7 +118,7 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
     questions: all, notes, units: units.filter((u) => counted(u.entries).length), parties,
     absent: units.filter((u) => !counted(u.entries).length), missing: units.filter((u) => !counted(u.entries).length).map((u) => u.name),
     comparable: both.length ? { now: both.reduce((s, u) => s + u.now, 0), before: both.reduce((s, u) => s + u.before!, 0) } : undefined,
-    memory: { month, answers: {}, total, units: [], parties: [], left: [] },
+    hints, memory: { month, answers: {}, total, units: [], parties: [], left: [] },
   }
   report.memory = remember(report, memory)
   return report
@@ -214,15 +217,19 @@ function settleLeftovers(entries: Entry[], past: Memory, month: string): Entry[]
 function remember(report: Report, memory?: Memory): Memory {
   const answers = { ...memory?.answers }
   for (const q of report.questions) if (q.answer && holds(q.id)) answers[q.id] = q.answer
+  // Goods that come back, and bookings that belong to a later month. What belongs to an earlier one is over.
   const left = report.questions.filter((q) => q.kind === 'returned' || q.kind === 'cutoff').flatMap((q) =>
-    q.entries.filter((e) => e.steps.some((s) => s.question === q.id)).map((e) => {
-      const amount = -e.steps.find((s) => s.question === q.id)!.change
-      return { reason: q.kind as 'returned' | 'cutoff', key: e.key, id: e.id, party: e.party, group: e.group, unit: e.unit, amount }
+    q.entries.flatMap((e) => {
+      const step = e.steps.find((s) => s.question === q.id)
+      if (!step || (q.kind === 'cutoff' && String(step.why?.month) < report.month)) return []
+      return { reason: q.kind as 'returned' | 'cutoff', key: e.key, id: e.id, party: e.party, group: e.group, unit: e.unit, amount: -step.change }
     }))
+  /** Without the regions that are missing this month: their customers did not stop buying. */
+  const before = (p: Share) => p.before === undefined ? undefined : p.before - sum(p.earlier.filter((e) => report.missing.includes(e.unit)))
   return {
     month: report.month, answers, total: report.total, left,
     units: report.units.map((u) => ({ name: u.name, total: u.now })),
-    parties: report.parties.filter((p) => p.now).map((p) => ({ name: p.name, total: p.now, members: p.members })),
+    parties: report.parties.filter((p) => p.now).map((p) => ({ name: p.name, total: p.now, before: before(p), members: p.members })),
   }
 }
 
@@ -307,6 +314,7 @@ function groupParties(entries: Entry[], earlier: Entry[], past: Memory | undefin
     for (const p of past?.parties ?? []) {
       const s = get(p.members[0])
       s.before = (s.before ?? 0) + p.total
+      if (p.before !== undefined) s.moved = (s.moved ?? 0) + p.total - p.before
       for (const m of p.members) if (!s.members.includes(m)) s.members.push(m)
     }
     for (const e of old) {

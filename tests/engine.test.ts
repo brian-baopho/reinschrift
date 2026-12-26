@@ -266,3 +266,22 @@ describe('from month to month', () => {
     expect(euros(june.total)).toBe(870)
   })
 })
+
+describe('notes', () => {
+  const rows = (remark: string) => [['Datum', 'Kunde', 'Umsatz', 'Notiz'], [day('2026-11-03'), 'Adler', 100, ''], [day('2026-11-05'), 'Biber', 200, remark], [day('2026-11-09'), 'Dachs', 300, '']]
+  it('does not mistake a denial for the thing itself', () => {
+    for (const quiet of ['nicht storniert', 'keine Retoure', 'Storno zurückgenommen', 'not cancelled', 'no credit note needed']) expect(asked(close([book('Umsatz_Nord_November_2026.xlsx', rows(quiet))])), quiet).toEqual([])
+    for (const loud of ['Kunde nicht da, Ware retour', 'storniert, nicht berechnen']) expect(asked(close([book('Umsatz_Nord_November_2026.xlsx', rows(loud))])).length + close([book('Umsatz_Nord_November_2026.xlsx', rows(loud))]).lines.length, loud).toBeGreaterThan(0)
+  })
+  it('reads a comment that is pinned to a cell like a note beside it', () => {
+    const report = close([book('Umsatz_Nord_November_2026.xlsx', [sheet('Tabelle1', rows(''), { comments: [[2, 2, 'Ware kommt zurück']] })])])
+    expect(asked(report)).toEqual(['returned'])
+  })
+  it('takes a reading of the language model as a reason to ask, not to decide', () => {
+    const files = [book('Umsatz_Nord_November_2026.xlsx', rows('Der Laster steht wieder bei uns'))]
+    expect(asked(close(files))).toEqual([])
+    const report = close(files, {}, { hints: { notes: { 'der laster steht wieder bei uns': { signal: 'returned' } } } })
+    expect(report.questions.map((q) => [q.kind, q.from, q.by])).toEqual([['returned', 'model', undefined]])
+    expect(report.outcomes.sort()).toEqual([40000, 60000])
+  })
+})

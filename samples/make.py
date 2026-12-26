@@ -310,6 +310,10 @@ def find(rows, customer, low, high):
     return next(r for r in rows if r["customer"] == customer and low <= r["amount"] <= high)
 
 
+def biggest(rows, customer):
+    return max((r for r in rows if r["customer"] == customer), key=lambda r: r["amount"])
+
+
 def summary(rows_by_region: dict[str, list[dict]]) -> dict:
     units, parties = {}, {}
     for region, rows in rows_by_region.items():
@@ -340,10 +344,12 @@ def november(october):
     # South: two invoices that are already part of October.
     early = [dict(customer="Lernland Donauried", written="Lernland Donauried", group="Hefte", quantity=1200, price=Decimal("2.30"), amount=Decimal("2760.00"), day=date(2026, 10, 30), remark="", number="S-1185"),
              dict(customer="Papeterie Grünspecht", written="Papeterie Grünspecht", group="Tinte", quantity=740, price=Decimal("4.60"), amount=Decimal("3404.00"), day=date(2026, 10, 30), remark="", number="S-1186")]
-    # East: goods that come back. Only the remark says so.
+    # East: goods that came back. Only the remark says so, in words no list of keywords would expect.
     returned = dict(customer="Bürowelt Pleissner", written="BUEROWELT PLEISSNER GMBH", group="Papier", quantity=6800, price=Decimal("3.85"), amount=Decimal("26180.00"),
-                    day=date(2026, 11, 19), remark="Ware kommt zurück, Gutschrift folgt im Dezember", number=str(90021834 + len(east)))
+                    day=date(2026, 11, 19), remark="nicht abgeladen, LKW wieder hier", number=str(90021834 + len(east)))
     east.append(returned)
+    # South: why the biggest customer buys less. Easy to miss among all the harmless remarks.
+    biggest(south, "Papierhaus Vennemann")["remark"] = "neuer Einkäufer, holt Vergleichsangebote"
 
     south_file = early + [*south[:21], copy, *south[21:], late]
     # The older version of South ends on the day it was saved, and one price was corrected later.
@@ -400,6 +406,7 @@ def december(november_rows, november_returned):
     late_credit = {**november_returned, "quantity": -november_returned["quantity"], "amount": -november_returned["amount"], "day": date(2026, 12, 4),
                    "remark": f"Gutschrift zu {november_returned['number']}", "number": str(90021903 + len(east))}
     east += [credit, late_credit]
+    biggest(north, "Papierhaus Vennemann")["remark"] = "Rahmenvertrag nicht verlängert"
     returned = dict(customer="Ranzen & Riemen Allgäu", written="Ranzen & Riemen Allgäu", group="Stifte", quantity=620, price=Decimal("14.50"), amount=Decimal("8990.00"),
                     day=date(2026, 12, 15), remark="geht retour, Kunde bekommt Gutschrift im Januar", number=f"S-{1246 + len(south)}")
     late = dict(customer="Buchhandlung Sonnfels", written="Buchhandlung Sonnfels", group="Hefte", quantity=3100, price=Decimal("3.80"), amount=Decimal("11780.00"),

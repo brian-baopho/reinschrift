@@ -74,14 +74,23 @@ const SIGNALS: [Signal, RegExp][] = [
   ['wrong', w('falsch|falscher|fehler|tippfehler|wrong|typo|incorrect|muss(?:te)? .* (?:heissen|sein)|should (?:be|read)|richtig (?:ist|waere)|betrag (?:pruefen|stimmt nicht)')],
 ]
 
+// "Nicht storniert", "keine Retoure", "Storno zurückgenommen": the word is there, its meaning is not.
+const DENIED = /\b(?:nicht|kein|keine|keinen|keiner|weder|ohne|statt|not|no|never|without|instead of|(?:retoure|ruecksendung|gutschrift|return|credit note)(?: wurde| ist| was| is)?) (?:(?:mehr|wirklich|komplett|ganz|weitere|als|eine|die|yet|been|be|any|a) )?$/
+const UNDONE = /^ (?:[a-z]+ ){0,2}(?:zurueckgenommen|zurueckgezogen|aufgehoben|rueckgaengig|widerrufen|withdrawn|reversed|revoked|undone)\b/
+
 /** Rules for the most common remarks. Returns nothing for the many harmless ones. */
 export function signalIn(remark: string, month: string): { signal: Signal; month?: string } | undefined {
   const text = fold(remark)
   if (!text) return undefined
   const other = otherMonth(remark, month)
   if (other) return { signal: 'cutoff', month: other }
-  const signal = SIGNALS.find(([, words]) => words.test(text))?.[0]
-  return signal && { signal }
+  for (const [signal, words] of SIGNALS) {
+    const found = words.exec(text)
+    if (!found) continue
+    const [before, after] = [text.slice(0, found.index), text.slice(found.index + found[0].length)]
+    return DENIED.test(before) || UNDONE.test(after) ? undefined : { signal }
+  }
+  return undefined
 }
 
 const FOR_MONTH = new RegExp(`\\b(?:fuer|for)(?: den)?(?: monat)? ${MONTH_WORD}\\b`)
@@ -91,6 +100,11 @@ function otherMonth(remark: string, month: string): string | undefined {
   const text = fold(remark)
   if (!w('lieferung|liefertermin|geliefert|ausgeliefert|leistung|leistungszeitraum|delivery|delivered|service|shipped|versand|gehoert|gehoert (?:in|zu|zum)|belongs|betrifft|relates|abgrenzung|accrual|erbracht|versendet|warenausgang').test(text) && !FOR_MONTH.test(text)) return undefined
   if (w('gutschrift|credit').test(text)) return undefined
+  return monthNamed(remark, month)
+}
+
+/** Another month a remark names, by a day or by its name. */
+export function monthNamed(remark: string, month: string): string | undefined {
   const [year] = month.split('-')
   const day = /(?<!\d)(\d{1,2})\.\s?(\d{1,2})\.(\d{4}|\d{2})?(?!\d)/.exec(remark)
   if (day) {

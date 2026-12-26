@@ -55,7 +55,10 @@ function readXlsx(file: string, bytes: Uint8Array): Book {
   for (const s of all(at(workbook, 'sheets'), 'sheet')) {
     const path = (target.get(s.attr.id) ?? '').replace(/^\/?(xl\/)?/, 'xl/')
     const sheet = at(part(path), 'worksheet')
-    if (sheet) sheets.push(readSheet(sheet, s.attr.name, (s.attr.state ?? 'visible') !== 'visible', strings, looks, shift))
+    if (!sheet) continue
+    const links = all(at(part(path.replace(/([^/]+)$/, '_rels/$1.rels')), 'Relationships'), 'Relationship').map((r) => r.attr.Target)
+    const comments = links.filter((l) => /comment/i.test(l)).map((l) => part(l.startsWith('/') ? l.slice(1) : l.replace(/^(\.\.\/)+/, 'xl/')))
+    sheets.push({ ...readSheet(sheet, s.attr.name, (s.attr.state ?? 'visible') !== 'visible', strings, looks, shift), ...readComments(comments) })
   }
   const core = at(part('docProps/core.xml'), 'coreProperties')
   return { file, sheets, looks, author: at(core, 'lastModifiedBy')?.text || at(core, 'creator')?.text || undefined, modified: at(core, 'modified')?.text || undefined }
@@ -104,6 +107,18 @@ function readSheet(sheet: Node, name: string, hidden: boolean, strings: string[]
     result.merges.push([Number(a.replace(/\D/g, '')) - 1, columnIndex(a), Number(b.replace(/\D/g, '')) - 1, columnIndex(b)])
   }
   return result
+}
+
+/** Notes pinned to cells. Newer Excel versions store a conversation, and a copy of it for older ones. */
+function readComments(parts: (Node | undefined)[]): Pick<Sheet, 'comments'> {
+  const talks = parts.flatMap((p) => all(at(p, 'ThreadedComments'), 'threadedComment')).map((c) => [c.attr.ref, at(c, 'text')?.text ?? ''])
+  const plain = parts.flatMap((p) => all(at(p, 'comments', 'commentList'), 'comment')).map((c) => [c.attr.ref, plainText(at(c, 'text') ?? c)])
+  const list = [...talks, ...plain.filter(([ref]) => !talks.some(([r]) => r === ref))].map(([ref, text]): [number, number, string] => [
+    Number(ref.replace(/\D/g, '')) - 1, columnIndex(ref),
+    // Excel puts the name of the author on the first line.
+    text.replace(/^[^\n:]{1,40}:\s*\n/, '').replace(/\s+/g, ' ').trim(),
+  ])
+  return list.length ? { comments: list.filter(([, , text]) => text) } : {}
 }
 
 function readCell(c: Node, strings: string[], looks: Look[], shift: number): Cell | undefined {

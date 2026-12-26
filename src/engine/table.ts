@@ -225,6 +225,7 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
   const styles = new Map(columns.map((c) => [c, numberStyle(textsOf(c)) ?? usual]))
   const orders = new Map(columns.filter((c) => c.role === 'date' || c.role === 'delivery').map((c) => [c, dateOrder(textsOf(c), month)]))
   const remarks = columns.filter((c) => c.role === 'remark')
+  const pinned = (r: number) => (sheet.comments ?? []).filter(([row, column]) => row === r && columns.some((c) => c.index === column)).map(([, , said]) => said)
   const fillDown = (['party', 'group', 'unit'] as Role[]).map(of).filter((c) => c && cellsOf(c).filter((v) => !text(v)).length > (table.to - table.from) * 0.3)
   const last = new Map<Column, string>()
 
@@ -289,7 +290,7 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
       date: dated('date'), delivery: dated('delivery'),
       quantity: numberOf(row[of('quantity')?.index ?? -1], styles.get(of('quantity')!)),
       price: numberOf(row[of('price')?.index ?? -1], styles.get(of('price')!)),
-      remark: remarks.map((c) => text(row[c.index])).filter(Boolean).join(' · '),
+      remark: [...remarks.map((c) => text(row[c.index])), ...pinned(r)].filter(Boolean).join(' · '),
       status: get('status'), section, hidden: sheet.hidden || sheet.hiddenRows.includes(r), struck,
       written: number,
       // SUM in Excel skips text. A CSV has only text, and Excel turns it into numbers when it opens the file.

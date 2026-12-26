@@ -31,6 +31,8 @@ export interface Sheet {
   widths: number[]
   /** First row, first column, last row, last column. */
   merges: [number, number, number, number][]
+  /** Notes pinned to a cell: row, column, text. */
+  comments?: [number, number, string][]
 }
 
 export interface Book {

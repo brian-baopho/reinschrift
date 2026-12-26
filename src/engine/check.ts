@@ -7,18 +7,34 @@
 import { newer, overlap, type Part } from './sort.ts'
 import { near } from './table.ts'
 import { type Cause, type Cents, type Entry, type Note, type Question, type Why, worth } from './types.ts'
-import { cents, currencyIn, fold, rateIn } from './values.ts'
-import { distance, scaleIn, signalIn, type Signal, taxIn, unitKey } from './words.ts'
+import { cents, currencyIn, fold, rateIn, shiftMonth } from './values.ts'
+import { distance, monthNamed, scaleIn, signalIn, type Signal, taxIn, unitKey } from './words.ts'
 import { nameKey } from './names.ts'
+
+/** What a note means, for the notes no rule understands. */
+export interface Reading {
+  /** What it does to its booking, in the words of the rules. */
+  signal: Signal | 'none'
+  /** Why somebody might be buying less or more. */
+  clue?: 'less' | 'more'
+  /** What the note means, for readers of both languages. */
+  says?: { en: string; de: string }
+}
 
 /** What the language model may contribute: meanings of words. Never a number, never a decision. */
 export interface Hints {
-  /** Remark as written, and what it does to the booking. */
-  remarks?: Record<string, { signal: Signal | 'none'; month?: string }>
+  /** By note, in folded form. */
+  notes?: Record<string, Reading>
   /** Pairs of names that could be the same company. */
   same?: [string, string][]
-  /** Product groups or cost types in another language: "Notebooks" is "Hefte". */
-  groups?: Record<string, string>
+}
+
+/** Upper case or umlauts make no difference, and the end of a very long note does not either. */
+export const noteKey = (note: string) => fold(note.slice(0, 160))
+
+export const readingOf = (hints: Hints, note: string): Reading | undefined => {
+  const key = noteKey(note)
+  return key && hints.notes && Object.hasOwn(hints.notes, key) ? hints.notes[key] : undefined
 }
 
 export interface Desk {
@@ -315,21 +331,18 @@ function currencies(desk: Desk) {
 // ---- dates and remarks -------------------------------------------------------------------------------------
 
 function otherMonths(desk: Desk) {
-  const [moved, listed] = [[] as Entry[], new Set<Entry>()]
+  /** Bookings between two months: the month of the invoice and the month of the delivery. */
+  const moved = new Map<Entry, { invoice: string; delivery: string }>()
   for (const part of desk.now) {
     const list = open(part.entries)
     const serial = (e: Entry) => Number(/\d+$/.exec(e.id)?.[0] ?? NaN)
     list.forEach((e, i) => {
-      const hint = desk.hints.remarks?.[e.remark]
-      const said = signalIn(e.remark, e.date?.slice(0, 7) ?? desk.month) ?? (hint?.signal === 'cutoff' ? { signal: 'cutoff' as const, month: hint.month } : undefined)
       const booked = e.date ? e.date.slice(0, 7) : desk.month
-      const done = e.delivery?.slice(0, 7) ?? (said?.signal === 'cutoff' ? said.month : undefined) ?? booked
+      const byRule = signalIn(e.remark, booked)
+      const byModel = !byRule && readingOf(desk.hints, e.remark)?.signal === 'cutoff' ? (monthNamed(e.remark, booked) ?? shiftMonth(booked, 1)) : undefined
+      const done = e.delivery?.slice(0, 7) ?? (byRule?.signal === 'cutoff' ? byRule.month : byModel) ?? booked
       if (booked === desk.month && done === desk.month) return
-      if (booked === desk.month || done === desk.month) {
-        moved.push(e)
-        listed.add(e)
-        return
-      }
+      if (booked === desk.month || done === desk.month) return void moved.set(e, { invoice: booked, delivery: done })
       // Invoice numbers run in order. If this one stands between two of this month, the date has a slip.
       const [prev, next] = [list[i - 1], list[i + 1]]
       const between = prev?.date?.startsWith(desk.month) && next?.date?.startsWith(desk.month) && serial(prev) < serial(e) && serial(e) < serial(next)
@@ -339,12 +352,17 @@ function otherMonths(desk: Desk) {
       } else drop(e, 'month', { date: e.date!, month: booked })
     })
   }
-  if (!moved.length) return
+  const entries = [...moved.keys()]
+  const [first] = entries
+  if (!first) return
   ask(desk, {
-    id: 'cutoff', kind: 'cutoff', entries: moved, options: ['invoice', 'delivery'], suggest: 'invoice',
-    from: moved.every((e) => !e.delivery && !signalIn(e.remark, desk.month)) ? 'model' : 'rule',
-    why: { count: moved.length, amount: moved.reduce((s, e) => s + worth(e), 0), party: moved[0].party || moved[0].group, remark: moved[0].remark, date: moved[0].date ?? '', unit: moved[0].unit },
-    apply: (answer, e, now) => ((answer === 'invoice') === (e.date ?? desk.month).startsWith(desk.month) ? undefined : { cause: 'cutoff', change: -now }),
+    id: 'cutoff', kind: 'cutoff', entries, options: ['invoice', 'delivery'], suggest: 'invoice',
+    from: entries.every((e) => !e.delivery && !signalIn(e.remark, desk.month)) ? 'model' : 'rule',
+    why: { count: entries.length, amount: entries.reduce((s, e) => s + worth(e), 0), party: first.party || first.group, remark: first.remark, date: first.date ?? '', unit: first.unit },
+    apply: (answer, e, now) => {
+      const month = moved.get(e)![answer === 'invoice' ? 'invoice' : 'delivery']
+      return month === desk.month ? undefined : { cause: 'cutoff', change: -now, why: { month } }
+    },
   })
 }
 
@@ -370,8 +388,7 @@ function statusAndRemarks(desk: Desk) {
         continue
       }
       const byRule = signalIn(e.remark, desk.month)
-      const hint = desk.hints.remarks?.[e.remark]
-      const signal = byRule?.signal ?? (hint?.signal === 'none' ? undefined : hint?.signal)
+      const signal = byRule?.signal ?? readingOf(desk.hints, e.remark)?.signal
       const from = byRule ? 'rule' : 'model'
       if (e.struck && !answered(e)) ask(desk, { id: `cancelled:${e.key}`, kind: 'cancelled', entries: [e], options: ['out', 'in'], suggest: 'out', why: { ...why, struck: 1 }, apply: leaveOut('cancelled') })
       else if (signal === 'cancelled' && !answered(e)) {

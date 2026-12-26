@@ -19,6 +19,8 @@ export interface Story {
   naive?: number
   /** The customer who moved the month the most, and all others together. */
   mover?: Mover
+  /** The mover went the same way the month before. */
+  again: boolean
   others: { count: number; now: Cents; before: Cents; change: Cents }
   /** How much of the change the mover explains. */
   part: 'whole' | 'most' | 'spread' | 'against'
@@ -53,6 +55,7 @@ export function tell(r: Report): Story {
   const known = r.comparable && mover?.change
   return {
     change, naive: last ? share(r.naive, last) : undefined, mover: known ? mover : undefined, others,
+    again: !!known && !!mover.party.moved && Math.sign(mover.party.moved) === Math.sign(mover.change),
     part: Math.sign(mover?.change ?? 0) !== Math.sign(all) ? 'against' : Math.abs(mover.change) >= Math.abs(all) ? 'whole' : Math.abs(mover.change) >= Math.abs(all) / 2 ? 'most' : 'spread',
     units: both.every((u) => u.now < u.before!) ? 'fell' : both.every((u) => u.now > u.before!) ? 'grew' : 'mixed',
     far: [...both].sort((a, b) => Math.abs(share(b.now, b.before!)) - Math.abs(share(a.now, a.before!)))[0],
