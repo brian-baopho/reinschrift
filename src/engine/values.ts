@@ -63,6 +63,9 @@ export function numberStyle(texts: string[]): NumberStyle | undefined {
   return balance > 0 ? 'de' : balance < 0 ? 'en' : undefined
 }
 
+/** How a number is written, as far as its own text shows it. */
+export const styleIn = (text: string) => styleOf(parts(text)?.s ?? '')
+
 export function parseNumber(text: string, usual: NumberStyle = 'de'): number | undefined {
   const p = parts(text)
   if (!p) return undefined

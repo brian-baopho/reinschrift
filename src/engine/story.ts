@@ -57,12 +57,12 @@ export function tell(r: Report): Story {
   const others = { count: rest.length, now: total((m) => m.now), before: total((m) => m.before), change: total((m) => m.change) }
 
   const both = r.units.filter((u) => u.before !== undefined)
-  const all = mover ? mover.change + others.change : 0
-  const known = r.comparable && r.detailed && mover?.change
+  const [moved, all] = [mover?.change ?? 0, (mover?.change ?? 0) + others.change]
+  const known = r.comparable && r.detailed && moved
   return {
     change, naive: last ? share(r.naive, last) : undefined, mover: known ? mover : undefined, others,
-    again: !!known && !!mover.party.moved && Math.sign(mover.party.moved) === Math.sign(mover.change),
-    part: Math.sign(mover?.change ?? 0) !== Math.sign(all) ? 'against' : Math.abs(mover.change) >= Math.abs(all) ? 'whole' : Math.abs(mover.change) >= Math.abs(all) / 2 ? 'most' : 'spread',
+    again: !!known && !!mover.party.moved && Math.sign(mover.party.moved) === Math.sign(moved),
+    part: Math.sign(moved) !== Math.sign(all) ? 'against' : Math.abs(moved) >= Math.abs(all) ? 'whole' : Math.abs(moved) >= Math.abs(all) / 2 ? 'most' : 'spread',
     units: both.every((u) => u.now < u.before!) ? 'fell' : both.every((u) => u.now > u.before!) ? 'grew' : 'mixed',
     far: [...both].sort((a, b) => shown(b) - shown(a) || Math.abs(b.now - b.before!) - Math.abs(a.now - a.before!))[0],
   }

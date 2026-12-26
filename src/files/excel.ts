@@ -1,14 +1,14 @@
 // The Excel file. The files as they arrived come along as sheets, and every amount in the clean
 // table is a formula on its original cell. Whoever changes a cell there changes the report.
 
-import type { Report, Share } from '../engine/close.ts'
+import type { Report } from '../engine/close.ts'
 import { blocks, type Leaf, leavesOf } from '../engine/leaves.ts'
 import { MEMORY_SHEET, pack } from '../engine/memory.ts'
 import { groupNames } from '../engine/names.ts'
 import { address, columnLetter } from '../engine/read.ts'
 import { moversOf, tell } from '../engine/story.ts'
 import { type Entry, type Role, worth } from '../engine/types.ts'
-import { cents, dateToSerial, parseNumber } from '../engine/values.ts'
+import { cents, dateToSerial, type NumberStyle, parseNumber, styleIn } from '../engine/values.ts'
 import type { Words } from '../words/en.ts'
 import { bars } from './chart.ts'
 import { at, type OutCell, type OutSheet, sheetName, type Style, writeBook } from './xlsx.ts'
@@ -123,17 +123,19 @@ export function excelOf(r: Report, w: Words, comment?: Worded): Uint8Array {
 
   // ---- what last month's report said, if only its totals are known
   const past = r.units.some((u) => u.before !== undefined && !u.earlier.length) || (!r.parts.before.length && r.parties.some((p) => p.before))
-  const memory: OutSheet['rows'] = [[t.kind, t.name, t.amount].map((value) => ({ value, style: HEAD }))]
-  if (past) for (const [kind, list] of [[t.unit, [...r.units, ...r.absent]], [partner, r.parties]] as [string, Share[]][]) for (const s of list) {
-    const known = (s.before ?? 0) - s.earlier.reduce((sum, e) => sum + worth(e), 0)
-    if (known) memory.push([{ value: kind }, { value: kind === t.unit ? unit(s.name) : s.name }, { value: known / 100, style: { format: AMOUNT } }])
+  const memory: OutSheet['rows'] = [[t.kind, t.name, t.unit, t.amount, t.comparable].map((value) => ({ value, style: HEAD }))]
+  const recall = (kind: string, name: string, from: string, amount: number) =>
+    amount && memory.push([{ value: kind }, { value: name }, { value: unit(from) }, { value: amount / 100, style: { format: AMOUNT } }, { value: both.has(from) ? t.yes : t.no }])
+  if (past) {
+    for (const u of [...r.units, ...r.absent]) recall(t.unit, unit(u.name), u.name, (u.before ?? 0) - u.earlier.reduce((sum, e) => sum + worth(e), 0))
+    for (const p of r.parties) for (const [from, amount] of Object.entries(p.last)) recall(partner, p.name, from, amount)
   }
 
   // ---- the report page
   const story = tell(r)
   const D = t.tables.data
   const amounts = (column: string, monthCell: string, nameCell: string, kind: string, comparable = false) =>
-    `SUMIFS(${D}[${t.amount}],${D}[${t.month}],${monthCell},${D}[${column}],${nameCell}${comparable ? `,${D}[${t.comparable}],"${t.yes}"` : ''})${past && monthCell === '$C$5' ? `+SUMIFS(${t.tables.last}[${t.amount}],${t.tables.last}[${t.kind}],"${kind}",${t.tables.last}[${t.name}],${nameCell})` : ''}`
+    `SUMIFS(${D}[${t.amount}],${D}[${t.month}],${monthCell},${D}[${column}],${nameCell}${comparable ? `,${D}[${t.comparable}],"${t.yes}"` : ''})${past && monthCell === '$C$5' ? `+SUMIFS(${t.tables.last}[${t.amount}],${t.tables.last}[${t.kind}],"${kind}",${t.tables.last}[${t.name}],${nameCell}${comparable ? `,${t.tables.last}[${t.comparable}],"${t.yes}"` : ''})` : ''}`
   const line = (n: number, name: string, formulas: [string, string], values: [number, number | undefined], style: Style = {}): OutCell[] => [
     { value: name, style: { bold: true, ...style } },
     { formula: formulas[0], value: values[0] / 100, style: { format: AMOUNT, ...style } },
@@ -211,7 +213,7 @@ export function excelOf(r: Report, w: Words, comment?: Worded): Uint8Array {
       { name: t.sheets.data, rows: data, widths: [16, 14, 28, byGroup ? 28 : 14, ...(items ? [30] : []), 14, 12, 15, 15, 26, 12, 30, 30, 18, 8], frozen: 1, table: { name: t.tables.data, from: 0, to: data.length - 1, columns: columns.length }, tab: '1F39CF', wide: true },
       ...(changes.length > 1 ? [{ name: t.sheets.changes, rows: changes, widths: [7, 32, 14, 28, 15, 15, 15, 26, 30, 18, 8], frozen: 1, table: { name: t.tables.changes, from: 0, to: changes.length - 1, columns: 11 }, tab: '1F39CF', wide: true }] : []),
       { name: t.sheets.decisions, rows: decisions, widths: [42, 60, 34, 30], grid: false, tab: '1F39CF', heights: { 0: 28 }, wide: true },
-      ...(past ? [{ name: t.sheets.last, rows: memory, widths: [18, 34, 16], frozen: 1, table: { name: t.tables.last, from: 0, to: memory.length - 1, columns: 3 }, tab: '1F39CF' }] : []),
+      ...(past ? [{ name: t.sheets.last, rows: memory, widths: [14, 34, 18, 16, 18], frozen: 1, table: { name: t.tables.last, from: 0, to: memory.length - 1, columns: 5 }, tab: '1F39CF' }] : []),
       ...[...copies.values()].map(({ leaf, name }) => copyOf(leaf, name, touched)),
       { name: MEMORY_SHEET, rows: pack(r.memory).map((value) => [{ value }]), hidden: 'veryHidden' as const },
     ],
@@ -238,8 +240,9 @@ function amountOf(e: Entry, written: string, leaf: Leaf | undefined, sheet: stri
   }
   const round = (v: number) => cents(v) / 100
   if (raw.kind === 'text') {
-    const style = (['de', 'en'] as const).find((s) => parseNumber(String(raw.value), s) === e.written)
-    if (style) [formula, value] = [numberIn(String(raw.value), written, style), e.written!]
+    const text = String(raw.value)
+    const style = styleIn(text) ?? (['de', 'en'] as const).find((s) => parseNumber(text, s) === e.written)
+    if (style && parseNumber(text, style) === e.written) [formula, value] = [numberIn(text, written, style), e.written!]
   }
   for (const { cause, change, why = {} } of e.steps) {
     const [quantity, price] = [place('quantity'), place('price')]
@@ -260,14 +263,12 @@ function amountOf(e: Entry, written: string, leaf: Leaf | undefined, sheet: stri
   return { formula: `ROUND(N(${written})${rest < 0 ? '' : '+'}${rest},2)`, value: goal }
 }
 
-/** Turns text such as "1.242,00-" or "EUR 1.242,00" into a number, the way a formula can. */
-function numberIn(text: string, cell: string, style: 'de' | 'en'): string {
-  const marks = style === 'de' ? '",","."' : '".",","'
-  const [, before, , after] = /^(\D*?)([-+(]?[\d.,]+(?:,-{1,2})?)(\D*)$/.exec(text.trim()) ?? []
-  const [front, back] = [before ?? '', after ?? ''].map((s) => s.trim())
-  if (back === '-') return `IF(RIGHT(TRIM(${cell}))="-",-1,1)*_xlfn.NUMBERVALUE(SUBSTITUTE(${cell},"-",""),${marks})`
-  const bare = [front, back].filter(Boolean).reduce((inner, noise) => `SUBSTITUTE(${inner},"${noise.replace(/"/g, '""')}","")`, cell)
-  return `_xlfn.NUMBERVALUE(${bare},${marks})`
+/** Turns text such as "1.242,00-", "(120,00)" or "Fr. 1'242.00" into a number, the way a formula can. */
+export function numberIn(text: string, cell: string, style: NumberStyle): string {
+  // Whatever is not part of the number is taken out: currencies, brackets, apostrophes, a sign at the end.
+  const noise = [...new Set(text.match(/\p{L}+\.?|[.,]-+|[^\d.,\s]|[\u00a0\u2009\u202f]/gu))]
+  const bare = noise.reduce((inner, n) => `SUBSTITUTE(${inner},"${n.replace(/"/g, '""')}","")`, cell)
+  return `${parseNumber(text, style)! < 0 ? '-' : ''}_xlfn.NUMBERVALUE(${bare},${style === 'de' ? '",","."' : '".",","'})`
 }
 
 /** A sheet as it arrived. Amounts that were corrected are marked, those that do not count are struck out. */
