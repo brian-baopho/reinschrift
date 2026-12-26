@@ -244,6 +244,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
         const [now, then] = [f.monthName(r.month), f.monthName(r.previous)]
         return `IF(ABS(${cell})<0.0005,"${now} closes level with ${then}","${now} closes "&FIXED(ABS(${cell})*100,1)&"% "&IF(${cell}<0,"below","above")&" ${then}")`
       },
+      stale: 'The numbers have changed since the comment was written.',
       draft: (n: number) => `Draft. ${n === 1 ? 'One question is' : `${Few(n)} questions are`} open, and the numbers can still change.`,
       causes: {
         text: 'Text instead of numbers', broken: 'Missing amount', total: 'Total row', summary: 'Overview', version: 'Older version', scale: 'In thousands', typo: 'Typing error', duplicate: 'Listed twice', month: 'Other month', cancelled: 'Cancelled', gross: 'With VAT', sign: 'Minus missing',
@@ -283,7 +284,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
       harmless: (n: number) => (n === 1 ? 'The other one changes nothing' : `The other ${few(n)} change nothing`),
       hint: (n: number) => (n === 1 ? 'One note could be a hint:' : `${Few(n)} notes could be a hint:`),
       offer: 'Should the language model help?',
-      offerText: (name: string, notes: number) => `${name} can word the comment${notes ? ' and read the notes that no rule understands' : ''}. It runs at Cloudflare. Only these lines would be sent there:`,
+      offerText: (name: string, comment: boolean, notes: boolean) => `${name} can ${[comment && 'word the comment', notes && 'read the notes that no rule understands'].filter(Boolean).join(' and ')}. It runs at Cloudflare. Only these lines would be sent there:`,
       send: 'Send these lines',
       unread: (n: number) => (n === 1 ? 'One note needs your eyes' : `${Few(n)} notes need your eyes`),
       offline: 'No rule understands them, and no language model is connected here. Everything else works without it.',

@@ -150,7 +150,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       },
       lead: (r) => {
         const cost = r.measure === 'cost'
-        if (!r.comparable) return `${cost ? 'Kosten' : 'Umsatz'} aus ${r.units.length > 1 ? `${few(r.units.length)} ${units}` : `${sample.regions ? 'einer Region' : 'einem Bereich'}`}. Einen Vormonat zum Vergleichen gibt es nicht.`
+        if (!r.comparable) return `${cost ? 'Kosten' : 'Umsatz'} aus ${r.units.length > 1 ? `${few(r.units.length)} ${sample.regions ? 'Regionen' : 'Bereichen'}` : sample.regions ? 'einer Region' : 'einem Bereich'}. Einen Vormonat zum Vergleichen gibt es nicht.`
         const { now, before } = r.comparable
         const move = now < before ? 'gefallen' : now > before ? 'gestiegen' : 'gleich geblieben'
         const text = `${cost ? 'Die Kosten sind' : 'Der Umsatz ist'} von ${f.money(before, r.currency)} auf ${f.money(now, r.currency)} ${move}`
@@ -223,6 +223,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
         const [now, then] = [f.monthName(r.month), f.monthName(r.previous)]
         return `IF(ABS(${cell})<0.0005,"Der ${now} schließt auf dem Stand vom ${then}","Der ${now} schließt "&FIXED(ABS(${cell})*100,1)&"\u00a0% "&IF(${cell}<0,"unter","über")&" dem ${then}")`
       },
+      stale: 'Die Zahlen haben sich geändert, seit der Kommentar geschrieben wurde.',
       draft: (n) => `Entwurf. ${n === 1 ? 'Eine Frage ist' : `${big(few(n))} Fragen sind`} offen, die Zahlen können sich noch ändern.`,
       causes: {
         text: 'Text statt Zahl', broken: 'Fehlender Betrag', total: 'Summenzeile', summary: 'Übersicht', version: 'Ältere Fassung', scale: 'In Tausend', typo: 'Tippfehler', duplicate: 'Doppelt', month: 'Anderer Monat', cancelled: 'Storniert', gross: 'Brutto', sign: 'Minus fehlt',
@@ -262,7 +263,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       harmless: (n) => (n === 1 ? 'Die andere ändert nichts' : `Die anderen ${few(n)} ändern nichts`),
       hint: (n) => (n === 1 ? 'Eine Notiz könnte ein Hinweis sein:' : `${big(few(n))} Notizen könnten ein Hinweis sein:`),
       offer: 'Soll das Sprachmodell helfen?',
-      offerText: (name, notes) => `${name} kann den Kommentar formulieren${notes ? ' und die Notizen lesen, die keine Regel versteht' : ''}. Das Modell läuft bei Cloudflare. Nur diese Zeilen würden dorthin geschickt:`,
+      offerText: (name, comment, notes) => `${name} kann ${[comment && 'den Kommentar formulieren', notes && `die Notizen lesen, die keine Regel versteht`].filter(Boolean).join(' und ')}. Das Modell läuft bei Cloudflare. Nur diese Zeilen würden dorthin geschickt:`,
       send: 'Diese Zeilen senden',
       unread: (n) => (n === 1 ? 'Eine Notiz sollten Sie selbst lesen' : `${big(few(n))} Notizen sollten Sie selbst lesen`),
       offline: 'Keine Regel versteht sie, und hier ist kein Sprachmodell angeschlossen. Alles andere geht auch ohne.',

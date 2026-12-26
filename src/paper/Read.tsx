@@ -68,7 +68,7 @@ function Offer({ r, w, notes, model, onShow }: { r: Report; w: Words; notes: Unk
   return (
     <section className="offer">
       <h3>{connected() ? t.offer : t.unread(notes.length)}</h3>
-      <p>{connected() ? t.offerText(MODEL.name, notes.length) : t.offline}</p>
+      <p>{connected() ? t.offerText(MODEL.name, !!shape, notes.length > 0) : t.offline}</p>
       <ul>
         {connected() && shape && factLines(shape, w.f.lang).map((l) => <li key={l}>{l}</li>)}
         {notes.map((n) => (

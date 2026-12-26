@@ -4,6 +4,9 @@
 import saved from './saved.json' with { type: 'json' }
 import type { Task } from './model.ts'
 import type { Hints } from '../engine/check.ts'
+import type { Report } from '../engine/close.ts'
+import type { Words } from '../words/en.ts'
+import { type Comment, commentOf, shapeKey, shapeOf } from './comment.ts'
 
 /** What the model said about one month. */
 export interface Answers {
@@ -23,6 +26,15 @@ export interface Model {
 
 /** Real answers for the sample, so that nobody has to wait and nobody has to pay. */
 export const kept: Answers = { date: saved.date, notes: saved.notes as Answers['notes'], comments: saved.comments }
+
+/** The comment for exactly this state of the report, and the day it was saved. */
+export function commentFor(model: Model, r: Report, w: Words): { comment: Comment; date?: string } | undefined {
+  const shape = shapeOf(r, w)
+  const key = shape ? shapeKey(shape, w.f.lang) : ''
+  const fresh = model.heard?.comments[key]
+  const comment = commentOf(fresh ?? model.saved?.comments[key] ?? '', r, w)
+  return comment && { comment, date: fresh ? undefined : model.saved!.date }
+}
 
 /** The server writes this into the page if it can reach the model. */
 export const connected = () => typeof document !== 'undefined' && !!document.querySelector('meta[name="language-model"]')

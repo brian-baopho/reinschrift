@@ -1,6 +1,9 @@
 // The two files to take along. They are written here, in the browser, when somebody asks for them.
 
 import { useState } from 'react'
+import { commentFor, type Model } from '../ai/ask.ts'
+import { plain } from '../ai/comment.ts'
+import { MODEL } from '../ai/model.ts'
 import type { Report } from '../engine/close.ts'
 import { openOnes } from '../engine/story.ts'
 import type { Words } from '../words/en.ts'
@@ -8,7 +11,7 @@ import type { Words } from '../words/en.ts'
 type Kind = 'xlsx' | 'pptx'
 type State = 'making' | 'done' | 'failed'
 
-export function Files({ report, w }: { report: Report; w: Words }) {
+export function Files({ report, w, model }: { report: Report; w: Words; model: Model }) {
   const [state, setState] = useState<Partial<Record<Kind, State>>>({})
   const t = w.files
   const open = openOnes(report).length
@@ -16,7 +19,9 @@ export function Files({ report, w }: { report: Report; w: Words }) {
     const say = (now: State) => setState((all) => ({ ...all, [kind]: now }))
     say('making')
     try {
-      const bytes = kind === 'xlsx' ? (await import('../files/excel.ts')).excelOf(report, w) : await (await import('../files/slides.ts')).slidesOf(report, w)
+      const found = commentFor(model, report, w)
+      const comment = found && { text: plain(found.comment), by: w.model.worded(MODEL.name, found.date ?? new Date().toISOString().slice(0, 10)) }
+      const bytes = kind === 'xlsx' ? (await import('../files/excel.ts')).excelOf(report, w, comment) : await (await import('../files/slides.ts')).slidesOf(report, w, comment)
       download(bytes, `${w.report.title(report.month)}.${kind}`)
       say('done')
     } catch {

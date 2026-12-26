@@ -2,7 +2,7 @@
 // put there by the app and leads to its cells. Whoever wants to can see what the model really wrote.
 
 import { useState } from 'react'
-import { ask, connected, type Model, type Trouble } from '../ai/ask.ts'
+import { ask, commentFor, connected, type Model, type Trouble } from '../ai/ask.ts'
 import { commentOf, type Sentence, shapeKey, shapeOf } from '../ai/comment.ts'
 import { factLines } from '../ai/facts.ts'
 import { MODEL } from '../ai/model.ts'
@@ -22,11 +22,9 @@ export function Comment({ report: r, w, model, onShow }: Props) {
   const [open, setOpen] = useState(false)
   const [state, setState] = useState<'asking' | 'refused' | Trouble>()
   const shape = shapeOf(r, w)
-  const key = shape && shapeKey(shape, w.f.lang)
-  const fresh = key && model.heard?.comments[key]
-  const text = fresh || (key && model.saved?.comments[key])
-  const comment = text ? commentOf(text, r, w) : undefined
-  if (!shape || !comment) return <p>{w.report.lead(r)}</p>
+  const found = commentFor(model, r, w)
+  if (!shape || !found) return <p>{w.report.lead(r)}</p>
+  const { comment, date } = found
 
   const passes = (answer: string) => commentOf(answer, r, w)?.lines.every((l) => !l.fault)
   const again = async () => {
@@ -35,7 +33,7 @@ export function Comment({ report: r, w, model, onShow }: Props) {
     if (typeof got !== 'string' && !passes(got[0])) got = await ask({ task: 'write', lang: w.f.lang, shape })
     if (typeof got === 'string') return setState(got)
     if (!commentOf(got[0], r, w)) return setState('refused')
-    model.onHeard({ comments: { [key!]: got[0] } })
+    model.onHeard({ comments: { [shapeKey(shape, w.f.lang)]: got[0] } })
     setState(undefined)
   }
   const gaps = (s: Sentence) => s.map((p, i) => (typeof p === 'string' ? p : <span key={i} className="gap">{p.gap.toLowerCase().replace('_', ' ')}</span>))
@@ -48,7 +46,7 @@ export function Comment({ report: r, w, model, onShow }: Props) {
           </span>
         ))}
       </p>
-      <p className="by">{t.worded(MODEL.name, fresh ? undefined : model.saved!.date)} <button type="button" className="link" aria-expanded={open} onClick={() => setOpen(!open)}>{t.how}</button></p>
+      <p className="by">{t.worded(MODEL.name, date)} <button type="button" className="link" aria-expanded={open} onClick={() => setOpen(!open)}>{t.how}</button></p>
       {open && (
         <div className="how">
           <div><h4>{t.given}</h4><ul>{factLines(shape, w.f.lang).map((l) => <li key={l}>{gaps(l.split(/(\{[A-Z_]+\})/).map((x) => (x[0] === '{' ? { gap: x.slice(1, -1) } : x)))}</li>)}</ul></div>

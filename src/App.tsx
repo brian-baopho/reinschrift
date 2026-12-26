@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { type Answers, kept } from './ai/ask.ts'
+import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { type Answers, kept, type Model } from './ai/ask.ts'
 import { type Area, Desk, type Spot, type View } from './desk/Desk.tsx'
 import { closeMonth, type Memory, type Report as Data } from './engine/close.ts'
 import { leavesOf } from './engine/leaves.ts'
@@ -54,6 +54,7 @@ export function App({ lang: first, books: sample }: Start) {
     return lang === 'de' ? de(formats('de'), sampleWords) : en(formats('en'), sampleWords)
   }, [lang, job.kind])
   const saved = job.kind === 'own' ? undefined : kept
+  const model: Model = { saved, heard, onHeard: (more) => setHeard((all) => ({ notes: { ...all?.notes, ...more.notes }, comments: { ...all?.comments, ...more.comments } })) }
   const read = (saved ?? heard)?.notes
   const close = (more = {}) => closeMonth({ books: job.books, memory: job.memory, hints: { notes: read }, answers: { ...answers, ...more } })!
   const report = useMemo(() => close(), [job, answers, read])
@@ -123,6 +124,17 @@ export function App({ lang: first, books: sample }: Start) {
     setAnswers(({ [q.id]: _, ...rest }) => (value === undefined ? rest : { ...rest, [q.id]: value }))
   }
   const point = (spots: Spot[]) => setView({ spots })
+  /** Both languages have an address of their own, but nobody has to start again to change. */
+  const translate = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return
+    e.preventDefault()
+    if (document.getElementById('start')) history.replaceState(null, '', e.currentTarget.href)
+    setLang(lang === 'de' ? 'en' : 'de')
+  }
+  useEffect(() => {
+    document.documentElement.lang = lang
+    document.title = w.title
+  }, [lang])
 
   // On a phone the desk folds away while the report is read, and returns when a number is tapped.
   const [reading, setReading] = useState(false)
@@ -152,7 +164,7 @@ export function App({ lang: first, books: sample }: Start) {
       <div ref={desk} className="desk">
         <header>
           <a className="mark" href="./">Reinschrift</a>
-          <button type="button" className="link" onClick={() => setLang(lang === 'de' ? 'en' : 'de')} lang={lang === 'de' ? 'en' : 'de'}>{w.language}</button>
+          <a className="link" href={lang === 'de' ? '../?lang=en' : './de/'} onClick={translate} lang={lang === 'de' ? 'en' : 'de'} hrefLang={lang === 'de' ? 'en' : 'de'}>{w.language}</a>
         </header>
         {open && (
           <div className="claim">
@@ -189,7 +201,7 @@ export function App({ lang: first, books: sample }: Start) {
               {job.kind === 'own' && <Notes report={report} memory={job.memory} refused={job.refused} w={w} />}
             </div>
             <Questions report={report} w={w} turn={turn} onTurn={() => { setTurn(turn + 1); setView(undefined) }} onAnswer={answer} onTry={(q, a) => setGuess(a ? { [q.id]: a } : undefined)} />
-            <Report report={report} w={w} onShow={point} onAnswer={answer} model={{ saved, heard, onHeard: (more) => setHeard((all) => ({ notes: { ...all?.notes, ...more.notes }, comments: { ...all?.comments, ...more.comments } })) }}><Files key={`${report.month} ${lang} ${JSON.stringify(answers)}`} report={report} w={w} /></Report>
+            <Report report={report} w={w} onShow={point} onAnswer={answer} model={model}><Files key={`${report.month} ${lang} ${JSON.stringify(answers)}`} {...{ report, w, model }} /></Report>
             {job.kind === 'first' && <Next report={report} w={w} onGo={(books) => begin({ kind: 'second', books, memory: report.memory })} />}
             <section className="own">
               <h2>{w.own.title}</h2>
