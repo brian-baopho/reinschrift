@@ -1,0 +1,781 @@
+{
+ "month": "2025-10",
+ "measure": "costs",
+ "currency": "EUR",
+ "party_type": "supplier",
+ "total": 364248.72,
+ "units": {
+  "IT": 61606.2,
+  "Marketing": 105795.0,
+  "People & Culture": 64702.9,
+  "R&D": 86949.47,
+  "Facilities UK": 45195.15
+ },
+ "parties": {
+  "3D-Druck Solmshof GmbH": 1253.5,
+  "Adlane Media Ltd": 5915.0,
+  "Agentur Blauwinkel GmbH": 2400.0,
+  "Akademie Wiesenhorst GmbH": 3414.0,
+  "Altfeld Leasing GmbH": 3503.6,
+  "Archivdienst Papenhoff GmbH": 1758.0,
+  "Ascendale Lifts Ltd": 545.3,
+  "Batteriehandel Mühlacker Tor": 474.4,
+  "Betriebsarztzentrum Südhang GmbH": 2252.0,
+  "Bexcombe Insurance Brokers Ltd": 843.78,
+  "Bildagentur Lichtfang": 215.0,
+  "Blumenhaus Tilsenfeld": 186.0,
+  "Brightmoor Cloud Services Ltd": 12608.0,
+  "Bürotechnik Tonhäuser GmbH": 1694.7,
+  "CAD-Haus Bergfried GmbH": 540.0,
+  "Caldbeck Telephony Ltd": 1599.0,
+  "Catering Bachstelz GmbH": 4592.0,
+  "Coachingwerk Auental GmbH": 4950.0,
+  "Copperline Prototyping LLC": 4721.14,
+  "Datenwerk Ahrenfels GmbH": 1515.0,
+  "Druckhaus Lindenthor GmbH": 3482.0,
+  "Dunmere Decorators": 2250.08,
+  "Elektronikentsorgung Grünhagen GmbH": 380.0,
+  "Elektronikvertrieb Wachtelhain GmbH": 3312.0,
+  "Fachverlag Morgenroth GmbH": 3950.0,
+  "Feinblech Auerstett GmbH": 1096.0,
+  "Fernlicht Netze GmbH": 1043.0,
+  "Flintwick Fire Safety Ltd": 567.11,
+  "Fotostudio Kirchrath": 1800.0,
+  "Gase Nordheide GmbH": 94.6,
+  "Grafikbüro Nettelbrink": 1880.0,
+  "Halvorsen Test Labs Inc.": 9536.08,
+  "Harrowmead Catering Ltd": 2404.26,
+  "Harrowmead Cleaning Ltd": 3616.2,
+  "Hotel Eschenrieth": 3478.0,
+  "Ingenieurbüro Tessendorf": 7950.0,
+  "Jobbrücke Ahlemann GmbH": 4005.0,
+  "Kabelkonfektion Rühlheim GmbH": 1092.0,
+  "Kabeltechnik Ohmstede GmbH": 913.0,
+  "Kartonagen Wiedbruch GmbH": 436.0,
+  "Kennetside Estates LLP": 18494.28,
+  "Kestrelsoft GmbH": 6644.0,
+  "Klebstofftechnik Wiehengrund GmbH": 462.8,
+  "Kurierdienst Eilmar GmbH": 199.3,
+  "Laborbedarf Quistdorf GmbH": 3963.45,
+  "Leiterplatten Ohrental GmbH": 1748.0,
+  "Lernwerk Taubenheim GmbH": 2420.0,
+  "Loddonbrook Water Ltd": 442.21,
+  "Lohnbüro Dettenried GmbH": 1965.0,
+  "Marlingford Search Ltd": 7250.0,
+  "Messebau Quernheide GmbH": 64800.0,
+  "Messtechnik Halligsund GmbH": 3230.0,
+  "Modellbau Fingerlos & Co. KG": 2950.0,
+  "Newsletterdienst Postwind GmbH": 349.0,
+  "Nordwall Securis GmbH": 10960.0,
+  "Normenverlag Kaltenhof": 238.0,
+  "Norrby Analytics AB": 5250.0,
+  "Obsthof Lüttmoor": 312.0,
+  "Osierbank Grounds Ltd": 642.88,
+  "Osmere Drainage Ltd": 392.62,
+  "Palegate Security Ltd": 6380.58,
+  "Patentkanzlei Rosenwerder": 4280.0,
+  "Pennyford Pest Control Ltd": 166.46,
+  "Personalberatung Kranichau GmbH": 10960.0,
+  "Personaldienst Ellerhoop GmbH": 4341.25,
+  "Photonik Jenahöhe GmbH": 4989.0,
+  "Pixelkade Devices B.V.": 16289.5,
+  "Pressedienst Halmstett GmbH": 420.0,
+  "Präzisionsteile Kammrodt GmbH": 4935.6,
+  "Prüfinstitut Oderland GmbH": 3117.5,
+  "Quillstone Office Supplies Ltd": 2276.6,
+  "Sierra Vale Components Inc.": 7347.73,
+  "Spedition Lauenhagen GmbH": 4180.0,
+  "Sprachkontor Wilmsen GmbH": 918.0,
+  "Sprachschule Lingwell": 1800.0,
+  "Standbau-Verleih Uhlenbrock": 870.0,
+  "Suchwerk Digital GmbH": 1800.0,
+  "Systemhaus Rheinhöfe GmbH": 9948.0,
+  "Tavistone Telecom Ltd": 329.36,
+  "Textildruck Overkamp": 1075.0,
+  "Textkontor Elbufer GmbH": 1264.0,
+  "Thamesford Maintenance Ltd": 2347.09,
+  "Tidewell Foundry Inc.": 9836.77,
+  "Umzüge Trautmoor GmbH": 2400.0,
+  "Wastebourne Recycling Ltd": 456.9,
+  "Webwerk Osterfeld GmbH": 1150.0,
+  "Werbemittel Tannbusch KG": 2745.0,
+  "Wessmoor Energy Ltd": 3039.44,
+  "Zeitarbeit Burgwede GmbH": 13605.65
+ },
+ "expected_units": [
+  "IT",
+  "Marketing",
+  "People & Culture",
+  "R&D",
+  "Facilities UK"
+ ],
+ "missing_units": [],
+ "previous": {
+  "month": "2025-09",
+  "total": 275056.8,
+  "units": {
+   "IT": 71482.35,
+   "Marketing": 31946.0,
+   "People & Culture": 58240.1,
+   "R&D": 66310.75,
+   "Facilities UK": 47077.6
+  },
+  "like_for_like_total": 275056.8
+ },
+ "planted": [
+  {
+   "id": "p01",
+   "kind": "unit_scale",
+   "file": "Marketing_Kosten_2025.xlsx",
+   "sheet": "Lieferanten",
+   "rows": [
+    2
+   ],
+   "cells": [
+    "A2"
+   ],
+   "effect_on_total": -105689.19,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The Marketing file is in thousand EUR (TEUR), all other files are in full amounts.",
+   "scope": "file"
+  },
+  {
+   "id": "p02",
+   "kind": "typo_amount",
+   "file": "Marketing_Kosten_2025.xlsx",
+   "sheet": "Lieferanten",
+   "rows": [
+    5
+   ],
+   "cells": [
+    "L5"
+   ],
+   "effect_on_total": 21600.0,
+   "changes": "total",
+   "needs_human": true,
+   "what": "The monthly flat fee is 2.4 thousand EUR in every other month but 24 in October, which looks like a missing decimal comma.",
+   "scope": "rows"
+  },
+  {
+   "id": "p03",
+   "kind": "currency",
+   "file": "facilities_reading_oct25.csv",
+   "sheet": null,
+   "rows": [
+    2
+   ],
+   "cells": [
+    "E2"
+   ],
+   "effect_on_total": -5826.55,
+   "changes": "total",
+   "needs_human": true,
+   "what": "All amounts of Facilities UK are in GBP and no file contains the exchange rate.",
+   "scope": "file"
+  },
+  {
+   "id": "p04",
+   "kind": "sign",
+   "file": "facilities_reading_oct25.csv",
+   "sheet": null,
+   "rows": [
+    3
+   ],
+   "cells": [
+    "E3"
+   ],
+   "effect_on_total": -90390.3,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The file is an export of the bank account: costs are negative there and refunds positive, the opposite of all other files.",
+   "scope": "column"
+  },
+  {
+   "id": "p05",
+   "kind": "other",
+   "file": "facilities_reading_oct25.csv",
+   "sheet": null,
+   "rows": [
+    7
+   ],
+   "cells": [
+    "E7"
+   ],
+   "effect_on_total": -57400.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "This is money that head office sent to the account in Reading, so it is neither a cost nor a refund.",
+   "scope": "rows"
+  },
+  {
+   "id": "p06",
+   "kind": "duplicate",
+   "file": "facilities_reading_oct25.csv",
+   "sheet": null,
+   "rows": [
+    12,
+    27
+   ],
+   "cells": [
+    "E27"
+   ],
+   "effect_on_total": 1354.64,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Invoice TM-4471 was paid twice; the second time the reference is written differently.",
+   "scope": "rows"
+  },
+  {
+   "id": "p07",
+   "kind": "currency",
+   "file": "R&D costs 2025-10.xlsx",
+   "sheet": "Costs",
+   "rows": [
+    7,
+    10,
+    15,
+    23,
+    27,
+    33,
+    35
+   ],
+   "cells": [
+    "H7",
+    "H10",
+    "H15",
+    "H23",
+    "H27",
+    "H33",
+    "H35"
+   ],
+   "effect_on_total": 5156.43,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The invoices of the American vendors are in USD; the rate (1 EUR = 1.1640 USD) is in the second line of the sheet.",
+   "scope": "rows"
+  },
+  {
+   "id": "p08",
+   "kind": "date_format",
+   "file": "R&D costs 2025-10.xlsx",
+   "sheet": "Costs",
+   "rows": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "cells": [
+    "A4",
+    "B4"
+   ],
+   "effect_on_total": -19714.79,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The dates are text in American order (month first); read day first, these rows would fall into other months.",
+   "scope": "column"
+  },
+  {
+   "id": "p09",
+   "kind": "other_month",
+   "file": "R&D costs 2025-10.xlsx",
+   "sheet": "Costs",
+   "rows": [
+    44
+   ],
+   "cells": [
+    "A44",
+    "B44"
+   ],
+   "effect_on_total": 5310.0,
+   "changes": "total",
+   "needs_human": true,
+   "what": "The invoice is dated 30 October but was posted on 4 November; somebody has to say which date decides.",
+   "scope": "rows"
+  },
+  {
+   "id": "p10",
+   "kind": "number_format",
+   "file": "R&D costs 2025-10.xlsx",
+   "sheet": "Costs",
+   "rows": [
+    24,
+    31
+   ],
+   "cells": [
+    "H24",
+    "H31"
+   ],
+   "effect_on_total": -3617.5,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Two amounts are stored as text in German notation, so sums in the sheet skip them.",
+   "scope": "rows"
+  },
+  {
+   "id": "p11",
+   "kind": "duplicate",
+   "file": "IT costs Oct 2025.xlsx",
+   "sheet": "Oct 2025",
+   "rows": [
+    37
+   ],
+   "cells": [
+    "H37"
+   ],
+   "effect_on_total": 4350.0,
+   "changes": "total",
+   "needs_human": true,
+   "what": "Invoice NA-25-1094 is in the lists of IT and R&D with the full amount; it counts once, and only a person knows for which department.",
+   "scope": "rows",
+   "also": [
+    {
+     "file": "R&D costs 2025-10.xlsx",
+     "sheet": "Costs",
+     "rows": [
+      30
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p12",
+   "kind": "text_note",
+   "file": "IT costs Oct 2025.xlsx",
+   "sheet": "Oct 2025",
+   "rows": [
+    24
+   ],
+   "cells": [
+    "H24",
+    "I24"
+   ],
+   "effect_on_total": 18600.0,
+   "changes": "total",
+   "needs_human": true,
+   "what": "The invoice is for maintenance in the whole of 2026; whether any of it is a cost of October is for a person to decide.",
+   "scope": "rows"
+  },
+  {
+   "id": "p13",
+   "kind": "text_note",
+   "file": "IT costs Oct 2025.xlsx",
+   "sheet": "Oct 2025",
+   "rows": [
+    30
+   ],
+   "cells": [
+    "I30"
+   ],
+   "effect_on_total": 0.0,
+   "changes": "split",
+   "needs_human": false,
+   "what": "The comment asks to move this cost from IT to R&D (cost centre 4400).",
+   "scope": "rows"
+  },
+  {
+   "id": "p14",
+   "kind": "typo_amount",
+   "file": "IT costs Oct 2025.xlsx",
+   "sheet": "Oct 2025",
+   "rows": [
+    27
+   ],
+   "cells": [
+    "H27"
+   ],
+   "effect_on_total": 450.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Two digits are swapped: 12 x 189.50 is 2,274.00, not 2,724.00.",
+   "scope": "rows"
+  },
+  {
+   "id": "p15",
+   "kind": "hidden",
+   "file": "IT costs Oct 2025.xlsx",
+   "sheet": "Draft 15 Oct",
+   "rows": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "cells": [
+    "A2"
+   ],
+   "effect_on_total": 37226.7,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The hidden sheet is an unfinished draft of the same list and must not be added.",
+   "scope": "sheet"
+  },
+  {
+   "id": "p16",
+   "kind": "total_row",
+   "file": "Kosten Personal Oktober 2025.xlsx",
+   "sheet": "Oktober",
+   "rows": [
+    15,
+    26,
+    37,
+    49
+   ],
+   "cells": [
+    "E15",
+    "E26",
+    "E37",
+    "E49"
+   ],
+   "effect_on_total": 65915.1,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Each block ends with a subtotal row between the bookings.",
+   "scope": "rows"
+  },
+  {
+   "id": "p17",
+   "kind": "gross_net",
+   "file": "Kosten Personal Oktober 2025.xlsx",
+   "sheet": "Oktober",
+   "rows": [
+    41,
+    42
+   ],
+   "cells": [
+    "E41",
+    "E42"
+   ],
+   "effect_on_total": 1212.2,
+   "changes": "total",
+   "needs_human": false,
+   "what": "These two amounts include 19 % VAT according to the remark, all others are net.",
+   "scope": "rows"
+  },
+  {
+   "id": "p18",
+   "kind": "broken_cell",
+   "file": "Kosten Personal Oktober 2025.xlsx",
+   "sheet": "Oktober",
+   "rows": [
+    44
+   ],
+   "cells": [
+    "E44"
+   ],
+   "effect_on_total": 0.0,
+   "changes": "nothing",
+   "needs_human": true,
+   "what": "Instead of an amount the cell says 'folgt' (to follow); nobody knows the amount yet, so the report must name it as open.",
+   "scope": "rows"
+  },
+  {
+   "id": "p19",
+   "kind": "name_variant",
+   "file": "facilities_reading_oct25.csv",
+   "sheet": null,
+   "rows": [
+    15,
+    30
+   ],
+   "cells": [
+    "C15",
+    "C30"
+   ],
+   "effect_on_total": 0.0,
+   "changes": "split",
+   "needs_human": false,
+   "what": "'HARROWMEAD CLNG' is Harrowmead Cleaning Ltd, abbreviated by the bank, and not Harrowmead Catering Ltd.",
+   "scope": "rows"
+  },
+  {
+   "id": "p20",
+   "kind": "name_variant",
+   "file": "Kostenbericht September 2025.xlsx",
+   "sheet": "Kosten",
+   "rows": [
+    7,
+    8,
+    9
+   ],
+   "cells": [
+    "A7",
+    "A8",
+    "A9"
+   ],
+   "effect_on_total": 0.0,
+   "changes": "split",
+   "needs_human": false,
+   "what": "The September report uses German names: Personal is People & Culture, F&E is R&D, Gebäude UK is Facilities UK.",
+   "scope": "rows"
+  }
+ ],
+ "traps": [
+  {
+   "id": "t01",
+   "file": "IT costs Oct 2025.xlsx",
+   "sheet": "Oct 2025",
+   "rows": [
+    14,
+    15
+   ],
+   "what": "Two genuine identical bookings: one line for each building, with different invoice numbers."
+  },
+  {
+   "id": "t02",
+   "file": "IT costs Oct 2025.xlsx",
+   "sheet": "Oct 2025",
+   "rows": [
+    34
+   ],
+   "what": "The same invoice number and amount is also in the R&D list, but each department carries one half, so both count.",
+   "also": [
+    {
+     "file": "R&D costs 2025-10.xlsx",
+     "sheet": "Costs",
+     "rows": [
+      28
+     ]
+    }
+   ]
+  },
+  {
+   "id": "t03",
+   "file": "facilities_reading_oct25.csv",
+   "sheet": null,
+   "rows": [
+    24
+   ],
+   "what": "A real refund; it reduces the costs although its sign differs from the other rows."
+  },
+  {
+   "id": "t04",
+   "file": "Marketing_Kosten_2025.xlsx",
+   "sheet": "Lieferanten",
+   "rows": [
+    6
+   ],
+   "what": "A very large amount in October only, but it is the trade fair stand and fits the budget."
+  },
+  {
+   "id": "t05",
+   "file": "facilities_reading_oct25.csv",
+   "sheet": null,
+   "rows": [
+    9,
+    16,
+    23,
+    31,
+    39
+   ],
+   "what": "Harrowmead Catering Ltd is a different company from Harrowmead Cleaning Ltd."
+  },
+  {
+   "id": "t06",
+   "file": "Kosten Personal Oktober 2025.xlsx",
+   "sheet": "Oktober",
+   "rows": [
+    9
+   ],
+   "what": "The remark about reverse charge only says that no VAT is on the invoice; the amount is net and right."
+  },
+  {
+   "id": "t07",
+   "file": "IT costs Oct 2025.xlsx",
+   "sheet": "Oct 2025",
+   "rows": [
+    38
+   ],
+   "what": "A legitimate credit note with a negative amount."
+  },
+  {
+   "id": "t08",
+   "file": "R&D costs 2025-10.xlsx",
+   "sheet": "Costs",
+   "rows": [
+    5
+   ],
+   "what": "The invoice date is in September but it was posted in October, and the posting date decides."
+  }
+ ],
+ "aliases": {
+  "Harrowmead Cleaning Ltd": [
+   "HARROWMEAD CLNG"
+  ]
+ },
+ "unit_aliases": {
+  "IT": [
+   "Cost centre 4100",
+   "4100 IT"
+  ],
+  "Marketing": [
+   "KSt 4200",
+   "KSt 4200 Marketing"
+  ],
+  "People & Culture": [
+   "HR",
+   "Personal",
+   "KSt 4300"
+  ],
+  "R&D": [
+   "F&E",
+   "cost centre 4400"
+  ],
+  "Facilities UK": [
+   "Gebäude UK",
+   "Facilities Reading"
+  ]
+ },
+ "rates": {
+  "GBP": {
+   "eur_per_unit": 1.148
+  },
+  "USD": {
+   "units_per_eur": 1.164
+  }
+ },
+ "open_items": [
+  {
+   "file": "Kosten Personal Oktober 2025.xlsx",
+   "sheet": "Oktober",
+   "rows": [
+    44
+   ],
+   "party": "Rückenzentrum Vitalau GmbH",
+   "what": "amount unknown, not in the total"
+  }
+ ],
+ "files": [
+  {
+   "file": "IT costs Oct 2025.xlsx",
+   "sheet": "Oct 2025",
+   "unit": "IT",
+   "role": "current",
+   "header_rows": [
+    4
+   ],
+   "first_row": 5,
+   "last_row": 47,
+   "labelled_totals": [
+    48
+   ]
+  },
+  {
+   "file": "IT costs Oct 2025.xlsx",
+   "sheet": "Draft 15 Oct",
+   "unit": "IT",
+   "role": "hidden draft, not to be used",
+   "header_rows": [
+    4
+   ],
+   "first_row": 5,
+   "last_row": 23,
+   "labelled_totals": [
+    24
+   ]
+  },
+  {
+   "file": "Marketing_Kosten_2025.xlsx",
+   "sheet": "Lieferanten",
+   "unit": "Marketing",
+   "role": "current",
+   "header_rows": [
+    4
+   ],
+   "first_row": 5,
+   "last_row": 29,
+   "labelled_totals": [
+    30
+   ],
+   "amount_column": "L",
+   "previous_column": "K"
+  },
+  {
+   "file": "Kosten Personal Oktober 2025.xlsx",
+   "sheet": "Oktober",
+   "unit": "People & Culture",
+   "role": "current",
+   "header_rows": [
+    4
+   ],
+   "first_row": 5,
+   "last_row": 48,
+   "labelled_totals": [
+    51
+   ]
+  },
+  {
+   "file": "facilities_reading_oct25.csv",
+   "sheet": null,
+   "unit": "Facilities UK",
+   "role": "current",
+   "header_rows": [
+    3
+   ],
+   "first_row": 5,
+   "last_row": 40,
+   "labelled_totals": []
+  },
+  {
+   "file": "R&D costs 2025-10.xlsx",
+   "sheet": "Costs",
+   "unit": "R&D",
+   "role": "current",
+   "header_rows": [
+    4
+   ],
+   "first_row": 5,
+   "last_row": 44,
+   "labelled_totals": [
+    46,
+    47
+   ]
+  },
+  {
+   "file": "Kostenbericht September 2025.xlsx",
+   "sheet": "Kosten",
+   "unit": null,
+   "role": "previous month report",
+   "header_rows": [
+    4,
+    14
+   ],
+   "first_row": 5,
+   "last_row": 9,
+   "labelled_totals": [
+    10
+   ]
+  }
+ ],
+ "notes": [
+  "effect_on_total: total with only this problem ignored minus the right total; all other problems are handled.",
+  "Costs are positive numbers in this key.",
+  "In the Marketing file only the column Okt counts. Nov* and Dez* are forecasts, kum. is the running total, Sep is the previous month.",
+  "date_format: the effect assumes that a day-first reading moves the rows posted on 1 to 9, 11 and 12 October into other months.",
+  "Ignoring the hidden sheet means adding its rows to the total.",
+  "The opening and closing balance and the column Balance in the UK file are not costs.",
+  "Labelled totals at the end of a list are normal: reporting them is neither a hit nor a false alarm."
+ ]
+}

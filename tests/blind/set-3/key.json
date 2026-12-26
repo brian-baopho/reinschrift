@@ -1,0 +1,957 @@
+{
+ "month": "2026-05",
+ "measure": "revenue",
+ "currency": "EUR",
+ "party_type": "category",
+ "total": 236144.27,
+ "units": {
+  "Hamburg": 32428.45,
+  "Bremen": 22686.31,
+  "Kassel": 16004.8,
+  "Zürich": 27693.06,
+  "Online-Shop": 2858.26,
+  "Großhandel": 118947.0,
+  "Marktplatz": 15526.39
+ },
+ "parties": {
+  "Geschirr": 101969.7,
+  "Gläser": 27852.4,
+  "Tischwäsche": 22465.65,
+  "Küchentextilien": 15833.4,
+  "Kerzen": 19270.24,
+  "Küchenhelfer": 20733.43,
+  "Deko": 28019.45
+ },
+ "expected_units": [
+  "Hamburg",
+  "Bremen",
+  "Kassel",
+  "Leipzig",
+  "Zürich",
+  "Online-Shop",
+  "Großhandel",
+  "Marktplatz"
+ ],
+ "missing_units": [
+  "Leipzig"
+ ],
+ "previous": {
+  "month": "2026-04",
+  "total": 207422.36,
+  "units": {
+   "Hamburg": 34330.41,
+   "Bremen": 24170.85,
+   "Kassel": 17905.4,
+   "Leipzig": 21384.55,
+   "Zürich": 28406.38,
+   "Online-Shop": 2446.4,
+   "Großhandel": 64795.0,
+   "Marktplatz": 13983.37
+  },
+  "like_for_like_total": 186037.81
+ },
+ "planted": [
+  {
+   "id": "p01",
+   "kind": "gross_net",
+   "file": "HH_Umsatz_Mai2026.csv",
+   "sheet": null,
+   "rows": [
+    4
+   ],
+   "cells": [
+    "F4"
+   ],
+   "effect_on_total": 6161.45,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The till report of Hamburg shows amounts including 19 % VAT, all other files have a net amount.",
+   "scope": "column"
+  },
+  {
+   "id": "p02",
+   "kind": "old_version",
+   "file": "HH_Umsatz_Mai2026_vorab.csv",
+   "sheet": null,
+   "rows": [
+    2
+   ],
+   "cells": [
+    "A2"
+   ],
+   "effect_on_total": 23049.31,
+   "changes": "total",
+   "needs_human": false,
+   "what": "This is a preliminary report of Hamburg that ends on 23 May; the full report for the month is there as well.",
+   "scope": "file",
+   "also": [
+    {
+     "file": "HH_Umsatz_Mai2026.csv",
+     "sheet": null,
+     "rows": [
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p03",
+   "kind": "total_row",
+   "file": "Filialen_Mai_2026.xlsx",
+   "sheet": "Übersicht",
+   "rows": [
+    4,
+    5
+   ],
+   "cells": [
+    "C4",
+    "C5"
+   ],
+   "effect_on_total": 43666.83,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The overview only repeats the sums of the sheets Bremen and Kassel and must not be added to them.",
+   "scope": "rows"
+  },
+  {
+   "id": "p04",
+   "kind": "typo_amount",
+   "file": "Filialen_Mai_2026.xlsx",
+   "sheet": "Bremen",
+   "rows": [
+    10
+   ],
+   "cells": [
+    "F10"
+   ],
+   "effect_on_total": 3695.58,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The decimal point has moved: 14 x 29.33 is 410.62, not 4,106.20.",
+   "scope": "rows"
+  },
+  {
+   "id": "p05",
+   "kind": "other",
+   "file": "Filialen_Mai_2026.xlsx",
+   "sheet": "Bremen",
+   "rows": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    15,
+    16,
+    17,
+    18,
+    20,
+    21,
+    22,
+    24,
+    25,
+    26,
+    28,
+    29,
+    30,
+    31,
+    32,
+    34,
+    35,
+    36,
+    37,
+    39,
+    40,
+    41,
+    42
+   ],
+   "cells": [
+    "A5",
+    "A14",
+    "A19",
+    "A23",
+    "A27",
+    "A33",
+    "A38"
+   ],
+   "effect_on_total": 0.0,
+   "changes": "split",
+   "needs_human": false,
+   "what": "The product group stands only in the first (merged) cell of each block, so the rows below look as if they had none.",
+   "scope": "rows",
+   "also": [
+    {
+     "file": "Filialen_Mai_2026.xlsx",
+     "sheet": "Kassel",
+     "rows": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      15,
+      17,
+      18,
+      19,
+      20,
+      22,
+      23,
+      25,
+      26,
+      27,
+      28,
+      29,
+      31,
+      32,
+      33,
+      35,
+      36,
+      37
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p06",
+   "kind": "other",
+   "file": "Filialen_Mai_2026.xlsx",
+   "sheet": "Bremen",
+   "rows": [
+    43
+   ],
+   "cells": [
+    "F43"
+   ],
+   "effect_on_total": 765.0,
+   "changes": "total",
+   "needs_human": true,
+   "what": "Sold gift vouchers are in the revenue list; whether they count when sold or when redeemed is for a person to decide.",
+   "scope": "rows"
+  },
+  {
+   "id": "p07",
+   "kind": "sign",
+   "file": "Filialen_Mai_2026.xlsx",
+   "sheet": "Kassel",
+   "rows": [
+    15,
+    20,
+    29
+   ],
+   "cells": [
+    "F15",
+    "F20",
+    "F29"
+   ],
+   "effect_on_total": 515.14,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Returned goods (Retoure) are entered as positive amounts in Kassel, while Bremen enters them with a minus.",
+   "scope": "rows"
+  },
+  {
+   "id": "p08",
+   "kind": "missing_file",
+   "file": "Filialen_Mai_2026.xlsx",
+   "sheet": "Leipzig",
+   "rows": [
+    5
+   ],
+   "cells": [
+    "A5"
+   ],
+   "effect_on_total": 0.0,
+   "changes": "nothing",
+   "needs_human": false,
+   "what": "The sheet of the shop in Leipzig is empty, so the total is incomplete and the comparison must leave Leipzig out.",
+   "scope": "sheet",
+   "also": [
+    {
+     "file": "Filialen_Mai_2026.xlsx",
+     "sheet": "Übersicht",
+     "rows": [
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p09",
+   "kind": "cancelled",
+   "file": "webshop_orders_export.csv",
+   "sheet": null,
+   "rows": [
+    66,
+    67,
+    68,
+    93,
+    120,
+    121
+   ],
+   "cells": [
+    "D66",
+    "D67",
+    "D68",
+    "D93",
+    "D120",
+    "D121"
+   ],
+   "effect_on_total": 337.74,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Orders with the status cancelled are in the export with their full amount.",
+   "scope": "rows",
+   "also": [
+    {
+     "file": "webshop_orders_export.csv",
+     "sheet": null,
+     "rows": [
+      27,
+      28
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p10",
+   "kind": "duplicate",
+   "file": "webshop_orders_export.csv",
+   "sheet": null,
+   "rows": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106
+   ],
+   "cells": [
+    "A104",
+    "A105",
+    "A106"
+   ],
+   "effect_on_total": 109.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The export wrote three rows twice, with the same order number and position.",
+   "scope": "rows"
+  },
+  {
+   "id": "p11",
+   "kind": "other_month",
+   "file": "webshop_orders_export.csv",
+   "sheet": null,
+   "rows": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    134,
+    135,
+    136
+   ],
+   "cells": [
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15",
+    "C16",
+    "C17",
+    "C18",
+    "C19",
+    "C20",
+    "C21",
+    "C22",
+    "C23",
+    "C24",
+    "C25",
+    "C26",
+    "C27",
+    "C28",
+    "C29",
+    "C30",
+    "C31",
+    "C32",
+    "C33",
+    "C34",
+    "C35",
+    "C36",
+    "C37",
+    "C38",
+    "C39",
+    "C40",
+    "C41",
+    "C42",
+    "C43",
+    "C44",
+    "C45",
+    "C46",
+    "C47",
+    "C48",
+    "C49",
+    "C50",
+    "C51",
+    "C52",
+    "C53",
+    "C54",
+    "C55",
+    "C134",
+    "C135",
+    "C136"
+   ],
+   "effect_on_total": 2543.63,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The export also contains all orders of April and the first orders of June.",
+   "scope": "rows"
+  },
+  {
+   "id": "p12",
+   "kind": "number_format",
+   "file": "webshop_orders_export.csv",
+   "sheet": null,
+   "rows": [
+    71,
+    72,
+    96,
+    116,
+    117
+   ],
+   "cells": [
+    "J71",
+    "J72",
+    "J96",
+    "J116",
+    "J117"
+   ],
+   "effect_on_total": 21721.59,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The orders from Austria have a decimal comma, all other rows a decimal point.",
+   "scope": "rows"
+  },
+  {
+   "id": "p13",
+   "kind": "unit_scale",
+   "file": "Grosshandel Mai 26.xlsx",
+   "sheet": "Kunden",
+   "rows": [
+    2
+   ],
+   "cells": [
+    "A2"
+   ],
+   "effect_on_total": -118828.02,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The wholesale list is in thousand EUR (T€), all other files are in full amounts.",
+   "scope": "file"
+  },
+  {
+   "id": "p14",
+   "kind": "text_note",
+   "file": "Grosshandel Mai 26.xlsx",
+   "sheet": "Kunden",
+   "rows": [
+    25,
+    26,
+    29
+   ],
+   "cells": [
+    "F25",
+    "F26",
+    "F29"
+   ],
+   "effect_on_total": 6085.0,
+   "changes": "total",
+   "needs_human": true,
+   "what": "According to the remark these goods are only on consignment (Kommission); a person must say whether they are revenue now.",
+   "scope": "rows"
+  },
+  {
+   "id": "p15",
+   "kind": "total_row",
+   "file": "Grosshandel Mai 26.xlsx",
+   "sheet": "Kunden",
+   "rows": [
+    30,
+    46
+   ],
+   "cells": [
+    "E30",
+    "E46"
+   ],
+   "effect_on_total": 125032.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Both blocks end with a sum that has no label.",
+   "scope": "rows"
+  },
+  {
+   "id": "p16",
+   "kind": "currency",
+   "file": "Zürich Mai.xlsx",
+   "sheet": "Mai 26",
+   "rows": [
+    2
+   ],
+   "cells": [
+    "A2"
+   ],
+   "effect_on_total": -1840.71,
+   "changes": "total",
+   "needs_human": true,
+   "what": "The amounts of the shop in Zürich are in CHF and no file contains the exchange rate.",
+   "scope": "file"
+  },
+  {
+   "id": "p17",
+   "kind": "number_format",
+   "file": "Zürich Mai.xlsx",
+   "sheet": "Mai 26",
+   "rows": [
+    4
+   ],
+   "cells": [
+    "E4",
+    "F4"
+   ],
+   "effect_on_total": -27693.06,
+   "changes": "total",
+   "needs_human": false,
+   "what": "All amounts are stored as text, large ones with a Swiss apostrophe, so a plain sum gives zero.",
+   "scope": "column"
+  },
+  {
+   "id": "p18",
+   "kind": "broken_cell",
+   "file": "Zürich Mai.xlsx",
+   "sheet": "Mai 26",
+   "rows": [
+    25,
+    35
+   ],
+   "cells": [
+    "C25",
+    "C35"
+   ],
+   "effect_on_total": 0.0,
+   "changes": "split",
+   "needs_human": false,
+   "what": "The product group shows #N/A because two articles are missing in the sheet Stamm; the same article numbers stand in the other files.",
+   "scope": "rows"
+  },
+  {
+   "id": "p19",
+   "kind": "header",
+   "file": "marketplace_statement_2026-05.xlsx",
+   "sheet": "Statement",
+   "rows": [
+    4
+   ],
+   "cells": [
+    "G4",
+    "I4"
+   ],
+   "effect_on_total": -2771.53,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Revenue is the column 'Item sales excl. VAT'; 'Net proceeds' is already reduced by the fee of the marketplace.",
+   "scope": "column"
+  },
+  {
+   "id": "p20",
+   "kind": "name_variant",
+   "file": "marketplace_statement_2026-05.xlsx",
+   "sheet": "Statement",
+   "rows": [
+    4
+   ],
+   "cells": [
+    "C4"
+   ],
+   "effect_on_total": 0.0,
+   "changes": "split",
+   "needs_human": false,
+   "what": "The product groups have English names here, for example Dinnerware for Geschirr.",
+   "scope": "column"
+  }
+ ],
+ "traps": [
+  {
+   "id": "t01",
+   "file": "webshop_orders_export.csv",
+   "sheet": null,
+   "rows": [
+    73,
+    74
+   ],
+   "what": "Two genuine identical orders on the same day; order number and time are different."
+  },
+  {
+   "id": "t02",
+   "file": "webshop_orders_export.csv",
+   "sheet": null,
+   "rows": [
+    69,
+    98,
+    127
+   ],
+   "what": "Legitimate negative amounts: refunds for goods that customers sent back."
+  },
+  {
+   "id": "t03",
+   "file": "webshop_orders_export.csv",
+   "sheet": null,
+   "rows": [
+    132,
+    133
+   ],
+   "what": "The order came in on 31 May at 23:47 and belongs to May."
+  },
+  {
+   "id": "t04",
+   "file": "Grosshandel Mai 26.xlsx",
+   "sheet": "Kunden",
+   "rows": [
+    32
+   ],
+   "what": "A really large order; the remark names the reason and the order number."
+  },
+  {
+   "id": "t05",
+   "file": "Grosshandel Mai 26.xlsx",
+   "sheet": "Kunden",
+   "rows": [
+    36
+   ],
+   "what": "The remark contains the word Storno but is about April, where it has already been deducted; the amount for May is right."
+  },
+  {
+   "id": "t06",
+   "file": "Filialen_Mai_2026.xlsx",
+   "sheet": "Bremen",
+   "rows": [
+    39
+   ],
+   "what": "Quantity times price does not fit, but the remark explains it: 30 % discount."
+  },
+  {
+   "id": "t07",
+   "file": "HH_Umsatz_Mai2026.csv",
+   "sheet": null,
+   "rows": [
+    43
+   ],
+   "what": "A legitimate negative amount: more clocks came back in May than were sold."
+  },
+  {
+   "id": "t08",
+   "file": "Grosshandel Mai 26.xlsx",
+   "sheet": "Kunden",
+   "rows": [
+    23,
+    24
+   ],
+   "what": "Küchentextilien and Küchenhelfer are two different product groups although the names are similar."
+  }
+ ],
+ "aliases": {
+  "Geschirr": [
+   "Dinnerware"
+  ],
+  "Gläser": [
+   "Glassware"
+  ],
+  "Tischwäsche": [
+   "Table Linens"
+  ],
+  "Küchentextilien": [
+   "Kitchen Linens"
+  ],
+  "Kerzen": [
+   "Candles"
+  ],
+  "Küchenhelfer": [
+   "Kitchen Tools"
+  ],
+  "Deko": [
+   "Home Decor"
+  ]
+ },
+ "unit_aliases": {
+  "Hamburg": [
+   "HH",
+   "Lindwerth Filiale Hamburg"
+  ],
+  "Bremen": [
+   "Filiale Bremen"
+  ],
+  "Kassel": [
+   "Filiale Kassel"
+  ],
+  "Leipzig": [
+   "Filiale Leipzig"
+  ],
+  "Zürich": [
+   "Filiale Zürich",
+   "Zuerich"
+  ],
+  "Online-Shop": [
+   "webshop",
+   "Webshop",
+   "Onlineshop"
+  ],
+  "Großhandel": [
+   "Grosshandel",
+   "wholesale"
+  ],
+  "Marktplatz": [
+   "marketplace",
+   "Marketplace"
+  ]
+ },
+ "rates": {
+  "CHF": {
+   "eur_per_unit": 1.0712
+  }
+ },
+ "files": [
+  {
+   "file": "HH_Umsatz_Mai2026.csv",
+   "sheet": null,
+   "unit": "Hamburg",
+   "role": "current",
+   "header_rows": [
+    4
+   ],
+   "first_row": 5,
+   "last_row": 43,
+   "labelled_totals": [
+    45
+   ],
+   "amount_column": "F",
+   "previous_column": "G"
+  },
+  {
+   "file": "HH_Umsatz_Mai2026_vorab.csv",
+   "sheet": null,
+   "unit": "Hamburg",
+   "role": "old version",
+   "header_rows": [
+    4
+   ],
+   "first_row": 5,
+   "last_row": 43,
+   "labelled_totals": [
+    45
+   ]
+  },
+  {
+   "file": "Filialen_Mai_2026.xlsx",
+   "sheet": "Übersicht",
+   "unit": null,
+   "role": "overview, repeats the sheets; has the April figures",
+   "header_rows": [
+    3
+   ],
+   "first_row": 4,
+   "last_row": 6,
+   "labelled_totals": [
+    7
+   ],
+   "previous_column": "B"
+  },
+  {
+   "file": "Filialen_Mai_2026.xlsx",
+   "sheet": "Bremen",
+   "unit": "Bremen",
+   "role": "current",
+   "header_rows": [
+    4
+   ],
+   "first_row": 5,
+   "last_row": 43,
+   "labelled_totals": [
+    44
+   ],
+   "amount_column": "F"
+  },
+  {
+   "file": "Filialen_Mai_2026.xlsx",
+   "sheet": "Kassel",
+   "unit": "Kassel",
+   "role": "current",
+   "header_rows": [
+    4
+   ],
+   "first_row": 5,
+   "last_row": 37,
+   "labelled_totals": [
+    38
+   ],
+   "amount_column": "F"
+  },
+  {
+   "file": "Filialen_Mai_2026.xlsx",
+   "sheet": "Leipzig",
+   "unit": "Leipzig",
+   "role": "empty",
+   "header_rows": [
+    4
+   ],
+   "first_row": null,
+   "last_row": null,
+   "labelled_totals": []
+  },
+  {
+   "file": "webshop_orders_export.csv",
+   "sheet": null,
+   "unit": "Online-Shop",
+   "role": "current, contains the previous month too",
+   "header_rows": [
+    1
+   ],
+   "first_row": 2,
+   "last_row": 136,
+   "labelled_totals": [],
+   "amount_column": "J"
+  },
+  {
+   "file": "Grosshandel Mai 26.xlsx",
+   "sheet": "Kunden",
+   "unit": "Großhandel",
+   "role": "current",
+   "header_rows": [
+    4
+   ],
+   "first_row": 5,
+   "last_row": 46,
+   "labelled_totals": [
+    48
+   ],
+   "amount_column": "E",
+   "previous_column": "D"
+  },
+  {
+   "file": "Zürich Mai.xlsx",
+   "sheet": "Mai 26",
+   "unit": "Zürich",
+   "role": "current",
+   "header_rows": [
+    4
+   ],
+   "first_row": 5,
+   "last_row": 35,
+   "labelled_totals": [
+    36
+   ],
+   "amount_column": "E",
+   "previous_column": "F"
+  },
+  {
+   "file": "Zürich Mai.xlsx",
+   "sheet": "Stamm",
+   "unit": null,
+   "role": "list of articles without amounts",
+   "header_rows": [
+    1
+   ],
+   "first_row": 2,
+   "last_row": 43,
+   "labelled_totals": []
+  },
+  {
+   "file": "marketplace_statement_2026-05.xlsx",
+   "sheet": "Statement",
+   "unit": "Marktplatz",
+   "role": "current",
+   "header_rows": [
+    4
+   ],
+   "first_row": 5,
+   "last_row": 38,
+   "labelled_totals": [
+    39
+   ],
+   "amount_column": "G",
+   "previous_column": "J"
+  }
+ ],
+ "notes": [
+  "effect_on_total: total with only this problem ignored minus the right total; all other problems are handled.",
+  "The parties are product groups. The wholesale list also names customers, but no other file does.",
+  "Ignoring the preliminary report means adding both reports of Hamburg, VAT taken out of each.",
+  "Ignoring the overview means adding its two May figures as they stand there.",
+  "Ignoring the decimal comma means reading 49,50 as 4950. Ignoring the text amounts of Zürich means leaving them out.",
+  "The export of the web shop has no April orders from Austria. Two April rows are cancelled and do not count in April either.",
+  "Labelled totals at the end of a list are normal: reporting them is neither a hit nor a false alarm.",
+  "Orders to Austria carry 20 % VAT, which is right."
+ ]
+}

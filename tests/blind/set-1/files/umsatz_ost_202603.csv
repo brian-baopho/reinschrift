@@ -1,0 +1,69 @@
+﻿Umsatzjournal Verkaufsgebiet Ost;;;;;;;;;;;;
+Zeitraum 01.03.2026 - 31.03.2026;Lauf 01.04.2026 07:12;;;;;;;;;;;
+;;;;;;;;;;;;
+BelArt;BelNr;BelDat;Debitor;Name;Ort;Text;Mge;ME;Preis;Nettowert;Steuer;Bruttowert
+RE;52001184;02.03.2026;204203;Druckerei Pohlitzsch OHG;Leipzig;Luftentölelement;1;ST;216,00;216,00;41,04;257,04
+RE;52001185;03.03.2026;204171;Keramikwerk Tannwalde GmbH;Meiningen;Kolbenkompressor 4 kW, 270 l;1;ST;1.950,00;1.950,00;370,50;2.320,50
+RE;52001186;04.03.2026;204110;Glaswerk Ilmengrund GmbH;Ilmenau;Kältetrockner 45 m³/h;3;ST;1.260,00;3.780,00;718,20;4.498,20
+RE;52001187;04.03.2026;204110;Glaswerk Ilmengrund GmbH;Ilmenau;Rohrleitung Aluminium 40 mm, Stange 6 m;22;ST;83,00;1.826,00;346,94;2.172,94
+RE;52001188;04.03.2026;204147;Köbschütz Metallbau GmbH;Zwickau;Luftentölelement;3;ST;212,00;636,00;120,84;756,84
+RE;52001189;05.03.2026;204171;Keramikwerk Tannwalde GmbH;Meiningen;Monteurstunden;11;STD;87,20;959,20;182,25;1.141,45
+RE;52001190;05.03.2026;204133;Backwaren Lommbach GmbH;Meißen;Kältetrockner 180 m³/h;1;ST;2.790,00;2.790,00;530,10;3.320,10
+RE;52001191;05.03.2026;204133;Backwaren Lommbach GmbH;Meißen;Inbetriebnahme und Einweisung;1;ST;621,00;621,00;117,99;738,99
+RE;52001192;06.03.2026;204110;Glaswerk Ilmengrund GmbH;Ilmenau;Filterelement-Satz;3;ST;94,50;283,50;53,87;337,37
+RE;52001193;06.03.2026;204133;Backwaren Lommbach GmbH;Meißen;Schraubenkompressor 22 kW, drehzahlgeregelt;1;ST;15.410,00;15.410,00;2.927,90;18.337,90
+GU;52001194;06.03.2026;204110;Glaswerk Ilmengrund GmbH;Ilmenau;Gutschrift Rückgabe Verdichterstufe;1;PAU;620,00;620,00-;117,80-;737,80-
+RE;52001195;09.03.2026;204133;Backwaren Lommbach GmbH;Meißen;Wartung Kältetrockner;2;ST;257,00;514,00;97,66;611,66
+RE;52001196;09.03.2026;204194;Klinikum Saalebogen gGmbH;Halle;Öl-Wasser-Trenner 10 m³/min;1;ST;1.140,00;1.140,00;216,60;1.356,60
+RE;52001197;10.03.2026;204189;Fahrzeugbau Wendritz GmbH;Chemnitz;Schnellkupplung DN 7,2;32;ST;14,30;457,60;86,94;544,54
+RE;52001198;10.03.2026;204203;Druckerei Pohlitzsch OHG;Leipzig;Kugelhahn 2 Zoll;6;ST;64,10;384,60;73,07;457,67
+RE;52001199;11.03.2026;204189;Fahrzeugbau Wendritz GmbH;Chemnitz;Schraubenkompressor 37 kW, drehzahlgeregelt;1;ST;22.700,00;22.700,00;4.313,00;27.013,00
+RE;52001200;12.03.2026;204241;Kunststoffwerk Havelaue GmbH;Brandenburg;Kugelhahn 2 Zoll;15;ST;60,30;904,50;171,86;1.076,36
+RE;52001201;12.03.2026;204147;KOEBSCHUETZ METALLBAU GMBH;Zwickau;Monteurstunden;14;STD;89,00;1.246,00;236,74;1.482,74
+RE;52001202;13.03.2026;204222;Holzwerk Döbernau KG;Dessau;Wartung Kompressorstation, 4.000 Bh;1;ST;1.380,00;1.380,00;262,20;1.642,20
+RE;52001203;16.03.2026;204215;Möbelwerke Erzgrund GmbH;Annaberg-Buchholz;Inbetriebnahme und Einweisung;1;ST;602,00;602,00;114,38;716,38
+RE;52001204;16.03.2026;204194;Klinikum Saalebogen gGmbH;Halle;Kugelhahn 2 Zoll;7;ST;60,90;426,30;81,00;507,30
+RE;52001205;16.03.2026;204189;Fahrzeugbau Wendritz GmbH;Chemnitz;Schraubenkompressor 11 kW, 10 bar;1;ST;7.260,00;7.260,00;1.379,40;8.639,40
+RE;52001206;16.03.2026;204133;Backwaren Lommbach GmbH;Meißen;Miete Kompressor 45 kW, Wochensatz;3;WO;730,00;2.190,00;416,10;2.606,10
+RE;52001205;16.03.2026;204189;Fahrzeugbau Wendritz GmbH;Chemnitz;Schraubenkompressor 11 kW, 10 bar;1;ST;7.260,00;7.260,00;1.379,40;8.639,40
+RE;52001206;16.03.2026;204133;Backwaren Lommbach GmbH;Meißen;Miete Kompressor 45 kW, Wochensatz;3;WO;730,00;2.190,00;416,10;2.606,10
+RE;52001207;17.03.2026;204222;Holzwerk Döbernau KG;Dessau;Rohrleitung Aluminium 40 mm, Stange 6 m;22;ST;84,70;1.863,40;354,05;2.217,45
+RE;52001208;18.03.2026;204222;Holzwerk Döbernau KG;Dessau;Filterelement-Satz;6;ST;96,40;578,40;109,90;688,30
+RE;52001209;18.03.2026;204189;Fahrzeugbau Wendritz GmbH;Chemnitz;Druckluftschlauch DN 10, 20 m;15;ST;45,70;685,50;130,25;815,75
+GU;52001210;18.03.2026;204194;Klinikum Saalebogen gGmbH;Halle;Gutschrift Preisdifferenz Filterelement-Satz;12;ST;8,40;100,80-;19,15-;119,95-
+RE;52001211;19.03.2026;204203;Druckerei Pohlitzsch OHG;Leipzig;Schraubenkompressor 37 kW, drehzahlgeregelt;1;ST;24.120,00;24.120,00;4.582,80;28.702,80
+RE;52001212;19.03.2026;204126;Textilveredlung Krahnitz GmbH;Plauen;Wartung Kompressorstation, 4.000 Bh;1;ST;1.380,00;1.380,00;262,20;1.642,20
+RE;52001213;19.03.2026;204189;Fahrzeugbau Wendritz GmbH;Chemnitz;Druckluftbehälter 1.000 l, verzinkt;1;ST;1.480,00;1.480,00;281,20;1.761,20
+RE;52001214;20.03.2026;204236;Brauhaus Querlitz GmbH;Magdeburg;Kondensatableiter elektronisch;4;ST;191,70;766,80;145,69;912,49
+RE;52001215;20.03.2026;204147;KOEBSCHUETZ METALLBAU GMBH;Zwickau;Kältetrockner 45 m³/h;2;ST;1.290,00;2.580,00;490,20;3.070,20
+GU;52001216;20.03.2026;204215;Möbelwerke Erzgrund GmbH;Annaberg-Buchholz;Gutschrift Rücknahme Filterelement-Satz;8;ST;96,40;771,20;146,53;917,73
+RE;52001217;23.03.2026;204203;Druckerei Pohlitzsch OHG;Leipzig;Monteurstunden;4;STD;90,80;363,20;69,01;432,21
+RE;52001218;24.03.2026;204168;Agrargenossenschaft Lausitzhof eG;Cottbus;Inbetriebnahme und Einweisung;1;ST;640,00;640,00;121,60;761,60
+RE;52001219;24.03.2026;204194;Klinikum Saalebogen gGmbH;Halle;Schnellkupplung DN 7,2;79;ST;14,45;1.141,55;216,89;1.358,44
+RE;52001220;24.03.2026;204168;Agrargenossenschaft Lausitzhof eG;Cottbus;Kolbenkompressor 4 kW, 270 l;1;ST;1.990,00;1.990,00;378,10;2.368,10
+RE;52001221;24.03.2026;204241;Kunststoffwerk Havelaue GmbH;Brandenburg;Filterelement-Satz;9;ST;92,50;832,50;158,18;990,68
+RE;52001222;24.03.2026;204215;Möbelwerke Erzgrund GmbH;Annaberg-Buchholz;Feinfilter 3/4 Zoll mit Element;5;ST;139,60;698,00;132,62;830,62
+RE;52001223;24.03.2026;204222;Holzwerk Döbernau KG;Dessau;Schraubenkompressor 22 kW, drehzahlgeregelt;1;ST;15.890,00;15.890,00;3.019,10;18.909,10
+RE;52001224;24.03.2026;204241;Kunststoffwerk Havelaue GmbH;Brandenburg;Schraubenkompressor 22 kW, drehzahlgeregelt;1;ST;15.570,00;15.570,00;2.958,30;18.528,30
+RE;52001224;24.03.2026;204241;Kunststoffwerk Havelaue GmbH;Brandenburg;Inbetriebnahme und Einweisung;1;ST;640,00;640,00;121,60;761,60
+RE;52001225;25.03.2026;204222;Holzwerk Döbernau KG;Dessau;Leckageortung, Tagessatz;3;TAG;980,00;2.940,00;558,60;3.498,60
+RE;52001226;25.03.2026;204168;Agrargenossenschaft Lausitzhof eG;Cottbus;Adsorptionstrockner 60 m³/h;1;ST;4.960,00;4.960,00;942,40;5.902,40
+RE;52001227;25.03.2026;204126;Textilveredlung Krahnitz GmbH;Plauen;Kältetrockner 45 m³/h;1;ST;1.290,00;1.290,00;245,10;1.535,10
+RE;52001228;25.03.2026;204236;Brauhaus Querlitz GmbH;Magdeburg;Schraubenkompressor 22 kW, drehzahlgeregelt;1;ST;16.210,00;16.210,00;3.079,90;19.289,90
+RE;52001229;25.03.2026;204171;Keramikwerk Tannwalde GmbH;Meiningen;Adsorptionstrockner 60 m³/h;1;ST;4.860,00;4.860,00;923,40;5.783,40
+GU;52001230;26.03.2026;204222;Holzwerk Döbernau KG;Dessau;Gutschrift Fehlmenge Rohrleitung Aluminium;5;ST;84,70;423,50-;80,47-;503,97-
+RE;52001231;27.03.2026;204133;Backwaren Lommbach GmbH;Meißen;Luftentölelement;4;ST;206,00;824,00;156,56;980,56
+RE;52001232;27.03.2026;204126;Textilveredlung Krahnitz GmbH;Plauen;Luftentölelement;1;ST;212,00;212,00;40,28;252,28
+RE;52001233;27.03.2026;204110;Glaswerk Ilmengrund GmbH;Ilmenau;Kompressorenöl synthetisch, 20 l;3;ST;174,40;523,20;99,41;622,61
+RE;52001234;27.03.2026;204147;Köbschütz Metallbau GmbH;Zwickau;Leckageortung, Tagessatz;1;TAG;980,00;980,00;186,20;1.166,20
+RE;52001235;30.03.2026;204189;Fahrzeugbau Wendritz GmbH;Chemnitz;Kolbenkompressor 4 kW, 270 l;1;ST;1.910,00;1.910,00;362,90;2.272,90
+RE;52001236;30.03.2026;204241;Kunststoffwerk Havelaue GmbH;Brandenburg;Miete Kompressor 45 kW, Wochensatz;3;WO;715,00;2.145,00;407,55;2.552,55
+RE;52001237;30.03.2026;204126;Textilveredlung Krahnitz GmbH;Plauen;Wartung Kältetrockner;1;ST;265,00;265,00;50,35;315,35
+RE;52001238;30.03.2026;204110;Glaswerk Ilmengrund GmbH;Ilmenau;Luftentölelement;2;ST;208,00;416,00;79,04;495,04
+RE;52001239;31.03.2026;204189;Fahrzeugbau Wendritz GmbH;Chemnitz;Monteurstunden;6;STD;85,40;512,40;97,36;609,76
+RE;52001240;31.03.2026;204241;Kunststoffwerk Havelaue GmbH;Brandenburg;Schnellkupplung DN 7,2;73;ST;14,30;1.043,90;198,34;1.242,24
+RE;52001241;31.03.2026;204168;Agrargenossenschaft Lausitzhof eG;Cottbus;Schnellkupplung DN 7,2;49;ST;14,90;730,10;138,72;868,82
+RE;52001242;31.03.2026;204194;Klinikum Saalebogen gGmbH;Halle;Adsorptionstrockner 60 m³/h;1;ST;4.810,00;4.810,00;913,90;5.723,90
+RE;52001243;31.03.2026;204215;Möbelwerke Erzgrund GmbH;Annaberg-Buchholz;Kugelhahn 2 Zoll;11;ST;59,00;649,00;123,31;772,31
+;;;;;;;;;;;;
+;;;;;;Summe;;;;193.253,55;36.718,20;229.971,75
