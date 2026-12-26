@@ -46,7 +46,7 @@ export function Questions({ report, w, turn, onTurn, onAnswer, onTry }: Props) {
         {all.length > 1 && w.questions.count(all.indexOf(q) + 1, all.length)}
         {openOnes(report).length > 1 && <button type="button" className="link" onClick={onTurn}>{w.questions.later}</button>}
       </p>
-      <h3>{text.title}</h3>
+      <h2>{text.title}</h2>
       <p>{text.evidence}</p>
       {q.from === 'model' && <p className="read">{q.groups ? w.model.sorted(MODEL.name) : w.model.question(MODEL.name, says ? w.quote(says) : '')}</p>}
       {q.groups && (

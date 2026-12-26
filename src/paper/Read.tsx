@@ -85,7 +85,7 @@ export function Offer({ report: r, w, model, onShow, onAsk }: Props & { onAsk: (
   }
   return (
     <section className="offer">
-      <h3>{t.offer(lists[0].length, lists[1].length)}</h3>
+      <h2>{t.offer(lists[0].length, lists[1].length)}</h2>
       {lists.map((list, i) => list.length > 0 && (
         <Fragment key={i}>
           <p>{i ? <>{t.offerNames(r)} {report.join(', ')}.</> : t.offerNotes}</p>

@@ -10,7 +10,7 @@ export function Label({ w }: { w: Words }) {
   const t = w.label
   return (
     <>
-      <button type="button" className="label" onClick={() => card.current?.showModal()} aria-label={`${me.name}, ${t.seeks} ${t.job}. ${t.more}`}>
+      <button type="button" className="label" onClick={() => card.current?.showModal()} title={t.more}>
         <span><i>{t.name}</i><b>{me.name}</b></span>
         <span><i>{t.study}</i><b>{me.short}</b></span>
         <span><i>{t.seeks}</i><b>{t.job}</b></span>

@@ -5,7 +5,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Shape } from '../src/ai/facts.ts'
 import { MODEL, MOST, requests, type Task } from '../src/ai/model.ts'
 
-const MAX_BODY = 20_000
+const MAX_BODY = 50_000
 const PER_MINUTE = 10
 /** Requests to the model a day, for all visitors together. The free allowance is about three times as much. */
 const PER_DAY = 500

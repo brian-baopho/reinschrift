@@ -19,7 +19,7 @@ export interface Unknown {
 
 export function unknownNotes(r: Report): Unknown[] {
   const list = new Map<string, Unknown>()
-  const everywhere = new Set(r.parts.now.filter((p) => p.entries.filter((e) => e.remark).length > p.entries.length * 0.6).flatMap((p) => p.entries))
+  const everywhere = new Set(r.parts.now.filter((p) => p.entries.length > 5 && p.entries.filter((e) => e.remark).length > p.entries.length * 0.6).flatMap((p) => p.entries))
   for (const e of r.entries) {
     const key = noteKey(e.remark)
     if (!/[a-z]{3}/.test(key) || signalIn(e.remark, e.date?.slice(0, 7) ?? r.month)) continue

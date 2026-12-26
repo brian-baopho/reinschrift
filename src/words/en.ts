@@ -68,6 +68,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
     /** What to call a name in the rows, whatever the report counts. */
     partner: (kind: Report['partner'], r: Report) => big(kinds(r)[kind]),
     language: 'Deutsch',
+    desk: 'The files on the desk',
     title: 'Reinschrift: from messy Excel files to a finished monthly report',
     description: 'Drop the Excel files of a month. Reinschrift finds what is wrong, asks only when the files leave something open, and writes the report. Every number leads back to its cells.',
 

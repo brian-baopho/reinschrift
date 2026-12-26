@@ -145,8 +145,8 @@ a { color: inherit }
 @keyframes lay { from { transform: translateY(110%) rotate(3deg) } }
 .ask:focus { outline: none }
 .ask .count { display: flex; justify-content: space-between; color: var(--soft); font-size: 16px }
-.ask h3 { font-size: 24px; line-height: 30px; font-weight: 700; margin-top: 6px }
-.ask h3 + p { margin-top: 6px }
+.ask h2 { font-size: 24px; line-height: 30px; font-weight: 700; margin-top: 6px }
+.ask h2 + p { margin-top: 6px }
 .names { margin-top: 14px; max-height: min(34vh, 340px); overflow: auto; border-top: 1px solid var(--square) }
 .names > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 0 12px; padding: 7px 0; border-bottom: 1px solid var(--square); line-height: 24px }
 .names dt { font-weight: 700 }
@@ -191,7 +191,7 @@ a { color: inherit }
 .snippets + span { max-width: 32em }
 summary { cursor: pointer; margin-top: 18px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px }
 .offer { margin-top: 48px }
-.offer h3 { font-size: 25px; line-height: 30px; font-weight: 700; margin-bottom: 12px }
+.offer h2 { font-size: 25px; line-height: 30px; font-weight: 700; margin-bottom: 12px }
 .offer p { max-width: 36em }
 .offer > ul { margin: 18px 0; padding: 6px 24px; border-left: 3px solid var(--lead); display: grid; gap: 8px; max-height: 252px; overflow-y: auto }
 .offer li { display: flex; align-items: baseline; gap: 12px }

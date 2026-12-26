@@ -169,7 +169,7 @@ export function App({ lang: first, books: sample }: Start) {
 
   return (
     <div className={open ? 'app open' : reading && !view ? 'app work reading' : 'app work'} lang={lang}>
-      <div ref={desk} className="desk">
+      <section ref={desk} className="desk" aria-label={w.desk}>
         <header>
           <a className="mark" href="./">Reinschrift</a>
           <a className="link" href={other} onClick={translate} lang={lang === 'de' ? 'en' : 'de'} hrefLang={lang === 'de' ? 'en' : 'de'}>{w.language}</a>
@@ -181,7 +181,7 @@ export function App({ lang: first, books: sample }: Start) {
           </div>
         )}
         <Desk leaves={leaves} fan={open} view={shown} lines={marked} w={w} write={write} area={area} live={running} onFront={(front) => setView({ ...shown, front })} />
-      </div>
+      </section>
 
       <main ref={pad} className="pad">
         {open ? (

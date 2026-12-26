@@ -38,6 +38,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
     quote,
     partner: (kind, r) => partner({ ...r, partner: kind === 'customer' && r.measure === 'cost' ? 'supplier' : kind }),
     language: 'English',
+    desk: 'Die Dateien auf dem Tisch',
     title: 'Reinschrift: aus unordentlichen Excel-Dateien wird ein fertiger Monatsbericht',
     description: 'Excel-Dateien eines Monats ablegen. Reinschrift findet die Fehler, fragt nur, wo die Dateien etwas offenlassen, und schreibt den Bericht. Jede Zahl führt zurück zu ihren Zellen.',
 
