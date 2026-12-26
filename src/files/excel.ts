@@ -7,7 +7,7 @@ import { MEMORY_SHEET, pack } from '../engine/memory.ts'
 import { groupNames } from '../engine/names.ts'
 import { address, columnLetter } from '../engine/read.ts'
 import { moversOf, tell } from '../engine/story.ts'
-import { type Entry, type Role, worth } from '../engine/types.ts'
+import { type Cell, type Entry, type Role, worth } from '../engine/types.ts'
 import { cents, dateToSerial, isRegular, type NumberStyle, parseNumber, styleIn } from '../engine/values.ts'
 import type { Words } from '../words/en.ts'
 import { bars } from './chart.ts'
@@ -242,18 +242,15 @@ function amountOf(e: Entry, written: string, leaf: Leaf | undefined, sheet: stri
   if (!raw || !leaf || !sheet) return { value: goal }
   let formula = written
   let value = typeof raw.value === 'number' ? raw.value : 0
-  const place = (role: Role) => {
+  const place = (role: Role, read: number | undefined) => {
     const column = leaf.columns.find((c) => c.role === role)?.index
-    return column === undefined ? undefined : at(sheet, e.row, column)
+    return column === undefined ? undefined : asNumber(leaf.sheet.rows[e.row][column], at(sheet, e.row, column), read)
   }
   const round = (v: number) => cents(v) / 100
-  if (raw.kind === 'text') {
-    const text = String(raw.value)
-    const style = styleIn(text) ?? (['de', 'en'] as const).find((s) => parseNumber(text, s) === e.written)
-    if (style && isRegular(text) && parseNumber(text, style) === e.written) [formula, value] = [numberIn(text, written, style), e.written!]
-  }
+  const plain = raw.kind === 'text' && asNumber(raw, written, e.written)
+  if (plain) [formula, value] = [plain, e.written!]
+  const [quantity, price] = [place('quantity', e.quantity), place('price', e.price)]
   for (const { cause, change, why = {} } of e.steps) {
-    const [quantity, price] = [place('quantity'), place('price')]
     if (!change) continue
     if (cause === 'scale') [formula, value] = [`ROUND(${formula}*${why.factor},2)`, round(value * Number(why.factor))]
     else if (cause === 'currency') {
@@ -269,6 +266,14 @@ function amountOf(e: Entry, written: string, leaf: Leaf | undefined, sheet: stri
   // Anything else is written as the cell plus its correction, so that it is still plain to see.
   const rest = round(goal - (typeof raw.value === 'number' ? raw.value : 0))
   return { formula: `ROUND(N(${written})${rest < 0 ? '' : '+'}${rest},2)`, value: goal }
+}
+
+/** A cell as a number: its address, or a formula that turns its text into the number the app has read. */
+function asNumber(cell: Cell | undefined, address: string, read: number | undefined): string | undefined {
+  if (cell?.kind !== 'text') return cell?.kind === 'number' ? address : undefined
+  const text = String(cell.value)
+  const style = styleIn(text) ?? (['de', 'en'] as const).find((s) => parseNumber(text, s) === read)
+  return style && isRegular(text) && parseNumber(text, style) === read ? numberIn(text, address, style) : undefined
 }
 
 /** Turns text such as "1.242,00-", "(120,00)" or "Fr. 1'242.00" into a number, the way a formula can. */
