@@ -1,0 +1,268 @@
+import { describe, expect, it } from 'vitest'
+import { asked, book, broken, causes, close, day, euros, formula, francs, parties, sheet, struck, units } from './desk.ts'
+
+const HEAD = ['Rechnung', 'Datum', 'Kunde', 'Menge', 'Preis', 'Betrag']
+/** Eight ordinary invoices of May 2026, 100 each, with rising numbers. */
+const plain = (first = 101, customer = 'Kunde') => Array.from({ length: 8 }, (_, i) => [`R-${first + i}`, day(`2026-05-${String(4 + i).padStart(2, '0')}`), `${customer} ${'ABCDEFGH'[i]}`, 20, 5, 100])
+const other = book('Umsatz Ost Mai 2026.xlsx', [HEAD, ...plain(501, 'Firma')])
+
+describe('finding tables', () => {
+  it('skips titles and notes, and reads a header in two lines', () => {
+    const r = close([
+      book('Umsatz Nord Mai 2026.xlsx', [['Region Nord'], ['Stand 02.06.2026'], [], ['Rechnungs-', 'Rechnungs-', '', 'Umsatz'], ['nummer', 'datum', 'Kunde', 'netto EUR'], ['R-1', day('2026-05-04'), 'Alpha', 100], ['R-2', day('2026-05-05'), 'Beta', 250.5], [], ['Bei Fragen: Apparat 12']]),
+      other,
+    ])
+    expect(units(r)).toEqual({ Nord: 350.5, Ost: 800 })
+    expect(r.month).toBe('2026-05')
+  })
+
+  it('lets quantity times price prove the amount when the header says nothing', () => {
+    const rows = plain().map((r) => [r[0], r[1], r[2], 12.5, r[3], r[4], r[5]])
+    const r = close([book('Nord Mai 2026.xlsx', [['Vorgang', 'Tag', 'Wer', 'Faktor X', 'Q', 'P', 'Pos.-Netz'], ...rows]), other])
+    expect(units(r)).toEqual({ Nord: 800, Ost: 800 })
+  })
+
+  it('takes net, not gross, and proves it by the usual tax rates', () => {
+    const r = close([book('Nord Mai 2026.xlsx', [['Beleg', 'Datum', 'Kunde', 'Wert A', 'Wert B'], ...plain().map((x, i) => [x[0], x[1], x[2], 100 + i, Math.round((100 + i) * 119) / 100])]), other])
+    expect(units(r).Nord).toBe(828)
+  })
+
+  it('reads months as columns, actual instead of plan, and finds last month in the same table', () => {
+    const r = close([
+      book('Kosten IT.xlsx', [['Kostenart', 'Apr 26', '', 'Mai 26', ''], ['', 'Plan', 'Ist', 'Plan', 'Ist'], ['Lizenzen', 900, 950, 900, 1000], ['Hardware', 400, 380, 400, 420], ['Summe', 1300, 1330, 1300, 1420]]),
+      book('Kosten Personal.xlsx', [['Kostenart', 'Apr 26', 'Mai 26'], ['Training', 200, 260], ['Recruiting', 500, 440]]),
+    ])
+    expect(r.measure).toBe('cost')
+    expect(units(r)).toEqual({ IT: 1420, Personal: 700 })
+    expect(euros(r.comparable!.before)).toBe(2030)
+  })
+
+  it('reads one sheet per shop and ignores the overview that repeats them', () => {
+    const shop = (n: number) => [HEAD, ...plain(n * 100)]
+    const r = close([book('Shops Mai 2026.xlsx', [sheet('Übersicht', [['Filiale', 'Umsatz'], ['Köln', 800], ['Bonn', 700], ['Gesamt', 1500]]), sheet('Köln', shop(1)), sheet('Bonn', shop(2).slice(0, 8))])])
+    expect(euros(r.total)).toBe(1500)
+    expect(causes(r).summary).toBe(-1500)
+    expect(units(r)).toEqual({ Köln: 800, Bonn: 700 })
+  })
+})
+
+describe('totals inside the data', () => {
+  it('drops labelled, unlabelled and nested totals', () => {
+    const r = close([
+      book('Nord Mai 2026.xlsx', [HEAD, ...plain().slice(0, 4), ['Zwischensumme', null, null, null, null, 400], ...plain(105).slice(0, 4), [null, null, null, null, null, 400], ['Gesamt', null, null, null, null, formula('SUM(F2:F11)', 800)]]),
+      other,
+    ])
+    expect(units(r).Nord).toBe(800)
+    expect(causes(r).total).toBe(-1600)
+  })
+
+  it('recognises a pivot table with the totals on top', () => {
+    const r = close([book('Umsatz Mai 2026.xlsx', [['Region', 'Kunde', 'Umsatz'], ['Nord', '', 500], ['', 'Alpha', 300], ['', 'Beta', 200], ['Süd', '', 900], ['', 'Gamma', 400], ['', 'Delta', 350], ['', 'Omega', 150]])])
+    expect(euros(r.total)).toBe(1400)
+  })
+
+  it('does not take a customer called Gesamtschule for a total', () => {
+    const r = close([book('Nord Mai 2026.xlsx', [['Kunde', 'Umsatz'], ['Gesamtschule Nord', 100], ['Total Büro GmbH', 250], ['Beta', 70]]), other])
+    expect(units(r).Nord).toBe(420)
+  })
+
+  it('asks when the total of the file does not match its rows', () => {
+    const r = close([book('Nord Mai 2026.xlsx', [HEAD, ...plain(), ['Summe', null, null, null, null, 845]]), other])
+    expect(asked(r)).toEqual(['sum'])
+    expect(r.outcomes.map(euros)).toEqual([1600, 1645])
+  })
+})
+
+describe('the same booking twice', () => {
+  it('keeps one of two rows with the same invoice number', () => {
+    const r = close([book('Nord Mai 2026.xlsx', [HEAD, ...plain(), plain()[2]]), other])
+    expect(units(r).Nord).toBe(800)
+    expect(causes(r).duplicate).toBe(-100)
+  })
+
+  it('leaves two real purchases alone', () => {
+    const twin = ['R-110', ...plain()[2].slice(1)]
+    const r = close([book('Nord Mai 2026.xlsx', [HEAD, ...plain(), twin]), other])
+    expect(units(r).Nord).toBe(900)
+    expect(asked(r)).toEqual([])
+  })
+
+  it('finds a block pasted twice without invoice numbers, but asks about a single row', () => {
+    const rows = plain().map((r) => r.slice(1))
+    const head = HEAD.slice(1)
+    expect(units(close([book('Nord Mai 2026.xlsx', [head, ...rows, ...rows.slice(2, 5)]), other])).Nord).toBe(800)
+    const single = close([book('Nord Mai 2026.xlsx', [head, ...rows, rows[2]]), other])
+    expect(asked(single)).toEqual(['duplicate'])
+  })
+
+  it('knows whose invoice it is when two regions list it', () => {
+    const r = close([book('Nord Mai 2026.xlsx', [['Rechnung', 'Datum', 'Kunde', 'Betrag'], ...plain().map((x) => [String(x[0]).replace('R', 'N'), x[1], x[2], x[5]]), ['R-503', day('2026-05-06'), 'Firma C', 100]]), other])
+    expect(units(r)).toEqual({ Nord: 800, Ost: 800 })
+  })
+
+  it('uses the newer of two versions, and asks if the signs contradict each other', () => {
+    const rows = plain()
+    const old = book('Nord_Mai_v1.xlsx', [HEAD, ...rows.slice(0, 6)], '2026-05-20T10:00:00Z')
+    const fresh = book('Nord_Mai_v2.xlsx', [HEAD, ...rows], '2026-06-02T10:00:00Z')
+    const r = close([old, fresh, other])
+    expect(units(r).Nord).toBe(800)
+    expect(causes(r).version).toBe(-600)
+    const unclear = close([book('Nord_Mai_neu.xlsx', [HEAD, ...rows.slice(0, 6)], '2026-05-20T10:00:00Z'), book('Nord_Mai.xlsx', [HEAD, ...rows.slice(0, 5), ['R-106', rows[5][1], 'Kunde F', 30, 5, 150]], '2026-05-20T10:00:00Z'), other])
+    expect(asked(unclear)).toEqual(['version'])
+  })
+})
+
+describe('amounts', () => {
+  it('reads German and English text numbers and leading minus signs behind', () => {
+    const r = close([
+      book('Nord Mai 2026.xlsx', [['Kunde', 'Umsatz'], ['A', '1.234,50'], ['B', '200,00-'], ['C', '1.000']]),
+      book('West May 2026.xlsx', [['Customer', 'Net sales'], ['D', '1,234.50'], ['E', '(200.00)'], ['F', '1,000']]),
+    ])
+    expect(units(r)).toEqual({ Nord: 2034.5, West: 2034.5 })
+    expect(euros(r.naive)).toBe(0)
+  })
+
+  it('corrects a slipped decimal point and swapped digits when quantity times price proves it', () => {
+    const rows = plain()
+    rows[1] = [...rows[1].slice(0, 5), 1000]
+    rows[4] = ['R-105', day('2026-05-08'), 'Kunde E', 123, 10, 1320]
+    const r = close([book('Nord Mai 2026.xlsx', [HEAD, ...rows]), other])
+    expect(units(r).Nord).toBe(700 + 1230)
+    expect(asked(r)).toEqual([])
+  })
+
+  it('asks when quantity times price does not fit and nothing proves which one is wrong', () => {
+    const rows = plain()
+    rows[1] = [...rows[1].slice(0, 5), 137.4]
+    expect(asked(close([book('Nord Mai 2026.xlsx', [HEAD, ...rows]), other]))).toEqual(['typo'])
+  })
+
+  it('lets a typed total give the slip away', () => {
+    const list = [120, 340, 275, 1980, 415].map((v, i) => ['Kunde ' + 'ABCDE'[i], v])
+    list[2][1] = 2750
+    const r = close([book('Nord Mai 2026.xlsx', [['Kunde', 'Umsatz'], ...list, ['Summe', 3130]]), other])
+    expect(units(r).Nord).toBe(3130)
+  })
+
+  it('does not mind one really large order', () => {
+    const rows = [...plain(), ['R-109', day('2026-05-20'), 'Kunde Z', 4000, 5, 20000]]
+    const r = close([book('Nord Mai 2026.xlsx', [HEAD, ...rows]), other])
+    expect(units(r).Nord).toBe(20800)
+    expect(asked(r)).toEqual([])
+  })
+
+  it('fills a broken cell from quantity and price, from the total, or asks', () => {
+    const rows = plain()
+    rows[3] = [...rows[3].slice(0, 5), broken()]
+    expect(units(close([book('Nord Mai 2026.xlsx', [HEAD, ...rows]), other])).Nord).toBe(800)
+    const list = [['A', 100], ['B', broken('#NV')], ['C', 300]]
+    expect(units(close([book('Nord Mai 2026.xlsx', [['Kunde', 'Umsatz'], ...list, ['Summe', 650]]), other])).Nord).toBe(650)
+    const open = close([book('Nord Mai 2026.xlsx', [['Kunde', 'Umsatz'], ...list]), other])
+    expect(asked(open)).toEqual(['broken'])
+    expect(units(close([book('Nord Mai 2026.xlsx', [['Kunde', 'Umsatz'], ...list]), other], { [open.questions[0].id]: '250' })).Nord).toBe(650)
+  })
+
+  it('understands thousands, tax and foreign money', () => {
+    const r = close([
+      book('Nord Mai 2026.xlsx', [['Umsatz in T€'], ['Kunde', 'Umsatz'], ['A', 1.2], ['B', 0.35]]),
+      book('Süd Mai 2026.xlsx', [['Kunde', 'Umsatz inkl. 19 % MwSt'], ['A', 119], ['B', 238]]),
+      book('Schweiz Mai 2026.xlsx', [['1 CHF = 1,05 EUR'], ['Kunde', 'Umsatz CHF'], ['A', 100], ['B', 200]]),
+      other,
+    ])
+    expect(units(r)).toEqual({ Nord: 1550, Süd: 300, Schweiz: 315, Ost: 800 })
+  })
+
+  it('asks for an exchange rate nobody wrote down', () => {
+    const books = [book('Schweiz Mai 2026.xlsx', [['Kunde', 'Umsatz'], ['A', francs(100)], ['B', francs(200)]]), other]
+    const r = close(books)
+    expect(asked(r)).toEqual(['rate'])
+    expect(r.unknown).toBe(true)
+    expect(units(close(books, { 'rate:CHF': '1.1' })).Schweiz).toBe(330)
+  })
+})
+
+describe('what counts', () => {
+  const headed = [...HEAD, 'Status', 'Bemerkung']
+
+  it('leaves out other months and cancelled bookings', () => {
+    const r = close([book('Nord Mai 2026.xlsx', [headed, ...plain(), ['R-99', day('2026-04-30'), 'Kunde X', 1, 60, 60, '', ''], ['R-111', day('2026-05-22'), 'Kunde Y', 1, 70, 70, 'storniert', '']]), other])
+    expect(units(r).Nord).toBe(800)
+    expect(causes(r)).toMatchObject({ month: -60, cancelled: -70 })
+  })
+
+  it('does not subtract a cancelled booking twice', () => {
+    const r = close([book('Nord Mai 2026.xlsx', [headed, ...plain(), ['R-111', day('2026-05-22'), 'Kunde Y', 1, 70, 70, 'storniert', ''], ['R-112', day('2026-05-23'), 'Kunde Y', -1, 70, -70, 'Storno', '']]), other])
+    expect(units(r).Nord).toBe(800)
+  })
+
+  it('asks about deliveries in another month and about goods that come back', () => {
+    const books = [book('Nord Mai 2026.xlsx', [headed, ...plain(), ['R-111', day('2026-05-29'), 'Kunde Y', 1, 70, 70, '', 'Lieferung 03.06.'], ['R-112', day('2026-05-29'), 'Kunde Z', 1, 50, 50, '', 'Ware kommt zurück']]), other]
+    const r = close(books)
+    expect(asked(r)).toEqual(['cutoff', 'returned'])
+    expect(r.outcomes.map(euros).sort()).toEqual([1600, 1650, 1670, 1720])
+    expect(units(close(books, { cutoff: 'delivery', returned: 'in' })).Nord).toBe(850)
+  })
+
+  it('stays quiet about harmless remarks', () => {
+    const remarks = ['Lieferung 12.05.', 'Express', 'neue Adresse', 'Rücksprache mit Einkauf', 'Rahmenvertrag', '2 % Skonto', 'für Messe im März', 'Lieferschein fehlt noch']
+    const r = close([book('Nord Mai 2026.xlsx', [headed, ...plain().map((x, i) => [...x, '', remarks[i]])]), other])
+    expect(asked(r)).toEqual([])
+    expect(units(r).Nord).toBe(800)
+  })
+
+  it('turns the sign of a credit note when the file shows how, and asks when it does not', () => {
+    const rows = [...plain(), ['R-111', day('2026-05-22'), 'Kunde Y', 1, 70, 70, 'Gutschrift', '']]
+    expect(asked(close([book('Nord Mai 2026.xlsx', [headed, ...rows]), other]))).toEqual(['sign'])
+    const shown = close([book('Nord Mai 2026.xlsx', [headed, ...rows, ['R-112', day('2026-05-22'), 'Kunde W', -1, 30, -30, 'Gutschrift', '']]), other])
+    expect(units(shown).Nord).toBe(700)
+  })
+
+  it('asks about crossed-out and hidden rows', () => {
+    const rows = [...plain(), ['R-111', day('2026-05-22'), 'Kunde Y', 1, 70, struck(70), '', '']]
+    expect(asked(close([book('Nord Mai 2026.xlsx', [headed, ...rows]), other]))).toEqual(['cancelled'])
+    const hidden = close([book('Nord Mai 2026.xlsx', [sheet('Mai', [headed, ...plain()], { hiddenRows: [3, 4] })]), other])
+    expect(asked(hidden)).toEqual(['hidden'])
+  })
+})
+
+describe('from month to month', () => {
+  const april = book('Monatsbericht April 2026.xlsx', [['Bericht April 2026'], ['Region', 'Umsatz'], ['Nord', 1000], ['Ost', 500], ['West', 900], ['Gesamt', 2400]])
+
+  it('notices a missing file and compares like with like', () => {
+    const r = close([april, book('Nord Mai 2026.xlsx', [HEAD, ...plain()]), other])
+    expect(r.missing).toEqual(['West'])
+    expect(euros(r.comparable!.before)).toBe(1500)
+    expect(euros(r.comparable!.now)).toBe(1600)
+  })
+
+  it('merges spellings, asks about the uncertain ones, and remembers the answer', () => {
+    const rows = [['R-1', day('2026-05-04'), 'Papierhaus Vennemann GmbH', 1, 900, 900], ['R-2', day('2026-05-05'), 'VENNEMANN PAPIERHAUS', 1, 800, 800], ['R-3', day('2026-05-06'), 'PHV Filiale Ulm', 1, 700, 700]]
+    const books = [book('Nord Mai 2026.xlsx', [HEAD, ...rows]), other]
+    const r = close(books)
+    expect(parties(r)['Papierhaus Vennemann']).toBe(1700)
+    expect(asked(r)).toEqual(['same'])
+    const sure = close(books, { [r.questions[0].id]: 'yes' })
+    expect(parties(sure)['Papierhaus Vennemann']).toBe(2400)
+    const june = close([book('Nord Juni 2026.xlsx', [HEAD, ...rows.map((x, i) => [`R-2${i}`, day('2026-06-08'), ...x.slice(2)])])], {}, { memory: sure.memory })
+    expect(parties(june)['Papierhaus Vennemann']).toBe(2400)
+    expect(june.questions.filter((q) => !q.answer)).toEqual([])
+    expect(june.missing).toEqual(['Ost'])
+  })
+
+  it('does not subtract a credit note for something last month already left out', () => {
+    const head = [...HEAD, 'Bemerkung']
+    const may = close([book('Nord Mai 2026.xlsx', [head, ...plain(), ['R-150', day('2026-05-20'), 'Kunde Y', 1, 70, 70, 'Ware kommt zurück']]), other], { returned: 'out', cutoff: 'delivery' })
+    const rows = plain().map((x, i) => [`R-2${i}0`, day('2026-06-08'), ...x.slice(2), ''])
+    const june = close([book('Nord Juni 2026.xlsx', [head, ...rows, ['R-290', day('2026-06-09'), 'Kunde Y', -1, 70, -70, 'Gutschrift zu R-150']])], {}, { memory: may.memory })
+    expect(euros(june.total)).toBe(800)
+    expect(causes(june).credited).toBe(70)
+  })
+
+  it('moves an invoice into the next month if the delivery decides', () => {
+    const head = [...HEAD, 'Bemerkung']
+    const may = close([book('Nord Mai 2026.xlsx', [head, ...plain(), ['R-150', day('2026-05-29'), 'Kunde Y', 1, 70, 70, 'Lieferung 03.06.']]), other], { cutoff: 'delivery' })
+    expect(units(may).Nord).toBe(800)
+    const june = close([book('Nord Juni 2026.xlsx', [head, ...plain(201).map((x) => [x[0], day('2026-06-08'), ...x.slice(2), ''])])], {}, { memory: may.memory })
+    expect(euros(june.total)).toBe(870)
+  })
+})

@@ -1,0 +1,171 @@
+// Numbers, dates and currencies the way people type them.
+
+import type { Cents } from './types.ts'
+
+// ---- money ---------------------------------------------------------------------------------------
+
+/** To whole cents, half a cent always away from zero, exactly like ROUND in Excel. */
+export const cents = (euros: number): Cents => Math.sign(euros) * Math.round(Number((Math.abs(euros) * 100).toPrecision(13)))
+
+// ---- numbers -------------------------------------------------------------------------------------
+
+/** 'de' writes 1.234,56 and 'en' writes 1,234.56. */
+export type NumberStyle = 'de' | 'en'
+
+const NOISE = /[\s\u00a0\u2009\u202f]|EUR|USD|CHF|GBP|PLN|CZK|SEK|DKK|NOK|HUF|Fr\.|[€$£'’´`]/gi
+
+/** Splits a written number into sign, digits and separators, or returns null if it is not a number. */
+function parts(text: string) {
+  let s = text.replace(NOISE, '').replace(/[−–—]/g, '-')
+  // 1.234,-- and 1.234,- are whole amounts.
+  s = s.replace(/([.,])-{1,2}$/, '')
+  let sign = 1
+  if (/^\(.*\)$/.test(s)) [sign, s] = [-1, s.slice(1, -1)]
+  if (/^[-+]/.test(s)) [sign, s] = [s[0] === '-' ? -sign : sign, s.slice(1)]
+  else if (/[-+]$/.test(s)) [sign, s] = [s.endsWith('-') ? -sign : sign, s.slice(0, -1)]
+  return /^\d{1,3}([.,]\d{3})*([.,]\d*)?$|^\d+([.,]\d*)?$|^[.,]\d+$/.test(s) ? { sign, s } : null
+}
+
+/** What the text alone says about its style. "1.234" alone could be either. */
+function styleOf(s: string): NumberStyle | undefined {
+  const [dot, comma] = [s.lastIndexOf('.'), s.lastIndexOf(',')]
+  if (dot >= 0 && comma >= 0) return comma > dot ? 'de' : 'en'
+  const mark = dot >= 0 ? '.' : comma >= 0 ? ',' : ''
+  if (!mark) return undefined
+  const pieces = s.split(mark)
+  const thousands = pieces.length > 2
+  if (!thousands && pieces[1].length === 3 && pieces[0].length <= 3 && pieces[0] !== '0' && pieces[0] !== '') return undefined
+  return (mark === ',') === thousands ? 'en' : 'de'
+}
+
+/** The style most numbers of a column agree on. */
+export function numberStyle(texts: string[]): NumberStyle | undefined {
+  let balance = 0
+  for (const t of texts) {
+    const style = styleOf(parts(t)?.s ?? '')
+    if (style) balance += style === 'de' ? 1 : -1
+  }
+  return balance > 0 ? 'de' : balance < 0 ? 'en' : undefined
+}
+
+export function parseNumber(text: string, usual: NumberStyle = 'de'): number | undefined {
+  const p = parts(text)
+  if (!p) return undefined
+  const [thousands, decimal] = (styleOf(p.s) ?? usual) === 'de' ? ['.', ','] : [',', '.']
+  return p.sign * Number(p.s.replaceAll(thousands, '').replace(decimal, '.'))
+}
+
+// ---- dates ---------------------------------------------------------------------------------------
+
+const MONTH_NAMES = [
+  'jan jaen januar jaenner january', 'feb februar february', 'mrz maer maerz mar march', 'apr april', 'mai may', 'jun juni june',
+  'jul juli july', 'aug august', 'sep sept september', 'okt oct oktober october', 'nov november', 'dez dec dezember december',
+].map((names) => names.split(' '))
+
+const monthNumber = (word: string) => MONTH_NAMES.findIndex((names) => names.includes(word)) + 1
+export const MONTH_WORD = `(?:${MONTH_NAMES.flat().sort((a, b) => b.length - a.length).join('|')})`
+
+/** Lower case, umlauts written out, no accents, no punctuation. "Müßig & Partner" becomes "muessig partner". */
+export function fold(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .replace(/€/g, ' eur ').replace(/\$/g, ' usd ').replace(/£/g, ' gbp ').replace(/#/g, ' nr ')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9%]+/g, ' ')
+    .trim()
+}
+
+const iso = (y: number, m: number, d: number) => {
+  const year = y < 100 ? 2000 + y : y
+  const date = new Date(Date.UTC(year, m - 1, d))
+  return date.getUTCMonth() === m - 1 && date.getUTCDate() === d ? date.toISOString().slice(0, 10) : undefined
+}
+
+export const serialToDate = (serial: number) => new Date(Math.round((serial - 25569) * 864e5)).toISOString().slice(0, 10)
+
+/** Is 03/04 the third of April ('dm') or the fourth of March ('md')? */
+export type DateOrder = 'dm' | 'md'
+
+export function parseDate(text: string, order: DateOrder = 'dm'): string | undefined {
+  const s = text.trim()
+  let m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T ].*)?$/.exec(s) ?? /^(20\d\d)(\d\d)(\d\d)$/.exec(s)
+  if (m) return iso(+m[1], +m[2], +m[3])
+  m = /^(\d{1,2})\s?([./-])\s?(\d{1,2})\s?[./-]\s?(\d{4}|\d{2})(?:\s.*)?$/.exec(s)
+  if (m) return m[2] === '/' && order === 'md' ? iso(+m[4], +m[1], +m[3]) : iso(+m[4], +m[3], +m[1])
+  const words = fold(s)
+  m = new RegExp(`^(\\d{1,2}) (${MONTH_WORD}) (\\d{4}|\\d{2})$`).exec(words)
+  if (m) return iso(+m[3], monthNumber(m[2]), +m[1])
+  m = new RegExp(`^(${MONTH_WORD}) (\\d{1,2}) (\\d{4}|\\d{2})$`).exec(words)
+  return m ? iso(+m[3], monthNumber(m[1]), +m[2]) : undefined
+}
+
+/**
+ * A column of dates such as 11/03/2026 is read in the order that makes sense for all of them:
+ * no month beyond twelve, and as many as possible inside the month of the report.
+ */
+export function dateOrder(texts: string[], month?: string): DateOrder {
+  const score = (order: DateOrder) => texts.reduce((n, t) => {
+    const date = parseDate(t, order)
+    return n + (!date ? -3 : month && date.startsWith(month) ? 1 : 0)
+  }, 0)
+  return score('md') > score('dm') ? 'md' : 'dm'
+}
+
+/** The months a text talks about: "Ost_Nov26" is 2026-11. Without a year it is "-11". */
+export function monthsIn(text: string): string[] {
+  const s = ' ' + fold(text.replace(/([a-zäöü])(\d)/gi, '$1 $2').replace(/(\d)([a-zäöü])/gi, '$1 $2')) + ' '
+  const found: string[] = []
+  const add = (year: string | undefined, month: number) => {
+    if (month >= 1 && month <= 12) found.push(`${year ? (year.length === 2 ? '20' + year : year) : ''}-${String(month).padStart(2, '0')}`)
+  }
+  // Neither a quarter, a week nor a full date such as 05.11.2026 is a month of the report.
+  const rest = s.replace(/ (q|kw|cw|week|woche|quartal|quarter) \d{1,2} (20)?\d\d (?!\d)/g, ' ').replace(/ \d{1,2} \d{1,2} (20)?\d\d (?=\D|$)/g, ' ').replace(/ 20\d\d (0?[1-9]|1[0-2]) ([0-2]?\d|3[01]) /g, ' ')
+  for (const m of rest.matchAll(new RegExp(`(?<= )(${MONTH_WORD}) (?:(20\\d\\d|2\\d) )?(?!\\d)`, 'g'))) add(m[2], monthNumber(m[1]))
+  for (const m of rest.matchAll(/ (20\d\d) (0?[1-9]|1[0-2]) (?!\d)/g)) add(m[1], +m[2])
+  for (const m of rest.matchAll(/ (0?[1-9]|1[0-2]) (20\d\d) /g)) add(m[2], +m[1])
+  for (const m of rest.matchAll(/ (20\d\d)(0[1-9]|1[0-2]) /g)) add(m[1], +m[2])
+  for (const m of text.matchAll(/(?<![\d./-])(0?[1-9]|1[0-2])[/-](2\d)(?![\d./-])/g)) add(m[2], +m[1])
+  return [...new Set(found)]
+}
+
+export function shiftMonth(month: string, by: number): string {
+  const [y, m] = month.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1 + by, 1)).toISOString().slice(0, 7)
+}
+
+// ---- currencies ----------------------------------------------------------------------------------
+
+/**
+ * About how many euros one unit is worth. Never used to calculate: it only tells which way round a
+ * rate was written, "1 USD = 0.92 EUR" or "1 EUR = 1.09 USD".
+ */
+const ROUGHLY: Record<string, number> = { USD: 0.9, GBP: 1.17, CHF: 1.05, PLN: 0.235, CZK: 0.04, SEK: 0.09, DKK: 0.134, NOK: 0.086, HUF: 0.0026, RON: 0.2, JPY: 0.006, CNY: 0.125, TRY: 0.022, CAD: 0.63, AUD: 0.57 }
+export const CURRENCIES = Object.keys(ROUGHLY).concat('EUR')
+const CODES = CURRENCIES.join('|')
+
+export function currencyIn(text: string): string | undefined {
+  const code = new RegExp(`(?<![A-Za-z])(${CODES})(?![A-Za-z])`).exec(text.replace(/T(?=EUR|USD|CHF|GBP)|k(?=EUR|USD|CHF|GBP|€|\$|£)/g, ' '))
+  return code?.[1] ?? (/€|\bEuro\b/i.test(text) ? 'EUR' : /£/.test(text) ? 'GBP' : /\$/.test(text) ? 'USD' : /\bSFr\.?|\bFr\./.test(text) ? 'CHF' : /zł/.test(text) ? 'PLN' : /Kč/.test(text) ? 'CZK' : undefined)
+}
+
+/** Finds the exchange rate of a currency into the currency of the report, however it is phrased. */
+export function rateIn(text: string, from: string, to: string): number | undefined {
+  if (!new RegExp(`${from}|${to}|kurs|rate|fx`, 'i').test(text)) return undefined
+  const number = String.raw`(\d+(?:[.,]\d+)?)`
+  const read = (s: string) => Number(s.replace(',', '.'))
+  const equation = new RegExp(`${number}\\s*(${from}|${to})\\s*(?:=|≙|entspricht|equals|:|/)\\s*${number}\\s*(${from}|${to})`, 'i').exec(text)
+  if (equation) {
+    const [, a, left, b, right] = equation
+    if (left.toUpperCase() !== right.toUpperCase()) return left.toUpperCase() === from ? read(b) / read(a) : read(a) / read(b)
+  }
+  const pair = new RegExp(`(${from}|${to})\\s*(?:/|-|zu|to|in|:|→|->)?\\s*(${from}|${to})\\D{0,24}?${number}`, 'i').exec(text)
+  const single = /(?:kurs|rate|fx)[^\d\n]{0,40}?(\d+[.,]\d+)/i.exec(text) ?? new RegExp(`${from}\\D{0,12}?(\\d+[.,]\\d{3,})`).exec(text)
+  const value = pair ? read(pair[3]) : single ? read(single[1]) : undefined
+  if (!value) return undefined
+  const about = (ROUGHLY[from] ?? 1) / (ROUGHLY[to] ?? 1)
+  const [straight, turned] = [value, 1 / value].map((v) => Math.abs(Math.log(v / about)))
+  // Close to one another, as with Swiss francs, only the order of the two codes tells: EUR/CHF 0.94 is one euro in francs.
+  if (Math.abs(straight - turned) < 0.15 && pair && pair[1].toUpperCase() === to) return 1 / value
+  return straight <= turned || (Math.abs(straight - turned) < 0.15 && !!pair) ? value : 1 / value
+}
