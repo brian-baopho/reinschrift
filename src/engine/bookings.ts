@@ -2,7 +2,7 @@
 // status and its note say?
 
 import { ask, correct, type Desk, drop, everything, follow, isSettled, leaveOut, open, readingOf, sumOf, turn, who } from './desk.ts'
-import { nameKey } from './names.ts'
+import { edits, nameKey } from './names.ts'
 import { amountIn, isCredit, isReturn, isShare, monthNamed, saidBy, signalIn, statusIn, type Signal } from './remarks.ts'
 import type { Part } from './sort.ts'
 import { type Entry, type Question, type Why, worth } from './types.ts'
@@ -17,6 +17,7 @@ const alikeIn = (a: Entry, b: Entry, keys: ('line' | 'group' | 'item' | 'article
 export function duplicates(desk: Desk) {
   for (const parts of [desk.now, desk.before]) sameNumber(desk, parts, parts === desk.now)
   for (const part of desk.now) twoAmounts(desk, part)
+  for (const part of desk.now) twoNumbers(desk, part)
   for (const part of desk.now) sameEverything(desk, part)
   for (const part of desk.now) sameMention(desk, part)
 }
@@ -39,6 +40,9 @@ function sameNumber(desk: Desk, parts: Part[], asks: boolean) {
   const isHome = (e: Entry) => shape(e.id) === usual.get(`${e.file}|${e.sheet}`)
 
   const seen = new Map<string, Entry[]>()
+  // Paid twice and paid back once is paid once.
+  const back = everything(parts).filter((e) => e.written && worth(e) < 0 && e.id)
+  const undone = (e: Entry) => back.some((o, i) => bare(o.id) === bare(e.id) && worth(o) === -worth(e) && !!back.splice(i, 1))
   for (const e of everything(parts)) {
     if (!e.written || isOut(desk, e)) continue
     const numbers = [...new Set([bare(e.id), bare(e.ref)])].filter((n) => n.length > 2 && /\d/.test(n))
@@ -48,6 +52,7 @@ function sameNumber(desk: Desk, parts: Part[], asks: boolean) {
       continue
     }
     if (first.unit === e.unit) {
+      if (undone(e)) continue
       if (alikeIn(first, e, ['date'])) drop(e, 'duplicate', { twin: first.key, id: e.id })
       else if (asks) twice(desk, e, first, 'number', { id: e.id })
     } else if (isShare(first.remark) || isShare(e.remark)) continue
@@ -81,6 +86,22 @@ function twoAmounts(desk: Desk, part: Part) {
       id: `amounts:${b.key}`, kind: 'amounts', entries: [a, b], options: [right.key, other.key, 'both'], suggest: right.key, why: { id: a.id, party: who(a), right: worth(right), other: worth(other), remark: right.remark },
       apply: (answer, e, now) => (answer === 'both' || answer === e.key ? undefined : { cause: 'duplicate', change: -now }),
     })
+  }
+}
+
+/**
+ * The same customer, day and amount under two numbers are mostly two orders, so that is only said. If one
+ * number is the other with a slip, 4471 and 4417, somebody has to look.
+ */
+function twoNumbers(desk: Desk, part: Part) {
+  const rows = open(part.entries).filter((e) => e.written && e.date && who(e) && bare(e.id).length > 2 && /\d/.test(e.id) && !isOut(desk, e))
+  const often = Map.groupBy(rows, worth)
+  const signs = (e: Entry) => [...bare(e.id)].sort().join('')
+  for (const [a, b, more] of Map.groupBy(rows, (e) => [e.date, nameKey(who(e)), worth(e)].join('|')).values()) {
+    if (!b || more || bare(a.id) === bare(b.id) || often.get(worth(a))!.length > 2 || !alikeIn(a, b, ['line', 'group', 'item', 'article'])) continue
+    const slip = signs(a) === signs(b) || (bare(a.id).length !== bare(b.id).length && edits(bare(a.id), bare(b.id)) === 1)
+    if (slip) twice(desk, b, a, 'slip', { id: b.id, other: a.id })
+    else desk.notes.push({ kind: 'twin', file: part.table.book.file, entries: [a, b], why: { a: a.id, b: b.id } })
   }
 }
 
@@ -134,6 +155,8 @@ export function otherMonths(desk: Desk) {
     const list = open(part.entries)
     const serial = (e: Entry) => Number(/\d+$/.exec(e.id)?.[0] ?? NaN)
     const second = part.table.columns.find((c) => c.role === 'delivery')?.title ?? ''
+    // Nobody mistypes a year that has a column of its own. Those rows are there to compare.
+    const typed = !part.table.columns.some((c) => c.role === 'date' && c.year !== undefined)
     list.forEach((e, i) => {
       const booked = e.date ? e.date.slice(0, 7) : desk.month
       const byRule = signalIn(e.remark, booked)
@@ -144,7 +167,7 @@ export function otherMonths(desk: Desk) {
       // Invoice numbers run in order. If this one stands between two of this month, the date has a slip.
       const [prev, next] = [list[i - 1], list[i + 1]]
       const inside = prev?.date?.startsWith(desk.month) && next?.date?.startsWith(desk.month) && serial(prev) < serial(e) && serial(e) < serial(next)
-      const slip = e.date!.slice(5, 7) === desk.month.slice(5, 7) || distance(booked, desk.month) > 11
+      const slip = typed && (e.date!.slice(5, 7) === desk.month.slice(5, 7) || distance(booked, desk.month) > 11)
       if (inside || slip) ask(desk, { id: `month:${e.key}`, kind: 'month', entries: [e], options: ['in', 'out'], suggest: 'in', why: { date: e.date!, id: e.id, party: who(e), amount: worth(e) }, apply: leaveOut('month') })
       else drop(e, 'month', { date: e.date!, month: booked })
     })
@@ -165,6 +188,15 @@ export function otherMonths(desk: Desk) {
       },
     })
   }
+}
+
+/** "AB-4471" between RE-4470 and RE-4472 is the confirmation of an order and no invoice. "AN" is a quote. */
+const PAPERS: [string, RegExp][] = [['order', /^(?:ab|auf|so|oc|ls|dn)$/], ['draft', /^(?:an|ang|kv|qu|quo)$/], ['proforma', /^pf$/]]
+function paperOf(part: Part): (e: Entry) => string | undefined {
+  const letters = (e: Entry) => /^[a-z]+/.exec(fold(e.id))?.[0] ?? ''
+  const rows = part.entries.filter((e) => !e.covers && e.id)
+  const mostly = rows.filter((e) => /^(?:re|rg|rn|r|ar|fa|inv|in|i)$/.test(letters(e))).length > rows.length * 0.6
+  return (e) => (mostly ? PAPERS.find(([, words]) => words.test(letters(e)))?.[0] : undefined)
 }
 
 // ---- what somebody wrote about it ---------------------------------------------------------------------------
@@ -192,6 +224,7 @@ export function statusAndRemarks(desk: Desk) {
 
   for (const part of [...desk.now, ...desk.before]) {
     const isNow = part.month === desk.month
+    const paper = desk.measure === 'revenue' ? paperOf(part) : () => undefined
     credits(desk, part)
     for (const e of open(part.entries)) {
       if (e.written === undefined || !worth(e)) continue
@@ -203,7 +236,8 @@ export function statusAndRemarks(desk: Desk) {
       }
       // Of last month only what is certain is corrected. Nobody asks about it any more.
       if (!isNow) continue
-      const said = isInsider(e) ? { signal: 'excluded' as const, topic: 'internal' } : saidBy(e, desk.month)
+      const said = isInsider(e) ? { signal: 'excluded' as const, topic: 'internal' } : (saidBy(e, desk.month) ?? (paper(e) ? { signal: 'excluded' as const, topic: paper(e) } : undefined))
+      if (said?.topic && said.topic === paper(e)) why.remark = e.id
       const byStatus = !said || said.signal === 'none' ? status : undefined
       const signal: Signal | undefined = byStatus?.signal ?? said?.signal ?? readingOf(desk.hints, e.remark)?.signal
       const from = byStatus || said ? 'rule' : 'model'
@@ -235,6 +269,7 @@ export function statusAndRemarks(desk: Desk) {
       } else if (signal === 'credit') {
         if (worth(e) > 0 && !byStatus) single('sign', ['minus', 'plus'], turn)
       } else if (signal === 'duplicate') {
+        if (answered(e)) continue
         const twin = all.find((o) => o !== e && !isSettled(o) && worth(o) === worth(e) && nameKey(o.party) === nameKey(e.party))
         if (twin) drop(e, 'duplicate', { ...why, twin: twin.key })
         else single('remark', ['out', 'in'], leaveOut('remark'))

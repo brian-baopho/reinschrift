@@ -27,14 +27,17 @@ const mode = <T>(list: T[]): T | undefined => {
 const place = (t: Table) => `${t.title}\n${t.sheet.name}\n${t.book.file}`
 
 /** The months a table is about: columns named after months, else its title, else its dates. */
-function monthsOf(table: Table, year: string): { wide: string[]; named: string[]; dated?: string; dates: string[] } {
+function monthsOf(table: Table, year: string, all: Table[]): { wide: string[]; named: string[]; dated?: string; dates: string[] } {
   const months = table.columns.filter((c) => c.month && isAmount(c))
   const [amount] = [...amountColumns(table, ''), ...amountColumns(table, months[0]?.month ?? '')]
   const dates = amount ? datesOf(table, amount, `${/20\d\d/.exec(place(table))?.[0] ?? year}-06`) : []
   // One row per month: the last one is what the table is about. Otherwise the month most rows are from.
   const dated = dates.every((d) => d.endsWith('-01')) && new Set(dates).size === dates.length ? dates.sort().at(-1)?.slice(0, 7) : mode(dates.map((d) => d.slice(0, 7)))
   const own = /20\d\d/.exec(place(table))?.[0] ?? dated?.slice(0, 4) ?? year
-  const named = [...new Set([table.title, table.sheet.name, table.book.file].flatMap(monthsIn).map((m) => (m.startsWith('-') ? own + m : m)))]
+  // "Oktober" above one block of a sheet and "November" above the next: the title decides, whatever the file is called.
+  const titled = all.filter((t) => t.sheet === table.sheet).map((t) => monthsIn(t.title)).filter((m) => m.length === 1)
+  const places = monthsIn(table.title).length === 1 && new Set(titled.flat()).size > 1 ? [table.title] : [table.title, table.sheet.name, table.book.file]
+  const named = [...new Set(places.flatMap(monthsIn).map((m) => (m.startsWith('-') ? own + m : m)))]
   // A column called "Dez" in a file about January belongs to the year before.
   const full = (m: string) => (named.length ? nearest(m, named[0]) : m.startsWith('-') ? own + m : m)
   return { wide: months.map((c) => (c.month = full(c.month!))), named, dated, dates }
@@ -44,7 +47,7 @@ export function reportMonth(tables: Table[], expected?: string): string | undefi
   const year = mode(tables.flatMap((t) => [...place(t).matchAll(/20\d\d/g)].map((m) => m[0]))) ?? tables.map((t) => t.book.modified?.slice(0, 4)).find(Boolean) ?? String(new Date().getFullYear())
   const votes = new Map<string, Set<string>>()
   for (const table of tables) {
-    const { wide, named, dated } = monthsOf(table, year)
+    const { wide, named, dated } = monthsOf(table, year, tables)
     const speaks = named.length === 1 ? named : wide.length ? wide : named.length || !dated ? named : [dated]
     for (const m of speaks) votes.set(m, (votes.get(m) ?? new Set()).add(table.book.file))
   }
@@ -57,7 +60,7 @@ export function castParts(tables: Table[], month: string, notes: Note[]): { now:
   const previous = shiftMonth(month, -1)
   const result = { now: [] as Part[], before: [] as Part[] }
   for (const table of tables) {
-    const { wide, named, dated, dates } = monthsOf(table, month.slice(0, 4))
+    const { wide, named, dated, dates } = monthsOf(table, month.slice(0, 4), tables)
     // Next to sheets for October and November, a sheet without a month adds them up. And a plan is no result.
     const siblings = new Set(tables.filter((t) => t.book === table.book && t.sheet !== table.sheet).flatMap((t) => monthsIn(t.sheet.name)))
     const adds = siblings.size > 1 && !wide.length && !named.length && !dated

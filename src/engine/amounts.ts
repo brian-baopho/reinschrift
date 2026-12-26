@@ -178,6 +178,19 @@ function slips(desk: Desk, part: Part) {
     if (other) question(e, other, { unit: part.unit, months: past.length }, 'other')
   }
 
+  // "1.345" typed into an English Excel is 1.345, and nobody notices among thousands. Money has no third decimal place.
+  const places = (e: Entry) => String(Number(e.written!.toFixed(5))).split('.')[1]?.length ?? 0
+  const fine = list.filter((e) => places(e) > 2)
+  if (fine.length === 1 && !fine[0].quantity) question(fine[0], fine[0].written! * 1000, { unit: part.unit }, 'other')
+  // A small amount can be right, so it is only said. Last month's amount can say more.
+  const [least, next] = [...list].sort((a, b) => Math.abs(a.written!) - Math.abs(b.written!))
+  if (list.length > 4 && !fine.includes(least) && Math.abs(least.written!) * 100 < Math.abs(next.written!)) {
+    const last = desk.before.flatMap((p) => p.entries).find((e) => !e.covers && e.written && who(least) && nameKey(who(e)) === nameKey(who(least)))
+    const jump = last ? Math.abs(last.written! / least.written!) : 0
+    if (jump > 300 && jump < 3000) question(least, least.written! * 1000, { unit: part.unit }, 'other')
+    else desk.notes.push({ kind: 'small', file: part.table.book.file, entries: [least], why: { row: least.row + 1, amount: worth(least) } })
+  }
+
   // Out of all proportion: far above everything else in the table and far above last month.
   const sizes = list.map((e) => Math.abs(e.written!)).sort((a, b) => b - a)
   const [first, second] = list.filter((e) => Math.abs(e.written!) === sizes[0])
@@ -216,7 +229,7 @@ function explained(part: Part, e: Entry, value: number): boolean {
 
 function scales(desk: Desk, part: Part) {
   const notes = part.table.notes.split('\n').find((line) => /^\W*(?:angaben|alle|betr|werte|amounts?|values|figures|all|in)\b/i.test(line) && scaleIn(line) !== 1) ?? ''
-  const factor = scaleOf(part.column.title, part.table.title, notes)
+  const factor = scaleOf(part.column.title, part.table.title, part.table.sheet.name, notes)
   const list = open(part.entries).filter((e) => e.written !== undefined)
   const sum = Math.abs(cents(list.reduce((s, e) => s + inFile(e), 0)))
   const usual = desk.usual.get(unitKey(part.unit))
@@ -242,7 +255,7 @@ function sides(desk: Desk, part: Part) {
 /** Bank statements and ledgers often write everything with a minus. Then the whole table is turned around. */
 function turnAround(part: Part) {
   const list = open(part.entries).filter((e) => e.written)
-  if (list.length > 3 && list.filter((e) => e.written! < 0).length >= list.length * 0.8) for (const e of list) correct(e, 'sign', -worth(e), { all: list.length })
+  if (list.length > 1 && !isReturn(part.table.sheet.name) && !part.table.title.split('\n').some(isReturn) && list.filter((e) => e.written! < 0).length >= list.length * 0.8) for (const e of list) correct(e, 'sign', -worth(e), { all: list.length })
 }
 
 const percent = (rate: number) => Math.round(rate * 1000) / 10
@@ -318,9 +331,9 @@ export function currencies(desk: Desk) {
     const foreign = Map.groupBy(open(part.entries), (e) => e.currency || own)
     for (const [currency, all] of foreign) {
       if (currency === desk.currency) continue
-      const rated = all.filter((e) => e.rate)
-      for (const e of rated) correct(e, 'currency', cents((worth(e) / 100) * turned(e.rate!, currency, desk.currency)), { currency, rate: turned(e.rate!, currency, desk.currency) })
-      const list = all.filter((e) => !e.rate)
+      const rateOf = (e: Entry) => (e.rate ? turned(e.rate, currency, desk.currency) : undefined)
+      for (const e of all) if (rateOf(e)) correct(e, 'currency', cents((worth(e) / 100) * rateOf(e)!), { currency, rate: rateOf(e)! })
+      const list = all.filter((e) => !rateOf(e))
       if (!list.length) continue
       // The file itself knows best, then the others about the same month. Last month's rate is not this month's.
       const isNow = part.month === desk.month

@@ -35,16 +35,20 @@ const THOUSANDS = /(?<=\d\s?)(?:T(?=\s?(?:€|EUR))|[kK](?=\s?(?:€|EUR|$))|Tsd
 function parts(text: string) {
   const unit = THOUSANDS.test(text) ? 1000 : 1
   let s = text.replace(THOUSANDS, '').replace(NOISE, '').replace(/[−–—]/g, '-')
-  // 1.234,-- and 1.234,- are whole amounts.
+  // 1.234,-- and 1.234,- are whole amounts, and in "1.234 50" the comma got lost.
+  if (/\d[.,]\d{3}\s\d\d$/.test(text.trim())) s = s.slice(0, -2) + (s.includes('.') ? ',' : '.') + s.slice(-2)
   s = s.replace(/([.,])-{1,2}$/, '')
   let sign = 1
+  // Ledgers write "140,00 S" for debit and "100,00 H" for credit. The rows of the other side get the minus.
+  const side = /[.,]\d\d(S|H|DR|CR)$/.exec(s)
+  if (side) [sign, s] = [/S|DR/.test(side[1]) ? 1 : -1, s.slice(0, -side[1].length)]
   if (/^\(.*\)$/.test(s)) [sign, s] = [-1, s.slice(1, -1)]
   if (/^[-+]/.test(s)) [sign, s] = [s[0] === '-' ? -sign : sign, s.slice(1)]
   else if (/[-+]$/.test(s)) [sign, s] = [s.endsWith('-') ? -sign : sign, s.slice(0, -1)]
   // 1.200.50: the last of two equal marks cannot be for thousands.
   const odd = /^\d{1,3}(?:([.,])\d{3})(?:\1\d{3})*\1\d{1,2}$/.exec(s)
   if (odd) s = s.slice(0, s.lastIndexOf(odd[1])).replaceAll(odd[1], '') + s.slice(s.lastIndexOf(odd[1]))
-  return /^\d{1,3}([.,]\d{3})*([.,]\d*)?$|^\d+([.,]\d*)?$|^[.,]\d+$/.test(s) ? { sign: sign * unit, s, usual: unit === 1 && !odd } : null
+  return /^\d{1,3}([.,]\d{3})*([.,]\d*)?$|^\d+([.,]\d*)?$|^[.,]\d+$/.test(s) ? { sign: sign * unit, s, usual: unit === 1 && !odd && !side } : null
 }
 /** Can a spreadsheet read it, too, once currencies, brackets and spaces are gone? */
 export const isRegular = (text: string) => !!parts(text)?.usual
@@ -91,6 +95,16 @@ const MONTH_NAMES = [
 const monthNumber = (word: string) => MONTH_NAMES.findIndex((names) => names.includes(word)) + 1
 export const MONTH_WORD = `(?:${MONTH_NAMES.flat().sort((a, b) => b.length - a.length).join('|')})`
 
+/** "MÃ¼ller" is a "Müller" whose letters were read in the wrong alphabet on the way. */
+export function mended(text: string): string {
+  if (!/[ÃÂ][\u0080-\u00bfŒœŠšŸŽž€‚ƒ„…†‡ˆ‰‹›‘’“”•–—˜™]/.test(text)) return text
+  const odd = '€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ'
+  const bytes = [...text].map((c) => (odd.includes(c) ? 0x80 + odd.indexOf(c) : c.charCodeAt(0)))
+  if (bytes.some((b) => b > 255)) return text
+  const right = new TextDecoder().decode(new Uint8Array(bytes))
+  return right.includes('\ufffd') ? text : right
+}
+
 /** Lower case, umlauts written out, no accents, no punctuation. "Müßig & Partner" becomes "muessig partner". */
 export const fold = once((text) =>
   text
@@ -117,11 +131,16 @@ export type DateOrder = 'dm' | 'md'
 export const parseDate = (text: string, order: DateOrder = 'dm') => (order === 'dm' ? dayFirst(text) : monthFirst(text))
 const [dayFirst, monthFirst] = (['dm', 'md'] as const).map((order) => once((text) => readDate(text, order)))
 
+const WEEKDAY = /^(?:mo|di|mi|do|fr|sa|so|mon|tue|wed|thu|fri|sat|sun|(?:mon|diens|donners|frei|sams|sonn)tag|mittwoch|sonnabend|(?:mon|tues|wednes|thurs|fri|satur|sun)day)[.,]*\s+/i
+
 function readDate(text: string, order: DateOrder): string | undefined {
-  const s = text.trim()
+  // "Tue, 3rd November 2026", "03.11.'26"
+  const s = text.trim().replace(WEEKDAY, '').replace(/(\d)(?:st|nd|rd|th)\b/i, '$1').replace(/['’](?=\d\d$)/, '')
   if (!/\d/.test(s) || s.length > 30) return undefined
   let m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T ].*)?$/.exec(s) ?? /^(20\d\d)(\d\d)(\d\d)$/.exec(s)
   if (m) return iso(+m[1], +m[2], +m[3])
+  m = /^(\d\d) ?(\d\d) ?(20\d\d)$/.exec(s)
+  if (m) return iso(+m[3], +m[2], +m[1])
   m = /^(\d{1,2})\s?([./-])\s?(\d{1,2})\s?[./-]\s?(\d{4}|\d{2})(?:\s.*)?$/.exec(s)
   if (m) return m[2] === '/' && order === 'md' ? iso(+m[4], +m[1], +m[3]) : iso(+m[4], +m[3], +m[1])
   const words = fold(s)
@@ -145,7 +164,8 @@ export function dateOrder(texts: string[], month?: string): DateOrder {
 
 /** The months a text talks about: "Ost_Nov26" is 2026-11. Without a year it is "-11". */
 export const monthsIn = once((text): string[] => {
-  const s = ' ' + fold(text.replace(/([a-zäöü])(\d)/gi, '$1 $2').replace(/(\d)([a-zäöü])/gi, '$1 $2')) + ' '
+  // "Umsatz_11-2026 (2).xlsx" is the second download, and "2026M11" is November.
+  const s = ' ' + fold(text.replace(/ ?\(\d{1,2}\)/g, ' ').replace(/(?<!\d)(20\d\d)M(\d\d)(?!\d)/g, '$1 $2').replace(/([a-zäöü])(\d)/gi, '$1 $2').replace(/(\d)([a-zäöü])/gi, '$1 $2')) + ' '
   const found: string[] = []
   const add = (year: string | undefined, month: number) => {
     if (month >= 1 && month <= 12) found.push(`${year ? (year.length === 2 ? '20' + year : year) : ''}-${String(month).padStart(2, '0')}`)
@@ -174,6 +194,24 @@ export function distance(a: string, b: string): number {
 /** "-04" next to the report of March 2026 is April 2026. */
 export const nearest = (named: string, month: string) => (named.startsWith('-') ? [0, -1, 1].map((by) => `${Number(month.slice(0, 4)) + by}${named}`).sort((a, b) => distance(a, month) - distance(b, month))[0] : named)
 
+// ---- colours -------------------------------------------------------------------------------------
+
+const COLOURS: [string, RegExp, (hue: number) => boolean][] = [
+  ['red', /\b(?:rot|red)/, (h) => h < 15 || h > 340], ['orange', /\borange/, (h) => h >= 15 && h < 46], ['yellow', /\b(?:gelb|yellow)/, (h) => h >= 46 && h < 70],
+  ['green', /\b(?:gruen|green)/, (h) => h >= 70 && h < 170], ['blue', /\b(?:blau|blue)/, (h) => h >= 170 && h < 260], ['purple', /\b(?:lila|violett|purple|rosa|pink)/, (h) => h >= 260 && h <= 340],
+]
+/** What people would call a colour. "Yellow" is many colours in Excel, and grey is only a colour if it is neither black nor white. */
+export function colourOf(hex: string | undefined): string | undefined {
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(hex?.slice(at, at + 2) ?? '', 16) / 255)
+  if (!(r >= 0)) return undefined
+  const [max, min] = [Math.max(r, g, b), Math.min(r, g, b)]
+  if (max - min < 0.06) return max < 0.9 && max > 0.3 ? 'grey' : undefined
+  const hue = (max === r ? (g - b) / (max - min) + 6 : max === g ? (b - r) / (max - min) + 2 : (r - g) / (max - min) + 4) * 60 % 360
+  return COLOURS.find(([, , is]) => is(hue))?.[0]
+}
+/** The colour a text talks about, as in "gelb markierte Zeilen: storniert". */
+export const colourIn = (text: string) => COLOURS.find(([, word]) => word.test(fold(text)))?.[0] ?? (/\b(?:grau|gr[ae]y)/.test(fold(text)) ? 'grey' : undefined)
+
 // ---- currencies ----------------------------------------------------------------------------------
 
 /**
@@ -200,9 +238,14 @@ export function rateIn(text: string, from: string, to: string): number | undefin
     if (left.toUpperCase() !== right.toUpperCase()) return left.toUpperCase() === from ? read(b) / read(a) : read(a) / read(b)
   }
   const pair = new RegExp(`(${from}|${to})\\s*(?:/|-|zu|to|in|:|→|->)?\\s*(${from}|${to})\\D{0,24}?${number}`, 'i').exec(text)
-  const single = /(?:kurs|(?<!\p{L})rate|(?<!\p{L})fx)[^\d\n]{0,40}?(\d+[.,]\d+)/iu.exec(text) ?? new RegExp(`${from}\\D{0,12}?(\\d+[.,]\\d{3,})`).exec(text)
+  // "Kurse: USD 1,09, CHF 0,94": every number belongs to the code in front of it.
+  const list = new RegExp(`(?:kurs|rate|fx)[^\\n]*?(?<![A-Z])${from}(?![A-Z])[^\\dA-Z\\n]{0,12}${number}`, 'i').exec(text)
+  const single = list ?? [...text.matchAll(/(?:kurs|(?<!\p{L})rate|(?<!\p{L})fx)([^\d\n]{0,40}?)(\d+[.,]\d+)/giu)].filter((m) => [undefined, from, to].includes(currencyIn(m[1]))).map((m) => [m[0], m[2]])[0] ?? new RegExp(`${from}\\D{0,12}?(\\d+[.,]\\d{3,})`).exec(text)
   const value = pair ? read(pair[3]) : single ? read(single[1]) : undefined
-  const rate = value ? turned(value, from, to, pair?.[1].toUpperCase()) : undefined
+  // In a list of rates all are meant the same way round. The dollar beside it says which.
+  const others = list && [...list.input.split('\n').find((line) => line.includes(list[0].slice(0, 20)))!.matchAll(new RegExp(`(?<![A-Z])(${CODES})(?![A-Z])[^\\dA-Z]{0,12}${number}`, 'g'))]
+  const ways = new Set((others ?? []).map((m) => wayRound(read(m[2]), m[1], to)).filter(Boolean))
+  const rate = value ? turned(value, from, to, pair?.[1].toUpperCase() ?? (ways.size === 1 ? ([...ways][0] === 'per' ? to : from) : undefined)) : undefined
   // "Rate" is also German for an instalment. A dollar is never worth a tenth of a cent.
   return rate && isRate(rate, from, to) ? rate : undefined
 }
@@ -210,11 +253,18 @@ export function rateIn(text: string, from: string, to: string): number | undefin
 /** Could this be an exchange rate at all? Currencies move, but not to half or twice their value. */
 export const isRate = (rate: number, from: string, to: string) => Math.abs(Math.log2(rate / ((ROUGHLY[from] ?? 1) / (ROUGHLY[to] ?? 1)))) < 1
 
-/** A rate says how much one unit of either currency is worth. Only one way round makes sense. */
-export function turned(value: number, from: string, to: string, first?: string): number {
+/**
+ * Does a number say what one unit is worth in the other currency ('is'), or how many units the other one
+ * buys ('per')? Undefined if both could be meant, because the two are worth about the same.
+ */
+export function wayRound(value: number, from: string, to = 'EUR', room = 0.06): 'is' | 'per' | undefined {
   const about = (ROUGHLY[from] ?? 1) / (ROUGHLY[to] ?? 1)
-  const [straight, other] = [value, 1 / value].map((v) => Math.abs(Math.log(v / about)))
-  // Close to one another, as with Swiss francs, only the order of the two codes tells: EUR/CHF 0.94 is one euro in francs.
-  if (Math.abs(straight - other) < 0.15 && first) return first === to ? 1 / value : value
-  return straight <= other ? value : 1 / value
+  const [is, per] = [value, 1 / value].map((v) => Math.abs(Math.log(v / about)))
+  return Math.abs(is - per) < room ? undefined : is < per ? 'is' : 'per'
+}
+
+/** What one unit is worth. With Swiss francs the order of the codes counts: EUR/CHF 0.94 is one euro in francs. */
+export function turned(value: number, from: string, to: string, first?: string): number | undefined {
+  const way = first ? (wayRound(value, from, to, 0.15) ?? (first === to ? 'per' : 'is')) : wayRound(value, from, to)
+  return way && (way === 'is' ? value : 1 / value)
 }

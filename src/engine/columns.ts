@@ -53,6 +53,25 @@ export function dateOf(cell: Cell | undefined, order: DateOrder = 'dm', month?: 
   return named && parseDate(`${nearest(named, month)}-${day?.[1] ?? '01'}`)
 }
 
+/** The day a row says. A month that is only a number takes its year from the column beside it. */
+export function dayIn(row: Row, column: Column, order: DateOrder, near: string): string | undefined {
+  if (column.year === undefined) return dateOf(row[column.index], order, near)
+  const month = numberOf(row[column.index])
+  if (!month) return undefined
+  const [year, number] = column.shift ? ['', ((month - 1 + column.shift + 12) % 12) + 1] : [numberOf(row[column.year]) ?? '', month]
+  return `${nearest(`${year}-${String(number).padStart(2, '0')}`, near)}-01`
+}
+
+/** "Periode 8" is November where the year begins in April. The last period of a file is the month it is about. */
+export function readPeriodColumn(columns: Column[], rows: Row[], named: string | undefined) {
+  const column = columns.find((c) => c.year !== undefined && PERIODS.test(fold(c.title)))
+  const found = new Set(column && rows.map((row) => numberOf(row[column.index])).filter((n) => n !== undefined))
+  const month = Number(named?.slice(-2))
+  // One period in every row says nothing the file does not say itself.
+  if (column && found.size < 2) column.role = 'ignore'
+  else if (column && month && !found.has(month)) column.shift = month - Math.max(...found)
+}
+
 /** What "P08" means depends on when the financial year starts, and that is written somewhere else. */
 export const periods = new WeakMap<Cell, string>()
 
@@ -69,6 +88,9 @@ export const NUMERIC: Role[] = ['quantity', 'price', 'amount', 'gross', 'tax', '
 /** The usual tax rates of the countries whose files turn up here. */
 export const RATES = [0.19, 0.07, 0.2, 0.1, 0.081, 0.077, 0.21, 0.22, 0.23, 0.25]
 const SIDES = /^(?:s|h|d|c|dr|cr|soll|haben|debit|credit)$/i
+const PERIODS = /^(?:(?:buchungs)?periode|(?:posting |fiscal )?period)(?: nr| no)?$/
+const MONTHS = /^(?:(?:buchungs|abrechnungs|kalender)?monat|(?:calendar |posting )?month)(?: nr| no)?$/
+const YEARS = /^(?:(?:buchungs|kalender|geschaefts)?jahr|(?:calendar |posting |fiscal )?year)$/
 
 /** A column while it is being read: how much of it is numbers or dates, and what its title says on its own. */
 type Draft = Column & { numeric: number; dated: number; monthly: boolean; filled: number; known?: Role; values: (number | undefined)[] }
@@ -97,12 +119,17 @@ export function readColumns(heads: Row[], all: Row[]): Column[] {
     if ((role === 'date' || role === 'delivery') && dated < 0.4) role = undefined
     if (role === 'side' && share((v) => SIDES.test(text(v))) < 0.7) role = undefined
     if (role === 'party' && numeric > 0.8) role = 'account'
+    const numbered = (MONTHS.test(fold(title)) || PERIODS.test(fold(title))) && share((v) => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(numberOf(v)!)) > 0.9
+    if (numbered) role = 'date'
     if (!role && dated > 0.8) role = 'date'
     const style = numberStyle(cells.filter((v) => v.kind === 'text').map(text))
-    drafts.push({ index: c, title, role: role ?? 'ignore', ...(month && (role === 'amount' || role === 'gross') && { month }), known, numeric, dated, monthly: share(looksDated) < 0.4, filled: cells.length / Math.max(1, rows.length), values: rows.map((r) => numberOf(r[c], style)) })
+    drafts.push({ index: c, title, role: role ?? 'ignore', ...(month && (role === 'amount' || role === 'gross') && { month }), ...(numbered && { year: -1 }), known, numeric, dated, monthly: share(looksDated) < 0.4, filled: cells.length / Math.max(1, rows.length), values: rows.map((r) => numberOf(r[c], style)) })
   }
+  for (const c of drafts) if (c.year) c.year = drafts.find((d) => YEARS.test(fold(d.title)))?.index ?? -1
   // "November" in every row says less than the date beside it.
   if (drafts.filter((c) => c.role === 'date').length > 1) for (const c of drafts) if (c.role === 'date' && c.monthly) c.role = 'ignore'
+  // When it was ordered is no second date for the month.
+  if (drafts.filter((c) => c.role === 'date').length > 1) for (const c of drafts) if (c.role === 'date' && /\b(?:(?:bestell|auftrags?|angebots?)\w*|order(?:ed)?|po|quote|valuta|wertstellung)\b/.test(fold(c.title))) c.role = 'ignore'
   ledger(drafts)
   prove(drafts)
   split(drafts)
@@ -123,7 +150,7 @@ export function readColumns(heads: Row[], all: Row[]): Column[] {
   }
   // Scribbles beside the table have no header but often say what matters.
   for (const c of drafts) if (c.role === 'ignore' && !c.title && c.filled < 0.5 && c.numeric < 0.5) c.role = 'remark'
-  return drafts.map(({ index, title, role, month, by, rate, part, side, sums }) => ({ index, title, role, ...(month && { month }), ...(by && { by }), ...(rate && { rate }), ...(part !== undefined && { part }), ...(side && { side }), ...(sums && { sums }) }))
+  return drafts.map(({ index, title, role, month, year, by, rate, part, side, sums }) => ({ index, title, role, ...(month && { month }), ...(year !== undefined && { year }), ...(by && { by }), ...(rate && { rate }), ...(part !== undefined && { part }), ...(side && { side }), ...(sums && { sums }) }))
 }
 
 /** "Account" can be a customer. In a list of costs it says what the money was for. */
@@ -238,7 +265,7 @@ export function guessAmounts(table: Table): boolean {
   const rows = table.sheet.rows.slice(table.from, table.to + 1)
   const open = table.columns.filter((c) => {
     const cells = rows.map((r) => r[c.index]).filter((v) => v && v.value !== '')
-    return c.role === 'ignore' && roleOf(c.title) === undefined && cells.length > 1 && cells.filter(looksNumeric).length >= cells.length * 0.7
+    return c.role === 'ignore' && roleOf(c.title) === undefined && (cells.length > 1 || (cells.length && WEEK.test(fold(c.title)))) && cells.filter(looksNumeric).length >= cells.length * 0.7
   })
   const money = open.filter((c) => rows.some((r) => !Number.isInteger(numberOf(r[c.index]) ?? 0)))
   const names = rows.flatMap((r) => r.filter((v) => v?.kind === 'text').map(text))

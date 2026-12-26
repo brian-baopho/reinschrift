@@ -8,7 +8,7 @@ import { type Desk, type Hints, leaveOut } from './desk.ts'
 import { holds, lastMonth, remember, renames, sentAgain, settleLeftovers, usualAmounts } from './last.ts'
 import { accounts, groupParties, groupUnits, nameRows, partnerOf, sameGroups } from './shares.ts'
 import { castParts, isCost, nameUnits, type Part, reportMonth } from './sort.ts'
-import { figureIn, isStatement, tablesIn } from './table.ts'
+import { figureIn, isStatement, ratesIn, tablesIn } from './table.ts'
 import { type Book, type Cause, type Cents, type Entry, type Note, type Question, worth } from './types.ts'
 import { CURRENCIES, rateIn, shiftMonth } from './values.ts'
 import { unitKey } from './words.ts'
@@ -98,9 +98,15 @@ export const sum = (entries: Entry[], value: (e: Entry) => Cents = worth): Cents
 export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): Report | undefined {
   const notes: Note[] = []
   const columns = new Map<Table, Question>()
+  const rates: Desk['texts'] = []
   const usable = books.flatMap((book) => {
     const all = book.sheets.flatMap((sheet) => tablesIn(book, sheet))
-    const tables = all.filter((t) => !isStatement(t) || !notes.push({ kind: 'other_sheet', file: book.file, entries: [], why: { sheet: t.sheet.name, how: 'statement' } }))
+    const tables = all.filter((t) => {
+      const list = ratesIn(t)
+      if (list) rates.push({ file: book.file, text: list.join('\n') })
+      if (list || isStatement(t)) notes.push({ kind: 'other_sheet', file: book.file, entries: [], why: { sheet: t.sheet.name, how: list ? 'rates' : 'statement' } })
+      return !list && !isStatement(t)
+    })
     const figure = tables.length < all.length ? [] : figureIn(book)
     if (figure.length) return figure
     const clear = tables.filter((t) => t.columns.some(isAmount))
@@ -117,7 +123,7 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
   const measure = isCost([...now, ...before]) ? 'cost' : 'revenue'
   if (measure === 'cost') accounts([...now, ...before])
 
-  const desk: Desk = { month, currency: mainCurrency(now), measure, now, before, texts: textsOf(books), hints, questions: [], notes, usual: usualAmounts(now, before, past) }
+  const desk: Desk = { month, currency: mainCurrency(now), measure, now, before, texts: [...rates, ...textsOf(books)], hints, questions: [], notes, usual: usualAmounts(now, before, past) }
   for (const part of now) {
     const question = columns.get(part.table)
     if (question && desk.questions.push(question)) question.entries.push(...part.entries.filter((e) => !e.covers))

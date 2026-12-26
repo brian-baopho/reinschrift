@@ -58,10 +58,12 @@ function summaries(desk: Desk) {
     if (sum && alive.some((o) => o.part.table !== part.table && (o.part.unit === part.unit || o.part.table.book === part.table.book) && sumOf(open(o.entries)) === sum && details(o.entries) > details(entries)) && !entries.some((e) => e.id)) for (const e of entries) drop(e, 'summary')
   }
   for (const { part, entries } of alive) {
-    const others = alive.filter((o) => o.part !== part && o.entries.length > 1)
+    const others = alive.filter((o) => o.part !== part)
     if (others.length < 2 || entries.length < 2) continue
-    const sums = others.flatMap((o) => [sumOf(o.entries), cents(written(o.entries))])
-    const repeated = entries.filter((e) => worth(e) && sums.some((s) => Math.abs(s - worth(e)) <= 100))
+    // An amount in thousands is only as exact as its last digit.
+    const room = (e: Entry) => Math.max(100, (Math.abs(worth(e) / (e.written || 1)) / 10 ** (String(e.written).split('.')[1]?.length ?? 0)) * 0.51)
+    const repeats = (e: Entry) => others.some((o) => (o.entries.length > 1 || [e.unit, e.party, e.item].some((name) => name && unitKey(name) === unitKey(o.part.unit))) && [sumOf(o.entries), cents(written(o.entries))].some((s) => Math.abs(s - worth(e)) <= (worth(e) === cents(e.written!) ? 100 : room(e))))
+    const repeated = entries.filter((e) => worth(e) && repeats(e))
     if (repeated.length >= 2 && repeated.length >= entries.length * 0.5) for (const e of entries) drop(e, 'summary')
   }
 }

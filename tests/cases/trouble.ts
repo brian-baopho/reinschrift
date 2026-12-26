@@ -578,6 +578,150 @@ export const trouble: Trouble[] = [
       Distel | 350
       Farn   | 2620`,
   }, ['odd']],
+
+  // How systems and offices write lists.
+  ['year and month in columns of their own', 700, nord(`
+    Jahr | Monat | Kunde  | Umsatz
+    2026 | 10    | Ahorn  | 900
+    2026 | 11    | Ahorn  | 140
+    2026 | 11    | Birke  | 210
+    2026 | 11    | Distel | 350
+    2025 | 11    | Distel | 330`)],
+  ['period 8 of a year that starts in April', 700, nord(`
+    Geschäftsjahr | Periode | Kunde  | Umsatz
+    2026 | 7    | Ahorn  | 900
+    2026 | 8    | Ahorn  | 140
+    2026 | 8    | Birke  | 210
+    2026 | 8    | Distel | 350`)],
+  ['subtotals the way Excel makes them', 700, nord(`
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 100
+    Ahorn  | N-102 | 40
+    Ahorn Ergebnis | | 140
+    Birke  | N-103 | 210
+    Birke Ergebnis | | 210
+    Distel | N-104 | 350
+    Distel Ergebnis | | 350
+    Gesamtergebnis | | 700`)],
+  ['October and November below each other', 700, nord(`
+    Oktober 2026
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-091 | 90
+    Birke  | N-092 | 800
+    Summe  |       | 890
+
+    November 2026
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 140
+    Birke  | N-102 | 210
+    Distel | N-103 | 350
+    Summe  |       | 700`)],
+  ['a sheet that repeats the others in thousands', 700, { 'Meldung November 2026.xlsx': `
+    == Übersicht (T€)
+    Region | Umsatz
+    Nord   | 0.4
+    West   | 0.4
+    == Nord
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 140
+    Birke  | N-102 | 210
+    == West
+    Kunde  | Nr    | Umsatz
+    Distel | N-103 | 350` }],
+  ['one column per day', 700, nord(`
+    Kunde  | 03.11.2026 | 04.11.2026 | 05.11.2026
+    Ahorn  | 100        | 40         |
+    Birke  |            | 200        | 10
+    Distel | 350        |            |           `)],
+  ['net sales after a deduction', 600, nord(`
+    Kunde  | Umsatz
+    Ahorn  | 140
+    Birke  | 210
+    Distel | 350
+    Bruttoumsatz | 700
+    abzgl. Boni  | -100
+    Nettoumsatz  | 600`)],
+  ['order date, invoice date and due date', 700, nord(`
+    Kunde  | Nr    | Bestelldatum | Rechnungsdatum | Umsatz | Fällig am
+    Ahorn  | N-101 | 28.10.2026   | 03.11.2026     | 140    | 03.12.2026
+    Birke  | N-102 | 02.11.2026   | 05.11.2026     | 210    | 05.12.2026
+    Distel | N-103 | 30.10.2026   | 09.11.2026     | 350    | 09.12.2026`)],
+  ['debit and credit as a letter behind the amount', 600, costs(`
+    Datum      | Beleg | Lieferant | Betrag
+    03.11.2026 | 4711  | Farn      | "140,00 S"
+    05.11.2026 | 4712  | Ginster   | "210,00 S"
+    09.11.2026 | 4713  | Hasel     | "350,00 S"
+    12.11.2026 | 4714  | Ginster   | "100,00 H"`)],
+  ['paid twice and paid back', 700, costs(`
+    Lieferant | Datum      | Rechnung | Kosten | Text
+    Farn      | 03.11.2026 | 4711 | 140  |
+    Ginster   | 05.11.2026 | 4712 | 210  |
+    Ginster   | 06.11.2026 | 4712 | 210  | versehentlich doppelt
+    Ginster   | 20.11.2026 | 4712 | -210 | Rückzahlung
+    Hasel     | 09.11.2026 | 4713 | 350  |`)],
+
+  // Rates and colours.
+  ['the rates on a sheet of their own', 400, { 'Warschau November 2026.xlsx': `
+    == Umsatz
+    Kunde  | Nr    | Umsatz PLN
+    Ahorn  | W-101 | 1200
+    Birke  | W-102 | 500
+    == Kurse
+    Währung | 1 EUR =
+    CZK     | 25.10
+    PLN     | 4.25` }],
+  ['two rates in one line', 940, { 'Zürich November 2026.xlsx': `
+    Kurse November: USD 1,09, CHF 0,94
+    Kunde  | Nr    | Umsatz CHF
+    Ahorn  | Z-101 | 400
+    Birke  | Z-102 | 483.60` }],
+  ['yellow rows are cancelled, says a line below', 490, nord(`
+    Kunde  | Nr    | Datum      | Umsatz
+    Ahorn  | N-101 | 03.11.2026 | 140
+    Birke  | N-102 | 05.11.2026 | [yellow] 210
+    Distel | N-103 | 09.11.2026 | 350
+
+    gelb = storniert`)],
+  ['a yellow cell explains the yellow rows', 490, nord(`
+    [yellow] storniert
+    Kunde  | Nr    | Datum      | Umsatz
+    Ahorn  | N-101 | 03.11.2026 | 140
+    [yellow] Birke  | N-102 | 05.11.2026 | 210
+    Distel | N-103 | 09.11.2026 | 350`)],
+  ['colours without a meaning', 700, nord(`
+    [orange] Umsatzmeldung Filiale Nord
+    Kunde  | Nr    | Datum      | Umsatz
+    Ahorn  | N-101 | 03.11.2026 | 140
+    [orange] Birke  | [orange] N-102 | [orange] 05.11.2026 | [orange] 210
+    Distel | N-103 | 09.11.2026 | 350`)],
+
+  // Things only a person can know, and two that are only worth a word.
+  ['reported late, for October', 700, nord(`
+    Kunde  | Nr    | Datum      | Umsatz | Text
+    Ahorn  | N-101 | 03.11.2026 | 140    |
+    Birke  | N-102 | 05.11.2026 | 210    | Nachmeldung Oktober
+    Distel | N-103 | 09.11.2026 | 350    |`), ['cutoff']],
+  ['reported in October already', 490, nord(`
+    Kunde  | Nr    | Datum      | Umsatz | Bemerkung
+    Ahorn  | N-101 | 03.11.2026 | 140    |
+    Birke  | N-102 | 05.11.2026 | 210    | war schon in der Oktobermeldung
+    Distel | N-103 | 09.11.2026 | 350    |`), ['remark']],
+  ['an order confirmation between the invoices', 490, nord(`
+    Kunde  | Beleg   | Datum      | Umsatz
+    Ahorn  | RE-101  | 03.11.2026 | 140
+    Birke  | AB-4471 | 05.11.2026 | 210
+    Distel | RE-102  | 09.11.2026 | 350
+    Erle   | RE-103  | 10.11.2026 | 0`), ['counts']],
+  ['one invoice under two numbers with a slip', 567.35, nord(`
+    Kunde  | Nr     | Datum      | Umsatz
+    Ahorn  | N-4417 | 03.11.2026 | 217.35
+    Distel | N-4418 | 09.11.2026 | 350
+    Ahorn  | N-4471 | 03.11.2026 | 217.35`), ['duplicate']],
+  ['two equal orders on one day', 784.7, nord(`
+    Kunde  | Nr    | Datum      | Umsatz
+    Ahorn  | N-101 | 03.11.2026 | 217.35
+    Distel | N-103 | 09.11.2026 | 350
+    Ahorn  | N-102 | 03.11.2026 | 217.35`)],
 ]
 
 export function booksOf([, , files]: Trouble): Book[] {

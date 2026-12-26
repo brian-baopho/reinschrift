@@ -17,6 +17,8 @@ const NUMBER = '(?:nr|no|nummer|number|id|num|code)'
 const ROLES: [Role, RegExp][] = [
   // "Umsatz (ohne Soll/Haben-Kz)" and "WKZ Umsatz" are what accountants' exports call the amount and its currency.
   ['amount', /^umsatz ohne soll haben/], ['currency', /^wkz\b/],
+  // "Umsatz lfd. Monat" beside "Umsatz kum." and "Umsatz Vorjahr".
+  ['amount', /^(?:(?:umsatz|umsaetze|kosten|betrag|sales|revenue|costs?|ist|actuals?) )?(?:(?:lfd|laufender|akt|aktueller|current|this|berichts) ?(?:monat|month)|month to date|mtd)(?: (?:ist|actuals?|eur))?$|^(?:extended|ext) price|^fee income|\b(?:betrag|btr|betr|amount|amt|wert|value)\b.*\b(?:lc|local currency|hw|hauswaehr\w*)\b/],
   ['side', /^(?:s h|soll haben(?: kennzeichen| kz)?|sh ?kz|sh kennzeichen|debit credit|dr cr|d c)$/],
   ['plan', w('plan|planwert|budget|soll|forecast|fc|target|ziel|prognose|hochrechnung|vorschau|(?:plan|ziel|soll|budget)(?:umsatz|umsaetze|kosten|wert|werte|zahl|zahlen|betrag)')],
   ['before', w('vormonat|vm|prior month|previous month|last month|vorperiode|prev')],
@@ -25,6 +27,9 @@ const ROLES: [Role, RegExp][] = [
   ['ignore', w('fees?|gebuehr(?:en)?|provision|commission|proceeds|payout|auszahlung(?:sbetrag)?|skonto|rabatt|discount|balance|saldo|kontostand|ergebnis|gewinn|profit|result|verlust|loss')],
   ['article', w(`(?:art|artikel|article|item|product|produkt|material|mat|part|teile) ?${NUMBER}|sku|ean|gtin|asin|isbn`)],
   ['line', w(`(?:pos|position|positions|zeilen?|line) ?${NUMBER}`)], ['line', /^(?:pos|zeile|line|line item|order line|belegzeile)$/],
+  ['price', /^(?:ep|vk|preis|price) (?:je |pro |per )?(?:stk|stueck|st|unit|einheit|pc|piece|\d+)\b/],
+  // When it has to be paid, was typed in or was printed says nothing about the month it belongs to.
+  ['ignore', w('faellig\\w*|due(?: date)?|zahlbar\\w*|(?:zahlungs|zahl|erfassungs|druck|geburts|mahn|valuta)(?:datum|ziel|eingang)|payment date|date paid|paid on|bezahlt am|erfasst am|created on|entered on|entry date|print(?:ed)? (?:date|on)')],
   ['price', w('(?:einzel|stueck|unit|item|listen|list|verkaufs|e) ?(?:preis|price|cost|kosten)|(?:je|pro|per) (?:stueck|stk|unit|einheit|stunde|hour|piece)|preis je .*|stundensatz|tagessatz|hourly rate|day rate')],
   ['tax', w('(?:mwst|ust|mehrwertsteuer|umsatzsteuer|vat|tax) ?(?:satz|rate|code|schluessel|kz)|steuersatz|steuerschluessel')],
   ['price', new RegExp(`\\b(?:ep|vk|preis|price|satz|rate|a(?= (?:netto|brutto|net|gross)))${TAIL}`)],
@@ -34,23 +39,23 @@ const ROLES: [Role, RegExp][] = [
   ['tax', /^(?:umsatz|umsaetze|erloese?|betrag|rechnung|summe) (?:st|ust|mwst|u st|mw st)$/],
   ['tax', w('mwst|ust|umsatzsteuer|mehrwertsteuer|vat|tax|steuer|steuerbetrag')],
   ['ignore', w('abw|abweichung|diff|differenz|delta|var|variance|veraenderung|change|prozent|percent|anteil|share|quote|marge|margin|db|deckungsbeitrag|rohertrag|kumuliert|kum|ytd|cumulative|cum|aufgelaufen|lfd|lfd nr|vorjahr|vj|py|last year|prior year|previous year|vorjahresmonat|gewicht|weight')],
-  ['delivery', w('liefer ?datum|lieferdat|liefertag|leistungs ?datum|leistungsmonat|leistungszeitraum|delivery date|delivered|service date|service period|ship date|shipped|versanddatum|period')],
-  ['date', /datum|\b(?:date|dat|\w+dat|tag|day|posted|gebucht am|buchungstag)\b|^(?:monat|buchungsmonat|abrechnungsmonat|month)$/],
+  ['delivery', w('liefer ?datum|lieferdat|liefertag|liefertermin|geliefert am|wa datum|warenausgang\\w*|leistungs ?datum|leistungsmonat|leistungszeitraum|delivery date|delivered|service date|service period|ship date|shipped|versanddatum|period')],
+  ['date', /datum|\b(?:date|dat|\w+dat|tag|day|posted|gebucht am|buchungstag|valuta|wertstellung)\b|^(?:monat|buchungsmonat|abrechnungsmonat|month)$/],
   ['amount', new RegExp(`(?:betrag|betraege|summe|wert|amount|amt|value|total|umsatz)${TAIL}`)],
   // SAP lists carry the technical names of their columns.
-  ['currency', w('waehrung|waehrg|whrg|whg|wkz|currency|curr|cur|ccy|waerk|waers')], ['amount', w('netwr|wrbtr|dmbtr')], ['id', w('vbeln|belnr')], ['account', w('kunnr|lifnr')], ['article', w('matnr')], ['party', w('name ?1')], ['unit', w('kostl|vkbur|prctr')], ['quantity', w('fkimg')],
-  ['party', w('(?:kunden?|customer|client|debitor|debitoren|lieferanten?|supplier|vendor|kreditor) ?name|name (?:des )?(?:kunden|lieferanten)')],
+  ['currency', w('waehrung|waehrg|whrg|whg|wkz|currency|curr|cur|ccy|waerk|waers')], ['amount', w('netwr|wrbtr|dmbtr')], ['id', w('vbeln|belnr')], ['id', /^belegfeld(?: 1)?$/], ['account', w('kunnr|lifnr')], ['article', w('matnr')], ['party', w('name ?1')], ['unit', w('kostl|vkbur|prctr')], ['quantity', w('fkimg')],
+  ['party', w('(?:kunden?|customer|client|debitor|debitoren|lieferanten?|supplier|vendor|kreditor) ?name|(?:name|bezeichnung) (?:des )?(?:kunden?|lieferanten)')],
   ['account', w(`(?:kd|kunden?|debitoren|debitor|customer|client|lieferanten|kreditoren|kreditor|supplier|vendor|account) ?${NUMBER}`)],
   ['ref', w(`(?:lieferanten?|supplier|vendor|externe?r?|external|ext|fremd|ihre|your) ?(?:re|rg|rechnungs?|beleg|inv|invoice|doc|document|ref|referenz|reference) ?${NUMBER}?|(?:bestell|auftrags?|order|po|purchase order) ?${NUMBER}|po`)],
   ['id', w(`(?:re|rg|rechnungs?|rechn|fakturen?|faktura|fakt|beleg|bel|invoice|inv|document|doc|voucher|auftrags?|order|bestell|buchungs?|vorgangs?|journal|posting|transaction|trx|bon|receipt|ref|referenz|reference) ?${NUMBER}?|${NUMBER}|belegnr|belnr|renr|vorgang`)],
-  ['quantity', w('menge|mge|anzahl|anz|stueck|stueckzahl|stk|stck|qty|quantity|pcs|pieces|units|units sold|stunden|std|hours|hrs|einheiten|absatz|tage|days')],
+  ['quantity', w('menge|mge|anzahl|anz|stueck|stueckzahl|stk|stck|qty|quantity|pcs|pieces|units|units sold|stunden|std|hours|hrs|einheiten|absatz|tage|days|\\w+menge')],
   ['group', w('warengruppen?|wgr|wg|produktgruppe|artikelgruppe|sortiment|kategorie|category|product (?:group|line|family)|produktlinie|kostenart|aufwandsart|cost (?:type|category|element)|expense (?:type|category)|type of cost|sachkonto|konto|kontobezeichnung|gl account|gruppe|group|segment|thema|topic')],
   ['item', w('artikel|produkt|product|item|article|bezeichnung|beschreibung|description|leistung|service|position|ware|gegenstand|what for|wofuer')],
-  ['status', w('status|bearbeitungsstand|state|zustand|belegart|belart|vorgangsart|buchungsart|typ|type|art|doc type|kz|kennzeichen')],
-  ['remark', w('bemerkung|bemerkungen|bem|notiz|notizen|kommentar|anmerkung|hinweis|vermerk|text|info|infos|remarks?|comments?|notes?|memo|zusatz|buchungstext|verwendungszweck|details?|sonstiges')],
-  ['unit', w('region|vertriebsregion|gebiet|vertriebsgebiet|filiale|standort|niederlassung|abteilung|abt|department|dept|kostenstelle|cost cent(?:er|re)|kst|shop|store|outlet|kanal|channel|vertriebskanal|branch|bereich|sparte|gesellschaft|entity|land|country|markt|market|werk|plant|team|verkaufsstelle|business unit|bu|division|location|site')],
-  ['party', w('kunde|kunden|customer|client|abnehmer|debitor|account|key account|lieferant|supplier|vendor|kreditor|creditor|haendler|reseller|dealer|partner|geschaeftspartner|empfaenger|payee|firma|company|name|auftraggeber|besteller|buyer|zahlungsempfaenger|verein|patient|mandant|sold to')],
-  ['amount', w('betrag|umsatz|umsaetze|amount|wert|value|total|summe|sales|revenue|rev|erloes|erloese|kosten|costs?|aufwand|aufwendungen|expenses?|turnover|gesamt|gesamtpreis|ausgaben|spend|spending|einnahmen|income|ist|actual|actuals|eur|teur|t eur|tsd eur|k eur|chf|usd|gbp|\\w+(?:betrag|umsatz|umsaetze|erloese?|aufwand|kosten|wert)')],
+  ['status', w('\\w*status|bearbeitungsstand|state|zustand|belegart|belart|vorgangsart|buchungsart|typ|type|art|doc type|kz|kennzeichen')],
+  ['remark', w('bemerkung|bemerkungen|bem|notiz|notizen|kommentar|anmerkung|hinweis|vermerk|anm|anmerkungen|zusatzinfos?|text|info|infos|remarks?|comments?|notes?|memo|zusatz|buchungstext|verwendungszweck|details?|sonstiges')],
+  ['unit', w('region|vertriebsregion|gebiet|vertriebsgebiet|filiale|standort|niederlassung|abteilung|abt|department|dept|kostenstelle|cost cent(?:er|re)|kst|shop|store|outlet|kanal|channel|vertriebskanal|branch|bereich|sparte|gesellschaft|entity|land|country|markt|market|werk|plant|team|verkaufsstelle|business unit|bu|division|location|site|nl|verkaufsbuero')],
+  ['party', w('kunde|kunden|kd|endkunde|kaeufer|rechnungsempfaenger|ship to(?: party)?|bill to(?: party)?|customer|client|abnehmer|debitor|account|key account|lieferant|supplier|vendor|kreditor|creditor|haendler|reseller|dealer|partner|geschaeftspartner|empfaenger|payee|firma|company|name|auftraggeber|besteller|buyer|zahlungsempfaenger|verein|patient|mandant|sold to')],
+  ['amount', w('betrag|umsatz|umsaetze|amount|wert|value|total|summe|sales|revenue|rev|erloes|erloese|kosten|costs?|aufwand|aufwendungen|expenses?|turnover|gesamt|gesamtpreis|ausgaben|spend|spending|\\w*einnahmen?|income|honorare?|invoiced|billed|fakturiert|berechnet|ums|btr|betr|ist|actual|actuals|eur|teur|t eur|tsd eur|k eur|chf|usd|gbp|\\w+(?:betrag|umsatz|umsaetze|erloese?|aufwand|kosten|wert)')],
 ]
 
 /** What pieces are counted in. "Unit" above these is no plant and no shop. */
@@ -65,10 +70,10 @@ export const isNet = (title: string) => NET.test(fold(title))
 export const isFee = (title: string) => /\b(?:fees?|gebuehr(?:en)?|provision|commission)\b/.test(fold(title))
 /** Parts of an invoice, not regions or groups. */
 export const COMPONENT = w('ware|waren(?:wert)?|goods|fracht\\w*|freight|versand\\w*|shipping|porto|postage|verpackung\\w*|packaging|zuschlag\\w*|surcharge|nebenkosten|netto|net|brutto|gross|steuer|tax|mwst|ust|vat')
-/** "KW 45" or "2. Woche". */
-export const WEEK = /^(?:kw|cw|wk|week|woche|kalenderwoche|calendar week) ?\d{1,2}\b|^\d{1,2} (?:woche|week|kw)\b/
+/** "KW 45", "2. Woche", "03.11." or the date of a day, of which the title keeps year and month. */
+export const WEEK = /^(?:kw|cw|wk|week|woche|kalenderwoche|calendar week) ?\d{1,2}\b|^\d{1,2} (?:woche|week|kw)\b|^20\d\d \d\d$|^(?:(?:mo|di|mi|do|fr|sa|so|mon|tue|wed|thu|fri|sat|sun) )?\d{1,2} \d{1,2}(?: (?:20)?\d\d)?$/
 
-const TOTAL = /^(?:zwischen|gesamt|end|teil|monats|netto)?summen?\b|^gesamt(?:umsatz|kosten|betrag|ergebnis)?\b|^(?:sub ?|grand )?totals?\b|^uebertrag\b|^insgesamt\b|^saldo\b|^sum\b|^alle (?:kunden|regionen|filialen|abteilungen)\b/
+const TOTAL = /^(?:brutto|netto)(?:umsatz|umsaetze|erloese?|kosten|betrag)$|^(?:gross|net) (?:sales|revenue|total|costs?)$|^(?:zwischen|gesamt|end|teil|monats|netto)?summen?\b|^gesamt(?:umsatz|kosten|betrag|ergebnis)?\b|^(?:sub ?|grand )?totals?\b|^uebertrag\b|^insgesamt\b|^saldo\b|^sum\b|^alle (?:kunden|regionen|filialen|abteilungen)\b/
 /** A label such as "Summe Nord" or "Total". "Gesamtschule" is a customer. */
 export const isTotalLabel = (text: string) => TOTAL.test(fold(text).replace(/^[\d ]+/, '')) || /^\s*[Σ∑]/.test(text)
 
@@ -77,6 +82,9 @@ export const isPlan = (title: string) => /^(?:ziele?|plan|planung|plan(?:zahlen|
 
 /** What was on the account before and after. That is no booking. */
 export const isBalance = (text: string) => /^(?:opening|closing|starting|ending) balance\b|^balance (?:brought|carried) forward\b|^(?:anfangs|end|konto|schluss)(?:saldo|bestand|stand)\b|^saldovortrag\b|^(?:alter|neuer) (?:saldo|kontostand)\b/.test(fold(text))
+
+/** "abzgl. Boni" with a minus lowers the sales. Tax only comes on top. */
+export const isDeduction = (text: string) => /^(?:abzgl|abzueglich|less|minus|erloesschmaelerung\w*)\b(?!.*\b(?:mwst|ust|vat|tax|steuer|umsatzsteuer)\b)/.test(fold(text))
 
 /** Lines under a total that work with it: "zzgl. 19 % MwSt.", "davon Nord", "Vormonat", "Abweichung zum Plan". */
 export const isTailLabel = (text: string) => /^(?:zzgl|zuzuegl\w*|plus|abzuegl\w*|abzgl|inkl|incl|davon|of which|thereof|umsatzsteuer|mehrwertsteuer|mwst|ust|vat|rechnungsbetrag|zahlbetrag|(?:gesamt|total|summe)? ?(?:brutto|gross)|plan\w*|soll|ziel\w*|budget|target|forecast|abweichung\w*|differenz|difference|variance|delta|vormonat|vorjahr\w*|(?:previous|last|prior) (?:month|year)|zum vergleich)\b/.test(fold(text))
@@ -109,7 +117,7 @@ export function taxIn(text: string): number | undefined {
 
 /** Words in file names and titles that say nothing about who sent the file. */
 const FILLER = w(
-  'umsatz|umsaetze|umsatzmeldung|flash|estimate|prelim\\w*|vorab|vorlaeufig|p|per|periode?|pivot|ist|actual|plan|q|hj|quartal|quarter|halbjahr|jahr|year|umsatzliste|umsatzjournal|umsatzstatistik|artikelstatistik|statistik|statistics|journal|orders?|fakturen|fakturaliste|actuals?|kontobewegungen|movements|transactions|verkaufsgebiet|verkaufsbuero|zweigstelle|verkauf|verkaeufe|sales|revenue|turnover|summen?|zwischensumme|gesamt|total|subtotal|kosten|kostenuebersicht|costs?|expenses?|ausgaben|aufwand|spend|bericht|report|reporting|monatsbericht|monatsmeldung|monatsabschluss|monthly|monat|month|meldung|liste|list|export|daten|data|datei|file|tabelle|table|sheet|blatt|csv|auswertung|uebersicht|overview|summary|zusammenfassung|abrechnung|statement|abschluss|closing|final|finale|endgueltig|neu|neue|new|alt|old|kopie|copy|korrigiert|korrektur|corrected|correction|korr|rev|version|v ?\\d+|entwurf|draft|stand|as of|von|vom|der|die|das|den|des|fuer|for|of|and|und|in|im|the|per|by|je|nach|regionen|region|vertriebsregion|gebiete?|filialen?|shops?|stores?|abteilung(?:en)?|departments?|dept|abt|kostenstellen?|cost cent(?:er|re)s?|kst|teams?|standorte?|niederlassung(?:en)?|branch(?:es)?|v|eur|chf|usd|gbp|pln|netto|net|brutto|gross|teur|tsd|t|k|mwst|vat|alle|all|betraege|amounts?|values?|werte|angaben|rechnungen|invoices|rechnungsausgang|rgausgang|rg|ausgang|buchungen|buchung|bookings|details?|druck|gl|opex|ledger|payout|fiscal|financial|fy|gj|artikel|produkte?|products?|items?|lieferant|kunden?|customers?|lieferanten|suppliers|gmbh|ag|kg|ltd|inc|kw|cw|wk|week|woche|kalenderwoche|seite|page|teil|part|fortsetzung|continued|gutschriften?|credit notes?|retouren|returns|\\d+',
+  're|aw|wg|fwd?|anhang|attachment|mappe|workbook|unbenannt|untitled|zahlen|figures|numbers|pack|umsatz|umsaetze|umsatzmeldung|flash|estimate|prelim\\w*|vorab|vorlaeufig|p|per|periode?|pivot|ist|actual|plan|q|hj|quartal|quarter|halbjahr|jahr|year|umsatzliste|umsatzjournal|umsatzstatistik|artikelstatistik|statistik|statistics|journal|orders?|fakturen|fakturaliste|actuals?|kontobewegungen|movements|transactions|verkaufsgebiet|verkaufsbuero|zweigstelle|verkauf|verkaeufe|sales|revenue|turnover|summen?|zwischensumme|gesamt|total|subtotal|kosten|kostenuebersicht|costs?|expenses?|ausgaben|aufwand|spend|bericht|report|reporting|monatsbericht|monatsmeldung|monatsabschluss|monthly|monat|month|meldung|liste|list|export|daten|data|datei|file|tabelle|table|sheet|blatt|csv|auswertung|uebersicht|overview|summary|zusammenfassung|abrechnung|statement|abschluss|closing|final|finale|endgueltig|neu|neue|new|alt|old|kopie|copy|korrigiert|korrektur|corrected|correction|korr|rev|version|v ?\\d+|entwurf|draft|stand|as of|von|vom|der|die|das|den|des|fuer|for|of|and|und|in|im|the|per|by|je|nach|regionen|region|vertriebsregion|gebiete?|filialen?|shops?|stores?|abteilung(?:en)?|departments?|dept|abt|kostenstellen?|cost cent(?:er|re)s?|kst|teams?|standorte?|niederlassung(?:en)?|branch(?:es)?|v|eur|chf|usd|gbp|pln|netto|net|brutto|gross|teur|tsd|t|k|mwst|vat|alle|all|betraege|amounts?|values?|werte|angaben|rechnungen|invoices|rechnungsausgang|rgausgang|rg|ausgang|buchungen|buchung|bookings|details?|druck|gl|opex|ledger|payout|fiscal|financial|fy|gj|artikel|produkte?|products?|items?|lieferant|kunden?|customers?|lieferanten|suppliers|gmbh|ag|kg|ltd|inc|kw|cw|wk|week|woche|kalenderwoche|seite|page|teil|part|fortsetzung|continued|druckdatum|gedruckt|ausgedruckt|ausdruck|erstellt|erzeugt|printed|created|generated|gutschriften?|credit notes?|retouren|returns|\\d+',
 )
 
 /** German puts words together: "Kostenbuchungen", "Erlösjournal", "Rechnungsliste". None of them is a name. */
@@ -145,6 +153,9 @@ export function unitKey(name: string): string {
 const PLACES = new Set([...SAME_UNIT.map(([word]) => word), 'marketing', 'controlling', 'support', 'service', 'treasury', 'compliance'])
 export const isUnitName = (name: string) => PLACES.has(unitKey(name)) || countries.has(fold(name))
 
+/** "Werk 3" and "Filiale 12" are names, too, but the 11 in "Werk 11-2026" is a month. */
+const NUMBERED = /(?<!\p{L})(Werk|Filiale|Markt|Shop|Store|Branch|Plant|Site|Standort|Niederlassung|Lager|Halle|Team|Region|Gebiet|Kostenstelle|KST|Abteilung|Department|Dept|Cost Cent(?:er|re))[ _#-]*(?:Nr\.?|No\.?)?[ _#-]*(\d{1,5})(?![\d]|[./_ -]+(?:20)?\d\d(?!\d))/iu
+
 /** What is left of "Umsatz Nord November 2026.xlsx" without everything that is not a name: "Nord". */
 export function nameIn(text: string, common = new Set<string>(), costs = false): string {
   const words = text.replace(/\.(xlsx|csv|tsv|txt)$/i, '').replace(/(\p{L})(\d)/gu, '$1 $2').replace(/(\d)(\p{L})/gu, '$1 $2').split(/[^\p{L}\d&-]+|(?<!\p{L})-|-(?!\p{L})/u).filter(Boolean)
@@ -154,5 +165,7 @@ export function nameIn(text: string, common = new Set<string>(), costs = false):
     if (costs && /^(sales|verkauf|einkauf)$/.test(f)) return true
     return !f.split(' ').every((piece) => COMPOUND.test(piece) || (FILLER.test(piece) && piece.replace(FILLER, '') === ''))
   })
+  const numbered = NUMBERED.exec(text)
+  if (numbered && kept.every((word) => fold(word) === fold(numbered[1]))) return `${numbered[1]} ${numbered[2]}`
   return kept.length && kept.length <= 4 ? kept.join(' ') : ''
 }

@@ -55,6 +55,10 @@ export interface Column {
   role: Role
   /** For tables with one column per month: "2026-11". */
   month?: string
+  /** For months written as numbers from 1 to 12: the column with the year, or -1 if there is none. */
+  year?: number
+  /** How many months the periods of a financial year are away from the calendar. */
+  shift?: number
   /** The role was not in the vocabulary, but the numbers prove it. */
   by?: 'numbers'
   /** For amounts with tax: the rate, if quantity times price gives it away. */
@@ -170,7 +174,7 @@ export interface Question {
 
 /** Something worth knowing that needs no answer. */
 export interface Note {
-  kind: 'sum_right' | 'sum_explained' | 'hidden_counts' | 'other_file' | 'other_sheet' | 'no_table' | 'gap' | 'unit_as'
+  kind: 'sum_right' | 'sum_explained' | 'hidden_counts' | 'other_file' | 'other_sheet' | 'no_table' | 'gap' | 'twin' | 'small' | 'unit_as'
   file: string
   entries: Entry[]
   why: Why

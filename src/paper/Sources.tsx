@@ -58,5 +58,5 @@ export function Sources({ report: r, w, originals = {}, onShow }: Props) {
 /** The total a file brings along is worth a word if it proves the amount, or if it is wrong itself. */
 function told(n: Note, s: Source): boolean {
   if (n.kind === 'sum_right') return Number(n.why.total) === s.counts && n === s.notes.findLast((o) => o.kind === 'sum_right' && Number(o.why.total) === s.counts)
-  return n.kind === 'sum_explained' || n.kind === 'hidden_counts' || n.kind === 'gap' || n.kind === 'unit_as'
+  return n.kind === 'sum_explained' || n.kind === 'hidden_counts' || n.kind === 'gap' || n.kind === 'twin' || n.kind === 'small' || n.kind === 'unit_as'
 }

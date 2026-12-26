@@ -1,11 +1,12 @@
 // Finds the tables in a sheet and turns every amount cell into an entry. What the columns mean is
 // worked out in columns.ts.
 
-import { type Table, dateOf, looksDated, looksNumeric, monthOfHeader, NUMERIC, numberOf, periods, readColumns, text } from './columns.ts'
+import { type Table, dateOf, dayIn, looksDated, looksNumeric, monthOfHeader, NUMERIC, numberOf, periods, readColumns, readPeriodColumn, text } from './columns.ts'
 import { address } from './read.ts'
+import { signalIn } from './remarks.ts'
 import type { Book, Cell, Column, Entry, Role, Sheet } from './types.ts'
-import { cents, currencyIn, dateOrder, fold, MONTH_WORD, monthsIn, near, numberStyle } from './values.ts'
-import { isBalance, isPartOf, isStatistic, isTailLabel, isTotalLabel, isUnitName, nameIn, roleOf } from './words.ts'
+import { cents, colourIn, colourOf, currencyIn, dateOrder, fold, isRate, mended, MONTH_WORD, monthsIn, near, numberStyle, wayRound } from './values.ts'
+import { isBalance, isDeduction, isPartOf, isStatistic, isTailLabel, isTotalLabel, isUnitName, nameIn, roleOf } from './words.ts'
 
 const isCsv = (book: Book) => !/\.xlsx$/i.test(book.file)
 
@@ -58,8 +59,9 @@ export function tablesIn(book: Book, sheet: Sheet): Table[] {
     const first = scores.indexOf(best)
     const hasRows = (r: number) => filled(r + 1).length > 1 && filled(r + 1).some(looksNumeric)
     const named = (r: number) => nameIn(sheet.rows.slice(titleAbove(r), r).flatMap((row) => row.map(text)).join(' '))
-    // The same header again is only the next page, unless a new name stands above it.
-    const same = (r: number) => written(r) === written(first) && (!named(r) || named(r) === named(first))
+    const monthOf = (r: number) => monthsIn(sheet.rows.slice(titleAbove(r), r).flatMap((row) => row.map(text)).join('\n')).join()
+    // The same header again is only the next page, unless a new name or another month stands above it.
+    const same = (r: number) => written(r) === written(first) && (!named(r) || named(r) === named(first)) && (!monthOf(r) || !monthOf(first) || monthOf(r) === monthOf(first))
     scores.forEach((s, r) => {
       if (r === first || (s >= Math.max(4, best * 0.6) && !same(r) && (r > first || hasRows(r)))) heads.push([r])
     })
@@ -91,6 +93,7 @@ export function tablesIn(book: Book, sheet: Sheet): Table[] {
       const lines = (rows: (Cell | undefined)[][]) => rows.map((row) => row.filter((c) => c?.kind === 'text').map(text).join(' ')).filter(Boolean).join('\n')
       const columns = readColumns(own.map((r, k) => (r >= 0 ? cut(spread(sheet, r, k < own.length - 1)) : [])), body)
       const title = lines(sheet.rows.slice(tops[i], Math.max(0, own[0])).map(cut))
+      readPeriodColumn(columns, body, monthsIn([title, sheet.name, book.file].join('\n'))[0])
       const notes = lines(body.filter((row) => row.filter((c) => c && c.value !== '').length <= 2 && !row.some(looksNumeric)))
       const formats = [...new Set(columns.filter((c) => c.role === 'amount').flatMap((c) => body.map((row) => (row[c.index]?.kind === 'number' ? book.looks[row[c.index]!.look]?.format : ''))))].join(' ')
       return { book, sheet, header: own.filter((r) => r >= 0), from, to, columns, title, above: tops[i], notes, around: [title, columns.map((c) => c.title).join(' | '), notes, sheet.name, book.file, formats].join('\n') }
@@ -130,6 +133,29 @@ export function figureIn(book: Book): Table[] {
   return [{ book, sheet, header: [], from: r, to: r, columns, title: `${title}\n${label}`, above: 0, notes: '', around: [title, label, sheet.name, book.file].join('\n') }]
 }
 
+/**
+ * "Währung | 1 EUR =" is a list of exchange rates and not of sales. Each rate comes back as an equation,
+ * as far as the list shows which way round it is meant.
+ */
+export function ratesIn({ sheet, header, from, to, title }: Table): string[] | undefined {
+  const rows = sheet.rows.slice(from, to + 1).filter((row) => row.some(looksNumeric)).map((row) => ({
+    code: row.map((c) => (text(c).length < 30 && !looksNumeric(c) ? currencyIn(text(c)) : undefined)).find(Boolean),
+    numbers: row.map((c) => numberOf(c)),
+    count: row.map((c) => Number(/^(1|10|100|1000)$/.exec(text(c))?.[1] ?? 0)).find(Boolean) ?? 1,
+  }))
+  const foreign = rows.filter((r) => r.code !== 'EUR')
+  if (!foreign.length || rows.some((r) => !r.code) || new Set(rows.map((r) => r.code)).size < rows.length) return undefined
+  // The column in which every number can be a rate. A second one, such as last month's, leaves it open.
+  const could = (value: number | undefined, r: (typeof rows)[0]) => !!value && [value, 1 / value].some((v) => isRate(v / r.count, r.code!, 'EUR') || isRate(v * r.count, r.code!, 'EUR'))
+  const places = [...new Set(rows.flatMap((r) => [...r.numbers.keys()]))].filter((at) => foreign.every((r) => could(r.numbers[at], r)) && !foreign.every((r) => r.numbers[at] === r.count && r.count > 1))
+  if (!places.length) return undefined
+  const words = [title, ...header.map((r) => sheet.rows[r].map(text).join(' '))].join(' ')
+  const ways = new Set(foreign.map((r) => wayRound(r.numbers[places[0]]! / r.count, r.code!)).filter(Boolean))
+  const way = ways.size === 1 ? [...ways][0] : /(?:\b1|je|pro|per|für 1|for 1) ?(?:EUR|€|Euro)/i.test(words) ? 'per' : undefined
+  if (places.length > 1 || ways.size > 1 || !way) return []
+  return foreign.map((r) => (way === 'per' ? `1 EUR = ${r.numbers[places[0]]} ${r.code}` : `${r.count} ${r.code} = ${r.numbers[places[0]]} EUR`))
+}
+
 /** "Umsatzerlöse, Materialaufwand, Personalaufwand, Ergebnis": an income statement is no list of sales or costs. */
 export function isStatement({ sheet, from, to }: Table): boolean {
   const labels = sheet.rows.slice(from, to + 1).map((row) => fold(text(row.find((c) => c?.kind === 'text'))))
@@ -156,7 +182,7 @@ export function datesOf(table: Table, amount: Column, near: string): string[] {
   if (!column) return []
   const rows = table.sheet.rows.slice(table.from, table.to + 1)
   const order = dateOrder(rows.map((r) => r[column.index]).filter((v) => v?.kind === 'text').map(text))
-  return rows.flatMap((r) => (numberOf(r[amount.index]) ? (dateOf(r[column.index], order, near) ?? []) : []))
+  return rows.flatMap((r) => (numberOf(r[amount.index]) ? (dayIn(r, column, order, near) ?? []) : []))
 }
 
 /** Rows and their sums so far, in all and by currency. A long list is not added up again for every row. */
@@ -204,7 +230,12 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
   const fillDown = (['party', 'group', 'unit'] as Role[]).map(of).filter(blocky)
   const last = new Map<Column, string>()
   const numberIn = (row: (Cell | undefined)[], role: Role) => numberOf(row[of(role)?.index ?? -1], styles.get(of(role)!))
-  const day = (cell: Cell | undefined, c: Column) => dateOf(cell, orders.get(c), month ?? `${/20\d\d/.exec(table.around)?.[0] ?? new Date().getFullYear()}-06`)
+  const day = (row: (Cell | undefined)[], c: Column) => dayIn(row, c, orders.get(c) ?? 'dm', month ?? `${/20\d\d/.exec(table.around)?.[0] ?? new Date().getFullYear()}-06`)
+
+  // "10021 Ahorn GmbH": the number of the customer in front of the name, in the whole column.
+  const coded = /^(\d{3,})[ ,;:/-]+(?=.*\p{L}{2})/u
+  const [names, codes] = [cellsOf(of('party')).map(text).filter(Boolean), cellsOf(of('party')).map(text).filter((v) => coded.test(v))]
+  const isCoded = codes.length > 1 && codes.length > names.length * 0.7
 
   /** "1.200,00*" or a star in the last column, and below the table "* vorläufig". */
   const footnotes = table.notes.split('\n').map((line) => /^\s*([*¹²³]+)\s*(.+)/.exec(line)).filter((m) => !!m)
@@ -212,6 +243,21 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
     const marks = footnotes.length ? row.map((cell) => /(?<!m)([*¹²³]+)\D{0,4}$/.exec(text(cell))?.[1]) : []
     return footnotes.filter(([, mark]) => marks.includes(mark)).map(([, , line]) => line.trim())
   }
+
+  // "Gelb = storniert", or a yellow cell and the words beside it: what a colour in this sheet stands for.
+  const fillOf = (cell: Cell | undefined) => colourOf(book.looks[cell?.look ?? 0]?.fill)
+  const legend = new Map<string, string>()
+  for (const row of sheet.rows) {
+    const words = row.filter((c) => text(c))
+    if (!words.length || words.length > 2 || words.some(looksNumeric)) continue
+    const said = words.map(text).join(' ')
+    const named = /^\W*(?:\p{L}+ ){0,2}?(\p{L}+)(?:[ -]?(?:markiert|hinterlegt|unterlegt|gefärbt|marked|highlighted|shaded)\p{L}*)?(?: (?:zeilen?|felder|zellen?|rows?|lines?|cells?))?\s*(?:=|:|–|-|→|sind|ist|heißt|bedeutet|are|is|means?)\s*(\S.*)$/iu.exec(said)
+    const [spoken, shown] = [named ? colourIn(named[1]) : undefined, row.map(fillOf).find(Boolean)]
+    if (spoken) legend.set(spoken, named![2])
+    // A title or a heading can be coloured, too. Without the name of the colour, the words have to say something about a booking.
+    else if (shown && (signalIn(said, month ?? '')?.signal ?? 'none') !== 'none') legend.set(shown, said)
+  }
+  const meaning = (row: (Cell | undefined)[]) => [fillOf(row[amount.index]), ...row.map(fillOf)].map((colour) => legend.get(colour ?? '')).find(Boolean) ?? []
 
   const entries: Entry[] = []
   let section = ''
@@ -225,7 +271,7 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
     const get = (role: Role) => {
       const c = of(role)
       if (!c || c === amount) return ''
-      const value = text(row[c.index])
+      const value = mended(text(row[c.index]))
       if (value) last.set(c, value)
       return value || (fillDown.includes(c) ? (last.get(c) ?? '') : '')
     }
@@ -233,17 +279,17 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
       const c = of(role)
       if (!c) return undefined
       // "Leistungsmonat: Mai 2026" is no day, but the month is enough.
-      return role === 'date' ? day(row[c.index], c) : (dateOf(row[c.index], orders.get(c)) ?? (row[c.index]?.kind === 'text' ? monthsIn(text(row[c.index])).find((m) => !m.startsWith('-')) : undefined))
+      return role === 'date' ? day(row, c) : (dateOf(row[c.index], orders.get(c)) ?? (row[c.index]?.kind === 'text' ? monthsIn(text(row[c.index])).find((m) => !m.startsWith('-')) : undefined))
     }
     const history = others.map((c) => numberOf(row[c.index], styles.get(c))).filter((n) => n !== undefined)
     const side = amount.side ?? (/^[sd]/i.test(get('side')) ? 'debit' : /^[hc]/i.test(get('side')) ? 'credit' : undefined)
-    const remark = [...remarks.map((c) => text(row[c.index])), ...(pinned.get(r) ?? []).map(([, , said]) => said), ...footnote(row)].filter(Boolean).join(' · ')
+    const remark = [...remarks.map((c) => text(row[c.index])), ...(pinned.get(r) ?? []).map(([, , said]) => said), ...footnote(row), ...[meaning(row)].flat()].filter(Boolean).join(' · ')
     // "1.200,00 USD" in the cell itself or "in USD" beside it, then the title of the column, a column of its own, the format of the cell.
     const currency = (cell?.kind === 'text' ? currencyIn(text(cell)) : undefined) ?? currencyBeside(remark) ?? currencyIn(amount.title) ?? currencyIn(get('currency')) ?? (cell?.kind === 'number' ? currencyIn(book.looks[cell.look]?.format ?? '') : undefined) ?? ''
     return {
       key: `${book.file}|${sheet.name}|${address(r, amount.index)}`,
       file: book.file, sheet: sheet.name, row: r, column: amount.index,
-      unit: get('unit'), party: get('party'), name: '', group: get('group'), item: get('item'), id: get('id'), ref: get('ref'), line: get('line'), article: get('article'), account: get('account'),
+      unit: get('unit'), party: isCoded ? get('party').replace(coded, '') : get('party'), name: '', group: get('group'), item: get('item'), id: get('id'), ref: get('ref'), line: get('line'), article: get('article'), account: get('account') || (isCoded ? (coded.exec(get('party'))?.[1] ?? '') : ''),
       currency, date: dated('date'), delivery: dated('delivery'), quantity: numberIn(row, 'quantity'), price: numberIn(row, 'price'), rate: numberIn(row, 'rate'), side,
       remark, status: get('status'), section, hidden: sheet.hidden || hiddenRows.has(r),
       struck: columns.some((c) => (c === amount || c.role === 'party' || c.role === 'id') && text(row[c.index]) && book.looks[row[c.index]!.look]?.strike),
@@ -265,9 +311,11 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
     const number = numberOf(cell, styles.get(amount))
     const words = filled.filter((c) => c !== amount && row[c.index]?.kind === 'text' && numberOf(row[c.index]) === undefined).map((c) => text(row[c.index]))
     const [idColumn, dateColumn] = [of('id') ?? of('article'), of('date')]
-    const keyless = (!idColumn || !text(row[idColumn.index]) || isTotalLabel(text(row[idColumn.index]))) && (!dateColumn || !day(row[dateColumn.index], dateColumn))
-    const label = words.find(isTotalLabel)
-    const tail = words.find(isTailLabel)
+    const keyless = (!idColumn || !text(row[idColumn.index]) || isTotalLabel(text(row[idColumn.index]))) && (!dateColumn || !day(row, dateColumn))
+    // Excel's own subtotals are called "Ahorn Ergebnis" and stand below the rows of Ahorn.
+    const mine = words.map((word) => rowsOf(word, everything.rows)).find((rows) => rows.length)
+    const label = words.find(isTotalLabel) ?? (mine && words.find((word) => rowsOf(word, everything.rows).length))
+    const tail = number !== undefined && number < 0 && words.some(isDeduction) ? undefined : words.find(isTailLabel)
     const balance = words.find(isBalance)
     const statistic = words.find(isStatistic)
     const within = block.rows.length > 0 && words.find(isPartOf)
@@ -296,14 +344,14 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
     // "Summe Nord" needs more than its name to be a total: "Total Büro GmbH" is a customer.
     const plainLabel = leftover === '' || (!!leftover && leftover.split(' ').length < 3 && !!(idColumn || dateColumn))
     const bare = !words.length && filled.every((c) => NUMERIC.includes(c.role) || c.role === 'ignore')
-    const isTotal = (!!balance && filled.length < 5) || (!!statistic && keyless) || !!within || (keyless && everything.rows.length > 0 && number !== undefined && ((label && (plainLabel || adds || summed)) || (tail && !block.rows.length) || (bare && (adds || summed || r >= lastNumber)) || (adds && (!!idColumn || !!dateColumn)) || summed))
+    const isTotal = (!!balance && filled.length < 5) || (!!statistic && keyless) || !!within || (keyless && everything.rows.length > 0 && number !== undefined && (!!mine || (label && (plainLabel || adds || summed)) || (tail && !block.rows.length) || (bare && (adds || summed || r >= lastNumber)) || (adds && (!!idColumn || !!dateColumn)) || summed))
 
     entries.push(entry)
     if (isTotal) {
       // A total right after another one adds up everything; otherwise it closes the rows above it.
       const whole = !block.rows.length || (number !== undefined && fits(everything)) || (closed.rows.length > 0 && /gesamt|grand|total|insgesamt/.test(fold(label ?? '')))
       const name = within || (label ?? tail ?? balance ?? statistic ?? '')
-      entry.covers = !within && (label || (!tail && !balance && !statistic)) ? covered(whole ? everything : block) : []
+      entry.covers = !within && (label || (!tail && !balance && !statistic)) ? (mine ?? covered(whole ? everything : block)) : []
       entry.steps.push({ cause: 'total', change: -entry.naive, by: 'files', why: { label: name, rows: entry.covers.length } })
       entry.party = name
       if (balance || statistic || within) continue
@@ -322,6 +370,14 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
     if (number !== undefined && label) entries.push({ ...entryAt(r, number), party: label, naive: 0, covers: [...everything.rows], steps: [{ cause: 'total', change: 0, by: 'files', why: { label, rows: everything.rows.length } }] })
   }
   return entries
+}
+
+/** The rows a subtotal such as "Ahorn Ergebnis" or "Nord Total" is named after. */
+function rowsOf(label: string, rows: Entry[]): Entry[] {
+  const name = /^(.+) (?:(?:teil)?ergebnis|(?:sub ?)?total|summe|gesamt)$/.exec(fold(label))?.[1]
+  const last = rows.at(-1)
+  const key = name && last && (['party', 'group', 'unit', 'item', 'article'] as const).find((k) => fold(last[k]) === name)
+  return key ? rows.filter((e) => fold(e[key]) === name) : []
 }
 
 /** "Betrag in USD" as a note. Not if it tells a rate or an amount: then somebody has converted it. */
