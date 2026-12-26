@@ -48,6 +48,17 @@ function slowClock() {
       }
     },
   })
+  // Smooth scrolling has a clock of its own, too.
+  Element.prototype.scrollIntoView = function (how) {
+    if ((how as ScrollIntoViewOptions).block !== 'start') return
+    const [from, to, begin] = [scrollY, scrollY + this.getBoundingClientRect().top - 20, now]
+    const move = () => {
+      const p = Math.min(1, (now - begin) / 900)
+      scrollTo(0, from + (to - from) * (p * p * (3 - 2 * p)))
+      if (p < 1) requestAnimationFrame(move)
+    }
+    move()
+  }
   addEventListener('DOMContentLoaded', () => {
     const hand = document.createElement('div')
     hand.id = 'hand'
@@ -86,40 +97,28 @@ async function film(part: number, address: string) {
     }
     await page.mouse.click(x, y)
   }
-  const scroll = async (selector: string, ms = 900) => {
-    const [from, to] = await page.evaluate((s) => [scrollY, scrollY + document.querySelector(s)!.getBoundingClientRect().top], selector)
-    for (let t = 0; t <= ms; t += 1000 / FPS) {
-      const p = Math.min(1, t / ms)
-      await page.evaluate((top) => scrollTo(0, top), from + (to - from) * (p * p * (3 - 2 * p)))
-      await take()
-    }
-  }
-  await scene(page, { wait, click, scroll })
+  await scene(page, { wait, click })
   await browser.close()
 }
 
 interface Hands {
   wait: (ms: number) => Promise<void>
   click: (button: string, ms?: number) => Promise<void>
-  scroll: (selector: string, ms?: number) => Promise<void>
 }
 
 /** From five messy files to the finished report, with the three questions answered by hand, and back to the cells. */
-async function scene(page: Page, { wait, click, scroll }: Hands) {
-  const first = '.answers button:first-child'
-  await wait(2000)
+async function scene(page: Page, { wait, click }: Hands) {
+  await wait(1900)
   await click('.sketch .go')
   while (!(await page.locator('.ask').count())) await wait(100)
-  await wait(1300)
+  await wait(1200)
   for (let i = 0; i < 3; i++) {
-    await click(first)
-    await wait(1000)
+    await click('.answers button:first-child', 560)
+    await wait(i < 2 ? 850 : 3000)
   }
-  await scroll('.report')
-  await wait(500)
   // Every number leads to its cells.
-  await click('.comment button:nth-of-type(6)')
-  await wait(2000)
+  await click('.comment button:has-text("673")')
+  await wait(2200)
 }
 
 if (share === undefined) {

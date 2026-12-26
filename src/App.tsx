@@ -90,6 +90,18 @@ export function App({ lang: first, books: sample }: Start) {
     if (show) (innerWidth < 900 && document.querySelector('.ask') || document.querySelector('.result'))!.scrollIntoView({ block: innerWidth < 900 ? 'end' : 'nearest', behavior: 'smooth' })
   }, [running, open])
 
+  // The last answer settles the number. Then the clean copy comes into view below it.
+  const pending = openOnes(report).length
+  const waiting = useRef(0)
+  useEffect(() => {
+    const settled = waiting.current > 0 && !pending && !running && !open
+    waiting.current = pending
+    const result = document.querySelector('.result')
+    if (!settled || still() || innerWidth < 900 || result!.getBoundingClientRect().top < 0) return
+    const timer = setTimeout(() => result!.scrollIntoView({ block: 'start', behavior: 'smooth' }), 1300)
+    return () => clearTimeout(timer)
+  }, [pending, running, open])
+
   const pad = useRef<HTMLElement>(null)
   const desk = useRef<HTMLDivElement>(null)
   const from = useRef<DOMRect[]>(null)
@@ -180,7 +192,6 @@ export function App({ lang: first, books: sample }: Start) {
   }, [open, running, view])
 
   const story = tell(preview)
-  const pending = openOnes(report).length
   const total = preview.unknown ? { outcomes: [{ text: '?', weight: 1 }], label: w.result.unknown } : {
     outcomes: preview.outcomes.map((c, i) => ({ text: w.f.amount(c), weight: i ? 1 : 2 })),
     label: preview.outcomes.length > 1 ? w.result.range(w.f.money(Math.min(...preview.outcomes), report.currency), w.f.money(Math.max(...preview.outcomes), report.currency)) : w.f.money(preview.total, report.currency),

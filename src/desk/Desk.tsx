@@ -115,7 +115,7 @@ function SheetOnDesk({ leaf, index, fan, front, waiting, area, w, spots, lines, 
 
   const rest = REST[Math.max(0, waiting) % REST.length]
   const style = (fan ? {} : {
-    '--x': `${front ? target.x : rest[0] * area.width - 60}px`,
+    '--x': `${front ? target.x : rest[0] * area.width - (area.width < 520 ? 20 : 60)}px`,
     '--y': `${front ? target.y : area.top + rest[1] * area.height}px`,
     '--turn': `${front ? target.turn : rest[2]}deg`,
     '--scale': front ? target.scale : target.scale * 0.94,

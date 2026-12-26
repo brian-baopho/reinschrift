@@ -16,7 +16,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "film": "node scripts/film.ts"
+    "film": "node scripts/film.ts",
+    "share": "node scripts/share.ts"
   },
   "dependencies": {
     "fflate": "^0.8.4",
