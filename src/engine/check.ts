@@ -3,7 +3,7 @@
 
 import { checkAmounts, currencies, inFile, shorter, written } from './amounts.ts'
 import { duplicates, otherMonths, statusAndRemarks } from './bookings.ts'
-import { ask, type Desk, drop, isSettled, leaveOut, open, sumOf } from './desk.ts'
+import { ask, type Desk, doubtful, drop, isSettled, leaveOut, open, sumOf } from './desk.ts'
 import { newer, overlap, type Part } from './sort.ts'
 import { RATES } from './columns.ts'
 import { type Entry, type Note, type Why, worth } from './types.ts'
@@ -50,7 +50,7 @@ function olderCopies(desk: Desk) {
 
 /** A sheet or file that only repeats what the others add up to. */
 function summaries(desk: Desk) {
-  const alive = desk.now.map((part) => ({ part, entries: open(part.entries) })).filter((p) => p.entries.length)
+  const alive = desk.now.map((part) => ({ part, entries: doubtful(part.entries, 'summary') })).filter((p) => p.entries.length)
   // The same total twice, for one region or in one file: the table with fewer details is the summary.
   const details = (list: Entry[]) => list.length + list.filter((e) => e.id || e.date).length
   for (const { part, entries } of alive) {

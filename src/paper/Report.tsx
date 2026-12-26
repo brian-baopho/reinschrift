@@ -17,7 +17,7 @@ interface Props {
   report: Data
   w: Words
   onShow: (spots: Spot[], from?: Element) => void
-  onAnswer: (q: Question, answer: string | undefined) => void
+  onAnswer: (q: Pick<Question, 'id'>, answer: string | undefined) => void
   model: Model
   /** Where the sample's files can be downloaded. */
   originals?: Record<string, string>
@@ -47,7 +47,7 @@ export function Report({ report: r, w, onShow, onAnswer, model, originals, child
       </section>
       {story.mover ? <Mover {...{ r, w, onShow }} /> : r.comparable && !sameWords(r.parties) && /group|item/.test(r.partner) && <p className="pencilled">{w.report.parties.foreign(r)}</p>}
       {r.absent.map((u) => <Missing key={u.name} u={u} r={r} w={w} />)}
-      <Sources {...{ report: r, w, originals, onShow }} />
+      <Sources {...{ report: r, w, originals, onShow, onAnswer }} />
       <Read {...{ report: r, w, model, onShow }} />
       <Decisions {...{ r, w, onAnswer }} />
     </article>

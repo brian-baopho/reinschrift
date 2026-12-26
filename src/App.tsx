@@ -3,13 +3,14 @@ import { type Answers, kept, type Model } from './ai/ask.ts'
 import { type Area, Desk, type Spot, type View } from './desk/Desk.tsx'
 import { closeMonth, type Memory, type Report as Data } from './engine/close.ts'
 import { leavesOf } from './engine/leaves.ts'
-import { aboutNames, openOnes, tell, unsettled } from './engine/story.ts'
+import { aboutNames, entryAt, openOnes, tell, unsettled } from './engine/story.ts'
 import { type Book, type Cause, type Entry, type Question, worth } from './engine/types.ts'
 import { shiftMonth } from './engine/values.ts'
 import type { Signed } from './files/excel.ts'
 import { Back, Label } from './Label.tsx'
 import { Calculation } from './paper/Calculation.tsx'
 import { Drop, type Pile } from './paper/Drop.tsx'
+import { Fate } from './paper/Fate.tsx'
 import { Files } from './paper/Files.tsx'
 import { Notes } from './paper/Notes.tsx'
 import { asked, Questions } from './paper/Questions.tsx'
@@ -119,7 +120,8 @@ export function App({ lang: first, books: sample }: Start) {
 
   // ---- what the desk shows
   const question = running || open ? undefined : asked(report, turn)
-  const area = useArea(open, `${question?.id} ${lang}`)
+  const clicked = view?.asked ? view.spots[0] : undefined
+  const area = useArea(open, `${question?.id} ${lang} ${clicked?.row} ${clicked && numbers}`)
   const shown = useMemo<View>(() => view ?? { spots: running ? lines[at].entries : question ? spotsOf(question, leaves) : [] }, [view, running, at, question, leaves])
   const marked = useMemo(() => {
     if (open) return []
@@ -134,10 +136,20 @@ export function App({ lang: first, books: sample }: Start) {
 
   const answer = (q: { id: string }, value: string | undefined) => {
     setGuess(undefined)
-    setView(undefined)
+    if (!clicked) setView(undefined)
     setAnswers(({ [q.id]: _, ...rest }) => (value === undefined ? rest : { ...rest, [q.id]: value }))
   }
   const point = (spots: Spot[]) => setView({ spots })
+  const cell = (spot: Spot) => {
+    const e = entryAt(report, spot)
+    if (e) setView({ spots: [e], asked: true })
+  }
+  const attempt = (q: { id: string }, a: string | undefined) => setGuess(a ? { [q.id]: a } : undefined)
+  /** Puts this question on the desk. */
+  const turnTo = (q: Question) => {
+    setTurn(openOnes(report).indexOf(q))
+    setView(undefined)
+  }
   /** Both languages have an address of their own, but nobody has to start again to change. */
   const translate = (e: MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return
@@ -187,7 +199,7 @@ export function App({ lang: first, books: sample }: Start) {
             <p>{w.opening.what} <span>{w.opening.asks}</span></p>
           </div>
         )}
-        <Desk leaves={leaves} fan={open} view={shown} lines={marked} w={w} write={write} area={area} live={running} onFront={(front) => setView({ ...shown, front })} />
+        <Desk leaves={leaves} fan={open} view={shown} lines={marked} w={w} write={write} area={area} live={running} onFront={(front) => setView({ spots: shown.spots, front })} onCell={cell} />
       </section>
 
       <main ref={pad} className="pad">
@@ -215,8 +227,9 @@ export function App({ lang: first, books: sample }: Start) {
               <p aria-live="polite">{verdict(preview, story)} {pending ? w.result.open(pending, unsettled(preview)) : job.kind === 'second' ? w.next.nothing : w.result.done}</p>
               {job.kind === 'own' && <Notes report={report} memory={job.memory} refused={job.refused} w={w} />}
             </div>
-            {job.kind === 'own' && <Offer {...{ report, w, model }} onShow={point} onAsk={(q) => { setTurn(openOnes(report).indexOf(q)); setView(undefined) }} />}
-            <Questions report={report} w={w} turn={turn} onTurn={() => { setTurn(turn + 1); setView(undefined) }} onAnswer={answer} onTry={(q, a) => setGuess(a ? { [q.id]: a } : undefined)} />
+            {job.kind === 'own' && <Offer {...{ report, w, model }} onShow={point} onAsk={turnTo} />}
+            {clicked && <Fate {...{ report, w }} spot={clicked} onCell={cell} onAnswer={answer} onTry={attempt} onAsk={turnTo} onClose={() => setView(undefined)} />}
+            <Questions report={report} w={w} turn={turn} onTurn={() => { setTurn(turn + 1); setView(undefined) }} onAnswer={answer} onTry={attempt} />
             <Report report={report} w={w} originals={job.kind === 'own' ? undefined : originals} onShow={point} onAnswer={answer} model={model}>
               <Files key={`${lang} ${numbers}`} {...{ report, w, model }} signed={signed?.numbers === numbers ? signed : undefined} onSign={(by) => setSigned(by && { ...by, numbers })} />
             </Report>

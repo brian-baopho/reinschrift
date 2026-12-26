@@ -106,9 +106,10 @@ a { color: inherit }
 .source { position: absolute; z-index: 41; top: 92px; left: 28px; right: 24px; display: flex; flex-wrap: wrap; gap: 4px; font: 400 15px/28px Calibri, Carlito, sans-serif }
 .source > * { background: var(--leaf); color: #1a2142; padding: 0 12px; max-width: 100%; box-shadow: 0 2px 8px rgb(8 16 80 / .28) }
 .source p { background: var(--lit) }
-.source span { margin-left: 8px }
-.source button { opacity: .92 }
-.source button:hover { background: #fff }
+.source span, .source p button { margin-left: 8px }
+.source p button { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px }
+.source > button { opacity: .92 }
+.source > button:hover { background: #fff }
 .frozen { position: absolute; left: 0; background: var(--leaf); box-shadow: 0 3px 6px rgb(8 16 80 / .16); animation: show .25s .45s both }
 .frozen .paper { position: static }
 
@@ -172,6 +173,16 @@ a { color: inherit }
 .answers form button { background: var(--ink); color: var(--clean); font-weight: 650; line-height: 40px; padding: 0 18px }
 .answers form button:disabled { background: none; color: var(--soft); box-shadow: inset 0 0 0 2px var(--square); cursor: default }
 .answers input { width: 100%; min-width: 0; background: none; border: 0; border-bottom: 1px solid var(--ink); font-size: 22px; line-height: 36px }
+
+/* what became of one cell */
+.work .sheet { cursor: pointer }
+.work .sheet.old { cursor: default }
+@media (hover: hover) { .work .front:not(.old) tbody tr:hover td { box-shadow: inset 0 0 0 40px rgb(31 57 207 / .07) } }
+.fate { border-top-color: var(--ink) }
+.fate .count span + span { display: flex; gap: 18px }
+.fate .last { margin-top: 18px; border: 2px solid var(--ink); font-weight: 650; line-height: 42px; padding: 0 18px }
+.fate .last:hover, .fate .last:focus-visible { background: var(--ink); color: var(--clean) }
+@media (min-width: 900px) { .fate ~ .ask { visibility: hidden } }
 
 /* ---- the clean copy ---- */
 .report { position: relative; margin: 48px calc(-1 * var(--margin)) 0 -36px; padding: 48px var(--margin) 60px 36px; background: var(--clean); box-shadow: 0 -1px 0 var(--square), 0 14px 40px rgb(20 40 130 / .13) }
@@ -248,8 +259,9 @@ button.bar:hover .figure { text-decoration: underline; text-underline-offset: 4p
 .sources tr > :first-child { padding-left: 0; text-align: left }
 .sources tbody th { padding: 14px 0; font-weight: 400 }
 .sources tbody tr { border-top: 1px solid var(--square) }
-.sources tbody button { border: 1px solid #c9d0e4; background: #fff; color: #161a2b; font: 400 15.5px/26px Calibri, Carlito, sans-serif; padding: 0 10px }
-.sources tbody button:hover { background: var(--lit) }
+.sources tbody button:not(.link) { border: 1px solid #c9d0e4; background: #fff; color: #161a2b; font: 400 15.5px/26px Calibri, Carlito, sans-serif; padding: 0 10px }
+.sources tbody button:not(.link):hover { background: var(--lit) }
+.sources small .link, .sources small a { margin-right: 10px }
 .sources small { display: block; margin-top: 6px; font-size: 16px; line-height: 22px; color: var(--soft); max-width: 34em }
 .sources td { padding: 14px 0 14px 24px; text-align: right; vertical-align: top; white-space: nowrap }
 .sources td:nth-child(2) { color: var(--lead) }
@@ -373,6 +385,8 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
   .answers > button { padding: 9px 10px 11px }
   .answers b { font-size: 16.5px }
   .ask { position: static; width: auto; margin: 16px -8px 0; scroll-margin-bottom: 8px; padding: 12px 14px 16px; box-shadow: 0 4px 18px rgb(8 16 80 / .22); animation: none }
+  .fate { position: fixed; z-index: 80; left: 8px; right: 8px; bottom: 8px; margin: 0; box-shadow: 0 8px 30px rgb(8 16 80 / .45) }
+  .fate .count span + span { gap: 14px }
   .report { margin: 36px -20px 0; padding: 30px 20px 48px }
   .report section { margin-top: 44px }
   .files { grid-template-columns: 1fr }

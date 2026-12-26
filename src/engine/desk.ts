@@ -61,8 +61,17 @@ export const isSettled = (entry: Entry) => settled.has(entry)
 export const open = (entries: Entry[]) => entries.filter((e) => !e.covers && !settled.has(e))
 export const everything = (parts: Part[]) => open(parts.flatMap((p) => p.entries))
 
+/** Amounts a person has decided to count: a single cell whatever the reason, or a whole file that would repeat another. */
+const kept = new WeakMap<Entry, 'cell' | 'file'>()
+const REPEATS: Cause[] = ['version', 'summary', 'stale', 'duplicate']
+export const keep = (entry: Entry, as: 'cell' | 'file') => void kept.set(entry, as)
+export const isKept = (entry: Entry, cause: Cause) => kept.get(entry) === 'cell' || (kept.has(entry) && REPEATS.includes(cause))
+/** The amounts a rule may doubt or compare with others. What somebody has decided to count is not among them. */
+export const doubtful = (entries: Entry[], cause: Cause) => open(entries).filter((e) => !isKept(e, cause))
+
 /** The files prove that an amount does not count. */
 export function drop(entry: Entry, cause: Cause, why?: Why) {
+  if (isKept(entry, cause)) return
   entry.steps = [{ cause, change: -entry.naive, by: 'files', why }]
   settled.add(entry)
 }

@@ -1,7 +1,7 @@
 // The blue desk with the files on it. One sheet lies in front, moved so that the cells in question
 // can be read; the others wait behind it.
 
-import { type CSSProperties, useEffect, useState } from 'react'
+import { type CSSProperties, type MouseEvent, useEffect, useState } from 'react'
 import type { Line } from '../engine/close.ts'
 import { blocks, keyOf, type Leaf } from '../engine/leaves.ts'
 import { columnLetter } from '../engine/read.ts'
@@ -18,6 +18,8 @@ export type Spot = Pick<Entry, 'file' | 'sheet' | 'row' | 'column'>
 export interface View {
   spots: Spot[]
   front?: string
+  /** Somebody has clicked the first of these cells and wants to know what became of it. */
+  asked?: boolean
 }
 
 /** The part of the window that is desk, without what lies on top of it. */
@@ -39,9 +41,11 @@ interface Props {
   /** Somebody watches the pen work. */
   live: boolean
   onFront: (key: string) => void
+  /** A cell of this month was clicked. */
+  onCell: (spot: Spot) => void
 }
 
-export function Desk({ leaves, fan, view, lines, w, write, area, live, onFront }: Props) {
+export function Desk({ leaves, fan, view, lines, w, write, area, live, onFront, onCell }: Props) {
   const front = view.front ?? (view.spots[0] && keyOf(view.spots[0]))
   const behind = leaves.filter((s) => s.key !== front && !s.earlier)
   return (
@@ -49,30 +53,32 @@ export function Desk({ leaves, fan, view, lines, w, write, area, live, onFront }
       <div className="sheets" aria-hidden="true">
         {leaves.map((leaf, i) => (
           <SheetOnDesk
-            key={leaf.key} {...{ leaf, fan, area, w, live, write }} index={i} front={leaf.key === front} waiting={behind.indexOf(leaf)}
+            key={leaf.key} {...{ leaf, fan, area, w, live, write, onFront, onCell }} index={i} front={leaf.key === front} waiting={behind.indexOf(leaf)}
             spots={view.spots.filter((e) => keyOf(e) === leaf.key)} lines={lines.filter((l) => l.entries.some((e) => keyOf(e) === leaf.key))}
           />
         ))}
       </div>
-      {!fan && <Source {...{ leaves, view, front, w, onFront }} />}
+      {!fan && <Source {...{ leaves, view, front, w, onFront, onCell }} />}
     </>
   )
 }
 
 /** Names the file in front and the cells that are lit, and leads to the other files. */
-function Source({ leaves, view, front, w, onFront }: Pick<Props, 'leaves' | 'view' | 'w' | 'onFront'> & { front?: string }) {
+function Source({ leaves, view, front, w, onFront, onCell }: Pick<Props, 'leaves' | 'view' | 'w' | 'onFront' | 'onCell'> & { front?: string }) {
   const counts = new Map<string, Spot[]>()
   for (const s of view.spots) counts.set(keyOf(s), [...(counts.get(keyOf(s)) ?? []), s])
   if (!front) return null
-  const name = (key: string) => leaves.find((l) => l.key === key)?.name ?? key.split('|')[0]
+  const leaf = (key: string) => leaves.find((l) => l.key === key)
+  const name = (key: string) => leaf(key)?.name ?? key.split('|')[0]
   const own = counts.get(front) ?? []
   const areas = blocks(own)
-  const cells = areas.slice(0, 3).map(({ from, to, column }) => `${columnLetter(column)}${from + 1}${to > from ? ` ${w.cells.to} ${columnLetter(column)}${to + 1}` : ''}`)
+  const cells = areas.slice(0, 3).map(({ from, to, column }) => ({ spot: own.find((s) => s.row === from && s.column === column)!, text: `${columnLetter(column)}${from + 1}${to > from ? ` ${w.cells.to} ${columnLetter(column)}${to + 1}` : ''}` }))
   return (
     <div className="source">
       <p aria-live="polite">
         <b>{name(front)}</b>
-        {own.length > 0 && <span>{cells.join(', ')}{areas.length > 3 && ` ${w.cells.and(areas.length - 3)}`}</span>}
+        {cells.map(({ spot, text }) => (leaf(front)?.earlier ? <span key={text}>{text}</span> : <button key={text} type="button" title={w.fate.show(text)} onClick={() => onCell(spot)}>{text}</button>))}
+        {areas.length > 3 && <span>{w.cells.and(areas.length - 3)}</span>}
       </p>
       {[...counts].filter(([key]) => key !== front).map(([key, spots]) => (
         <button key={key} type="button" onClick={() => onFront(key)}>{name(key)} <span>{w.cells.count(spots.length)}</span></button>
@@ -81,7 +87,7 @@ function Source({ leaves, view, front, w, onFront }: Pick<Props, 'leaves' | 'vie
   )
 }
 
-interface One extends Pick<Props, 'fan' | 'area' | 'w' | 'lines' | 'write' | 'live'> {
+interface One extends Pick<Props, 'fan' | 'area' | 'w' | 'lines' | 'write' | 'live' | 'onFront' | 'onCell'> {
   leaf: Leaf
   index: number
   front: boolean
@@ -93,7 +99,7 @@ interface One extends Pick<Props, 'fan' | 'area' | 'w' | 'lines' | 'write' | 'li
 /** Lying in the pile: a little to the side, a little turned, never the same twice. */
 const REST = [[0.1, 0.1, -5], [0.34, 0.2, 4], [0.02, 0.42, 3], [0.3, 0.5, -4], [0.16, 0.3, 7], [0.4, 0.05, -7]]
 
-function SheetOnDesk({ leaf, index, fan, front, waiting, area, w, spots, lines, write, live }: One) {
+function SheetOnDesk({ leaf, index, fan, front, waiting, area, w, spots, lines, write, live, onFront, onCell }: One) {
   const { sheet, book } = leaf
   const size = sizeOf(sheet)
   const target = place(sheet, spots, area)
@@ -125,10 +131,18 @@ function SheetOnDesk({ leaf, index, fan, front, waiting, area, w, spots, lines, 
     scribbles.push(...found.scribbles)
   }
   // As with frozen panes in Excel, the header stays in sight when the sheet is moved up.
-  const hidden = front ? (area.top - target.y) / target.scale : 0
+  const hidden = front ? (area.top - target.y) / target.scale - TAB : 0
   const frozen = hidden > (leaf.header + 1) * ROW
+  // A sheet from the pile comes to the front. On the front one, every amount can be asked what became of it.
+  const click = (e: MouseEvent) => {
+    if (fan || live) return
+    if (!front) return onFront(leaf.key)
+    const cell = (e.target as Element).closest('td')
+    const row = Number(cell?.closest('tr')!.cells[0].textContent) - 1
+    if (cell && !leaf.earlier) onCell({ file: book.file, sheet: sheet.name, row, column: cell.cellIndex - 1 })
+  }
   return (
-    <div className={`sheet ${front ? 'front' : ''} ${leaf.earlier && !front ? 'away' : ''}`} style={{ ...style, zIndex: front ? 20 : 10 - waiting, '--i': index } as CSSProperties}>
+    <div className={`sheet ${front ? 'front' : ''} ${leaf.earlier ? (front ? 'old' : 'away') : ''}`} onClick={click} style={{ ...style, zIndex: front ? 20 : 10 - waiting, '--i': index } as CSSProperties}>
       <div className="tab">{leaf.name}</div>
       <div className="leaf" style={size}>
         <Paper book={book} sheet={sheet} f={w.f} {...rows} />
@@ -146,6 +160,9 @@ function SheetOnDesk({ leaf, index, fan, front, waiting, area, w, spots, lines, 
   )
 }
 
+/** The height of the strip with the name of the file, above the sheet. */
+const TAB = 31
+
 /** Finds the position of a sheet at which the cells in question can be read. */
 function place(sheet: Sheet, spots: Spot[], area: Area) {
   const size = sizeOf(sheet)
@@ -154,12 +171,12 @@ function place(sheet: Sheet, spots: Spot[], area: Area) {
   const box = boxOf(sheet, row, spots[0]?.column ?? 0)
   const narrow = area.width < 520
   const scale = Math.max(narrow ? 0.72 : 0.86, Math.min(1.06, (area.width - 48) / size.width))
-  const [width, height] = [size.width * scale, size.height * scale]
+  const [width, height] = [size.width * scale, (TAB + size.height) * scale]
   const margin = narrow ? 14 : 28
   // Wide sheets: the amount stands at two thirds of the desk, so that names are visible on its left and remarks on its right.
   const wish = spots.length ? area.width * 0.66 - (box.x + box.width) * scale : margin
   const x = width <= area.width - 2 * margin ? (area.width - width) / 2 : Math.min(margin, Math.max(area.width - margin - width, wish))
-  const lift = area.top + area.height * 0.46 - (box.y + ROW / 2) * scale
+  const lift = area.top + area.height * 0.46 - (TAB + box.y + ROW / 2) * scale
   const y = height <= area.height - 40 ? area.top + 20 : Math.min(area.top + 20, Math.max(area.top + area.height - 20 - height, lift))
   return { x, y, scale, turn: narrow ? 0 : -0.6, row }
 }

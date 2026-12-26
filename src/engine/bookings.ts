@@ -1,7 +1,7 @@
 // One booking at a time: is it in the files twice, does it belong to this month, and what do its
 // status and its note say?
 
-import { ask, correct, type Desk, drop, everything, follow, isSettled, leaveOut, open, readingOf, sumOf, turn, who } from './desk.ts'
+import { ask, correct, type Desk, doubtful, drop, everything, follow, isSettled, leaveOut, open, readingOf, sumOf, turn, who } from './desk.ts'
 import { edits, nameKey } from './names.ts'
 import { amountIn, invoicing, isAbout, isCredit, isReturn, isShare, monthNamed, saidBy, signalIn, statusIn, type Signal } from './remarks.ts'
 import type { Part } from './sort.ts'
@@ -62,10 +62,11 @@ function sameNumber(desk: Desk, parts: Part[], asks: boolean) {
 
   const seen = new Map<string, Entry[]>()
   // Paid twice and paid back once is paid once.
-  const back = everything(parts).filter((e) => e.written && worth(e) < 0 && e.id)
+  const all = doubtful(parts.flatMap((p) => p.entries), 'duplicate').filter((e) => e.written)
+  const back = all.filter((e) => worth(e) < 0 && e.id)
   const undone = (e: Entry) => back.some((o, i) => bare(o.id) === bare(e.id) && worth(o) === -worth(e) && !!back.splice(i, 1))
-  for (const e of everything(parts)) {
-    if (!e.written || isOut(desk, e)) continue
+  for (const e of all) {
+    if (isOut(desk, e)) continue
     const numbers = [...new Set([bare(e.id), bare(e.ref)])].filter((n) => n.length > 2 && /\d/.test(n))
     const first = numbers.flatMap((n) => seen.get(n) ?? []).find((o) => !isSettled(o) && Math.abs(worth(o) - worth(e)) <= 1 && !isLine(o, e))
     if (!first) {
@@ -87,7 +88,7 @@ function sameNumber(desk: Desk, parts: Part[], asks: boolean) {
 
 /** One invoice number with two amounts: somebody corrected the invoice and left the old row in the list. */
 function twoAmounts(desk: Desk, part: Part) {
-  const rows = open(part.entries).filter((e) => e.written && bare(e.id).length > 2 && /\d/.test(e.id) && !isOut(desk, e))
+  const rows = doubtful(part.entries, 'duplicate').filter((e) => e.written && bare(e.id).length > 2 && /\d/.test(e.id) && !isOut(desk, e))
   const again = [...Map.groupBy(rows, (e) => bare(e.id)).values()].filter((list) => list.length > 1)
   // Where many numbers come twice, the rows are the lines of invoices.
   if (rows.length < 4 || again.length > Math.max(1, rows.length * 0.1)) return
@@ -110,7 +111,7 @@ function twoAmounts(desk: Desk, part: Part) {
  * number is the other with a slip, 4471 and 4417, somebody has to look.
  */
 function twoNumbers(desk: Desk, part: Part) {
-  const rows = open(part.entries).filter((e) => e.written && e.date && who(e) && bare(e.id).length > 2 && /\d/.test(e.id) && !isOut(desk, e))
+  const rows = doubtful(part.entries, 'duplicate').filter((e) => e.written && e.date && who(e) && bare(e.id).length > 2 && /\d/.test(e.id) && !isOut(desk, e))
   const often = Map.groupBy(rows, worth)
   const signs = (e: Entry) => [...bare(e.id)].sort().join('')
   for (const [a, b, more] of Map.groupBy(rows, (e) => [e.date, nameKey(who(e)), worth(e)].join('|')).values()) {
@@ -123,14 +124,14 @@ function twoNumbers(desk: Desk, part: Part) {
 
 /** Without invoice numbers, equal rows prove nothing on their own. A whole block pasted twice does. */
 function sameEverything(desk: Desk, part: Part) {
-  const undated = open(part.entries).filter((e) => e.written && who(e))
+  const undated = doubtful(part.entries, 'duplicate').filter((e) => e.written && who(e))
   if (undated.every((e) => !e.id && !e.date)) {
     // One row for every customer, and one of them is there twice with the same amount.
     const names = [...Map.groupBy(undated, (e) => nameKey(who(e))).values()].filter((list) => list.length > 1)
     if (undated.length > 4 && names.length === 1 && names[0].length === 2 && worth(names[0][0]) === worth(names[0][1]) && alikeIn(names[0][0], names[0][1], ['group', 'item', 'article'])) twice(desk, names[0][1], names[0][0], 'name')
     return
   }
-  const plain = open(part.entries).filter((e) => e.written && !e.id && e.date && !isOut(desk, e))
+  const plain = doubtful(part.entries, 'duplicate').filter((e) => e.written && !e.id && e.date && !isOut(desk, e))
   const sign = (e: Entry) => [e.date, fold(e.party), fold(e.group), fold(e.item), e.quantity, worth(e)].join('|')
   const at = new Map<string, Entry>()
   const pairs: [Entry, Entry][] = []
@@ -149,7 +150,7 @@ function sameEverything(desk: Desk, part: Part) {
 /** "TM-4471" and "Boiler service, inv TM 4471": one invoice paid twice, or by two units, with its number written in two ways. */
 function sameMention(desk: Desk) {
   const numbers = (e: Entry) => new Set(`${e.id} ${e.ref} ${e.remark} ${e.item}`.match(/\d{3,}/g)?.filter((n) => !/^(19|20)\d\d$/.test(n)))
-  const rows = everything(desk.now).filter((e) => e.written && !isOut(desk, e) && !desk.questions.some((q) => (q.kind === 'duplicate' || q.kind === 'unit') && q.entries.includes(e)))
+  const rows = doubtful(desk.now.flatMap((p) => p.entries), 'duplicate').filter((e) => e.written && !isOut(desk, e) && !desk.questions.some((q) => (q.kind === 'duplicate' || q.kind === 'unit') && q.entries.includes(e)))
   const count = new Map<string, number>()
   for (const e of rows) for (const n of numbers(e)) count.set(n, (count.get(n) ?? 0) + 1)
   for (const same of Map.groupBy(rows.filter((e) => e.party), (e) => `${nameKey(e.party)}|${worth(e)}`).values()) {

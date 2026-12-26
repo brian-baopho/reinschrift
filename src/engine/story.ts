@@ -99,6 +99,12 @@ export function sourcesOf(r: Report): Source[] {
   return moved.length ? [...list, { ...from(moved), notes: [] }] : list
 }
 
+/** The amount somebody means who points at a cell of this month: the one in it, or else the first one in its row. */
+export function entryAt(r: Report, { file, sheet, row, column }: Pick<Entry, 'file' | 'sheet' | 'row' | 'column'>): Entry | undefined {
+  const own = r.entries.filter((e) => e.file === file && e.sheet === sheet && e.row === row && e.column >= 0)
+  return own.find((e) => e.column === column) ?? own[0]
+}
+
 export const openOnes = (r: Report): Question[] => r.questions.filter((q) => !q.answer)
 
 /** Questions about names move money from one line to another. The total does not depend on them. */

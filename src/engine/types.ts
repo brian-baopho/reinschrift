@@ -76,7 +76,7 @@ export type Side = 'debit' | 'credit'
 /** Why an amount does not count, or not as it is written. Also the lines of the calculation. */
 export type Cause =
   | 'text' | 'broken' | 'total' | 'summary' | 'version' | 'stale' | 'scale' | 'typo' | 'duplicate' | 'month' | 'cancelled' | 'gross' | 'sign'
-  | 'currency' | 'hidden' | 'credited' | 'carried' | 'cutoff' | 'period' | 'returned' | 'excluded' | 'remark' | 'moved' | 'sum' | 'odd'
+  | 'currency' | 'hidden' | 'credited' | 'carried' | 'cutoff' | 'period' | 'returned' | 'excluded' | 'remark' | 'moved' | 'sum' | 'odd' | 'hand'
 
 /** Who settled it: evidence in the files, the reader now, or the reader last month. */
 export type Judge = 'files' | 'you' | 'memory'
@@ -145,7 +145,7 @@ export const worth = (entry: Entry): Cents => entry.steps.reduce((sum, s) => sum
 
 export type Doubt =
   | 'version' | 'duplicate' | 'typo' | 'cutoff' | 'returned' | 'cancelled' | 'sign' | 'month' | 'hidden' | 'remark' | 'broken'
-  | 'rate' | 'scale' | 'gross' | 'sum' | 'same' | 'names' | 'unit' | 'counts' | 'period' | 'move' | 'renamed' | 'stale' | 'amounts' | 'odd' | 'column'
+  | 'rate' | 'scale' | 'gross' | 'sum' | 'same' | 'names' | 'unit' | 'counts' | 'period' | 'move' | 'renamed' | 'stale' | 'amounts' | 'odd' | 'column' | 'hand'
 
 /** Something the files alone cannot settle. */
 export interface Question {

@@ -13,7 +13,7 @@ const CURRENCY: Record<string, string> = { CHF: 'Swiss francs', USD: 'US dollars
 /** Every reason for a correction in a word or two. */
 const CAUSES: Record<Cause, string> = {
   text: 'Text instead of numbers', broken: 'Missing amount', total: 'Total row', summary: 'Overview', version: 'Older version', stale: 'Last month again', scale: 'Other unit', typo: 'Typing error', duplicate: 'Listed twice', month: 'Other month', cancelled: 'Cancelled', gross: 'With VAT', sign: 'Minus missing',
-  currency: 'Foreign currency', hidden: 'Hidden row', credited: 'Credit note for last month', carried: 'Moved from last month', cutoff: 'Between two months', period: 'For later months', returned: 'Goods coming back', excluded: 'Not counted', remark: 'Note', moved: 'Moved', sum: 'Total counts, rows do not', odd: 'To be checked',
+  currency: 'Foreign currency', hidden: 'Hidden row', credited: 'Credit note for last month', carried: 'Moved from last month', cutoff: 'Between two months', period: 'For later months', returned: 'Goods coming back', excluded: 'Not counted', remark: 'Note', moved: 'Moved', sum: 'Total counts, rows do not', odd: 'To be checked', hand: 'Taken out by hand',
 }
 
 /** A question in words: what is open, what the files say, and what each answer means. */
@@ -128,6 +128,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
         case 'remark': return `the note says ${quote(first.remark)}.`
         case 'sum': return 'the total in the file counts, not its rows.'
         case 'odd': return `left out until somebody has checked ${n === 1 ? 'it' : 'them'}.`
+        case 'hand': return `${n === 1 ? 'one amount was' : `${few(n)} amounts were`} taken out by hand.`
       }
     },
 
@@ -187,7 +188,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
         case 'names': return { title: 'Do these names mean the same?', evidence: `Every office has its own words: ${some(Number(why.names), 'name')} for ${some(Number(why.groups), party(r))}.`, options: { yes: { label: 'Yes', effect: 'count them together' }, no: { label: 'No', effect: 'keep all of them apart' } } }
         case 'version': return { title: `Which file from ${unit(String(why.unit))} is the right one?`, evidence: 'Both hold mostly the same rows, and nothing says which one is newer.', options: Object.fromEntries(q.options.map((o) => [o, { label: o }])) }
         case 'duplicate': return { title: 'Is this in the files twice by mistake?', evidence: `${who}, ${f.amount(Number(why.amount))}: ${why.how === 'number' ? `${why.id} is there twice, with two dates` : why.how === 'mention' ? `the number ${why.number} is there twice, written in two ways` : why.how === 'slip' ? `${why.other} and ${why.id} have the same day and the same amount, and their numbers almost match` : why.how === 'name' ? `two rows with the same ${party(r)} and the same amount` : why.how === 'elsewhere' ? `the note says ${quote(why.remark)}, and ${why.other} is in the list of ${unit(String(why.b))}` : 'the same date, the same amount, no invoice number'}.`, options: { out: { label: 'By mistake', effect: 'count it once' }, in: { label: 'Two bookings', effect: 'count both' } } }
-        case 'typo': return { title: 'Which amount is right?', evidence: why.months ? `${who}: in the other ${few(Number(why.months))} months it is about ${f.amount(Number(why.other))}.` : why.usual ? `${who}: the price is ${f.amount(Math.round(Number(why.price) * 100))} here and ${f.amount(Math.round(Number(why.usual) * 100))} in all other rows.` : why.quantity ? `${who}: ${times(why)} does not give the amount in the file.` : why.note ? `${who}: the text says ${quote(why.note)}.` : why.proof === 'columns' ? `${who}: the other columns of the row give another amount.` : `${who}: this amount is far above everything else in the list.`, options: { as_is: { label: f.amount(Number(why.written)), effect: 'as in the file' }, other: { label: f.amount(Number(why.other)), effect: why.usual ? 'with the usual price' : why.quantity ? 'quantity times price' : why.proof === 'columns' ? 'from the other columns' : 'the decimal point slipped' } } }
+        case 'typo': return { title: 'Which amount is right?', evidence: why.months ? `${who}: in the other ${few(Number(why.months))} months it is about ${f.amount(Number(why.other))}.` : why.usual ? `${who}: the price is ${f.amount(Math.round(Number(why.price) * 100))} here and ${f.amount(Math.round(Number(why.usual) * 100))} in all other rows.` : why.quantity ? `${who}: ${times(why)} does not give the amount in the file.` : why.note ? `${who}: the text says ${quote(why.note)}.` : why.proof === 'columns' ? `${who}: the other columns of the row give another amount.` : why.how === 'places' ? `${who}: the cell holds ${f.number(Number(why.said))}. Money has no third decimal place, so this is probably a whole number of thousands.` : why.how === 'small' ? `${who}: this is far less than anything else in the list, and ${f.monthName(r.previous)} had ${f.amount(Number(why.last))}.` : `${who}: this amount is far above everything else in the list.`, options: { as_is: { label: f.amount(Number(why.written)), effect: 'as in the file' }, other: { label: f.amount(Number(why.other)), effect: why.usual ? 'with the usual price' : why.quantity ? 'quantity times price' : why.proof === 'columns' ? 'from the other columns' : why.how ? 'a thousand times as much' : 'the decimal point slipped' } } }
         case 'cancelled': return { title: 'Is this booking cancelled?', evidence: why.struck ? `${who}, ${f.amount(Number(why.amount))}: the row is crossed out.` : `${who}, ${f.amount(Number(why.amount))}: ${quote(why.remark)}`, options: { out: { label: 'Yes', effect: 'it does not count' }, in: { label: 'No', effect: 'it counts' } } }
         case 'sign': return { title: q.entries.length > 1 ? 'Should these credit notes be subtracted?' : 'Should this credit note be subtracted?', evidence: `${unit(String(why.unit))}: ${quote(why.status || why.remark || '')}, but the amount has no minus.`, options: { minus: { label: 'Yes', effect: 'subtract it' }, plus: { label: 'No', effect: 'add it' } } }
         case 'month': return { title: 'Which month does this belong to?', evidence: `${who}, ${why.id || f.amount(Number(why.amount))}, is dated ${f.date(String(why.date))}. The rows around it are from ${now}.`, options: { in: { label: now, effect: 'the date has a slip' }, out: { label: f.month(String(why.date).slice(0, 7)), effect: 'it does not count here' } } }
@@ -202,6 +203,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
         case 'sum': return { title: 'Which one is right, the rows or the total?', evidence: `The rows from ${unit(String(why.unit))} add up to ${f.amount(Number(why.rows))}, but the file says ${f.amount(Number(why.stated))}.`, options: { rows: { label: 'The rows', effect: f.amount(Number(why.rows)) }, total: { label: 'The total', effect: f.amount(Number(why.stated)) } } }
         case 'odd': return { title: `Can this be right for ${unit(String(why.unit))}?`, evidence: `It comes to ${f.money(Number(why.now), r.currency)}, after ${f.money(Number(why.before), r.currency)} in ${f.monthName(r.previous)}.`, options: { in: { label: 'Yes', effect: 'count it' }, out: { label: 'No', effect: 'leave it out until it is checked' } } }
         case 'column': return { title: 'Which column holds the amounts?', evidence: `No title in ${why.file} says so.`, options: Object.fromEntries(q.options.map((o) => [o, { label: String(why[`title ${o}`] || `Column ${String.fromCharCode(65 + Number(o))}`), effect: `adds up to ${f.amount(Number(why[`sum ${o}`]))}` }])) }
+        case 'hand': return { title: why.cell ? 'Does this amount count?' : 'Does this file count?', evidence: `${why.cell ? `${why.cell} in ` : ''}${why.file}`, options: { in: { label: 'Yes' }, out: { label: 'No' } } }
         case 'unit': return { title: 'Where does this invoice belong?', evidence: `${why.id}, ${who}, is in both lists.`, options: Object.fromEntries(q.options.map((o) => [o, { label: unit(o) }])) }
       }
     },
@@ -218,6 +220,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
         case 'rate': return `One ${q.why.currency} is worth ${f.number(Number(answer))} ${q.why.to}.`
         case 'returned': return answer === 'out' ? 'A sale does not count if the goods are coming back.' : 'A sale counts until the credit note arrives.'
         case 'same': return answer === 'yes' ? `${q.why.b} is ${q.why.a}.` : `${q.why.b} is not ${q.why.a}.`
+        case 'hand': return `${q.why.cell ? `${q.why.cell} in ` : ''}${q.why.file} ${answer === 'out' ? 'does not count' : 'counts'}.`
         case 'names': return answer === 'yes' ? `${big(some(Number(q.why.names), 'name'))} from the files ${q.why.names === 1 ? 'counts' : 'count'} under ${some(Number(q.why.groups), party(r))}.` : 'Every name in the files stays on its own.'
         default: {
           const text = en(f, sample).ask(q, r)
@@ -304,6 +307,9 @@ export const en = (f: Formats, sample: Sample = {}) => {
       moved: (month: string) => `From the report for ${f.monthName(month)}`,
       before: (file: string, month: string) => `To compare with ${f.month(month)}: ${file}.`,
       original: 'Download',
+      leave: 'Leave it out',
+      take: 'Count it anyway',
+      undo: 'Undo',
     },
 
     approval: {
@@ -398,6 +404,26 @@ export const en = (f: Formats, sample: Sample = {}) => {
       unread: (n: number) => (n === 1 ? 'One note needs your eyes' : `${Few(n)} notes need your eyes`),
       kept: 'No rule understands them, and you kept them here.',
       offline: 'No rule understands them, and no language model is connected here. Everything else works without it.',
+    },
+
+    /** What became of a single amount somebody clicked. */
+    fate: {
+      cell: (address: string) => `Cell ${address}`,
+      show: (address: string) => `What became of ${address}`,
+      counts: (amount: string, name: string) => `${amount} ${name ? `counts for ${unit(name)}` : 'counts'}`,
+      out: 'This amount does not count',
+      nothing: 'There is no number in this cell.',
+      same: 'Exactly as written in the file.',
+      open: 'An open question decides about it.',
+      struck: 'You took it out.',
+      kept: 'You decided that it counts.',
+      ask: 'Go to the question',
+      strike: 'Take it out',
+      count: 'Count it anyway',
+      undo: 'Undo',
+      up: 'Row above',
+      down: 'Row below',
+      close: 'Close',
     },
 
     cells: {

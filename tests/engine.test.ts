@@ -308,6 +308,63 @@ describe('notes', () => {
   })
 })
 
+describe('the last word', () => {
+  const cell = (file: string, at: string) => `cell:${file}|Tabelle1|${at}`
+  const nord = 'Nord Mai 2026.xlsx'
+  const summed = book(nord, [HEAD, ...plain(), ['', '', 'Summe', '', '', 800]])
+
+  it('takes out any amount and puts it back, whatever the rules say', () => {
+    const r = close([summed, other], { [cell(nord, 'F2')]: 'out', [cell(nord, 'F10')]: 'in' })
+    expect(units(r)).toEqual({ Nord: 1500, Ost: 800 })
+    expect(causes(r)).toEqual({ hand: -100 })
+    expect(r.questions.map((q) => [q.kind, q.by])).toEqual([['hand', 'you'], ['hand', 'you']])
+  })
+
+  it('takes out a whole file, or counts the version the rules leave out', () => {
+    const old = book('Nord Mai 2026 alt.xlsx', [HEAD, ...plain().slice(0, 7)], '2026-06-01')
+    const files = [book(nord, [HEAD, ...plain()], '2026-06-03'), old, other]
+    expect(units(close(files))).toEqual({ Nord: 800, Ost: 800 })
+    expect(units(close(files, { 'file:Nord Mai 2026 alt.xlsx|Tabelle1': 'in' }))).toEqual({ Nord: 1500, Ost: 800 })
+    expect(units(close(files, { [cell('Nord Mai 2026 alt.xlsx', 'F3')]: 'in' }))).toEqual({ Nord: 900, Ost: 800 })
+    expect(units(close(files, { [`file:${nord}|Tabelle1`]: 'out' }))).toEqual({ Ost: 800 })
+  })
+
+  it('does not change what the rules say about the other rows', () => {
+    // Last month's report knows what the region usually sells, and a summary repeats every region.
+    const april = book('Monatsbericht April 2026.xlsx', [['Region', 'Umsatz'], ['Nord', 810], ['Ost', 790], ['Gesamt', 1600]])
+    const summary = book('Übersicht Mai 2026.xlsx', [['Region', 'Umsatz'], ['Nord', 800], ['Ost', 800]])
+    const old = book('Nord Mai 2026 alt.xlsx', [HEAD, ...plain().slice(0, 7)], '2026-06-01')
+    const files = [april, book(nord, [HEAD, ...plain(), ['', '', 'Summe', '', '', 800]], '2026-06-03'), old, other, summary]
+    expect(units(close(files))).toEqual({ Nord: 800, Ost: 800 })
+    for (const [key, more] of [[cell(nord, 'F10'), 800], [cell('Nord Mai 2026 alt.xlsx', 'F3'), 100]] as const) {
+      const r = close(files, { [key]: 'in' })
+      expect([units(r), asked(r)]).toEqual([{ Nord: 800 + more, Ost: 800 }, ['hand']])
+    }
+  })
+
+  it('does not ask which of two amounts counts when one of them is out', () => {
+    const twice = [...plain(), ['R-104', day('2026-05-07'), 'Kunde D', 20, 5.5, 110]]
+    const files = [book(nord, [HEAD, ...twice]), other]
+    expect(asked(close(files))).toEqual(['amounts'])
+    const r = close(files, { [cell(nord, 'F10')]: 'out' })
+    expect([asked(r), units(r).Nord]).toEqual([['hand'], 800])
+  })
+
+  it('leaves nothing to ask about an amount that is out, and does not carry it into the next month', () => {
+    const books = [book(nord, [[...HEAD, 'Bemerkung'], ...plain(), ['R-111', day('2026-05-29'), 'Kunde Z', 1, 50, 50, 'Ware kommt zurück']]), other]
+    expect(asked(close(books))).toEqual(['returned'])
+    const r = close(books, { [cell(nord, 'F10')]: 'out' })
+    expect([asked(r), r.outcomes.map(euros)]).toEqual([['hand'], [1600]])
+    expect(Object.keys(r.memory.answers)).toEqual([])
+  })
+
+  it('asks first what can move the most money', () => {
+    const rows = [...plain(), ['R-111', day('2026-05-29'), 'Kunde Z', 1, 50, 50, 'Ware kommt zurück'], ['R-112', day('2026-05-29'), 'Kunde Y', 1, 90, 90, 'Lieferung 03.06.']]
+    const r = close([book(nord, [[...HEAD, 'Bemerkung'], ...rows]), other])
+    expect(asked(r)).toEqual(['cutoff', 'returned'])
+  })
+})
+
 describe('product groups', () => {
   it('are one group with and without the number in front', () => {
     const name = groupNames(['20 STIFTE', 'Stifte', '10 HEFTE', 'Hefte', '6310 Miete'])

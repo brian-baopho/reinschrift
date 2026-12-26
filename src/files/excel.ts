@@ -90,7 +90,7 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed):
   const changes: OutSheet['rows'] = [[t.line, t.what, t.unit, partner, t.before, t.after, t.change, t.by, t.file, t.sheet, t.cell].map((value) => ({ value, style: HEAD }))]
   r.lines.forEach((line, i) => {
     for (const e of line.entries) {
-      const step = e.steps.findIndex((s) => s.cause === line.cause && s.change && (s.question ?? '') === (line.question?.id ?? ''))
+      const step = e.steps.findIndex((s) => s.cause === line.cause && s.change && (s.cause === 'hand' || (s.question ?? '') === (line.question?.id ?? '')))
       const old = e.steps.slice(0, step).reduce((sum, s) => sum + s.change, e.naive)
       const row = changes.length
       const { by, change } = e.steps[step]

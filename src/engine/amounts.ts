@@ -1,7 +1,7 @@
 // One amount at a time: is it text, is it missing, has its decimal point slipped, is it written in
 // thousands, with a minus, with tax, or in another currency?
 
-import { ask, correct, type Desk, follow, open, sumOf, who } from './desk.ts'
+import { ask, correct, type Desk, doubtful, follow, open, sumOf, who } from './desk.ts'
 import { nameKey } from './names.ts'
 import { isReturn, signalIn } from './remarks.ts'
 import type { Part } from './sort.ts'
@@ -128,7 +128,7 @@ function isSlip(right: number, written: number): boolean {
 
 /** Slipped decimal points, extra zeros and swapped digits. */
 function slips(desk: Desk, part: Part) {
-  const list = open(part.entries).filter((e) => e.written)
+  const list = doubtful(part.entries, 'typo').filter((e) => e.written)
   const question = (e: Entry, other: number, why: Why, suggest = 'as_is') =>
     ask(desk, {
       id: `typo:${e.key}`, kind: 'typo', entries: [e], options: ['as_is', 'other'], suggest, why: { written: cents(e.written!), other: cents(other), party: who(e), ...why },
@@ -187,13 +187,13 @@ function slips(desk: Desk, part: Part) {
   // "1.345" typed into an English Excel is 1.345, and nobody notices among thousands. Money has no third decimal place.
   const places = (e: Entry) => String(Number(e.written!.toFixed(5))).split('.')[1]?.length ?? 0
   const fine = list.filter((e) => places(e) > 2)
-  if (fine.length === 1 && !fine[0].quantity) question(fine[0], fine[0].written! * 1000, { unit: part.unit }, 'other')
+  if (fine.length === 1 && !fine[0].quantity) question(fine[0], fine[0].written! * 1000, { how: 'places', said: fine[0].written! }, 'other')
   // A small amount can be right, so it is only said. Last month's amount can say more.
   const [least, next] = [...list].sort((a, b) => Math.abs(a.written!) - Math.abs(b.written!))
   if (list.length > 4 && !fine.includes(least) && Math.abs(least.written!) * 100 < Math.abs(next.written!)) {
     const last = desk.before.flatMap((p) => p.entries).find((e) => !e.covers && e.written && who(least) && nameKey(who(e)) === nameKey(who(least)))
     const jump = last ? Math.abs(last.written! / least.written!) : 0
-    if (jump > 300 && jump < 3000) question(least, least.written! * 1000, { unit: part.unit }, 'other')
+    if (jump > 300 && jump < 3000) question(least, least.written! * 1000, { how: 'small', last: cents(last!.written!) }, 'other')
     else desk.notes.push({ kind: 'small', file: part.table.book.file, entries: [least], why: { row: least.row + 1, amount: worth(least) } })
   }
 
@@ -237,7 +237,7 @@ function scales(desk: Desk, part: Part) {
   const notes = part.table.notes.split('\n').find((line) => /^\W*(?:angaben|alle|betr|werte|amounts?|values|figures|all|in)\b/i.test(line) && scaleIn(line) !== 1) ?? ''
   const factor = scaleOf(part.column.title, part.table.title, part.table.sheet.name, notes)
   const list = numbered(part.entries)
-  const sum = Math.abs(cents(list.reduce((s, e) => s + inFile(e), 0)))
+  const sum = Math.abs(cents(doubtful(list, 'scale').reduce((s, e) => s + inFile(e), 0)))
   const usual = desk.usual.get(unitKey(part.unit))
   const far = (value: number) => !!usual && Math.abs(Math.log10(value / usual)) > 1.7
   // Next to last month it could be in thousands, or somebody lost the decimal point on the way.

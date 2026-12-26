@@ -12,12 +12,13 @@ interface Props {
   /** Where the untouched files can be downloaded. Only the sample has them. */
   originals?: Record<string, string>
   onShow: (spots: Spot[]) => void
+  onAnswer: (q: { id: string }, answer: string | undefined) => void
 }
 
 /** A table that somebody else has already counted. */
 const REPEATS: Cause[] = ['version', 'stale', 'summary', 'duplicate']
 
-export function Sources({ report: r, w, originals = {}, onShow }: Props) {
+export function Sources({ report: r, w, originals = {}, onShow, onAnswer }: Props) {
   const t = w.sources
   const { f } = w
   const list = sourcesOf(r).filter((s) => s.rows.length)
@@ -36,11 +37,15 @@ export function Sources({ report: r, w, originals = {}, onShow }: Props) {
         <tbody>
           {list.map((s) => {
             const { file, sheets } = s.table?.book ?? { file: '', sheets: [] }
+            // The last word on a whole file: out, or in again.
+            const id = `file:${file}|${s.table?.sheet.name}`
+            const said = r.questions.some((q) => q.id === id)
+            const turn = said ? t.undo : s.counts ? t.leave : s.causes.some((c) => REPEATS.includes(c)) ? t.take : ''
             return (
               <tr key={`${file}|${s.table?.sheet.name}|${s.table?.header}`}>
                 <th scope="row">
                   <button type="button" onClick={() => onShow(s.rows)} title={w.report.source(s.rows.length)}>{file ? (sheets.length > 1 ? `${file}, ${s.table!.sheet.name}` : file) : t.moved(r.previous)}</button>
-                  <small>{words(s)} {originals[file] && <a href={originals[file]} download={file} aria-label={`${t.original}: ${file}`}>{t.original}</a>}</small>
+                  <small>{words(s)} {originals[file] && <a href={originals[file]} download={file} aria-label={`${t.original}: ${file}`}>{t.original}</a>} {file && turn && <button type="button" className="link" aria-label={`${turn}: ${file}`} onClick={() => onAnswer({ id }, said ? undefined : s.counts ? 'out' : 'in')}>{turn}</button>}</small>
                 </th>
                 <td data-label={t.naive}>{f.amount(s.naive)}</td>
                 <td data-label={t.counts} className={s.rows.some((e) => open.has(e)) ? 'soft' : undefined}>{f.amount(s.counts)}</td>

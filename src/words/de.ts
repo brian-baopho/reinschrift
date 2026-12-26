@@ -11,7 +11,7 @@ const CURRENCY: Record<string, string> = { CHF: 'Schweizer Franken', USD: 'US-Do
 
 const CAUSES: Record<Cause, string> = {
   text: 'Text statt Zahl', broken: 'Fehlender Betrag', total: 'Summenzeile', summary: 'Übersicht', version: 'Ältere Fassung', stale: 'Noch einmal der Vormonat', scale: 'Andere Einheit', typo: 'Tippfehler', duplicate: 'Doppelt', month: 'Anderer Monat', cancelled: 'Storniert', gross: 'Brutto', sign: 'Minus fehlt',
-  currency: 'Fremdwährung', hidden: 'Ausgeblendete Zeile', credited: 'Gutschrift zum Vormonat', carried: 'Aus dem Vormonat', cutoff: 'Zwischen zwei Monaten', period: 'Für spätere Monate', returned: 'Ware kommt zurück', excluded: 'Nicht gezählt', remark: 'Notiz', moved: 'Umgebucht', sum: 'Summe zählt, Zeilen nicht', odd: 'Zu prüfen',
+  currency: 'Fremdwährung', hidden: 'Ausgeblendete Zeile', credited: 'Gutschrift zum Vormonat', carried: 'Aus dem Vormonat', cutoff: 'Zwischen zwei Monaten', period: 'Für spätere Monate', returned: 'Ware kommt zurück', excluded: 'Nicht gezählt', remark: 'Notiz', moved: 'Umgebucht', sum: 'Summe zählt, Zeilen nicht', odd: 'Zu prüfen', hand: 'Von Hand herausgenommen',
 }
 
 export const de: typeof en = (f: Formats, sample: Sample = {}) => {
@@ -94,6 +94,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
           case 'remark': return `in der Notiz steht ${quote(first.remark)}.`
           case 'sum': return 'es zählt die Summe der Datei, nicht ihre Zeilen.'
           case 'odd': return 'bleibt draußen, bis jemand nachgesehen hat.'
+          case 'hand': return `${n === 1 ? 'ein Betrag ist' : `${few(n)} Beträge sind`} von Hand herausgenommen.`
         }
       })()
       // After a colon, a full German sentence starts with a capital letter.
@@ -158,7 +159,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
         case 'names': return { title: 'Bedeuten diese Namen dasselbe?', evidence: `Jeder Bereich hat seine eigenen Wörter: ${some(Number(why.names), 'ein Name', 'Namen')} für ${why.groups === 1 ? `eine ${kind}` : `${few(Number(why.groups))} ${partner(r, true)}`}.`, options: { yes: { label: 'Ja', effect: 'zusammen zählen' }, no: { label: 'Nein', effect: 'alle getrennt lassen' } } }
         case 'version': return { title: `Welche Datei aus ${unit(String(why.unit))} gilt?`, evidence: 'Beide enthalten fast dieselben Zeilen, und nichts verrät, welche neuer ist.', options: Object.fromEntries(q.options.map((o) => [o, { label: o }])) }
         case 'duplicate': return { title: 'Ist das aus Versehen doppelt?', evidence: `${who}, ${f.amount(Number(why.amount))}: ${why.how === 'number' ? `${why.id} steht zweimal da, mit zwei verschiedenen Daten` : why.how === 'mention' ? `Die Nummer ${why.number} kommt zweimal vor, verschieden geschrieben` : why.how === 'slip' ? `${why.other} und ${why.id} haben denselben Tag und denselben Betrag, und die Nummern sind fast gleich` : why.how === 'name' ? 'derselbe Name und derselbe Betrag in zwei Zeilen' : why.how === 'elsewhere' ? `In der Notiz steht ${quote(why.remark)}, und ${why.other} steht in der Liste von ${unit(String(why.b))}` : 'gleiches Datum, gleicher Betrag, keine Rechnungsnummer'}.`, options: { out: { label: 'Aus Versehen', effect: 'einmal zählen' }, in: { label: 'Zwei Buchungen', effect: 'beide zählen' } } }
-        case 'typo': return { title: 'Welcher Betrag stimmt?', evidence: why.months ? `${who}: In den anderen ${few(Number(why.months))} Monaten sind es etwa ${f.amount(Number(why.other))}.` : why.usual ? `${who}: Hier kostet das Stück ${f.amount(Math.round(Number(why.price) * 100))}, in allen anderen Zeilen ${f.amount(Math.round(Number(why.usual) * 100))}.` : why.quantity ? `${who}: ${times(why)} ergibt nicht den Betrag aus der Datei.` : why.note ? `${who}: Im Text steht ${quote(why.note)}.` : why.proof === 'columns' ? `${who}: Die anderen Spalten der Zeile ergeben einen anderen Betrag.` : `${who}: Dieser Betrag liegt weit über allen anderen in der Liste.`, options: { as_is: { label: f.amount(Number(why.written)), effect: 'wie in der Datei' }, other: { label: f.amount(Number(why.other)), effect: why.usual ? 'mit dem üblichen Preis' : why.quantity ? 'Menge mal Preis' : why.proof === 'columns' ? 'aus den anderen Spalten' : 'das Komma ist verrutscht' } } }
+        case 'typo': return { title: 'Welcher Betrag stimmt?', evidence: why.months ? `${who}: In den anderen ${few(Number(why.months))} Monaten sind es etwa ${f.amount(Number(why.other))}.` : why.usual ? `${who}: Hier kostet das Stück ${f.amount(Math.round(Number(why.price) * 100))}, in allen anderen Zeilen ${f.amount(Math.round(Number(why.usual) * 100))}.` : why.quantity ? `${who}: ${times(why)} ergibt nicht den Betrag aus der Datei.` : why.note ? `${who}: Im Text steht ${quote(why.note)}.` : why.proof === 'columns' ? `${who}: Die anderen Spalten der Zeile ergeben einen anderen Betrag.` : why.how === 'places' ? `${who}: In der Zelle steht ${f.number(Number(why.said))}. Geldbeträge haben keine dritte Nachkommastelle, gemeint waren also wohl Tausender.` : why.how === 'small' ? `${who}: Das ist viel weniger als alles andere in der Liste, und im ${f.monthName(r.previous)} waren es ${f.amount(Number(why.last))}.` : `${who}: Dieser Betrag liegt weit über allen anderen in der Liste.`, options: { as_is: { label: f.amount(Number(why.written)), effect: 'wie in der Datei' }, other: { label: f.amount(Number(why.other)), effect: why.usual ? 'mit dem üblichen Preis' : why.quantity ? 'Menge mal Preis' : why.proof === 'columns' ? 'aus den anderen Spalten' : why.how ? 'das Tausendfache' : 'das Komma ist verrutscht' } } }
         case 'cancelled': return { title: 'Ist diese Buchung storniert?', evidence: why.struck ? `${who}, ${f.amount(Number(why.amount))}: Die Zeile ist durchgestrichen.` : `${who}, ${f.amount(Number(why.amount))}: ${quote(why.remark)}`, options: { out: { label: 'Ja', effect: 'zählt nicht' }, in: { label: 'Nein', effect: 'zählt' } } }
         case 'sign': return { title: q.entries.length > 1 ? 'Diese Gutschriften abziehen?' : 'Diese Gutschrift abziehen?', evidence: `${unit(String(why.unit))}: ${quote(why.status || why.remark || '')}, aber der Betrag hat kein Minus.`, options: { minus: { label: 'Ja', effect: 'abziehen' }, plus: { label: 'Nein', effect: 'dazuzählen' } } }
         case 'month': return { title: 'In welchen Monat gehört das?', evidence: `${who}, ${why.id || f.amount(Number(why.amount))}, trägt das Datum ${f.date(String(why.date))}. Die Zeilen darum herum sind aus dem ${now}.`, options: { in: { label: now, effect: 'das Datum ist vertippt' }, out: { label: f.month(String(why.date).slice(0, 7)), effect: 'zählt hier nicht' } } }
@@ -173,6 +174,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
         case 'sum': return { title: 'Was stimmt, die Zeilen oder die Summe?', evidence: `Die Zeilen aus ${unit(String(why.unit))} ergeben ${f.amount(Number(why.rows))}, in der Datei steht aber ${f.amount(Number(why.stated))}.`, options: { rows: { label: 'Die Zeilen', effect: f.amount(Number(why.rows)) }, total: { label: 'Die Summe', effect: f.amount(Number(why.stated)) } } }
         case 'odd': return { title: `Kann das bei ${unit(String(why.unit))} stimmen?`, evidence: `Es sind ${f.money(Number(why.now), r.currency)}, nach ${f.money(Number(why.before), r.currency)} im ${f.monthName(r.previous)}.`, options: { in: { label: 'Ja', effect: 'mitzählen' }, out: { label: 'Nein', effect: 'weglassen, bis es geklärt ist' } } }
         case 'column': return { title: 'In welcher Spalte stehen die Beträge?', evidence: `Aus den Überschriften in ${why.file} geht es nicht hervor.`, options: Object.fromEntries(q.options.map((o) => [o, { label: String(why[`title ${o}`] || `Spalte ${String.fromCharCode(65 + Number(o))}`), effect: `ergibt ${f.amount(Number(why[`sum ${o}`]))}` }])) }
+        case 'hand': return { title: why.cell ? 'Zählt dieser Betrag?' : 'Zählt diese Datei?', evidence: `${why.cell ? `${why.cell} in ` : ''}${why.file}`, options: { in: { label: 'Ja' }, out: { label: 'Nein' } } }
         case 'unit': return { title: 'Wohin gehört diese Rechnung?', evidence: `${why.id}, ${who}, steht in beiden Listen.`, options: Object.fromEntries(q.options.map((o) => [o, { label: unit(o) }])) }
       }
     },
@@ -188,6 +190,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
         case 'rate': return `Ein ${q.why.currency} sind ${f.number(Number(answer))} ${q.why.to}.`
         case 'returned': return answer === 'out' ? 'Ein Umsatz zählt nicht, wenn die Ware zurückkommt.' : 'Ein Umsatz zählt, bis die Gutschrift kommt.'
         case 'same': return answer === 'yes' ? `${q.why.b} ist ${q.why.a}.` : `${q.why.b} ist nicht ${q.why.a}.`
+        case 'hand': return `${q.why.cell ? `${q.why.cell} in ` : ''}${q.why.file} zählt${answer === 'out' ? ' nicht' : ''}.`
         case 'names': return answer === 'yes' ? `${big(some(Number(q.why.names), 'ein Name', 'Namen'))} aus den Dateien ${q.why.names === 1 ? 'zählt' : 'zählen'} zu ${q.why.groups === 1 ? `einer ${partner(r)}` : `${few(Number(q.why.groups))} ${partner(r, true)}`}.` : 'Jeder Name in den Dateien steht für sich.'
         default: {
           const text = de(f, sample).ask(q, r)
@@ -279,6 +282,9 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       moved: (month) => `Aus dem Bericht für ${f.monthName(month)}`,
       before: (file, month) => `Zum Vergleich mit ${f.month(month)}: ${file}.`,
       original: 'Herunterladen',
+      leave: 'Weglassen',
+      take: 'Trotzdem zählen',
+      undo: 'Rückgängig',
     },
 
     approval: {
@@ -372,6 +378,25 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       unread: (n) => (n === 1 ? 'Eine Notiz sollten Sie selbst lesen' : `${big(few(n))} Notizen sollten Sie selbst lesen`),
       kept: 'Keine Regel versteht sie, und Sie haben sie hier behalten.',
       offline: 'Keine Regel versteht sie, und hier ist kein Sprachmodell angeschlossen. Alles andere geht auch ohne.',
+    },
+
+    fate: {
+      cell: (address) => `Zelle ${address}`,
+      show: (address) => `Was aus ${address} geworden ist`,
+      counts: (amount, name) => `${amount} ${name ? `zählen für ${unit(name)}` : 'zählen'}`,
+      out: 'Dieser Betrag zählt nicht',
+      nothing: 'In dieser Zelle steht keine Zahl.',
+      same: 'Genau so, wie es in der Datei steht.',
+      open: 'Darüber entscheidet eine offene Frage.',
+      struck: 'Sie haben ihn herausgenommen.',
+      kept: 'Sie haben entschieden, dass er zählt.',
+      ask: 'Zur Frage',
+      strike: 'Herausnehmen',
+      count: 'Trotzdem zählen',
+      undo: 'Rückgängig',
+      up: 'Darüber',
+      down: 'Darunter',
+      close: 'Schließen',
     },
 
     cells: {

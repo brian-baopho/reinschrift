@@ -45,7 +45,7 @@ function loop(x: number, y: number, width: number, height: number, seed: number)
   }).join('')
 }
 
-const WHOLE_ROW: Cause[] = ['duplicate', 'cancelled', 'credited']
+const WHOLE_ROW: Cause[] = ['duplicate', 'cancelled', 'credited', 'hand']
 const CIRCLED: Cause[] = ['returned', 'cutoff', 'period', 'excluded', 'remark', 'sign', 'hidden']
 
 /** The marks one line of the calculation leaves on a sheet. */
