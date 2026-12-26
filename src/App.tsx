@@ -3,7 +3,7 @@ import { type Answers, kept, type Model } from './ai/ask.ts'
 import { type Area, Desk, type Spot, type View } from './desk/Desk.tsx'
 import { closeMonth, type Memory, type Report as Data } from './engine/close.ts'
 import { leavesOf } from './engine/leaves.ts'
-import { openOnes, tell } from './engine/story.ts'
+import { aboutNames, openOnes, tell, unsettled } from './engine/story.ts'
 import { type Book, type Cause, type Entry, type Question, worth } from './engine/types.ts'
 import { shiftMonth } from './engine/values.ts'
 import type { Signed } from './files/excel.ts'
@@ -117,7 +117,7 @@ export function App({ lang: first, books: sample }: Start) {
   const marked = useMemo(() => {
     if (open) return []
     const written = running ? lines.slice(0, Math.floor((beat + 2) / 3)) : lines
-    const doubts = running ? [] : openOnes(report).filter((q) => q.kind !== 'same' && q.kind !== 'names' && !lines.some((l) => l.question === q)).map((q) => ({ cause: q.kind as Cause, entries: q.entries, open: true }))
+    const doubts = running ? [] : openOnes(report).filter((q) => !aboutNames(q) && !lines.some((l) => l.question === q)).map((q) => ({ cause: q.kind as Cause, entries: q.entries, open: true }))
     return [...doubts, ...written.map((l) => ({ ...l, open: !!l.question && !l.question.answer }))]
   }, [report, open, running, beat])
   const write = useCallback((cause: Cause, e: Entry) => {
@@ -205,7 +205,7 @@ export function App({ lang: first, books: sample }: Start) {
           <>
             <div className="result">
               <Written className="total" outcomes={total.outcomes} label={total.label} delay={0} />
-              <p aria-live="polite">{verdict(preview, story)} {pending ? w.result.open(pending) : job.kind === 'second' ? w.next.nothing : w.result.done}</p>
+              <p aria-live="polite">{verdict(preview, story)} {pending ? w.result.open(pending, unsettled(preview)) : job.kind === 'second' ? w.next.nothing : w.result.done}</p>
               {job.kind === 'own' && <Notes report={report} memory={job.memory} refused={job.refused} w={w} />}
             </div>
             {job.kind === 'own' && <Offer {...{ report, w, model }} onShow={point} onAsk={(q) => { setTurn(openOnes(report).indexOf(q)); setView(undefined) }} />}

@@ -2,7 +2,7 @@
 
 import type { Spot } from '../desk/Desk.tsx'
 import type { Report } from '../engine/close.ts'
-import { openOnes, type Source, sourcesOf } from '../engine/story.ts'
+import { aboutNames, openOnes, type Source, sourcesOf } from '../engine/story.ts'
 import type { Cause, Note } from '../engine/types.ts'
 import type { Words } from '../words/en.ts'
 
@@ -21,7 +21,7 @@ export function Sources({ report: r, w, originals = {}, onShow }: Props) {
   const t = w.sources
   const { f } = w
   const list = sourcesOf(r).filter((s) => s.rows.length)
-  const open = new Set(openOnes(r).flatMap((q) => q.entries))
+  const open = new Set(openOnes(r).filter((q) => !aboutNames(q)).flatMap((q) => q.entries))
   const before = [...new Set(r.parts.before.map((p) => p.table.book.file))].filter((file) => !r.parts.now.some((p) => p.table.book.file === file))
   const words = (s: Source) => [
     t.rows(s.rows.length, s.units, s.column),

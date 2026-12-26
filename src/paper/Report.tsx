@@ -5,7 +5,7 @@ import { cluesFor } from '../ai/notes.ts'
 import type { Model } from '../ai/ask.ts'
 import type { Spot } from '../desk/Desk.tsx'
 import { type Report as Data, sameWords, type Share } from '../engine/close.ts'
-import { openOnes, share, tell, unsettled } from '../engine/story.ts'
+import { share, tell, unsettled } from '../engine/story.ts'
 import { type Question, worth } from '../engine/types.ts'
 import { signed, type Words } from '../words/en.ts'
 import { Comment } from './Comment.tsx'
@@ -35,7 +35,7 @@ export function Report({ report: r, w, onShow, onAnswer, model, originals, child
     ...r.absent.map((u) => ({ key: u.name, name: w.unit(u.name), figure: w.report.units.missing, now: 0, before: u.before! / 100, onShow: u.earlier.length ? () => onShow(u.earlier) : undefined, title: w.report.source(u.earlier.length) })),
   ]
   return (
-    <article className={openOnes(r).length ? 'report draft' : 'report'}>
+    <article className={unsettled(r) ? 'report draft' : 'report'}>
       <header>
         <h2>{w.report.headline(r)}</h2>
         <Comment {...{ report: r, w, model, onShow }} />

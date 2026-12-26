@@ -2,9 +2,8 @@
 
 import type { Report } from '../engine/close.ts'
 import type { Cause, Entry, Why } from '../engine/types.ts'
-import { bestSpelling } from '../engine/names.ts'
 import { tell } from '../engine/story.ts'
-import { type Asked, type en, facts, type Sample, signed } from './en.ts'
+import { type Asked, type en, facts, named, type Sample, signed } from './en.ts'
 import type { Formats } from './format.ts'
 
 const FEW = ['keine', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf']
@@ -53,7 +52,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       fiction: 'Die Dateien gehören der Karo & Linie GmbH, einem erfundenen Großhandel für Schreibwaren.',
     },
 
-    label: { name: 'Name', study: 'Klasse', studies: 'Studium', seeks: 'Gesucht', job: 'Werkstudentenstelle', more: 'Über mich', close: 'Schließen', github: 'GitHub', email: 'E-Mail', linkedin: 'LinkedIn', cv: 'Lebenslauf', start: 'Ab', hours: 'Stunden pro Woche' },
+    label: { name: 'Name', study: 'Klasse', studies: 'Studium', seeks: 'Gesucht', job: 'Werkstudentenstelle', short: 'Werkstudentenstelle gesucht', more: 'Über mich', close: 'Schließen', github: 'GitHub', email: 'E-Mail', linkedin: 'LinkedIn', cv: 'Lebenslauf', start: 'Ab', hours: 'Stunden pro Woche' },
 
     run: {
       title: 'Berichtigung',
@@ -102,7 +101,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
     },
 
     result: {
-      open: (n) => (n === 1 ? 'Eine Frage ist offen. An ihr hängen die grauen Ziffern.' : `${big(few(n))} Fragen sind offen. An ihnen hängen die grauen Ziffern.`),
+      open: (n, grey) => `${n === 1 ? 'Eine Frage ist' : `${big(few(n))} Fragen sind`} offen. ${grey ? `An ${n === 1 ? 'ihr' : 'ihnen'} hängen die grauen Ziffern.` : `Die Summe hängt nicht ${n === 1 ? 'an ihr' : 'an ihnen'}.`}`,
       done: 'Jede Ziffer steht fest.',
       unknown: 'Ohne Wechselkurs gibt es noch keine Summe.',
       range: (low, high) => `Zwischen ${low} und ${high}`,
@@ -112,7 +111,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
 
     ask: (q, r): Asked => {
       const { why } = q
-      const who = why.party ? bestSpelling([String(why.party)]) : ''
+      const who = why.party ? named(r, String(why.party)) : ''
       const now = f.monthName(r.month)
       const many = q.entries.length > 1
       const cost = r.measure === 'cost'
@@ -183,7 +182,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
         case 'cutoff': return `Das ${answer === 'invoice' ? 'Rechnungsdatum' : q.why.posted ? 'Buchungsdatum' : 'Lieferdatum'} entscheidet über den Monat.`
         case 'counts': return `${big(TOPIC[q.why.topic]?.[1] ?? 'Buchungen')} zählen${answer === 'out' ? ' nicht' : ''}.`
         case 'period': return answer === 'out' ? 'Eine Rechnung für spätere Monate zählt in diesen Monaten.' : 'Eine Rechnung für spätere Monate zählt sofort.'
-        case 'move': return `${bestSpelling([String(q.why.party)])}, ${f.amount(Number(q.why.amount))}, gehört zu ${unit(answer)}.`
+        case 'move': return `${named(r, String(q.why.party))}, ${f.amount(Number(q.why.amount))}, gehört zu ${unit(answer)}.`
         case 'renamed': return answer === 'yes' ? `${unit(String(q.why.a))} heißt jetzt ${unit(String(q.why.b))}.` : `${unit(String(q.why.b))} ist neu, ${unit(String(q.why.a))} fehlt noch.`
         case 'rate': return `Ein ${q.why.currency} sind ${f.number(Number(answer))} ${q.why.to}.`
         case 'returned': return answer === 'out' ? 'Ein Umsatz zählt nicht, wenn die Ware zurückkommt.' : 'Ein Umsatz zählt, bis die Gutschrift kommt.'

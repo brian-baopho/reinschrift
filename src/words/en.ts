@@ -25,6 +25,9 @@ export interface Asked {
   unit?: string
 }
 
+/** A name from the rows, the way the report writes it. */
+export const named = (r: Report, name: string) => r.parties.find((p) => p.members.includes(name))?.name ?? bestSpelling([name])
+
 /** What an explanation needs to know about a line: how many cells, from whom, and the proof. */
 export const facts = (line: Pick<Line, 'cause' | 'entries'>) => {
   const why: Why = line.entries[0]?.steps.find((s) => s.cause === line.cause)?.why ?? {}
@@ -83,7 +86,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
       fiction: 'The files belong to Karo & Linie GmbH, a stationery wholesaler that does not exist.',
     },
 
-    label: { name: 'Name', study: 'Class', studies: 'Studies', seeks: 'Looking for', job: 'Werkstudent role', more: 'About me', close: 'Close', github: 'GitHub', email: 'Email', linkedin: 'LinkedIn', cv: 'CV', start: 'From', hours: 'Hours per week' },
+    label: { name: 'Name', study: 'Class', studies: 'Studies', seeks: 'Looking for', job: 'Werkstudent role', short: 'Looking for a Werkstudent role', more: 'About me', close: 'Close', github: 'GitHub', email: 'Email', linkedin: 'LinkedIn', cv: 'CV', start: 'From', hours: 'Hours per week' },
 
     run: {
       title: 'Corrections',
@@ -129,7 +132,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
     },
 
     result: {
-      open: (n: number) => (n === 1 ? 'One question is open. The grey digits depend on it.' : `${Few(n)} questions are open. The grey digits depend on them.`),
+      open: (n: number, grey: boolean) => `${n === 1 ? 'One question is' : `${Few(n)} questions are`} open. ${grey ? 'The grey digits depend' : 'The total does not depend'} on ${n === 1 ? 'it' : 'them'}.`,
       done: 'Every digit is settled.',
       unknown: 'Without an exchange rate there is no total yet.',
       range: (low: string, high: string) => `Between ${low} and ${high}`,
@@ -139,7 +142,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
 
     ask: (q: Question, r: Report): Asked => {
       const { why } = q
-      const who = why.party ? bestSpelling([String(why.party)]) : ''
+      const who = why.party ? named(r, String(why.party)) : ''
       const now = f.monthName(r.month)
       const many = q.entries.length > 1
       const cost = r.measure === 'cost'
@@ -209,7 +212,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
         case 'cutoff': return answer === 'invoice' ? 'The invoice date decides the month.' : `The ${q.why.posted ? 'posting' : 'delivery'} date decides the month.`
         case 'counts': return `${big(topic(q.why.topic, 2).replace(/^\S+ /, ''))} ${answer === 'out' ? 'do not count' : 'count'}.`
         case 'period': return answer === 'out' ? 'An invoice for later months counts in those months.' : 'An invoice for later months counts right away.'
-        case 'move': return `${bestSpelling([String(q.why.party)])}, ${f.amount(Number(q.why.amount))}, belongs to ${unit(answer)}.`
+        case 'move': return `${named(r, String(q.why.party))}, ${f.amount(Number(q.why.amount))}, belongs to ${unit(answer)}.`
         case 'renamed': return answer === 'yes' ? `${unit(String(q.why.b))} is the new name of ${unit(String(q.why.a))}.` : `${unit(String(q.why.b))} is new, ${unit(String(q.why.a))} is still missing.`
         case 'rate': return `One ${q.why.currency} is worth ${f.number(Number(answer))} ${q.why.to}.`
         case 'returned': return answer === 'out' ? 'A sale does not count if the goods are coming back.' : 'A sale counts until the credit note arrives.'

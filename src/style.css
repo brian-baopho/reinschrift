@@ -114,7 +114,8 @@ a { color: inherit }
 /* ---- the squared pad ---- */
 .pad { position: relative; z-index: 50; background: var(--paper); color: var(--text) }
 .pad::before { content: ''; position: absolute; z-index: -1; inset: 0 -100vw 0 0; background: var(--paper); background-image: linear-gradient(var(--square) 1px, transparent 1px), linear-gradient(90deg, var(--square) 1px, transparent 1px); background-size: var(--u) var(--u); background-position: -1px -1px; box-shadow: 0 0 40px rgb(8 16 80 / .35) }
-.open .pad { margin-top: 63svh; min-height: 37svh; padding: 24px 56px 24px }
+.app.open { min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end }
+.open .pad { padding: 24px 56px 36px }
 .work .pad { margin-left: var(--side); min-height: 100vh; padding: 48px var(--margin) 0 }
 .top h1 { font-size: 36px; line-height: 48px; font-weight: 700; letter-spacing: -.01em; color: var(--ink) }
 
@@ -284,7 +285,8 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
 .work .label { position: absolute; top: 24px; right: var(--margin); width: 268px }
 .work .label span:nth-child(2) { display: none }
 .label span { display: grid; grid-template-columns: 80px 1fr; align-items: baseline; border-bottom: 1px solid #c4cff3; line-height: 32px }
-.label span:last-child { border-bottom: 0 }
+.label span:nth-child(3) { border-bottom: 0 }
+.label small { display: none }
 .label i { font-style: normal; font-size: 14px; color: #4d5679 }
 .label b { font: 400 15px/32px 'Playwrite DE LA', cursive; font-feature-settings: 'ss19'; white-space: nowrap }
 .card { border: 0; padding: 0; background: #fff; color: #141d4b; max-width: 520px; width: calc(100vw - 32px); border-radius: 6px }
@@ -309,15 +311,16 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
   :root { --u: 16px; --side: 0px; --margin: 20px }
   body { font-size: 17.5px }
   .desk header { padding: 14px 20px; flex-direction: column; gap: 0 }
-  .mark { font-size: 24px; line-height: 34px }
+  .mark { font-size: min(24px, 5.7vw); line-height: 34px }
   .open .desk { position: relative }
   .open .desk header, .claim { position: static; width: auto }
   .claim { padding: 14px 20px 0 }
   .claim h1 { font-size: clamp(27px, 7.9vw, 40px); line-height: 1.1 }
   .claim p { margin-top: 12px; line-height: 22px }
   .claim p span { display: none }
-  .open .pad { margin-top: 0; padding: 16px 20px 24px }
-  .open .sheets { position: relative; height: 142px }
+  .app.open { justify-content: flex-start }
+  .open .pad { flex: 1; padding: 16px 20px 24px }
+  .open .sheets { position: relative; height: clamp(142px, 100svh - 700px, 250px) }
   .open .sheet { --scale: .42 !important }
   .open .sheet:nth-child(1) { --x: 6vw; --y: 22px; --turn: 5deg }
   .open .sheet:nth-child(2) { --x: 62vw; --y: 54px; --turn: 5deg }
@@ -366,11 +369,11 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
   .next, .own { padding-top: 56px }
   .next h2, .own h2 { font-size: 27px; line-height: 34px }
   .open .drop ul { position: static; width: auto; box-shadow: none; padding: 12px 0 }
-  .label, .work .label { top: 14px; right: 14px; width: 206px; padding: 2px 12px }
+  .label, .work .label { top: 14px; right: 14px; width: min(214px, 54.9vw); padding: 4px 12px 6px }
   .label span { grid-template-columns: 46px 1fr; line-height: 30px }
   .label span:nth-child(n+2) { display: none }
-  .label span:first-child { border-bottom: 0 }
-  .label b { font-size: 13.5px }
+  .label b { font-size: min(13.5px, 3.45vw) }
+  .label small { display: block; font-size: min(14px, 3.58vw); line-height: 25px; color: #1f39cf }
   .work .label { top: 20px }
   .tool svg { transform: scale(.62); transform-origin: 30px 320px }
 }

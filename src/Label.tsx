@@ -14,6 +14,7 @@ export function Label({ w }: { w: Words }) {
         <span><i>{t.name}</i><b>{me.name}</b></span>
         <span><i>{t.study}</i><b>{me.short}</b></span>
         <span><i>{t.seeks}</i><b>{t.job}</b></span>
+        <small>{t.short}</small>
       </button>
       <dialog ref={card} className="card" aria-label={t.more} onClick={(e) => e.target === card.current && card.current?.close()}>
         <div>
