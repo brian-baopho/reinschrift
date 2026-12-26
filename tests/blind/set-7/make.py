@@ -39,7 +39,9 @@ class Row:
         s.__dict__.update(k)
 
     def net(s):
-        return q(s.amt * CHF) if s.cur == "CHF" else q(s.amt / VAT) if s.gross else s.amt
+        x = s.amt * CHF if s.cur == "CHF" else s.amt / VAT if s.gross else s.amt
+        assert abs(x) * 1000 % 10 != 5, (s.__dict__, "the last cent would hang on how a half cent is rounded")
+        return q(x)
 
 
 KAL, TEG, TEM = "Kaltenmoor Frischdienst GmbH", "Möbelhaus Tegeler KG", "Tegeler Metallbau GmbH"
@@ -130,9 +132,9 @@ ul = [
     Row(d(19), ALT, "Elektrostapler TF 20", 9, 27450, "Flottentausch Werk 2, Rahmenvertrag", tag="big"),
     Row(d(3), KOL, "Miete Dieselstapler (Monat)", 4, 780, "Kunde fragt nach Stornofrist im Mietvertrag, ist erledigt", tag="harmless"),
     Row(d(25), KOL, "Elektrostapler TF 16", 1, 23900),
-    Row(d(4), SEE, "Miete Elektrostapler (Monat)", 3, 640, cur="CHF"), Row(d(10), KAE, "Wartung groß", 2, 385, cur="CHF"),
-    Row(d(16), SEE, "Hochhubwagen HW 12", 1, 7150, cur="CHF"), Row(d(18), KAE, "Ersatzteile lt. Lieferschein", 1, 1296.4, cur="CHF"),
-    Row(d(24), SEE, "UVV-Prüfung", 9, 98, cur="CHF"), Row(d(27), KAE, "Traktionsbatterie 48 V", 1, 4690, cur="CHF")]
+    Row(d(4), SEE, "Miete Elektrostapler (Monat)", 3, 640, cur="CHF"), Row(d(10), KAE, "Wartung groß", 2, 380, cur="CHF"),
+    Row(d(16), SEE, "Hochhubwagen HW 12", 1, 7140, cur="CHF"), Row(d(18), KAE, "Ersatzteile lt. Lieferschein", 1, 1296.4, cur="CHF"),
+    Row(d(24), SEE, "UVV-Prüfung", 9, 98, cur="CHF"), Row(d(27), KAE, "Traktionsbatterie 48 V", 1, 4680, cur="CHF")]
 
 # --- Rostock: a complete list and an older copy of it
 hro = [

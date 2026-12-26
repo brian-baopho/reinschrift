@@ -3,10 +3,10 @@
   "measure": "revenue",
   "currency": "EUR",
   "party_type": "customer",
-  "total": 900310.66,
+  "total": 900278.71,
   "units": {
     "Kassel": 139582.8,
-    "Ulm": 349178.12,
+    "Ulm": 349146.17,
     "Rostock": 151483.2,
     "Chemnitz": 152098.35,
     "Münster": 107968.19
@@ -26,14 +26,14 @@
     "Hafenlogistik Warnowkai GmbH": 82869.26,
     "Kaltenmoor Frischdienst GmbH": 21728.2,
     "Kunststofftechnik Varnhagen GmbH": 14672.01,
-    "Käserei Randenhof AG": 7192.2,
+    "Käserei Randenhof AG": 7170.9,
     "Lagerhaus Wilhelmsaue GmbH": 15773.68,
     "Landhandel Klützow GmbH": 13840.95,
     "Molkerei Osterwohld eG": 9434.99,
     "Möbelhaus Tegeler KG": 4886.0,
     "Papierwerke Altenwied GmbH": 259365.5,
     "Reifen Quandel e.K.": 5239.75,
-    "Seerücken Obst AG": 10593.91,
+    "Seerücken Obst AG": 10583.26,
     "Spedition Ohlrogge GmbH & Co. KG": 19805.0,
     "Stahlhandel Krummenacker GmbH": 26994.42,
     "Sägewerk Kolbeck GmbH": 29829.25,
@@ -236,7 +236,7 @@
         "H46"
       ],
       "scope": "rows",
-      "effect_on_total": -1077.71,
+      "effect_on_total": -1075.76,
       "changes": "total",
       "needs_human": true,
       "what": "Six invoices are in Swiss francs (column Whg) and must be converted; the rate is in none of the files."

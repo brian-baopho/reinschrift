@@ -1,0 +1,768 @@
+{
+  "month": "2026-01",
+  "measure": "revenue",
+  "currency": "EUR",
+  "party_type": "product",
+  "total": 84749.08,
+  "units": {
+    "Filiale Lübeck": 12342.51,
+    "Filiale Erfurt": 13832.18,
+    "Filiale Luzern": 33549.47,
+    "Onlineshop": 3416.59,
+    "Marktplatz": 1399.03,
+    "Großkunden": 20209.3
+  },
+  "parties": {
+    "Aquarellkasten 12 Farben": 3703.7,
+    "Aquarellkasten 24 Farben": 3941.32,
+    "Acrylfarbe Titanweiß 120 ml": 2608.07,
+    "Acrylfarben-Set 10 x 22 ml": 3189.39,
+    "Ölfarben-Set 8 x 37 ml": 3019.86,
+    "Gouachefarben 14 Töpfe": 1783.17,
+    "Leinöl 250 ml": 1840.5,
+    "Keilrahmen 40 x 50 cm": 3147.86,
+    "Keilrahmen 50 x 70 cm": 3020.0,
+    "Keilrahmen 80 x 100 cm": 4058.89,
+    "Skizzenbuch A4": 10555.19,
+    "Skizzenbuch A5": 1429.89,
+    "Aquarellblock 24 x 32 cm": 2865.39,
+    "Acrylmalblock 30 x 40 cm": 1895.3,
+    "Pinselset Synthetik 6-teilig": 2943.46,
+    "Rundpinsel Rotmarder Größe 8": 2571.64,
+    "Flachpinsel Borste Größe 12": 1905.35,
+    "Holzpalette oval": 1630.8,
+    "Fixativ-Spray 400 ml": 2224.52,
+    "Tischstaffelei Buche": 4129.72,
+    "Feldstaffelei Aluminium": 2597.62,
+    "Atelierstaffelei Ulme": 2995.63,
+    "Buntstifte 36 Farben": 3858.01,
+    "Bleistiftset 12 Härtegrade": 2427.05,
+    "Pastellkreiden 48 Farben": 2343.37,
+    "Fineliner-Set 6 Stärken": 2689.15,
+    "Kursbuch Aquarell": 3660.51,
+    "Kursbuch Acryl": 1713.72
+  },
+  "aliases": {
+    "Aquarellkasten 12 Farben": [
+      "Aquarellk. 12 Fb.",
+      "Watercolor Set 12 Pans",
+      "Watercolour set, 12 pans"
+    ],
+    "Aquarellkasten 24 Farben": [
+      "Reisekasten 24",
+      "Watercolor Set 24 Pans",
+      "Watercolour set, 24 pans"
+    ],
+    "Acrylfarbe Titanweiß 120 ml": [
+      "Acryl Titanw. 120 ml",
+      "Acrylfarbe Titanweiss 120 ml",
+      "Acrylic paint titanium white, 120 ml"
+    ],
+    "Acrylfarben-Set 10 x 22 ml": [
+      "Acrylic Paint Set 10x22ml",
+      "Acrylic paint set, 10 x 22 ml",
+      "Acrylset 10x22 ml"
+    ],
+    "Ölfarben-Set 8 x 37 ml": [
+      "Oil Paint Set 8x37ml",
+      "Oil paint set, 8 x 37 ml"
+    ],
+    "Gouachefarben 14 Töpfe": [
+      "Gouache Paint 14 Jars",
+      "Gouache paints, 14 jars"
+    ],
+    "Leinöl 250 ml": [
+      "Linseed Oil 250ml",
+      "Linseed oil, 250 ml"
+    ],
+    "Keilrahmen 40 x 50 cm": [
+      "Keilr. 40x50",
+      "Stretched Canvas 40x50cm",
+      "Stretched canvas 40 x 50 cm"
+    ],
+    "Keilrahmen 50 x 70 cm": [
+      "Keilr. 50x70",
+      "Stretched canvas 50 x 70 cm"
+    ],
+    "Keilrahmen 80 x 100 cm": [
+      "Keilr. 80x100",
+      "Stretched canvas 80 x 100 cm"
+    ],
+    "Skizzenbuch A4": [
+      "Sketch Book A4",
+      "Sketchbook A4"
+    ],
+    "Skizzenbuch A5": [
+      "Sketch Book A5",
+      "Sketchbook A5"
+    ],
+    "Aquarellblock 24 x 32 cm": [
+      "Watercolor Pad 24x32cm",
+      "Watercolour pad 24 x 32 cm"
+    ],
+    "Acrylmalblock 30 x 40 cm": [
+      "Acrylic Paper Pad 30x40cm",
+      "Acrylic paper pad 30 x 40 cm"
+    ],
+    "Pinselset Synthetik 6-teilig": [
+      "Brush Set Synthetic 6 pcs",
+      "Synthetic brush set, 6 pieces"
+    ],
+    "Rundpinsel Rotmarder Größe 8": [
+      "Round sable brush, size 8",
+      "Rundpinsel Rotmarder Grösse 8",
+      "Sable Brush Round No. 8"
+    ],
+    "Flachpinsel Borste Größe 12": [
+      "Bristle Brush Flat No. 12",
+      "Flachp. Borste Gr. 12",
+      "Flachpinsel Borste Grösse 12",
+      "Flat bristle brush, size 12"
+    ],
+    "Holzpalette oval": [
+      "Wooden palette, oval"
+    ],
+    "Fixativ-Spray 400 ml": [
+      "Fixative Spray 400ml",
+      "Fixative spray, 400 ml"
+    ],
+    "Tischstaffelei Buche": [
+      "Table Easel Beech Wood",
+      "Table easel, beech",
+      "Tischstaff. Buche"
+    ],
+    "Feldstaffelei Aluminium": [
+      "Aluminum Field Easel",
+      "Field easel, aluminium"
+    ],
+    "Atelierstaffelei Ulme": [
+      "Studio easel, elm"
+    ],
+    "Buntstifte 36 Farben": [
+      "Colored Pencils Set of 36",
+      "Colouring pencils, 36 colours"
+    ],
+    "Bleistiftset 12 Härtegrade": [
+      "Graphite pencils, 12 grades"
+    ],
+    "Pastellkreiden 48 Farben": [
+      "Soft Pastels Set of 48",
+      "Soft pastels, 48 colours"
+    ],
+    "Fineliner-Set 6 Stärken": [
+      "Fineliner Set 6 Widths",
+      "Fineliner set, 6 line widths"
+    ],
+    "Kursbuch Aquarell": [
+      "Course book watercolour (German)",
+      "Watercolor Course Book (German)"
+    ],
+    "Kursbuch Acryl": [
+      "Acrylics Course Book (German)",
+      "Course book acrylics (German)"
+    ]
+  },
+  "unit_aliases": {
+    "Filiale Lübeck": [
+      "Lübeck",
+      "Luebeck"
+    ],
+    "Filiale Erfurt": [
+      "Erfurt"
+    ],
+    "Filiale Luzern": [
+      "Luzern"
+    ],
+    "Filiale Bamberg": [
+      "Bamberg"
+    ],
+    "Onlineshop": [
+      "webshop",
+      "Webshop"
+    ],
+    "Marktplatz": [
+      "Marketplace"
+    ],
+    "Pop-up-Store Weimar": [
+      "Weimar"
+    ]
+  },
+  "expected_units": [
+    "Filiale Lübeck",
+    "Filiale Erfurt",
+    "Filiale Luzern",
+    "Filiale Bamberg",
+    "Onlineshop",
+    "Marktplatz",
+    "Großkunden"
+  ],
+  "missing_units": [
+    "Filiale Bamberg"
+  ],
+  "previous": {
+    "month": "2025-12",
+    "total": 127371.9,
+    "units": {
+      "Filiale Lübeck": 18220.05,
+      "Filiale Erfurt": 21197.51,
+      "Filiale Luzern": 50045.78,
+      "Filiale Bamberg": 12347.65,
+      "Onlineshop": 4932.0,
+      "Marktplatz": 2052.15,
+      "Großkunden": 9870.9,
+      "Pop-up-Store Weimar": 8705.86
+    },
+    "like_for_like_total": 106318.39
+  },
+  "rates": {
+    "CHF": 1.0713
+  },
+  "planted": [
+    {
+      "id": "p01",
+      "kind": "currency",
+      "file": "Luzern Januar 26.xlsx",
+      "sheet": "Umsatz",
+      "rows": [
+        2
+      ],
+      "cells": [
+        "A2"
+      ],
+      "scope": "sheet",
+      "effect_on_total": -2232.87,
+      "changes": "total",
+      "needs_human": true,
+      "what": "Luzern reports in Swiss francs; the rate for January is in none of the files."
+    },
+    {
+      "id": "p02",
+      "kind": "number_format",
+      "file": "Luzern Januar 26.xlsx",
+      "sheet": "Umsatz",
+      "rows": [
+        5,
+        6,
+        8,
+        10,
+        11,
+        13,
+        17,
+        19,
+        22,
+        23,
+        24,
+        25,
+        26,
+        29,
+        30
+      ],
+      "cells": [
+        "E5",
+        "E6",
+        "E8",
+        "E10",
+        "E11",
+        "E13",
+        "E17",
+        "E19",
+        "E22",
+        "E23",
+        "E24",
+        "E25",
+        "E26",
+        "E29",
+        "E30"
+      ],
+      "scope": "rows",
+      "effect_on_total": -23967.66,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Amounts from one thousand upwards are text in Swiss style, for example 1’234.50 with a typographic apostrophe, so the sum formula of the file leaves them out."
+    },
+    {
+      "id": "p03",
+      "kind": "gross_net",
+      "file": "Erfurt Wochenumsätze Januar 2026.xlsx",
+      "sheet": "Januar",
+      "rows": [
+        2
+      ],
+      "cells": [
+        "A2"
+      ],
+      "scope": "sheet",
+      "effect_on_total": 2476.92,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Erfurt reports amounts including VAT, all others without; the rate stands in each row, 19 % for goods and 7 % for books."
+    },
+    {
+      "id": "p04",
+      "kind": "total_row",
+      "file": "Großkunden Januar 2026.xlsx",
+      "sheet": "Übersicht",
+      "rows": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "cells": [
+        "B4",
+        "B5",
+        "B6",
+        "B7"
+      ],
+      "scope": "sheet",
+      "effect_on_total": 20209.3,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The first sheet only repeats the sums of the customer sheets; if its four rows are read as revenue, the key accounts count twice (the line 'Gesamt' adds them up once more and is not included in the effect)."
+    },
+    {
+      "id": "p05",
+      "kind": "old_version",
+      "file": "Großkunden Januar 2026.xlsx",
+      "sheet": "Kunstschule Ahrensmoor (alt)",
+      "rows": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "cells": [
+        "F5",
+        "F6",
+        "F7",
+        "F8",
+        "F9",
+        "F10"
+      ],
+      "scope": "sheet",
+      "effect_on_total": 1578.15,
+      "changes": "total",
+      "needs_human": false,
+      "what": "This sheet is an older state of the sheet without '(alt)': the same invoice numbers up to 16 January, one of them with a quantity that was corrected later."
+    },
+    {
+      "id": "p06",
+      "kind": "hidden",
+      "file": "Großkunden Januar 2026.xlsx",
+      "sheet": "Dez 25",
+      "rows": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "cells": [
+        "G4",
+        "G5",
+        "G6",
+        "G7",
+        "G8",
+        "G9",
+        "G10",
+        "G11",
+        "G12",
+        "G13",
+        "G14",
+        "G15",
+        "G16"
+      ],
+      "scope": "sheet",
+      "effect_on_total": 9870.9,
+      "changes": "total",
+      "needs_human": false,
+      "what": "A hidden sheet holds the invoices of December 2025; they are not revenue of January."
+    },
+    {
+      "id": "p07",
+      "kind": "cancelled",
+      "file": "webshop_orders_2026-01.csv",
+      "sheet": null,
+      "rows": [
+        18,
+        40,
+        96,
+        122
+      ],
+      "cells": [
+        "H18",
+        "H40",
+        "H96",
+        "H122"
+      ],
+      "scope": "rows",
+      "effect_on_total": 191.03,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Four orders have the status 'cancelled' and are not revenue."
+    },
+    {
+      "id": "p08",
+      "kind": "sign",
+      "file": "webshop_orders_2026-01.csv",
+      "sheet": null,
+      "rows": [
+        21,
+        48,
+        79,
+        97
+      ],
+      "cells": [
+        "G21",
+        "G48",
+        "G79",
+        "G97"
+      ],
+      "scope": "rows",
+      "effect_on_total": 186.88,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Four refunds (type 'refund') are listed with a positive amount; they reduce revenue."
+    },
+    {
+      "id": "p09",
+      "kind": "duplicate",
+      "file": "webshop_orders_2026-01.csv",
+      "sheet": null,
+      "rows": [
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "cells": [
+        "G56",
+        "G57",
+        "G58",
+        "G59"
+      ],
+      "scope": "rows",
+      "effect_on_total": 81.85,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Two exports, 1 to 15 January and 15 to 31 January, stand one below the other, so all order lines of 15 January appear twice."
+    },
+    {
+      "id": "p10",
+      "kind": "duplicate",
+      "file": "webshop_orders_2026-01.csv",
+      "sheet": null,
+      "rows": [
+        82,
+        83
+      ],
+      "cells": [
+        "G82",
+        "G83"
+      ],
+      "scope": "rows",
+      "effect_on_total": 1602.0,
+      "changes": "total",
+      "needs_human": true,
+      "what": "The school order W-70343 is also invoiced in Großkunden Januar 2026.xlsx, sheet 'Grundschulverbund Steinloh', rows 9 and 10; it counts once, and the person in charge says that it belongs to the key accounts."
+    },
+    {
+      "id": "p11",
+      "kind": "other",
+      "file": "Großkunden Januar 2026.xlsx",
+      "sheet": "Malwerkstatt Lindenhain",
+      "rows": [
+        7
+      ],
+      "cells": [
+        "A7"
+      ],
+      "scope": "rows",
+      "effect_on_total": -300.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The year is mistyped: invoice R26-0009 is dated 13.01.2025, but its number lies between invoices of January 2026."
+    },
+    {
+      "id": "p12",
+      "kind": "other",
+      "file": "webshop_orders_2026-01.csv",
+      "sheet": null,
+      "rows": [
+        31,
+        92,
+        128
+      ],
+      "cells": [
+        "D31",
+        "D92",
+        "D128"
+      ],
+      "scope": "rows",
+      "effect_on_total": 200.0,
+      "changes": "total",
+      "needs_human": true,
+      "what": "Three lines are gift vouchers that were sold; the person in charge says that they are not revenue until they are used."
+    },
+    {
+      "id": "p13",
+      "kind": "typo_amount",
+      "file": "Umsatz_Luebeck_Jan26.csv",
+      "sheet": null,
+      "rows": [
+        9
+      ],
+      "cells": [
+        "F9"
+      ],
+      "scope": "rows",
+      "effect_on_total": 36.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Two digits are swapped: 24 x 33.53 is 804.72, not 840.72; the sum line of the file fits the right amount."
+    },
+    {
+      "id": "p14",
+      "kind": "name_variant",
+      "file": "Großkunden Januar 2026.xlsx",
+      "sheet": "Hotelgruppe Falkenried",
+      "rows": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "cells": [
+        "C5",
+        "C6",
+        "C7",
+        "C8",
+        "C9",
+        "C10",
+        "C11",
+        "C12"
+      ],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": false,
+      "what": "All products on this sheet are abbreviated, for example 'Keilr. 50x70' for Keilrahmen 50 x 70 cm or 'Aquarellk. 12 Fb.' for Aquarellkasten 12 Farben."
+    },
+    {
+      "id": "p15",
+      "kind": "name_variant",
+      "file": "webshop_orders_2026-01.csv",
+      "sheet": null,
+      "rows": [],
+      "cells": [
+        "D1"
+      ],
+      "scope": "column",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": false,
+      "what": "The web shop uses English product names for the products that have German names in the shops (the marketplace does the same with slightly different names)."
+    },
+    {
+      "id": "p16",
+      "kind": "name_variant",
+      "file": "Erfurt Wochenumsätze Januar 2026.xlsx",
+      "sheet": "Januar",
+      "rows": [
+        6
+      ],
+      "cells": [
+        "A6"
+      ],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": true,
+      "what": "'Reisekasten 24' is what Erfurt calls the Aquarellkasten 24 Farben; only the person in charge knows it."
+    },
+    {
+      "id": "p17",
+      "kind": "header",
+      "file": "Marketplace statement Jan 2026.xlsx",
+      "sheet": "Statement",
+      "rows": [
+        5
+      ],
+      "cells": [
+        "F5",
+        "H5"
+      ],
+      "scope": "column",
+      "effect_on_total": -167.94,
+      "changes": "total",
+      "needs_human": true,
+      "what": "The statement has 'Item sales' and 'Payout' (after the commission); the person in charge says that item sales are the revenue and the commission is a cost."
+    },
+    {
+      "id": "p18",
+      "kind": "other_month",
+      "file": "Marketplace statement Jan 2026.xlsx",
+      "sheet": "Statement",
+      "rows": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "cells": [
+        "A6",
+        "A7",
+        "A8",
+        "A9"
+      ],
+      "scope": "rows",
+      "effect_on_total": 118.26,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The statement starts on 29 December 2025; the sales of the last three days of December are not revenue of January."
+    },
+    {
+      "id": "p19",
+      "kind": "broken_cell",
+      "file": "Erfurt Wochenumsätze Januar 2026.xlsx",
+      "sheet": "Januar",
+      "rows": [
+        25
+      ],
+      "cells": [
+        "H25"
+      ],
+      "scope": "rows",
+      "effect_on_total": -402.02,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The sum of this row shows #REF!, and so does the sum below it; the five weeks of the row are there and give the amount."
+    },
+    {
+      "id": "p20",
+      "kind": "missing_file",
+      "file": "Umsatz 2025 Filialen und Kanäle.xlsx",
+      "sheet": "2025",
+      "rows": [
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "cells": [],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "nothing",
+      "needs_human": false,
+      "what": "Filiale Bamberg is in the overview of 2025, whose note says that all but the pop-up store go on in 2026, but there is no January file from Bamberg."
+    }
+  ],
+  "traps": [
+    {
+      "id": "t01",
+      "file": "webshop_orders_2026-01.csv",
+      "sheet": null,
+      "rows": [
+        101,
+        105
+      ],
+      "what": "Two orders on the same day for the same easel at the same price, but with different order numbers and times: both count."
+    },
+    {
+      "id": "t02",
+      "file": "Großkunden Januar 2026.xlsx",
+      "sheet": "Grundschulverbund Steinloh",
+      "rows": [
+        5
+      ],
+      "what": "1,200 sketchbooks for a group of schools are by far the largest invoice, but quantity times price fits and it is a real order."
+    },
+    {
+      "id": "t03",
+      "file": "Umsatz_Luebeck_Jan26.csv",
+      "sheet": null,
+      "rows": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "what": "Canvases of different sizes and sketchbooks A4 and A5 have similar names but are different products."
+    },
+    {
+      "id": "t04",
+      "file": "Großkunden Januar 2026.xlsx",
+      "sheet": "Grundschulverbund Steinloh",
+      "rows": [
+        11
+      ],
+      "what": "A proper credit note with a minus sign: the negative amount is right."
+    },
+    {
+      "id": "t05",
+      "file": "webshop_orders_2026-01.csv",
+      "sheet": null,
+      "rows": [
+        112
+      ],
+      "what": "The remark says that the customer thought about cancelling but keeps the goods; the order counts."
+    },
+    {
+      "id": "t06",
+      "file": "Großkunden Januar 2026.xlsx",
+      "sheet": "Kunstschule Ahrensmoor",
+      "rows": [
+        5
+      ],
+      "what": "Ordered in December but invoiced on 8 January; the invoice date decides."
+    },
+    {
+      "id": "t07",
+      "file": "Erfurt Wochenumsätze Januar 2026.xlsx",
+      "sheet": "Januar",
+      "rows": [
+        4
+      ],
+      "what": "Calendar weeks 1 and 5 reach into December and February, but the header says that only the days from 2 to 31 January are included."
+    },
+    {
+      "id": "t08",
+      "file": "Umsatz 2025 Filialen und Kanäle.xlsx",
+      "sheet": "2025",
+      "rows": [
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68
+      ],
+      "what": "The pop-up store in Weimar closed at the end of December; no January file is missing here."
+    }
+  ]
+}

@@ -27,7 +27,7 @@ I do the sales figures at Telgenbrink Fördertechnik GmbH. I need the net revenu
 
 - We report net amounts. The Münster list includes 19 % VAT, so net is the amount divided by 1.19.
 - Our rate for March 2026 is 1 CHF = 1.0645 EUR.
-- Each row is converted or freed from VAT and rounded to two decimals first. Then the rows are added up.
+- Each row is converted or freed from VAT and rounded to two decimals first (half a cent is rounded up, as in Excel). Then the rows are added up.
 - The totals inside the files are not checked by anybody. The single rows are right. In the Kassel file the last rows were added later and the sum formula does not reach them.
 
 ## Customers
