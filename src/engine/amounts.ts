@@ -7,7 +7,7 @@ import { isReturn, signalIn } from './remarks.ts'
 import type { Part } from './sort.ts'
 import { numberOf, RATES } from './columns.ts'
 import { type Cents, type Entry, type Question, type Why, worth } from './types.ts'
-import { cents, currencyIn, fold, near, parseNumber, rateIn, turned } from './values.ts'
+import { cents, currencyIn, fold, monthsIn, near, parseNumber, rateIn, shiftMonth, turned } from './values.ts'
 import { isNet, scaleIn, scaleOf, taxIn, unitKey } from './words.ts'
 
 export function checkAmounts(desk: Desk) {
@@ -25,6 +25,9 @@ export function checkAmounts(desk: Desk) {
 /** What was posted to the other side of the books counts with a minus, although the cell has none. */
 const sideOf = (e: Entry) => (e.steps.some((s) => s.why?.side) ? -1 : 1)
 export const written = (entries: Entry[]) => entries.reduce((s, e) => s + sideOf(e) * (e.written ?? 0), 0)
+
+/** Rows with a number, or with one the files have proven although the cell is broken. */
+const numbered = (entries: Entry[]) => open(entries).filter((e) => e.written || e.steps.some((s) => s.cause === 'broken'))
 
 /** The number in the cell, or the one that belongs there if the files prove that. Still in the unit of the file. */
 export const inFile = (e: Entry) => sideOf(e) * Number(e.steps.find((s) => s.why?.right !== undefined)?.why!.right ?? e.written ?? 0)
@@ -90,14 +93,17 @@ function besides({ table, column, entries }: Part): Witness | undefined {
 }
 
 function missing(desk: Desk, part: Part) {
-  const product = multiplies(part)?.product
-  for (const e of open(part.entries).filter((e) => e.written === undefined)) {
+  const lost = open(part.entries).filter((e) => e.written === undefined)
+  const [product, pieces] = lost.length ? [multiplies(part)?.product, besides(part)?.product] : []
+  for (const e of lost) {
     const said = String(part.table.sheet.rows[e.row]?.[e.column]?.value ?? '')
     if (/^[-–—]+$/.test(said)) continue
     const value = product?.(e)
     const sum = part.entries.find((t) => t.covers?.includes(e) && t.written !== undefined)
     const rest = sum && sum.written! - written(sum.covers!)
+    const parts = pieces?.(e)
     if (value !== undefined) correct(e, 'broken', cents(value), { said, quantity: e.quantity!, price: e.price!, right: value, proof: 'product' })
+    else if (parts) correct(e, 'broken', cents(parts), { said, right: parts, proof: 'columns' })
     else if (rest && rest > 0 && sum.covers!.filter((c) => c.written === undefined).length === 1) correct(e, 'broken', cents(rest), { said, right: rest, proof: 'total', total: cents(sum.written!) })
     else if (part.month === desk.month) {
       ask(desk, {
@@ -230,7 +236,7 @@ function explained(part: Part, e: Entry, value: number): boolean {
 function scales(desk: Desk, part: Part) {
   const notes = part.table.notes.split('\n').find((line) => /^\W*(?:angaben|alle|betr|werte|amounts?|values|figures|all|in)\b/i.test(line) && scaleIn(line) !== 1) ?? ''
   const factor = scaleOf(part.column.title, part.table.title, part.table.sheet.name, notes)
-  const list = open(part.entries).filter((e) => e.written !== undefined)
+  const list = numbered(part.entries)
   const sum = Math.abs(cents(list.reduce((s, e) => s + inFile(e), 0)))
   const usual = desk.usual.get(unitKey(part.unit))
   const far = (value: number) => !!usual && Math.abs(Math.log10(value / usual)) > 1.7
@@ -265,7 +271,7 @@ const untaxed: Question['apply'] = (answer, _, now) => (Number(answer) ? { cause
 function taxes(desk: Desk, part: Part) {
   const { table, column } = part
   const unnamed: Entry[] = []
-  const list = open(part.entries).filter((e) => e.written)
+  const list = numbered(part.entries)
   // "* incl. 19 % VAT" is about the rows with a star, if there are any.
   const isMarked = (line: string) => /^\s*[*¹²³]/.test(line) && list.some((e) => e.remark.includes(line.replace(/^\s*[*¹²³]+/, '').trim()))
   // A line below the table can say it for all amounts, unless the column or a neighbour knows better.
@@ -281,7 +287,7 @@ function taxes(desk: Desk, part: Part) {
     if (said === undefined && !note) continue
     if (/steuerfrei|tax.?free|vat.?exempt|reverse charge|ohne (?:mwst|ust)/i.test(e.remark)) continue
     const pure = product?.(e) && e.quantity! * e.price!
-    if (pure) correct(e, 'gross', cents(Math.sign(worth(e)) * Math.abs(pure)), { rate: percent(Math.abs(e.written! / pure) - 1) })
+    if (pure) correct(e, 'gross', cents(Math.sign(worth(e)) * Math.abs(pure)), { rate: percent(Math.abs(inFile(e) / pure) - 1) })
     else {
       const rate = own || column.rate || special.find(([word]) => fold(`${e.item} ${e.group}`).split(' ').includes(word))?.[1] || said || rates?.get(e) || nearby
       if (rates?.get(e) === 0) continue
@@ -307,7 +313,7 @@ function taxPerRow({ table }: Part, list: Entry[]): Map<Entry, number> | undefin
     for (const e of list) {
       const cell = table.sheet.rows[e.row]?.[c.index]
       const n = Math.abs(numberOf(cell) ?? Number(/^\s*(\d+(?:[.,]\d+)?)\s*%/.exec(String(cell?.value ?? ''))?.[1]?.replace(',', '.') ?? NaN))
-      const rate = [0, ...RATES].find((r) => near(n, r * 100, 1e-6) || near(n, r, 1e-6) || near(n, Math.abs(e.written! - e.written! / (1 + r)), 0.011))
+      const rate = [0, ...RATES].find((r) => near(n, r * 100, 1e-6) || near(n, r, 1e-6) || near(n, Math.abs(inFile(e) - inFile(e) / (1 + r)), 0.011))
       if (rate !== undefined) rates.set(e, rate)
     }
     if (rates.size === list.length) return rates
@@ -324,11 +330,14 @@ export function currencyOf({ table, column, entries }: Part): string | undefined
 }
 
 export function currencies(desk: Desk) {
-  const current = new Set(desk.now.map((p) => p.table.book.file))
+  // A file with nothing but rates is about this month, too, unless it names another one.
+  const [current, past] = [desk.now, desk.before].map((parts) => new Set(parts.map((p) => p.table.book.file)))
+  const isCurrent = (file: string) => current.has(file) || (!past.has(file) && monthsIn(file).every((m) => desk.month.endsWith(m)))
+  const isPast = (file: string) => !current.has(file) && (past.has(file) || monthsIn(file).some((m) => shiftMonth(desk.month, -1).endsWith(m)))
   for (const part of [...desk.now, ...desk.before]) {
     const { table } = part
-    const own = currencyOf(part) ?? desk.currency
-    const foreign = Map.groupBy(open(part.entries), (e) => e.currency || own)
+    const usual = currencyOf(part) ?? desk.currency
+    const foreign = Map.groupBy(open(part.entries), (e) => e.currency || usual)
     for (const [currency, all] of foreign) {
       if (currency === desk.currency) continue
       const rateOf = (e: Entry) => (e.rate ? turned(e.rate, currency, desk.currency) : undefined)
@@ -337,8 +346,9 @@ export function currencies(desk: Desk) {
       if (!list.length) continue
       // The file itself knows best, then the others about the same month. Last month's rate is not this month's.
       const isNow = part.month === desk.month
-      const texts = [table.around, ...desk.texts.filter((t) => t.file === table.book.file).map((t) => t.text), ...desk.texts.filter((t) => isNow === current.has(t.file)).map((t) => t.text)]
-      const rate = texts.map((t) => rateIn(t, currency, desk.currency)).find(Boolean)
+      const own = [table.around, ...desk.texts.filter((t) => t.file === table.book.file).map((t) => t.text)]
+      const others = desk.texts.filter((t) => (isNow ? isCurrent : isPast)(t.file)).map((t) => t.text)
+      const rate = own.map((t) => rateIn(t, currency, desk.currency)).find(Boolean) ?? others.map((t) => rateIn(t, currency, desk.currency, false)).find(Boolean)
       const id = `rate:${currency}`
       if (rate) for (const e of list) correct(e, 'currency', cents((worth(e) / 100) * rate), { currency, rate })
       else if (isNow) {

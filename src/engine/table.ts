@@ -1,7 +1,7 @@
 // Finds the tables in a sheet and turns every amount cell into an entry. What the columns mean is
 // worked out in columns.ts.
 
-import { type Table, dateOf, dayIn, looksDated, looksNumeric, monthOfHeader, NUMERIC, numberOf, periods, readColumns, readPeriodColumn, text } from './columns.ts'
+import { type Table, dateOf, dayIn, isAmount, looksDated, looksNumeric, monthOfHeader, NUMERIC, numberOf, periods, readColumns, readPeriodColumn, text } from './columns.ts'
 import { address } from './read.ts'
 import { signalIn } from './remarks.ts'
 import type { Book, Cell, Column, Entry, Role, Sheet } from './types.ts'
@@ -165,6 +165,20 @@ export function isStatement({ sheet, from, to }: Table): boolean {
     && count(/^(?:betriebs|jahres|vorlaeufiges )?(?:ergebnis|ueberschuss|gewinn|rohertrag|rohgewinn|deckungsbeitrag|ebit\w*|(?:net|gross|operating) (?:income|profit|result)|profit)\b/) > 0
 }
 
+/**
+ * What things cost, and not what was sold: a table that says so, or whose numbers are the prices in the
+ * list of invoices beside it.
+ */
+export function isPriceList(table: Table, others: Table[]): boolean {
+  const amount = table.columns.find(isAmount)
+  if (!amount || table.columns.some((c) => ['id', 'date', 'party', 'quantity', 'unit'].includes(c.role) && c.by !== 'numbers')) return false
+  const numbers = (t: Table, column: Column) => t.sheet.rows.slice(t.from, t.to + 1).map((r) => numberOf(r[column.index])).filter((n) => !!n)
+  const own = numbers(table, amount)
+  const prices = new Set(others.filter((t) => t !== table).flatMap((t) => t.columns.filter((c) => c.role === 'price').flatMap((c) => numbers(t, c))))
+  const said = [table.sheet.name, ...table.title.split('\n')].some((line) => /^(?:(?:unsere|aktuelle|our|current) )?(?:preis(?:e|liste|uebersicht)|listenpreise|tarife?|price ?list|prices|rate card|konditionen)\b/.test(fold(line)))
+  return own.length > 1 && ((said && (roleOf(amount.title) === 'price' || !roleOf(amount.title))) || (own.length > 2 && own.filter((n) => prices.has(n)).length >= own.length * 0.6))
+}
+
 /** "Customer, Revenue" and beside it once more "Customer, Revenue": from where to where each table goes. */
 function sideBySide(header: string[]): [number, number][] {
   const titles = Array.from(header, (text, at) => ({ at, text: fold(text ?? '') })).filter((t) => t.text)
@@ -216,7 +230,7 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
   const usual = numberStyle(columns.filter((c) => NUMERIC.includes(c.role)).flatMap(textsOf))
   const styles = new Map(columns.filter((c) => NUMERIC.includes(c.role)).map((c) => [c, numberStyle(textsOf(c)) ?? usual]))
   const orders = new Map(columns.filter((c) => c.role === 'date' || c.role === 'delivery').map((c) => [c, dateOrder(textsOf(c), month)]))
-  const remarks = columns.filter((c) => c.role === 'remark')
+  const [remarks, statuses] = (['remark', 'status'] as Role[]).map((role) => columns.filter((c) => c.role === role))
   const others = columns.filter((c) => c.month && c.month !== amount.month && c.role === amount.role && c.part === amount.part)
   const pinned = Map.groupBy((sheet.comments ?? []).filter(([, column]) => columns.some((c) => c.index === column)), ([row]) => row)
   const hiddenRows = new Set(sheet.hiddenRows)
@@ -291,7 +305,7 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
       file: book.file, sheet: sheet.name, row: r, column: amount.index,
       unit: get('unit'), party: isCoded ? get('party').replace(coded, '') : get('party'), name: '', group: get('group'), item: get('item'), id: get('id'), ref: get('ref'), line: get('line'), article: get('article'), account: get('account') || (isCoded ? (coded.exec(get('party'))?.[1] ?? '') : ''),
       currency, date: dated('date'), delivery: dated('delivery'), quantity: numberIn(row, 'quantity'), price: numberIn(row, 'price'), rate: numberIn(row, 'rate'), side,
-      remark, status: get('status'), section, hidden: sheet.hidden || hiddenRows.has(r),
+      remark, status: statuses.map((c) => text(row[c.index])).filter(Boolean).join(' · '), section, hidden: sheet.hidden || hiddenRows.has(r),
       struck: columns.some((c) => (c === amount || c.role === 'party' || c.role === 'id') && text(row[c.index]) && book.looks[row[c.index]!.look]?.strike),
       written: number,
       // SUM in Excel skips text. A CSV has only text, and Excel turns it into numbers when it opens the file.
@@ -314,10 +328,14 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
     const keyless = (!idColumn || !text(row[idColumn.index]) || isTotalLabel(text(row[idColumn.index]))) && (!dateColumn || !day(row, dateColumn))
     // Excel's own subtotals are called "Ahorn Ergebnis" and stand below the rows of Ahorn.
     const mine = words.map((word) => rowsOf(word, everything.rows)).find((rows) => rows.length)
-    const label = words.find(isTotalLabel) ?? (mine && words.find((word) => rowsOf(word, everything.rows).length))
-    const tail = number !== undefined && number < 0 && words.some(isDeduction) ? undefined : words.find(isTailLabel)
+    // "Group total" and "NL Kassel gesamt" are totals if they add something up, too.
+    const ends = words.find((word) => /[a-z&] (?:(?:sub ?)?totals?|gesamt|summe|insgesamt)$/.test(fold(word)))
+    const label = words.find(isTotalLabel) ?? (mine && words.find((word) => rowsOf(word, everything.rows).length)) ?? ends
+    // "1200 | Plant Leeds | Personnel" is a row like all others. A line under a total names one thing only.
+    const named = filled.filter((c) => c !== amount && ['party', 'group', 'item', 'unit', 'article'].includes(c.role) && row[c.index]?.kind === 'text').length > 1
+    const tail = named || (number !== undefined && number < 0 && words.some(isDeduction)) ? undefined : words.find(isTailLabel)
     const balance = words.find(isBalance)
-    const statistic = words.find(isStatistic)
+    const statistic = named ? undefined : words.find(isStatistic)
     const within = block.rows.length > 0 && words.find(isPartOf)
 
     if (number === undefined) {
@@ -339,12 +357,15 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
     const fits = (t: Tally) => makes(t, number!, '') || (!!entry.currency && makes(t, number!, entry.currency))
     const covered = (t: Tally) => (entry.currency && !makes(t, number!, '') && t.sums.has(entry.currency) ? t.rows.filter((e) => e.currency === entry.currency) : [...t.rows])
     const adds = number !== undefined && (fits(block) || fits(everything) || fits(closed))
-    const summed = /\b(SUM|SUMME|SUBTOTAL|TEILERGEBNIS|AGGREGATE)\(/i.test(cell?.formula ?? '')
+    // "=SUM(C5:G5)" adds up the weeks of its own row. Only a formula about other rows makes a total.
+    const below = [...(cell?.formula ?? '').matchAll(/(?<![A-Z!])\$?[A-Z]{1,3}\$?(\d+)/g)].some(([, n]) => Number(n) !== r + 1)
+    const summed = below && /\b(SUM|SUMME|SUBTOTAL|TEILERGEBNIS|AGGREGATE)\(/i.test(cell?.formula ?? '')
+    const chained = below && /^=?\$?([A-Z]{1,3})\$?\d+(?:\+\$?\1\$?\d+)+$/.test(cell?.formula ?? '')
     const leftover = label && fold(label).replace(/\b(summen?|gesamt\w*|total|totals|sub|grand|zwischensumme|sum|saldo|soll|haben|debit|credit|s h|netto|net|eur|region|filiale|monat|\d+)\b/g, '').trim()
     // "Summe Nord" needs more than its name to be a total: "Total Büro GmbH" is a customer.
     const plainLabel = leftover === '' || (!!leftover && leftover.split(' ').length < 3 && !!(idColumn || dateColumn))
     const bare = !words.length && filled.every((c) => NUMERIC.includes(c.role) || c.role === 'ignore')
-    const isTotal = (!!balance && filled.length < 5) || (!!statistic && keyless) || !!within || (keyless && everything.rows.length > 0 && number !== undefined && (!!mine || (label && (plainLabel || adds || summed)) || (tail && !block.rows.length) || (bare && (adds || summed || r >= lastNumber)) || (adds && (!!idColumn || !!dateColumn)) || summed))
+    const isTotal = (!!balance && filled.length < 5) || (!!statistic && keyless) || !!within || (keyless && everything.rows.length > 0 && number !== undefined && (!!mine || (label && (plainLabel || adds || summed || chained)) || (tail && !block.rows.length) || (bare && (adds || summed || chained || r >= lastNumber)) || (adds && (!!idColumn || !!dateColumn)) || summed))
 
     entries.push(entry)
     if (isTotal) {

@@ -4,6 +4,14 @@
  "cutoff": "invoice",
  "cancelled:IT spend Oct-25.xlsx|October|F14": "in",
  "remark:KST 1100 Görlitz Buchungen 10-2025.xlsx|Buchungen|F23": "in",
- "hidden:parked": "in",
- "renamed:plant goerlitz|goerlitz": "yes"
+ "duplicate:brno_oct2025.csv|CSV|F39": "out",
+ "unit:Logistics_GL_extract_202510.xlsx|Oct-25|G21": "Logistics",
+ "move:KST 1100 Görlitz Buchungen 10-2025.xlsx|Buchungen|F31": "Logistics",
+ "rate:USD": "0.8597",
+ "rate:GBP": "1.1482",
+ "rate:CZK": "0.0411",
+ "hidden:it": "in",
+ "names": "yes",
+ "apart:personalgewinnung": "yes",
+ "apart:zeitarbeit": "external services"
 }

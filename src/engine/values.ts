@@ -224,13 +224,22 @@ const CODES = CURRENCIES.join('|')
 
 export function currencyIn(text: string): string | undefined {
   const code = new RegExp(`(?<![A-Za-z])(${CODES})(?![A-Za-z])`).exec(text.replace(/T(?=EUR|USD|CHF|GBP)|k(?=EUR|USD|CHF|GBP|€|\$|£)/g, ' '))
-  return code?.[1] ?? (/€|\bEuro\b/i.test(text) ? 'EUR' : /£/.test(text) ? 'GBP' : /\$/.test(text) ? 'USD' : /\bSFr\.?|\bFr\./.test(text) ? 'CHF' : /zł/.test(text) ? 'PLN' : /Kč/.test(text) ? 'CZK' : undefined)
+    // Exports write "net_czk" and "usd". In a sentence, small letters are mostly another word: "60 Sek", "Huf".
+    ?? /(?:^|[_([/])(EUR|USD|GBP|CHF|PLN|CZK|SEK|DKK|NOK|HUF|RON|JPY|CNY|CAD|AUD)(?:$|[_)\]/.])/i.exec(text.trim()) ?? (text.length < 40 ? /(?<!\p{L})(eur|usd|gbp|chf|pln|czk|dkk)\W*$/iu.exec(text) : null)
+  return code?.[1].toUpperCase() ?? (/€|\bEuro\b/i.test(text) ? 'EUR' : /£/.test(text) ? 'GBP' : /\$/.test(text) ? 'USD' : /\bSFr\.?|\bFr\./.test(text) ? 'CHF' : /zł/.test(text) ? 'PLN' : /Kč/.test(text) ? 'CZK' : undefined)
 }
 
-/** Finds the exchange rate of a currency into the currency of the report, however it is phrased. */
-export function rateIn(text: string, from: string, to: string): number | undefined {
+/** "Kurs Arbeitsrecht 1,92" is a training, and a "monthly rate" is rent. These words are about money. */
+const RATE = new RegExp(String.raw`(?:(?<![\p{L}-])(?:(?:${CODES}|umrechnungs|wechsel|devisen|tages|monats|mittel|stichtags|durchschnitts)[ -]?)?kurse?|(?:exchange|conversion|currency|closing|average|month.end|ecb|ezb|fx)[ -]?(?:rates?|kurse?)|(?<=^\W*)rates?|(?<!\p{L})fx)(?!\p{L})((?:[^\p{L}\d\n]|(?<!\p{L})(?:${MONTH_WORD}|20\d\d|\d\d?\.\d\d?\.(?:20\d\d)?|monat|month|monatsende|ende|end|of|the|im|am|vom|zum|für|for|per|used|is|ist|war|was|avg|average|mittel|stichtag|berichtsmonat|lt|laut|nach|by|our|unsere?r?|haus|bank|hausbank|sparkasse|ezb|ecb|bundesbank|${CODES})(?!\p{L})){0,60}?)(?<![\d.,])(\d{1,4}[.,]\d{1,8})(?![.,]?\d)`, 'gimu')
+
+/**
+ * Finds the exchange rate of a currency into the currency of the report, however it is phrased. A rate
+ * that names no currency only counts in the file whose amounts it is about.
+ */
+export function rateIn(text: string, from: string, to: string, own = true): number | undefined {
   if (!new RegExp(`${from}|${to}|kurs|rate|fx`, 'i').test(text)) return undefined
-  const number = String.raw`(\d+(?:[.,]\d+)?)`
+  // Not "1.250,00": that is an amount.
+  const number = String.raw`(\d{1,4}(?:[.,]\d{1,8})?)(?![.,]?\d)`
   const read = (s: string) => Number(s.replace(',', '.'))
   const equation = new RegExp(`${number}\\s*(${from}|${to})\\s*(?:=|≙|entspricht|equals|:|/)\\s*${number}\\s*(${from}|${to})`, 'i').exec(text)
   if (equation) {
@@ -240,7 +249,7 @@ export function rateIn(text: string, from: string, to: string): number | undefin
   const pair = new RegExp(`(${from}|${to})\\s*(?:/|-|zu|to|in|:|→|->)?\\s*(${from}|${to})\\D{0,24}?${number}`, 'i').exec(text)
   // "Kurse: USD 1,09, CHF 0,94": every number belongs to the code in front of it.
   const list = new RegExp(`(?:kurs|rate|fx)[^\\n]*?(?<![A-Z])${from}(?![A-Z])[^\\dA-Z\\n]{0,12}${number}`, 'i').exec(text)
-  const single = list ?? [...text.matchAll(/(?:kurs|(?<!\p{L})rate|(?<!\p{L})fx)([^\d\n]{0,40}?)(\d+[.,]\d+)/giu)].filter((m) => [undefined, from, to].includes(currencyIn(m[1]))).map((m) => [m[0], m[2]])[0] ?? new RegExp(`${from}\\D{0,12}?(\\d+[.,]\\d{3,})`).exec(text)
+  const single = list ?? [...text.matchAll(RATE)].filter((m) => (own ? [undefined, from, to] : [from]).includes(currencyIn(m[1]))).map((m) => [m[0], m[2]])[0] ?? new RegExp(`(?<![A-Za-z])${from}(?![A-Za-z])[^\\d\\n]{0,12}?(\\d{1,4}[.,]\\d{4,8})(?!\\d)`).exec(text)
   const value = pair ? read(pair[3]) : single ? read(single[1]) : undefined
   // In a list of rates all are meant the same way round. The dollar beside it says which.
   const others = list && [...list.input.split('\n').find((line) => line.includes(list[0].slice(0, 20)))!.matchAll(new RegExp(`(?<![A-Z])(${CODES})(?![A-Z])[^\\dA-Z]{0,12}${number}`, 'g'))]

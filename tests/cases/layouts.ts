@@ -619,6 +619,44 @@ const cells: Layout[] = [
   },
 ]
 
-export const layouts: Record<string, Layout[]> = { 'columns that belong together': several, 'tables and sheets': places, columns, cells }
+/** Files that only last month's report can explain. */
+const known: Layout[] = [
+  {
+    name: 'sheets named after customers', total: 1500 + 700, units: { Großkunden: 700, Süd: 1500 },
+    files: {
+      'Großkunden November 2026.xlsx': `
+        == Hotel Falke
+        Rechnungsnr | Datum      | Umsatz
+        G-101       | 03.11.2026 | 140
+        G-102       | 05.11.2026 | 210
+        == Schule Amsel
+        Rechnungsnr | Datum      | Umsatz
+        G-103       | 09.11.2026 | 350`,
+      'Bericht Oktober 2026.xlsx': `
+        Bereich    | Umsatz
+        Großkunden | 800
+        Süd        | 1200`,
+    },
+  },
+  {
+    name: 'files named after the number of a cost centre', alone: true, total: 1200, units: { IT: 700, HR: 500 },
+    files: {
+      'Kostenstelle 2200 Nov 26.xlsx': `
+        Lieferant | Datum      | Kosten
+        Ahorn     | 03.11.2026 | 300
+        Birke     | 05.11.2026 | 200`,
+      'KST 2100 Nov 26.xlsx': `
+        Lieferant | Datum      | Kosten
+        Distel    | 03.11.2026 | 300
+        Erle      | 05.11.2026 | 400`,
+      'Kostenbericht Oktober 2026.xlsx': `
+        KST  | Bereich | Kosten
+        2100 | IT      | 800
+        2200 | HR      | 450`,
+    },
+  },
+]
+
+export const layouts: Record<string, Layout[]> = { 'columns that belong together': several, 'tables and sheets': places, columns, cells, 'files last month explains': known }
 
 export const booksOf = ({ files, alone }: Layout): Book[] => [...Object.entries(files).map(([name, text]) => draw(name, text)), ...(alone ? [] : [SOUTH])]

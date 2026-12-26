@@ -156,6 +156,7 @@ a { color: inherit }
 .names > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 0 12px; padding: 7px 0; border-bottom: 1px solid var(--square); line-height: 24px }
 .names dt { font-weight: 700 }
 .names dd { display: flex; flex-wrap: wrap; gap: 2px 14px }
+.names select { margin-left: 6px; padding: 0 2px; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid currentColor; border-radius: 0 }
 .names button { text-align: left; text-decoration: underline; text-decoration-color: var(--square); text-underline-offset: 4px }
 .names button:hover { text-decoration-color: currentColor }
 .names [aria-pressed='false'] { color: var(--lead); text-decoration: line-through }

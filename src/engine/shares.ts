@@ -11,14 +11,23 @@ import { unitKey } from './words.ts'
 
 // ---- what the rows are about -------------------------------------------------------------------------------
 
-/** Customers or suppliers, if most units name them. Otherwise the product groups or kinds of cost they share, or the products. */
-export function partnerOf(parts: Part[], measure: Report['measure']): Report['partner'] {
-  const units = [...Map.groupBy(parts.flatMap((p) => p.entries.filter((e) => !e.covers)), (e) => e.unit).values()]
-  const share = (key: 'party' | 'group' | 'item') => units.filter((list) => list.filter((e) => e[key]).length >= list.length / 2).length / units.length
+/**
+ * Customers or suppliers, if most units name them. Otherwise the product groups or kinds of cost they
+ * share, or the products. If last month's report knows only one of these, this month follows it.
+ */
+export function partnerOf(now: Part[], before: Part[], measure: Report['measure']): Report['partner'] {
+  const rows = (parts: Part[]) => parts.flatMap((p) => p.entries.filter((e) => !e.covers))
+  const units = [...Map.groupBy(rows(now), (e) => e.unit).values()]
+  const share = (key: Kind) => units.filter((list) => list.filter((e) => e[key]).length >= list.length / 2).length / units.length
   const partner = measure === 'cost' ? 'supplier' : 'customer'
+  const [report] = before.filter((p) => new Set(rows([p]).map((e) => e.unit)).size > 1).map((p) => KINDS.filter((key) => rows([p]).filter((e) => e[key]).length > rows([p]).length * 0.9))
+  if (report?.length === 1 && share(report[0]) >= 0.7) return report[0] === 'party' ? partner : report[0]
   if (share('party') >= 0.5) return partner
   return share('group') >= 0.5 ? 'group' : share('item') < 0.5 && units.flat().some((e) => e.party) ? partner : 'item'
 }
+
+const KINDS = ['party', 'group', 'item'] as const
+type Kind = (typeof KINDS)[number]
 
 /** In a list of costs, "Account" is not who sent the bill but what it was for. */
 export function accounts(parts: Part[]) {
@@ -31,12 +40,16 @@ export function accounts(parts: Part[]) {
 }
 
 /** Gives every row its name. Rows that do not say it stay without one: a product group is not a customer. */
-export function nameRows(parts: Part[], partner: Report['partner']) {
-  for (const { table, entries } of parts) {
-    const hasParty = table.columns.some((c) => c.role === 'party')
-    for (const e of entries) {
+export function nameRows(now: Part[], before: Part[], partner: Report['partner']) {
+  const today = new Set(now.flatMap((p) => p.entries.map((e) => nameKey(e.item))))
+  for (const part of [...now, ...before]) {
+    const hasParty = part.table.columns.some((c) => c.role === 'party')
+    // Last month by product group says nothing about single products, unless the "groups" are the products.
+    const groups = new Set(part.entries.map((e) => nameKey(readable(e.group))).filter(Boolean))
+    const alike = part.month === now[0]?.month || [...groups].filter((key) => today.has(key)).length >= groups.size / 2
+    for (const e of part.entries) {
       const heading = hasParty ? '' : e.section
-      e.name = partner === 'group' ? readable(e.group) || e.section : partner === 'item' ? e.item || readable(e.group) || e.section : e.party || heading
+      e.name = partner === 'group' ? readable(e.group) || e.section : partner === 'item' ? e.item || (alike ? readable(e.group) || e.section : '') : e.party || heading
     }
   }
 }
@@ -127,6 +140,8 @@ export function groupParties(entries: Entry[], earlier: Entry[], { partner, past
     accounts.get(account)!.set(file, (accounts.get(account)!.get(file) ?? new Set()).add(key))
   }
   for (const e of [...now, ...old]) learn(e.name, e.account, e.file)
+  // Kinds of cost and products are called what last month's report calls them.
+  if (partner === 'group' || partner === 'item') for (const e of old) titles.set(nameKey(e.name), e.name)
   for (const p of past?.parties ?? []) {
     for (const m of p.members) {
       learn(m)
@@ -159,7 +174,9 @@ export function groupParties(entries: Entry[], earlier: Entry[], { partner, past
 
   // Words of other offices, sorted by the language model. One question for the whole list, and nobody has to accept all of it.
   const questions: Question[] = []
-  const foreign = Object.entries(hints.names ?? {}).filter(([key, name]) => names.has(key) && names.has(nameKey(name)) && root(key) !== root(nameKey(name)) && !otherSize(spelled(key)[0], name))
+  /** "apart:zeitarbeit" is "yes" if the name stays alone, or the key of the name it belongs to instead. */
+  const instead = (key: string) => (names.has(answers[`apart:${key}`]) ? spelled(answers[`apart:${key}`])[0] : undefined)
+  const foreign = Object.entries(hints.names ?? {}).map(([key, name]) => [key, instead(key) ?? name]).filter(([key, name]) => names.has(key) && names.has(nameKey(name)) && root(key) !== root(nameKey(name)) && !otherSize(spelled(key)[0], name))
   const apart = new Map(parent)
   if (foreign.length) {
     const groups = [...Map.groupBy(foreign, ([, name]) => nameKey(name))].map(([title, list]) => ({
@@ -167,7 +184,7 @@ export function groupParties(entries: Entry[], earlier: Entry[], { partner, past
     }))
     const moves = groups.flatMap((g) => g.members.filter((m) => !m.apart).map((m) => m.key))
     questions.push({
-      id: 'names', kind: 'names', entries: now.filter((e) => moves.includes(nameKey(e.name))), options: ['yes', 'no'], suggest: 'yes', apply: () => undefined, groups,
+      id: 'names', kind: 'names', entries: now.filter((e) => moves.includes(nameKey(e.name))), options: ['yes', 'no'], suggest: 'yes', apply: () => undefined, groups, into: [...new Set([...groups.map((g) => g.name), ...titles.values()])].sort(),
       why: { names: moves.length, groups: groups.filter((g) => g.members.some((m) => !m.apart)).length }, from: 'model', answer: answers.names, by: answers.names ? 'you' : undefined, matters: true,
     })
     if (answers.names !== 'no') {

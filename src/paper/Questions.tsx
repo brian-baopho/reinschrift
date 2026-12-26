@@ -6,6 +6,7 @@ import { MODEL } from '../ai/model.ts'
 import { meaningOf } from '../ai/notes.ts'
 import { readingOf } from '../engine/desk.ts'
 import type { Report } from '../engine/close.ts'
+import { nameKey } from '../engine/names.ts'
 import { openOnes } from '../engine/story.ts'
 import type { Question } from '../engine/types.ts'
 import type { Words } from '../words/en.ts'
@@ -16,7 +17,7 @@ interface Props {
   /** Which of the open questions, counted in turn. */
   turn: number
   onTurn: () => void
-  /** Also for a single name of a list: "apart:payroll". */
+  /** Also for a single name of a list: "apart:payroll" is "yes", or the name it belongs to instead. */
   onAnswer: (q: { id: string }, answer: string | undefined) => void
   onTry: (q: Question, answer: string | undefined) => void
 }
@@ -54,7 +55,19 @@ export function Questions({ report, w, turn, onTurn, onAnswer, onTry }: Props) {
           {q.groups.map((g) => (
             <div key={g.name}>
               <dt>{g.name}</dt>
-              <dd>{g.members.map((m) => <button key={m.key} type="button" aria-pressed={!m.apart} onClick={() => onAnswer({ id: `apart:${m.key}` }, m.apart ? undefined : 'yes')}>{m.name}</button>)}</dd>
+              <dd>
+                {g.members.map((m) => (
+                  <span key={m.key}>
+                    <button type="button" aria-pressed={!m.apart} onClick={() => onAnswer({ id: `apart:${m.key}` }, m.apart ? undefined : 'yes')}>{m.name}</button>
+                    {m.apart && (
+                      <select value="" aria-label={w.model.belongs(m.name)} onChange={(e) => onAnswer({ id: `apart:${m.key}` }, nameKey(e.target.value))}>
+                        <option value="">{w.model.alone}</option>
+                        {q.into?.filter((name) => name !== g.name).map((name) => <option key={name}>{name}</option>)}
+                      </select>
+                    )}
+                  </span>
+                ))}
+              </dd>
             </div>
           ))}
         </dl>

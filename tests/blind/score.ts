@@ -36,7 +36,8 @@ export function partyOf(r: Report, key: Key, party: string) {
 function found(p: Planted, r: Report, key: Key): boolean {
   if (p.kind === 'missing_file') return key.missing_units.every((u) => r.missing.some((m) => [u, ...(key.unit_aliases?.[u] ?? [])].map(nameKey).includes(nameKey(m))))
   const wide = (p as Planted & { scope: string }).scope !== 'rows'
-  const cells = r.entries.filter((e) => e.file === p.file && (!p.sheet || e.sheet === p.sheet) && (wide || p.rows.includes(e.row + 1)))
+  // Last month's report can have errors, too, such as amounts in thousands.
+  const cells = [...r.entries, ...r.parts.before.flatMap((part) => part.entries)].filter((e) => e.file === p.file && (!p.sheet || e.sheet === p.sheet) && (wide || p.rows.includes(e.row + 1)))
   const fits = (cause: string) => (FITTING[p.kind] ?? []).includes(cause)
   if (cells.some((e) => e.steps.some((s) => fits(s.cause)))) return true
   if ([...r.questions, ...r.asides].some((q) => fits(q.kind) && q.entries.some((e) => cells.includes(e)))) return true
@@ -48,11 +49,13 @@ function found(p: Planted, r: Report, key: Key): boolean {
   return false
 }
 
-/** The names that mean the same are one name in the report. */
+/** The names that mean the same are one name in the report: those the key speaks of, or all in that file. */
 function namesRight(p: Planted, r: Report, key: Key): boolean {
-  const own = Object.keys(key.aliases ?? {}).filter((name) => p.what.includes(name))
-  if (own.length) return own.every((name) => partyOf(r, key, name) !== undefined)
-  return Object.keys(key.unit_aliases ?? {}).every((name) => unitOf(r, key, name) !== undefined)
+  const all = Object.entries(key.aliases ?? {})
+  const spoken = all.filter(([name]) => p.what.includes(name))
+  const used = new Set(r.entries.filter((e) => e.file === p.file).map((e) => nameKey(e.name)))
+  const own = spoken.length ? spoken : all.filter(([name, others]) => [name, ...others].some((n) => used.has(nameKey(n))))
+  return own.every(([name]) => partyOf(r, key, name) !== undefined) && Object.keys(key.unit_aliases ?? {}).every((name) => !(name in key.units) || unitOf(r, key, name) !== undefined)
 }
 
 function unitRight(p: Planted, r: Report, key: Key): boolean {

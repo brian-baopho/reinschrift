@@ -6,5 +6,6 @@
  "sign:export_chemnitz_202603.csv|CSV|H38": "minus",
  "sign:export_chemnitz_202603.csv|CSV|H43": "minus",
  "rate:CHF": "1.0645",
- "renamed:trier|preise": "no"
+ "late:Umsatz_Rostock_Maerz_final_NEU.xlsx|Umsatz|G40": "delivery",
+ "counts:muenster|order": "out"
 }

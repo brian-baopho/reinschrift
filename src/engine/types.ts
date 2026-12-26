@@ -170,11 +170,13 @@ export interface Question {
   matters: boolean
   /** For a whole list of names at once: what the report calls it, and the words of the files. Single ones can stay apart. */
   groups?: { name: string; members: { key: string; name: string; apart: boolean }[] }[]
+  /** All names of the report a single one could belong to instead. */
+  into?: string[]
 }
 
 /** Something worth knowing that needs no answer. */
 export interface Note {
-  kind: 'sum_right' | 'sum_explained' | 'hidden_counts' | 'other_file' | 'other_sheet' | 'no_table' | 'gap' | 'twin' | 'small' | 'unit_as'
+  kind: 'sum_right' | 'sum_explained' | 'hidden_counts' | 'other_file' | 'other_sheet' | 'no_table' | 'gap' | 'twin' | 'small' | 'unit_as' | 'closed'
   file: string
   entries: Entry[]
   why: Why

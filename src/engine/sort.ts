@@ -1,7 +1,7 @@
 // Sorts the pile on the desk: which month is it about, who sent which table, which table is last
 // month's, which one is an older copy of another.
 
-import { amountColumns, isAmount, type Table } from './columns.ts'
+import { amountColumns, isAmount, type Table, text } from './columns.ts'
 import { datesOf, entriesOf } from './table.ts'
 import type { Column, Entry, Note } from './types.ts'
 import { edits } from './names.ts'
@@ -124,6 +124,7 @@ export function nameUnits(now: Part[], before: Part[], known: string[], notes: N
   }
   known.forEach(spell)
   const isUnit = (name: string) => isUnitName(name) || spelled.has(unitKey(name))
+  const codes = unitCodes(before)
   for (const part of all) nameBlocks(part, isUnit)
   // Last month first: a hand-made report often lists all regions, and that is how they are called here.
   // Then the files of one sender each, and at the end those whose rows name several senders.
@@ -149,16 +150,24 @@ export function nameUnits(now: Part[], before: Part[], known: string[], notes: N
     notes.push({ kind: 'other_sheet', file: view.table.book.file, entries: [], why: { sheet: view.table.sheet.name, how: 'view' } })
   }
   const rank = (p: Part) => (before.includes(p) ? 0 : own(p).length > 1 ? 2 : 1)
+  /** The names of last month's report, as soon as all of it is read. */
+  let last: Set<string> | undefined
   for (const part of all.sort((a, b) => rank(a) - rank(b))) {
+    if (!before.includes(part)) last ??= new Set(spelled.keys())
     const { table, column } = part
     const listed = own(part)
     // Several tables in one file: the name is on the sheet or above the table, not on the file.
     const others = all.filter((p) => p.table !== table && p.table.book === table.book && p.month === part.month)
     const titles = table.title.split('\n')
     const inside = others.some((p) => p.table.sheet === table.sheet) ? [...titles, table.sheet.name] : [table.sheet.name, ...titles]
-    const sources = !others.length ? [table.book.file, ...titles, table.sheet.name] : inside.some(name) ? inside : [table.book.file]
+    const isKnown = (s: string) => codeIn(s, codes) ?? [...spelled.values()].find((n) => ` ${fold(s)} `.includes(` ${fold(n)} `) || unitKey(name(s) || '?') === unitKey(n)) ?? knownIn(s)
+    // Sheets called after customers, or a hidden one called "Parked": last month knows the file, and none of them.
+    const customer = others.some((p) => p.table.columns.some((c) => c.role === 'party' && !c.by) && p.entries.some((e) => fold(e.party) === fold(table.sheet.name)))
+    const stranger = customer || (!inside.some(isKnown) && !inside.some((s) => isUnitName(name(s)) || LABELLED.test(s)) && (last?.has(unitKey(isKnown(table.book.file) ?? '')) || (table.sheet.hidden && isKnown(table.book.file))))
+    const sources = !others.length ? [table.book.file, ...titles, table.sheet.name] : inside.some(name) && !stranger ? inside : [table.book.file]
+    if (customer) for (const e of part.entries) if (!e.covers) e.party ||= table.sheet.name
     const found = name(LABELLED.exec(table.title)?.[1] ?? '') || (sources.map(name).find(Boolean) ?? '')
-    const known = sources.map((s) => [...spelled.values()].find((n) => ` ${fold(s)} `.includes(` ${fold(n)} `) || unitKey(name(s) || '?') === unitKey(n)) ?? knownIn(s)).find(Boolean)
+    const known = sources.map(isKnown).find(Boolean)
     const match = listed.filter((u) => spelled.has(unitKey(u))).length
     if (column.part && !listed.length) {
       // "Nord | Süd" are regions. "Paper | Pens" in the file of one region are product groups.
@@ -180,6 +189,24 @@ export function nameUnits(now: Part[], before: Part[], known: string[], notes: N
   for (const part of now) unitTypos(part, notes)
   shortForms(now, before, known, notes)
 }
+
+/** "1100 | Plant Görlitz" in last month's report: numbers that stand for one unit each. */
+function unitCodes(parts: Part[]): Map<string, string> {
+  const codes = new Map<string, string>()
+  for (const { table } of parts) {
+    const unit = table.columns.find((c) => c.role === 'unit')
+    for (const c of unit ? table.columns.filter((c) => c !== unit && !isAmount(c)) : []) {
+      const pairs = table.sheet.rows.slice(table.from, table.to + 1).map((r) => [text(r[c.index]), text(r[unit!.index])]).filter(([code, name]) => CODE.test(code) && /\p{L}{2}/u.test(name))
+      const names = Map.groupBy(pairs, ([code]) => code)
+      const distinct = new Set(pairs.map((p) => p.join('|'))).size
+      if (names.size > 1 && distinct === names.size && distinct === new Set(pairs.map(([, name]) => name)).size) for (const [code, name] of pairs) codes.set(code, name)
+    }
+  }
+  return codes
+}
+/** Not the number of a year. */
+const CODE = /^(?!(?:19|20)\d\d$)\d{3,6}$/
+const codeIn = (text: string, codes: Map<string, string>) => text.split(/\D+/).map((n) => codes.get(n)).find(Boolean)
 
 /** "EF_Journal.xlsx", and in last month's report "Erfurt" has no file yet. Only if no other name fits. */
 function shortForms(now: Part[], before: Part[], known: string[], notes: Note[]) {

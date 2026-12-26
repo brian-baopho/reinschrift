@@ -4,7 +4,7 @@
 
 import type { Book, Cell, Column, Role, Sheet } from './types.ts'
 import { currencyIn, type DateOrder, fold, monthsIn, near, nearest, type NumberStyle, numberStyle, parseDate, parseNumber, serialToDate } from './values.ts'
-import { COMPONENT, isFee, isNet, isTotalLabel, isUnitName, MEASURE, nameIn, roleOf, WEEK } from './words.ts'
+import { COMPONENT, DOCUMENT, isFee, isNet, isTotalLabel, isUnitName, MEASURE, nameIn, roleOf, WEEK } from './words.ts'
 
 export interface Table {
   book: Book
@@ -112,6 +112,8 @@ export function readColumns(heads: Row[], all: Row[]): Column[] {
     const [numeric, dated] = [share(looksNumeric), share((v) => (dateOf(v, 'dm', '2020-06') ?? dateOf(v, 'md')) !== undefined && (v.kind === 'date' || known === 'date' || looksDated(v)))]
     // "Unit" is a plant or a shop if that is what stands below it, and not "pcs" or "hours".
     if (/^(?:business |org |reporting )?units?$|^einheit(?:en)?$/.test(fold(title)) && share((v) => v.kind === 'text' && /\p{L}{3}/u.test(text(v)) && !MEASURE.test(fold(text(v)))) > 0.7) known = 'unit'
+    // "Type" says invoice or credit note. If it says hardware, travel or rent, it is the kind of cost.
+    if (known === 'status' && /^(?:typ|type|art|kind)$/.test(fold(title)) && new Set(cells.map((v) => fold(text(v)))).size > 2 && !cells.some((v) => !/\p{L}{3}/u.test(text(v)) || DOCUMENT.test(fold(text(v))))) known = 'group'
     const month = names.map(monthOfHeader).find(Boolean)
     let role = month && numeric >= 0.4 ? (roleOf(title.replace(/\d/g, '')) ?? 'amount') : known
     // The content has the last word: a "date" without dates is no date.
@@ -140,6 +142,9 @@ export function readColumns(heads: Row[], all: Row[]): Column[] {
   keepOne(drafts, 'party', /name/)
   keepOne(drafts, 'id', /\b(?:re|rg|rechn\w*|inv\w*|faktur\w*|bel\w*|doc\w*|voucher)\b/, 'ref')
   if (!drafts.some((c) => c.role === 'id')) for (const c of drafts.filter((c) => c.role === 'ref').slice(0, 1)) c.role = 'id'
+  // "KST | Bereich": the name says more than its number.
+  const units = drafts.filter((c) => c.role === 'unit')
+  if (units.some((c) => c.numeric < 0.2)) for (const c of units) if (c.numeric > 0.8) c.role = 'ignore'
   for (const role of ['group', 'item', 'unit', 'line', 'ref', 'rate', 'side'] as Role[]) keepOne(drafts, role, /./)
   // Prices without a quantity are amounts.
   if (!drafts.some(isAmount)) for (const c of drafts.filter((c) => c.role === 'price').slice(-1)) if (!drafts.some((q) => q.role === 'quantity')) c.role = 'amount'

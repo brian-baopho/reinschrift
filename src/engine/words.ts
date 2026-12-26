@@ -61,6 +61,9 @@ const ROLES: [Role, RegExp][] = [
 /** What pieces are counted in. "Unit" above these is no plant and no shop. */
 export const MEASURE = /^(?:st(?:ueck|k|ck)?|pcs?|pieces?|ea|each|h|hrs?|hours?|std|stunden?|tage?|days?|kg|g|t|m\d?|m\s?\d|l|ltr|liter|paar|pair|pack(?:ung)?|pkg|karton|box|boxes|rolle|roll|psch|pausch\w*|flat|set|sets|monat|months?|km)$/
 
+/** What a list can call its rows in a column "Type": kinds of documents and steps of an order, not kinds of cost. */
+export const DOCUMENT = /rechnung|gutschrift|storn|bestell|auftrag|beleg|buchung|zahlung|erstatt|lieferung|korrektur|verkauf|angebot|vertrag|retour|einnahme|ausgabe|\b(?:invoices?|credits?|debits?|orders?|refunds?|sales?|payments?|transfers?|payouts?|adjustments?|fees?|returns?|bookings?|corrections?|accruals?|receipts?|income|expenses?|cancel\w*|new|open|paid|closed|normal|standard|neu|offen|bezahlt|erledigt|fertig|aktiv|inaktiv|active|inactive)\b/
+
 export function roleOf(title: string): Role | undefined {
   const t = fold(title)
   return t ? ROLES.find(([, words]) => words.test(t))?.[0] : undefined
@@ -75,7 +78,7 @@ export const WEEK = /^(?:kw|cw|wk|week|woche|kalenderwoche|calendar week) ?\d{1,
 
 const TOTAL = /^(?:brutto|netto)(?:umsatz|umsaetze|erloese?|kosten|betrag)$|^(?:gross|net) (?:sales|revenue|total|costs?)$|^(?:zwischen|gesamt|end|teil|monats|netto)?summen?\b|^gesamt(?:umsatz|kosten|betrag|ergebnis)?\b|^(?:sub ?|grand )?totals?\b|^uebertrag\b|^insgesamt\b|^saldo\b|^sum\b|^alle (?:kunden|regionen|filialen|abteilungen)\b/
 /** A label such as "Summe Nord" or "Total". "Gesamtschule" is a customer. */
-export const isTotalLabel = (text: string) => TOTAL.test(fold(text).replace(/^[\d ]+/, '')) || /^\s*[Σ∑]/.test(text)
+export const isTotalLabel = (text: string) => (TOTAL.test(fold(text).replace(/^[\d ]+/, '')) && !(isCompany(text) && !/^\W*(?:zwischen|gesamt|end)?summe\b/i.test(text))) || /^\s*[Σ∑]/.test(text)
 
 /** A sheet called "Ziele" or "Budget 2026" says what should have been. */
 export const isPlan = (title: string) => /^(?:ziele?|plan|planung|plan(?:zahlen|werte|umsatz|umsaetze|kosten)|budgets?|soll|forecast|targets?|prognose|vorschau)\b/.test(fold(title)) && !/\b(?:ist|actuals?)\b/.test(fold(title))
@@ -87,7 +90,10 @@ export const isBalance = (text: string) => /^(?:opening|closing|starting|ending)
 export const isDeduction = (text: string) => /^(?:abzgl|abzueglich|less|minus|erloesschmaelerung\w*)\b(?!.*\b(?:mwst|ust|vat|tax|steuer|umsatzsteuer)\b)/.test(fold(text))
 
 /** Lines under a total that work with it: "zzgl. 19 % MwSt.", "davon Nord", "Vormonat", "Abweichung zum Plan". */
-export const isTailLabel = (text: string) => /^(?:zzgl|zuzuegl\w*|plus|abzuegl\w*|abzgl|inkl|incl|davon|of which|thereof|umsatzsteuer|mehrwertsteuer|mwst|ust|vat|rechnungsbetrag|zahlbetrag|(?:gesamt|total|summe)? ?(?:brutto|gross)|plan\w*|soll|ziel\w*|budget|target|forecast|abweichung\w*|differenz|difference|variance|delta|vormonat|vorjahr\w*|(?:previous|last|prior) (?:month|year)|zum vergleich)\b/.test(fold(text))
+export const isTailLabel = (text: string) => !isCompany(text) && /^(?:zzgl|zuzuegl\w*|plus|abzuegl\w*|abzgl|inkl|incl|davon|of which|thereof|umsatzsteuer|mehrwertsteuer|mwst|ust|vat|rechnungsbetrag|zahlbetrag|(?:gesamt|total|summe)? ?(?:brutto|gross)|plan(?:umsatz|kosten|wert|zahl|summe)?|soll|ziel(?:umsatz|wert|vorgabe)?|budget|target|forecast|abweichung\w*|differenz|difference|variance|delta|vormonat|vorjahr(?:esmonat)?|(?:previous|last|prior) (?:month|year)|zum vergleich)\b/.test(fold(text))
+
+/** "Total Deutschland GmbH" and "Groß & Söhne" are customers, whatever the first word looks like. */
+export const isCompany = (text: string) => /\b(?:gmbh|mbh|ag|kg|kgaa|ohg|gbr|ug|se|eg|e k|ek|ev|e v|ltd|limited|inc|llc|llp|plc|corp|co|bv|b v|nv|sa|s a|sarl|s r o|sro|spa|srl|ab|as|a s|oy|soehne|sohn|partner|bros|sons)\b/.test(fold(text)) || /\p{L} & \p{L}/u.test(text)
 
 /** "davon Überstunden" and "of which overtime" are part of the line above them. */
 export const isPartOf = (text: string) => /^(?:davon|darunter|hiervon|darin|of which|thereof|including)\b/.test(fold(text))

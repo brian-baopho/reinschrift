@@ -8,9 +8,9 @@ import { type Desk, type Hints, leaveOut } from './desk.ts'
 import { holds, lastMonth, remember, renames, sentAgain, settleLeftovers, usualAmounts } from './last.ts'
 import { accounts, groupParties, groupUnits, nameRows, partnerOf, sameGroups } from './shares.ts'
 import { castParts, isCost, nameUnits, type Part, reportMonth } from './sort.ts'
-import { figureIn, isStatement, ratesIn, tablesIn } from './table.ts'
+import { figureIn, isPriceList, isStatement, ratesIn, tablesIn } from './table.ts'
 import { type Book, type Cause, type Cents, type Entry, type Note, type Question, worth } from './types.ts'
-import { CURRENCIES, rateIn, shiftMonth } from './values.ts'
+import { CURRENCIES, fold, rateIn, shiftMonth } from './values.ts'
 import { unitKey } from './words.ts'
 
 /** What the app keeps from one month to the next. It is small, readable, and also stored in the Excel file. */
@@ -104,8 +104,9 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
     const tables = all.filter((t) => {
       const list = ratesIn(t)
       if (list) rates.push({ file: book.file, text: list.join('\n') })
-      if (list || isStatement(t)) notes.push({ kind: 'other_sheet', file: book.file, entries: [], why: { sheet: t.sheet.name, how: list ? 'rates' : 'statement' } })
-      return !list && !isStatement(t)
+      const how = list ? 'rates' : isStatement(t) ? 'statement' : isPriceList(t, all) ? 'prices' : undefined
+      if (how) notes.push({ kind: 'other_sheet', file: book.file, entries: [], why: { sheet: t.sheet.name, how } })
+      return !how
     })
     const figure = tables.length < all.length ? [] : figureIn(book)
     if (figure.length) return figure
@@ -137,8 +138,8 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
   const old = rename(desk, past)
 
   const same = sameGroups([...now, ...before])
-  const partner = partnerOf(now, measure)
-  nameRows([...now, ...before], partner)
+  const partner = partnerOf(now, before, measure)
+  nameRows(now, before, partner)
   for (const e of entries) if (e.column < 0) e.name = partner === 'group' ? e.group : e.party
   const { earlier, blind } = lastMonth(now, before, old)
   const doubts = outOfLine(entries, earlier, old)
@@ -146,7 +147,8 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
   desk.questions.push(...doubts)
   const { parties, questions } = groupParties(entries, earlier.filter((e) => !blind.has(unitKey(e.unit))), { partner, past: old, hints, answers, memory, same: partner === 'group' ? same : [] })
   const units = groupUnits(entries, earlier, old)
-  const [present, absent] = [units.filter((u) => counted(u.entries).length), units.filter((u) => !counted(u.entries).length)]
+  const present = units.filter((u) => counted(u.entries).length)
+  const absent = units.filter((u) => !present.includes(u) && !isClosed(u, desk))
   const both = present.filter((u) => u.before !== undefined)
 
   const all = [...desk.questions, ...questions]
@@ -170,6 +172,15 @@ export function sameWords(parties: Share[]): boolean {
   const last = (list: Share[]) => list.reduce((s, p) => s + Math.abs(p.before ?? 0), 0)
   return last(parties.filter((p) => p.now)) >= last(parties) / 2
 }
+
+/** "The pop-up store closed on 31 December", below last month's report: nobody waits for its file. */
+function isClosed(unit: Share, desk: Desk): boolean {
+  const words = unitKey(unit.name).split(' ').filter((word) => word.length > 2)
+  const [said] = desk.texts.flatMap((t) => t.text.split('\n').filter((line) => line.length < 400 && CLOSED.test(fold(line)) && words.every((word) => ` ${unitKey(line)} `.includes(` ${word} `))).map((line) => ({ file: t.file, line })))
+  if (said) desk.notes.push({ kind: 'closed', file: said.file, entries: [], why: { unit: unit.name, said: said.line } })
+  return !!said
+}
+const CLOSED = /\b(?:geschlossen|schliesst|schloss|aufgeloest|aufgegeben|eingestellt|verkauft an|closed|closes|shut down|discontinued|dissolved|sold to)\b/
 
 /** No title and no arithmetic says which column holds the amounts. The likeliest is taken, and the reader is asked. */
 function whichColumn(table: Table, answers: Record<string, string>, asked: Map<Table, Question>): boolean {

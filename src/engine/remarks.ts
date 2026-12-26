@@ -35,7 +35,7 @@ const EXCLUDED: [string, RegExp][] = [
 const SIGNALS: [Signal, RegExp][] = [
   ['cancelled', w('(?:ersetzt|abgeloest|korrigiert|neu berechnet) durch|(?:replaced|superseded|corrected) by')],
   ['replaces', w('ersetzt|ersatz fuer|replaces|replacement for|supersedes')],
-  ['cancelled', w('storniert|storno|stornierung|annulliert|cancelled|canceled|cancellation|void|voided|ungueltig|hinfaellig|nicht (?:buchen|werten|zaehlen|beruecksichtigen)|bitte loeschen|do not (?:book|count|include)|please (?:ignore|delete)|testbuchung|test (?:booking|entry)|nur (?:ein )?test')],
+  ['cancelled', w('storniert|storno|storn|stornierung|annulliert|cancelled|canceled|cancellation|void|voided|ungueltig|hinfaellig|nicht (?:buchen|werten|zaehlen|beruecksichtigen)|bitte loeschen|do not (?:book|count|include)|please (?:ignore|delete)|testbuchung|test (?:booking|entry)|nur (?:ein )?test')],
   ['move', w('(?:falsche|wrong) (?:kostenstelle|kst|cost cent(?:er|re)|abteilung|department|region|filiale)|umbuchen|please move|please (?:charge|allocate|assign) to|(?:irrtuemlich|faelschlich|versehentlich|aus versehen) (?:bei|auf|in) (?:uns|hier|unserer)|(?:booked|posted|charged) (?:to|with|at) us (?:by mistake|in error)|(?:by mistake|in error|mistakenly) (?:booked|posted|charged) (?:to|with|at) us|(?:bitte )?(?:der |dem )?(?:\\w+ )?(?:zurechnen|zuordnen|umhaengen)|(?:gehoert|belongs) (?:zu|zur|to|in) (?:kostenstelle|kst|cost cent(?:er|re)|abteilung|department|region|filiale)')],
   ['duplicate', w('doppelt(?:e|er)?|dublette|duplicate|(?:bereits|schon) (?:(?:in|im|mit)(?: der| dem| den)? \\w+ )?(?:gebucht|erfasst|berechnet|gemeldet|enthalten)|(?:bereits|schon) (?:in|im)(?: der| dem)? \\w*(?:meldung|bericht|report|liste|vormonat)|(?:im|in) (?:der |dem )?\\w+ (?:bereits |schon )?gemeldet|already (?:in|on) (?:the |our )?(?:\\w+ )?(?:report|list)|already (?:booked|invoiced|reported|included|counted)|twice|zweimal (?:gebucht|erfasst)')],
   ['returned', w('retoure?|retourniert|ruecksendung|rueckgabe|(?:kommt|geht|kam|ging|ware|alles) (?:komplett |wieder )?(?:zurueck|retour)|zurueck(?:geschickt|gesendet|gegeben|genommen)|goods (?:returned|coming back)|returned|sent back|will be returned|gutschrift (?:folgt|kommt|im|in|steht aus)|(?:bekommt|erhaelt) (?:eine )?gutschrift|wird gutgeschrieben|credit (?:note )?(?:to follow|follows|pending|will follow|outstanding)|to be credited')],
@@ -55,15 +55,22 @@ const HARMLESS = w('reverse charge|(?:ohne|excl|plus|zzgl) (?:\\d+ ?% )?(?:ust|m
 
 /** What rules make of a note. Undefined if none of them knows it. */
 export function signalIn(note: string, month: string): Said | undefined {
+  // Two cells beside a booking are two notes: "38 pallets" and "wrong cost centre".
+  const pieces = note.split(' · ')
+  if (pieces.length > 1) {
+    const said = pieces.map((piece) => signalIn(piece, month))
+    return said.find((s) => s && s.signal !== 'none') ?? said.find(Boolean)
+  }
   // The date of an order says nothing about the invoice: "AB 4471 v. 08.12.2025, Abnahme am 25.03."
-  const remark = note.replace(/(?<!\p{L})(?:AB|Auftrag|Auftragsbestätigung|Bestellung|Order|PO|Angebot|Quote|Vertrag|Contract)(?!\p{L})[^,;]*?(?:v\.|vom|of|dated|from)\s*\d{1,2}[./]\d{1,2}[./]?(?:\d{2,4})?/giu, ' ')
+  const remark = note.replace(/(?<!\p{L})(?:AB|Auftrag|Auftragsbestätigung|Bestellung|bestellt|beauftragt|Order|ordered|PO|Angebot|Quote|Vertrag|Contract)(?!\p{L})[^,;]*?(?:v\.|vom|am|of|on|dated|from)\s*\d{1,2}[./]\d{1,2}[./]?(?:\d{2,4})?/giu, ' ')
   const text = fold(remark)
-  if (!text) return undefined
+  if (!text) return note.trim() ? { signal: 'none' } : undefined
   const topic = EXCLUDED.find(([, list]) => list.test(text))
   const [first, words] = topic ? (['excluded', topic[1].exec(text)] as const) : (SIGNALS.map(([signal, list]) => [signal, list.exec(text)] as const).find(([, found]) => found) ?? [])
   const [before, after] = words ? [text.slice(0, words.index), text.slice(words.index + words[0].length)] : ['', '']
   const near = [...before.trim().split(' ').slice(-3), ...after.trim().split(' ').slice(0, 2)].join(' ')
-  const real = words && !DENIED.test(before) && !UNDONE.test(after) && !SETTLED.test(text) && !ELSE.test(near)
+  const other = (first === 'cancelled' || first === 'returned' || first === 'credit') && ELSE.test(near)
+  const real = words && !DENIED.test(before) && !UNDONE.test(after) && !SETTLED.test(text) && !other
   if (real && topic) return { signal: 'excluded', topic: topic[0] }
 
   const span = periodIn(remark, month)
@@ -81,8 +88,14 @@ export const isReturn = (item: string) => /^(?:retouren?|ruecksendung(?:en)?|rue
 /** These words leave no doubt that the amount goes back. "Return" alone can be a journey or a delivery. */
 export const isCredit = (item: string) => /^(?:gutschrift(?:en)?|storno\w*|refunds?|credit (?:notes?|memos?)|rueckerstattung(?:en)?|erstattung(?:en)?)\b/.test(fold(item))
 
-/** What the status or the kind of document says. Systems like short codes. */
+/** What the status or the kind of document says. Systems like short codes, and some have a column for each. */
 export function statusIn(status: string, month: string): Said | undefined {
+  const pieces = status.split(' · ')
+  if (pieces.length > 1) {
+    // "Refund, refunded" is the refund itself. "Order, refunded" is an order that is over.
+    const said = pieces.map((piece) => statusIn(piece, month))
+    return said.find((s) => s?.signal === 'credit') ?? said.find((s) => s && s.signal !== 'none') ?? said.find(Boolean)
+  }
   const text = fold(status)
   if (/^(?:gu|gs|gut|cn|cm|cr|dg|kg)$/.test(text)) return { signal: 'credit' }
   if (/^(?:entwurf|draft|angebot|offer|quote|quotation)$/.test(text)) return { signal: 'excluded', topic: 'draft' }
@@ -94,10 +107,26 @@ export function statusIn(status: string, month: string): Said | undefined {
 
 /** The other amount a note names, as in "richtig sind 1.250,00". Only if there is exactly one. */
 export function amountIn(note: string, written: number): number | undefined {
-  const words = note.replace(/\d{1,2}\.\d{1,2}\.(?:\d{2,4})?/g, ' ').split(/[\s€$£]+|(?<=\d)[.,;:!?]+(?!\d)/)
-  const numbers = words.map((word) => (/^-?\d/.test(word) && !/^(?:19|20)\d\d$/.test(word) ? parseNumber(word) : undefined)).filter((n) => n !== undefined && Math.abs(n) >= 10)
+  // "Hydraulic oil HLP 46, corrected" names an oil. Money has cents, thousands, a currency, or a word such as "should be" in front.
+  const isMoney = (word: string, i: number, all: string[]) => /[.,'’]\d/.test(word) || /^(?:eur|euro|usd|chf|gbp|[€$£])/i.test(all[i + 1] ?? '') || /^(?:richtig|korrekt|statt|sondern|sind|ist|sein|waeren?|nur|auf|be|is|are|instead|correct|only|eur|euro|usd|chf|gbp|[€$£])$/.test(fold(all[i - 1] ?? '') || (all[i - 1] ?? ''))
+  const words = note.replace(/\d{1,2}\.\d{1,2}\.(?:\d{2,4})?/g, ' ').replace(/[€$£]/g, ' $& ').split(/\s+|(?<=\d)[.,;:!?]+(?!\d)/).filter(Boolean)
+  const numbers = words.map((word, i, all) => (/^-?\d/.test(word) && !/^(?:19|20)\d\d$/.test(word) && isMoney(word, i, all) ? parseNumber(word) : undefined)).filter((n) => n !== undefined && Math.abs(n) >= 10)
   const [right, more] = [...new Set(numbers.map((n) => Math.abs(n!)))].filter((n) => n !== Math.abs(written))
   return right && !more ? Math.sign(written) * right : undefined
+}
+
+/** "Rent March" is about March. "Ordered on 12 March" is not. */
+export const isAbout = (text: string, month: string) => new RegExp(`(?<!\\d\\.? ?|(?:bestell|auftrag|angebot|order|quote)\\w* (?:vom |of |from |im |in )?)(?:${MONTH_WORD})\\b|(?<![\\d.])(?:0?[1-9]|1[0-2]) 20\\d\\d\\b`, 'g').exec(fold(text)) !== null && monthsIn(text).some((m) => month.endsWith(m))
+
+/**
+ * "Offen" beside "berechnet" is an order without an invoice. Beside "bezahlt" it is an invoice nobody
+ * has paid yet, and that counts. Returns the words that stand for orders without an invoice.
+ */
+export function invoicing(list: string[]): Set<string> | undefined {
+  const [done, waiting] = [/^(?:berechnet|fakturiert|abgerechnet|in rechnung gestellt|rechnung (?:gestellt|erstellt|versandt|verschickt|geschrieben)|(?:fully )?(?:invoiced|billed)|invoice sent)$/,
+    /^(?:offen|open|in (?:arbeit|bearbeitung|produktion|progress)|bestaetigt|confirmed|bestellt|ordered|beauftragt|geplant|planned|angelegt|geliefert|delivered|ausgeliefert|(?:noch )?(?:nicht|zu) (?:berechnet|berechnen|fakturieren|fakturiert)|(?:not (?:yet )?|un|to be )(?:invoiced|billed)|offener auftrag|open order)$/]
+  const words = list.filter(Boolean)
+  return words.filter((s) => done.test(fold(s))).length >= words.length / 2 ? new Set(words.filter((s) => waiting.test(fold(s)))) : undefined
 }
 
 /** One invoice, split between two units on purpose. */

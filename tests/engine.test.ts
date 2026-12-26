@@ -269,6 +269,26 @@ describe('from month to month', () => {
   })
 })
 
+describe('what last month knows', () => {
+  const before = (note?: string) => book('Bericht April 2026.xlsx', [['Region', 'Umsatz'], ['Nord', 700], ['Ost', 750], ['Weimar', 90], ...(note ? [[], [note]] : [])])
+  const now = [book('Nord Mai 2026.xlsx', [HEAD, ...plain()]), other]
+
+  it('waits for the file of a region that is missing, unless the region has closed', () => {
+    expect(close([...now, before()]).missing).toEqual(['Weimar'])
+    const r = close([...now, before('Weimar wurde am 30.04. geschlossen.')])
+    expect(r.missing).toEqual([])
+    expect(r.notes.filter((n) => n.kind === 'closed').map((n) => n.why.unit)).toEqual(['Weimar'])
+  })
+
+  it('compares what last month was split by', () => {
+    const costs = (unit: string, k: number) => book(`Kosten ${unit} Mai 2026.xlsx`, [['Datum', 'Lieferant', 'Kostenart', 'Kosten'], ...['Reisen', 'Material', 'Miete'].map((kind, i) => [day(`2026-05-0${4 + i}`), `Firma ${unit} ${i}`, kind, 100 * k + i])])
+    const report = book('Kostenbericht April 2026.xlsx', [['Bereich', 'Kostenart', 'Kosten'], ...['IT', 'Personal'].flatMap((unit) => ['Reisen', 'Material', 'Miete'].map((kind, i) => [unit, kind, 90 + i]))])
+    const r = close([costs('IT', 1), costs('Personal', 2), report])
+    expect(r.partner).toBe('group')
+    expect(parties(r)).toEqual({ Miete: 304, Material: 302, Reisen: 300 })
+  })
+})
+
 describe('notes', () => {
   const rows = (remark: string) => [['Datum', 'Kunde', 'Umsatz', 'Notiz'], [day('2026-11-03'), 'Adler', 100, ''], [day('2026-11-05'), 'Biber', 200, remark], [day('2026-11-09'), 'Dachs', 300, '']]
   it('does not mistake a denial for the thing itself', () => {
@@ -295,6 +315,15 @@ describe('product groups', () => {
   })
 })
 
+describe('a column called type', () => {
+  const costs = (kinds: string[]) => close([book('Kosten IT Mai 2026.xlsx', [['Datum', 'Beleg', 'Lieferant', 'Typ', 'Kosten'], ...kinds.map((kind, i) => [day(`2026-05-0${4 + i}`), `K-${101 + i}`, `Firma ${'ABCDEF'[i]}`, kind, 100 + i])])])
+
+  it('holds kinds of cost or kinds of documents', () => {
+    expect(costs(['Hardware', 'Lizenzen', 'Reisen', 'Hardware']).entries.map((e) => e.group)).toEqual(['Hardware', 'Lizenzen', 'Reisen', 'Hardware'])
+    expect(costs(['Rechnung', 'Gutschrift', 'Rechnung', 'Storno']).entries.map((e) => e.status)).toEqual(['Rechnung', 'Gutschrift', 'Rechnung', 'Storno'])
+  })
+})
+
 describe('names that every office writes in its own words', () => {
   const october = book('Kostenbericht_Oktober_2026.xlsx', [['Bereich', 'Kostenart', 'Betrag'], ['Linz', 'Personal', 1000], ['Linz', 'Energie', 300], ['Dayton', 'Personal', 900], ['Dayton', 'Energie', 200]])
   const linz = (month: string, rows: Value[][]) => book(`Kosten_Linz_${month}_2026.xlsx`, [['Kostenart', 'Betrag'], ...rows])
@@ -312,6 +341,7 @@ describe('names that every office writes in its own words', () => {
     expect(parties(report)).toEqual({ Personal: 1960, Energie: 530 })
     expect([tell(report).mover?.party.name, tell(report).mover?.change]).toEqual(['Personal', 6000])
     expect(parties(close(files, { names: 'yes', 'apart:utilities': 'yes' }, { hints: { names } }))).toEqual({ Personal: 1960, Energie: 310, Utilities: 220 })
+    expect(parties(close(files, { names: 'yes', 'apart:strom': 'personal' }, { hints: { names } }))).toEqual({ Personal: 2270, Energie: 220 })
     expect(parties(close(files, { names: 'no' }, { hints: { names } }))).toEqual(parties(open))
   })
   it('are known the month after, by the name of the report', () => {

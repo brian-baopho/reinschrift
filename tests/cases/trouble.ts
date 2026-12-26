@@ -531,7 +531,7 @@ export const trouble: Trouble[] = [
     Kunde  | Nr    | Umsatz | Bemerkung
     Ahorn  | N-101 | 140    |
     Hasel  | N-102 | 500    | schon mit S-204 berechnet
-    Distel | N-103 | 350    |`), ['duplicate']],
+    Distel | N-103 | 350    |`), ['unit']],
   ['goods on consignment', 490, nord(`
     Kunde  | Nr    | Umsatz | Bemerkung
     Ahorn  | N-101 | 140    |
@@ -722,6 +722,68 @@ export const trouble: Trouble[] = [
     Ahorn  | N-101 | 03.11.2026 | 217.35
     Distel | N-103 | 09.11.2026 | 350
     Ahorn  | N-102 | 03.11.2026 | 217.35`)],
+
+  // Sheets, dates and words that months by strangers have brought along.
+  ['a price list among the sheets', 490, { 'Nord November 2026.xlsx': `
+    == November
+    Kunde  | Artikel | Menge | Preis | Umsatz
+    Ahorn  | Aster   | 10    | 14    | 140
+    Birke  | Begonie | 5     | 42    | 210
+    Distel | Dahlie  | 4     | 35    | 140
+    == Preise 2026
+    Artikel | Preis
+    Aster   | 14
+    Begonie | 42
+    Dahlie  | 35` }],
+  ['rent for November, invoiced on 1 December', 700, nord(`
+    Kunde  | Nr    | Datum      | Umsatz | Text
+    Ahorn  | N-101 | 03.11.2026 | 140    |
+    Birke  | N-102 | 01.12.2026 | 210    | Miete November, Rechnung erst am 1.12. geschrieben
+    Distel | N-103 | 09.11.2026 | 350    |`), ['cutoff']],
+  ['open orders among invoiced ones', 490, nord(`
+    Kunde  | Nr    | Datum      | Umsatz | Status
+    Ahorn  | N-101 | 03.11.2026 | 140    | berechnet
+    Birke  | N-102 | 05.11.2026 | 210    | offen
+    Distel | N-103 | 09.11.2026 | 350    | berechnet`), ['counts']],
+  ['open invoices among paid ones', 700, nord(`
+    Kunde  | Nr    | Datum      | Umsatz | Status
+    Ahorn  | N-101 | 03.11.2026 | 140    | bezahlt
+    Birke  | N-102 | 05.11.2026 | 210    | offen
+    Distel | N-103 | 09.11.2026 | 350    | bezahlt`)],
+  ['the note names an order of another region', 700, nord(`
+    Kunde  | Nr    | Datum      | Umsatz | Bemerkung
+    Ahorn  | N-101 | 03.11.2026 | 350    |
+    Eiche  | N-102 | 12.11.2026 | 400.50 | dort bestellt, S-201
+    Distel | N-103 | 09.11.2026 | 350    |`), ['unit']],
+  ['ordered last month', 700, nord(`
+    Kunde  | Nr    | Datum      | Umsatz | Bemerkung
+    Ahorn  | N-101 | 03.11.2026 | 140    |
+    Birke  | N-102 | 05.11.2026 | 210    | bestellt am 18.10.26
+    Distel | N-103 | 09.11.2026 | 350    |`)],
+  ['a broken total, but its parts are there', 800, nord(`
+    Kunde  | Nr    | Ware | Fracht | Umsatz
+    Ahorn  | N-101 | 130  | 10     | 140
+    Birke  | N-102 | 200  | 10     | #BEZUG!
+    Distel | N-103 | 340  | 10     | 350
+    Erle   | N-104 | 90   | 10     | 100`)],
+  ['a course is no exchange rate', 1400, costs(`
+    Lieferant | Datum      | Text                 | Kosten
+    Ahorn     | 03.11.2026 | Kurs Arbeitsrecht    | 500
+    Birke     | 05.11.2026 | Yogakurs 10 Termine  | 400
+    Distel    | 09.11.2026 | Monatsrate Fahrzeuge | 500`)],
+  ['one invoice typed twice, a week later and with another dash', 1100, nord(`
+    Kunde  | Nr       | Datum      | Umsatz
+    Ahorn  | 2026-101 | 02.11.2026 | 91
+    Birke  | 2026-102 | 03.11.2026 | 92
+    Distel | 2026-103 | 04.11.2026 | 93
+    Erle   | 2026-104 | 05.11.2026 | 94
+    Fichte | 2026-105 | 06.11.2026 | 95
+    Hasel  | 2026-106 | 09.11.2026 | 96
+    Linde  | 2026-107 | 10.11.2026 | 97
+    Mispel | 2026-108 | 11.11.2026 | 98
+    Quitte | 2026-109 | 12.11.2026 | 99
+    Rotdorn | 2026-110 | 13.11.2026 | 245
+    Distel | 2026/103 | 11.11.2026 | 93`), ['duplicate']],
 ]
 
 export function booksOf([, , files]: Trouble): Book[] {
