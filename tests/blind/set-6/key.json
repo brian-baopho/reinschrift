@@ -1,0 +1,626 @@
+{
+  "month": "2025-11",
+  "measure": "revenue",
+  "currency": "EUR",
+  "party_type": "product",
+  "total": 77986.68,
+  "units": {
+    "Fachhandel": 19759.2,
+    "Laden Freiburg": 12074.97,
+    "Laden Lindau": 8040.57,
+    "Marktplatz": 5826.97,
+    "Onlineshop": 9734.18,
+    "Tochter Basel": 17469.61,
+    "Werksverkauf Ebernau": 5081.18
+  },
+  "parties": {
+    "Auflaufform 30 cm": 3428.74,
+    "Becher Birke 300 ml": 4125.44,
+    "Becher Linde 300 ml": 5387.93,
+    "Buch Drehen und Glasieren": 1615.17,
+    "Butterdose": 2860.53,
+    "Espressotasse Linde 80 ml": 2052.94,
+    "Krug Birke 1,2 l": 2604.24,
+    "Müslischalen, 4er-Set": 6550.76,
+    "Salztopf mit Deckel": 1806.64,
+    "Schale Birke 16 cm": 2566.37,
+    "Schale Birke 18 cm": 2445.44,
+    "Schale Linde 14 cm": 1255.28,
+    "Schale Linde 22 cm": 3296.98,
+    "Teekanne 1,0 l": 5196.42,
+    "Teller Birke 21 cm": 2331.11,
+    "Teller Birke 26 cm": 10923.06,
+    "Teller Linde 21 cm": 3918.47,
+    "Teller Linde 26 cm": 6173.67,
+    "Vase Ahorn 15 cm": 1584.69,
+    "Vase Ahorn 25 cm": 2537.27,
+    "Windlicht Ahorn": 3191.04,
+    "Zuckerdose": 1308.59,
+    "Übertopf Ahorn 14 cm": 825.9
+  },
+  "aliases": {
+    "Auflaufform 30 cm": [
+      "Baking dish 30 cm",
+      "Gratinform 30 cm"
+    ],
+    "Becher Birke 300 ml": [
+      "Becher Birke 3 dl",
+      "Birch mug 300 ml"
+    ],
+    "Becher Linde 300 ml": [
+      "Becher Linde 3 dl",
+      "Linden mug 300 ml"
+    ],
+    "Buch Drehen und Glasieren": [
+      "Buch «Drehen und Glasieren»"
+    ],
+    "Butterdose": [
+      "Butter dish"
+    ],
+    "Espressotasse Linde 80 ml": [
+      "Espressotasse Linde 0.8 dl",
+      "Linden espresso cup 80 ml"
+    ],
+    "Krug Birke 1,2 l": [
+      "Birch pitcher 1.2 l",
+      "Krug Birke 12 dl"
+    ],
+    "Müslischalen, 4er-Set": [
+      "Cereal bowls, set of 4",
+      "Müeslischalen, Set à 4 Stk."
+    ],
+    "Salztopf mit Deckel": [
+      "Salt crock with lid"
+    ],
+    "Schale Birke 16 cm": [
+      "Birch bowl 16 cm"
+    ],
+    "Schale Birke 18 cm": [
+      "Birch bowl 18 cm"
+    ],
+    "Schale Linde 14 cm": [
+      "Linden bowl 14 cm"
+    ],
+    "Schale Linde 22 cm": [
+      "Linden bowl 22 cm"
+    ],
+    "Teekanne 1,0 l": [
+      "Teapot 1.0 l",
+      "Teekrug 10 dl"
+    ],
+    "Teller Birke 21 cm": [
+      "Birch side plate 21 cm"
+    ],
+    "Teller Birke 26 cm": [
+      "Birch dinner plate 26 cm"
+    ],
+    "Teller Linde 21 cm": [
+      "Linden side plate 21 cm"
+    ],
+    "Teller Linde 26 cm": [
+      "Linden dinner plate 26 cm",
+      "Teller 26 cm"
+    ],
+    "Vase Ahorn 15 cm": [
+      "Maple vase 15 cm"
+    ],
+    "Vase Ahorn 25 cm": [
+      "Maple vase 25 cm"
+    ],
+    "Windlicht Ahorn": [
+      "Maple tealight holder"
+    ],
+    "Zuckerdose": [
+      "Sugar bowl"
+    ],
+    "Übertopf Ahorn 14 cm": [
+      "Maple planter 14 cm"
+    ]
+  },
+  "unit_aliases": {
+    "Laden Freiburg": [
+      "Freiburg"
+    ],
+    "Laden Lindau": [
+      "Lindau"
+    ],
+    "Werksverkauf Ebernau": [
+      "Werksverkauf"
+    ],
+    "Onlineshop": [
+      "onlineshop"
+    ],
+    "Marktplatz": [
+      "marketplace"
+    ],
+    "Tochter Basel": [
+      "Basel",
+      "Tonwerk Ebernau (Schweiz) AG"
+    ],
+    "Tochter Utrecht": [
+      "Utrecht"
+    ]
+  },
+  "expected_units": [
+    "Fachhandel",
+    "Laden Freiburg",
+    "Laden Lindau",
+    "Marktplatz",
+    "Onlineshop",
+    "Tochter Basel",
+    "Tochter Utrecht",
+    "Werksverkauf Ebernau"
+  ],
+  "missing_units": [
+    "Tochter Utrecht"
+  ],
+  "previous": {
+    "month": "2025-10",
+    "total": 69540.25,
+    "units": {
+      "Fachhandel": 17935.2,
+      "Laden Freiburg": 10314.47,
+      "Laden Lindau": 6518.61,
+      "Marktplatz": 4102.66,
+      "Onlineshop": 6418.37,
+      "Tochter Basel": 14306.52,
+      "Tochter Utrecht": 5377.45,
+      "Werksverkauf Ebernau": 4566.97
+    },
+    "like_for_like_total": 64162.8
+  },
+  "rates": {
+    "CHF": 1.0713
+  },
+  "planted": [
+    {
+      "id": "p01",
+      "kind": "hidden",
+      "file": "Filialen_November_2025.xlsx",
+      "sheet": "Freiburg (2)",
+      "rows": [],
+      "cells": [],
+      "scope": "sheet",
+      "effect_on_total": 8085.61,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Hidden sheet with the interim figures of Freiburg from 22 November; the visible sheet 'Freiburg' is the final one."
+    },
+    {
+      "id": "p02",
+      "kind": "total_row",
+      "file": "Filialen_November_2025.xlsx",
+      "sheet": "Übersicht",
+      "rows": [],
+      "cells": [
+        "C5",
+        "C6",
+        "C7"
+      ],
+      "scope": "sheet",
+      "effect_on_total": 27604.69,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The overview only repeats the sums of the three shop sheets, so its November figures must not be added."
+    },
+    {
+      "id": "p03",
+      "kind": "checksum",
+      "file": "Filialen_November_2025.xlsx",
+      "sheet": "Werksverkauf",
+      "rows": [
+        27
+      ],
+      "cells": [
+        "D27"
+      ],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "nothing",
+      "needs_human": false,
+      "what": "The sum formula stops two rows too early and shows 329.66 EUR too little (the overview takes over the wrong sum); the rows are right."
+    },
+    {
+      "id": "p04",
+      "kind": "gross_net",
+      "file": "Filialen_November_2025.xlsx",
+      "sheet": "Lindau",
+      "rows": [],
+      "cells": [
+        "D3"
+      ],
+      "scope": "column",
+      "effect_on_total": 1497.63,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The note below the table says that the amounts of Lindau include VAT (19 %, book 7 %), while all other files are without VAT."
+    },
+    {
+      "id": "p05",
+      "kind": "other",
+      "file": "Filialen_November_2025.xlsx",
+      "sheet": "Freiburg",
+      "rows": [
+        27
+      ],
+      "cells": [
+        "D27"
+      ],
+      "scope": "rows",
+      "effect_on_total": 1240.0,
+      "changes": "total",
+      "needs_human": true,
+      "what": "Sold gift vouchers stand among the products, but they are not revenue."
+    },
+    {
+      "id": "p06",
+      "kind": "duplicate",
+      "file": "onlineshop_2025-11_teil2.csv",
+      "sheet": null,
+      "rows": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "cells": [
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7",
+        "G8",
+        "G9",
+        "G10"
+      ],
+      "scope": "rows",
+      "effect_on_total": 439.77,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The two exports overlap: four orders of 16 November are in part 1 and again in part 2, only with a newer status."
+    },
+    {
+      "id": "p07",
+      "kind": "other_month",
+      "file": "onlineshop_2025-11_teil1.csv",
+      "sheet": null,
+      "rows": [
+        2,
+        3,
+        4
+      ],
+      "cells": [
+        "G2",
+        "G3",
+        "G4"
+      ],
+      "scope": "rows",
+      "effect_on_total": 112.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The first two orders in the list are from 31 October."
+    },
+    {
+      "id": "p08",
+      "kind": "cancelled",
+      "file": "onlineshop_2025-11_teil2.csv",
+      "sheet": null,
+      "rows": [
+        30,
+        31,
+        79
+      ],
+      "cells": [
+        "G30",
+        "G31",
+        "G79"
+      ],
+      "scope": "rows",
+      "effect_on_total": 148.24,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Orders with the status 'storniert' are cancelled and do not count, although the amount is still there."
+    },
+    {
+      "id": "p09",
+      "kind": "cancelled",
+      "file": "onlineshop_2025-11_teil1.csv",
+      "sheet": null,
+      "rows": [
+        29,
+        30,
+        47,
+        61,
+        62
+      ],
+      "cells": [
+        "G29",
+        "G30",
+        "G47",
+        "G61",
+        "G62"
+      ],
+      "scope": "rows",
+      "effect_on_total": 355.21,
+      "changes": "total",
+      "needs_human": true,
+      "what": "Orders with the status 'retourniert' were sent back; the file does not say whether the money was paid back."
+    },
+    {
+      "id": "p10",
+      "kind": "number_format",
+      "file": "onlineshop_2025-11_teil2.csv",
+      "sheet": null,
+      "rows": [
+        24,
+        50,
+        74
+      ],
+      "cells": [
+        "G24",
+        "G50",
+        "G74"
+      ],
+      "scope": "rows",
+      "effect_on_total": 49.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Partial refunds have the minus sign behind the number (5,00-); read as positive numbers they would be added instead of deducted."
+    },
+    {
+      "id": "p11",
+      "kind": "duplicate",
+      "file": "onlineshop_2025-11_teil2.csv",
+      "sheet": null,
+      "rows": [
+        39
+      ],
+      "cells": [
+        "G39"
+      ],
+      "scope": "rows",
+      "effect_on_total": 300.48,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The remark says that this dealer order is invoiced by Fachhandel, where it is in the list as 2511-061, so it must not count twice."
+    },
+    {
+      "id": "p12",
+      "kind": "header",
+      "file": "marketplace_payout_report_2025-11.csv",
+      "sheet": null,
+      "rows": [],
+      "cells": [
+        "D1"
+      ],
+      "scope": "column",
+      "effect_on_total": -873.47,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The revenue is in the column 'sales_excl_vat'; 'payout' is what is left after the commission of the marketplace."
+    },
+    {
+      "id": "p13",
+      "kind": "name_variant",
+      "file": "marketplace_payout_report_2025-11.csv",
+      "sheet": null,
+      "rows": [],
+      "cells": [
+        "B1"
+      ],
+      "scope": "column",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": false,
+      "what": "The marketplace uses English product names without our article numbers, for example 'Linden mug 300 ml' for 'Becher Linde 300 ml'."
+    },
+    {
+      "id": "p14",
+      "kind": "currency",
+      "file": "Basel_November.xlsx",
+      "sheet": "Nov 25",
+      "rows": [],
+      "cells": [
+        "A2"
+      ],
+      "scope": "file",
+      "effect_on_total": -1162.68,
+      "changes": "total",
+      "needs_human": true,
+      "what": "All amounts of Basel are in Swiss francs and must be converted with the rate of the month."
+    },
+    {
+      "id": "p15",
+      "kind": "number_format",
+      "file": "Basel_November.xlsx",
+      "sheet": "Nov 25",
+      "rows": [],
+      "cells": [
+        "D4"
+      ],
+      "scope": "column",
+      "effect_on_total": -5672.45,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The amounts are text with a Swiss thousands separator (1’234.50); rows that cannot be read as a number would be lost."
+    },
+    {
+      "id": "p16",
+      "kind": "typo_amount",
+      "file": "Fachhandel_RgAusgang_Nov25.xlsx",
+      "sheet": "Rechnungen",
+      "rows": [
+        75
+      ],
+      "cells": [
+        "G75"
+      ],
+      "scope": "rows",
+      "effect_on_total": 1385.1,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The price of this bowl is 135.00 instead of 13.50 as in all other rows, so the amount is ten times too high."
+    },
+    {
+      "id": "p17",
+      "kind": "text_note",
+      "file": "Fachhandel_RgAusgang_Nov25.xlsx",
+      "sheet": "Rechnungen",
+      "rows": [
+        28,
+        29
+      ],
+      "cells": [
+        "I28",
+        "I29"
+      ],
+      "scope": "rows",
+      "effect_on_total": 292.2,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The remark says that these goods are on consignment and will be invoiced only after they are sold, so they are not revenue yet."
+    },
+    {
+      "id": "p18",
+      "kind": "name_variant",
+      "file": "Basel_November.xlsx",
+      "sheet": "Nov 25",
+      "rows": [
+        5,
+        6,
+        10,
+        15,
+        20,
+        21,
+        23,
+        25
+      ],
+      "cells": [
+        "B5",
+        "B6",
+        "B10",
+        "B15",
+        "B20",
+        "B21",
+        "B23",
+        "B25"
+      ],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": false,
+      "what": "Basel uses Swiss product names, for example 'Gratinform' for 'Auflaufform' and '3 dl' for '300 ml'."
+    },
+    {
+      "id": "p19",
+      "kind": "name_variant",
+      "file": "Fachhandel_RgAusgang_Nov25.xlsx",
+      "sheet": "Rechnungen",
+      "rows": [
+        61
+      ],
+      "cells": [
+        "E61"
+      ],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": true,
+      "what": "'Teller 26 cm' has no article number and could be Linde or Birke, which cost the same."
+    },
+    {
+      "id": "p20",
+      "kind": "missing_file",
+      "file": null,
+      "sheet": null,
+      "rows": [],
+      "cells": [],
+      "scope": "file",
+      "effect_on_total": 0.0,
+      "changes": "nothing",
+      "needs_human": true,
+      "what": "Tochter Utrecht is in the overview with a figure for October but has sent no file for November."
+    }
+  ],
+  "traps": [
+    {
+      "id": "t01",
+      "file": "onlineshop_2025-11_teil1.csv",
+      "sheet": null,
+      "rows": [
+        39,
+        40
+      ],
+      "what": "Two equal order lines on the same day are right, because they have different order numbers."
+    },
+    {
+      "id": "t02",
+      "file": "Fachhandel_RgAusgang_Nov25.xlsx",
+      "sheet": "Rechnungen",
+      "rows": [
+        44
+      ],
+      "what": "A very large order, but quantity times price fits and the remark explains it."
+    },
+    {
+      "id": "t03",
+      "file": "marketplace_payout_report_2025-11.csv",
+      "sheet": null,
+      "rows": [
+        12,
+        20
+      ],
+      "what": "Two different bowls with almost the same name (16 cm and 18 cm) must not be merged."
+    },
+    {
+      "id": "t04",
+      "file": "Filialen_November_2025.xlsx",
+      "sheet": "Werksverkauf",
+      "rows": [
+        15
+      ],
+      "what": "A genuine negative amount for a returned jug."
+    },
+    {
+      "id": "t05",
+      "file": "onlineshop_2025-11_teil2.csv",
+      "sheet": null,
+      "rows": [],
+      "what": "Part 2 continues part 1; although four orders are in both, neither file replaces the other."
+    },
+    {
+      "id": "t06",
+      "file": "onlineshop_2025-11_teil2.csv",
+      "sheet": null,
+      "rows": [
+        35,
+        36
+      ],
+      "what": "The word 'storniert' in the remark belongs to the older order; this order is valid."
+    },
+    {
+      "id": "t07",
+      "file": "Fachhandel_RgAusgang_Nov25.xlsx",
+      "sheet": "Rechnungen",
+      "rows": [
+        51
+      ],
+      "what": "A free sample with the amount 0.00 is right."
+    },
+    {
+      "id": "t08",
+      "file": "onlineshop_2025-11_teil2.csv",
+      "sheet": null,
+      "rows": [
+        42
+      ],
+      "what": "A large online order for Christmas gifts, but quantity times price fits."
+    }
+  ]
+}
