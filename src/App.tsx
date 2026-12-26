@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { type Area, Desk, leavesOf, type Spot, type View } from './desk/Desk.tsx'
+import { type Area, Desk, type Spot, type View } from './desk/Desk.tsx'
 import { closeMonth, type Memory, type Report as Data } from './engine/close.ts'
+import { leavesOf } from './engine/leaves.ts'
 import { openOnes, tell } from './engine/story.ts'
 import { type Book, type Cause, type Entry, type Question, worth } from './engine/types.ts'
 import { shiftMonth } from './engine/values.ts'
 import { Label } from './Label.tsx'
 import { Calculation } from './paper/Calculation.tsx'
-import { Drop } from './paper/Drop.tsx'
+import { Drop, type Pile } from './paper/Drop.tsx'
+import { Files } from './paper/Files.tsx'
+import { Notes } from './paper/Notes.tsx'
 import { asked, Questions } from './paper/Questions.tsx'
 import { Report } from './paper/Report.tsx'
 import { still, Tool } from './pen/Tool.tsx'
@@ -26,6 +29,7 @@ interface Job {
   kind: 'first' | 'second' | 'own'
   books: Book[]
   memory?: Memory
+  refused?: Pile['refused']
 }
 
 /** Three beats for every line of the calculation: find the cells, mark them, write the line. */
@@ -120,7 +124,7 @@ export function App({ lang: first, books: sample }: Start) {
     if (open || running) return setReading(false)
     let last = scrollY
     const look = () => {
-      setReading(pad.current!.querySelector('.report')!.getBoundingClientRect().top < innerHeight * 0.72)
+      setReading((pad.current?.querySelector('.report')?.getBoundingClientRect().top ?? innerHeight) < innerHeight * 0.72)
       if (Math.abs(scrollY - last) > innerHeight * 0.35) {
         last = scrollY
         if (innerWidth < 900) setView(undefined)
@@ -160,7 +164,7 @@ export function App({ lang: first, books: sample }: Start) {
             <Written className="huge" outcomes={[{ text: w.f.amount(report.naive), weight: 1 }]} draft label={w.f.money(report.naive)} delay={500} />
             <div className="act">
               <button type="button" className="go" onClick={() => begin()}>{w.opening.start}</button>
-              <Drop w={w} small onBooks={(books) => begin({ kind: 'own', books })} />
+              <Drop w={w} small onPile={(pile) => begin({ kind: 'own', ...pile })} />
             </div>
             <small>{w.opening.fiction}</small>
           </div>
@@ -176,14 +180,16 @@ export function App({ lang: first, books: sample }: Start) {
             <div className="result">
               <Written className="total" outcomes={total.outcomes} label={total.label} delay={0} />
               <p aria-live="polite">{verdict(preview, story)} {pending ? w.result.open(pending) : job.kind === 'second' ? w.next.nothing : w.result.done}</p>
+              {job.kind === 'own' && <Notes report={report} memory={job.memory} refused={job.refused} w={w} />}
             </div>
             <Questions report={report} w={w} turn={turn} onTurn={() => { setTurn(turn + 1); setView(undefined) }} onAnswer={answer} onTry={(q, a) => setGuess(a ? { [q.id]: a } : undefined)} />
-            <Report report={report} w={w} onShow={point} onAnswer={answer} />
+            <Report report={report} w={w} onShow={point} onAnswer={answer}><Files key={`${report.month} ${lang} ${JSON.stringify(answers)}`} report={report} w={w} /></Report>
             {job.kind === 'first' && <Next report={report} w={w} onGo={(books) => begin({ kind: 'second', books, memory: report.memory })} />}
             <section className="own">
               <h2>{w.own.title}</h2>
               <p>{w.own.text}</p>
-              <Drop w={w} onBooks={(books) => begin({ kind: 'own', books })} />
+              <p>{w.own.remember}</p>
+              <Drop w={w} onPile={(pile) => begin({ kind: 'own', ...pile })} />
             </section>
           </>
         )}

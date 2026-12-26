@@ -1,12 +1,20 @@
 // Takes files from the visitor: by button, or dropped anywhere on the page.
 
 import { useEffect, useRef, useState } from 'react'
-import { closeMonth } from '../engine/close.ts'
+import { closeMonth, type Memory } from '../engine/close.ts'
+import { unpack } from '../engine/memory.ts'
 import type { Book } from '../engine/types.ts'
-import { readFiles } from '../reader.ts'
+import { type Read, readFiles } from '../reader.ts'
 import type { Words } from '../words/en.ts'
 
-export function Drop({ w, small, onBooks }: { w: Words; small?: boolean; onBooks: (books: Book[]) => void }) {
+/** What came in: the files of a month, perhaps last month's report, and what could not be read. */
+export interface Pile {
+  books: Book[]
+  memory?: Memory
+  refused: Read['refused']
+}
+
+export function Drop({ w, small, onPile }: { w: Words; small?: boolean; onPile: (pile: Pile) => void }) {
   const input = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -16,11 +24,12 @@ export function Drop({ w, small, onBooks }: { w: Words; small?: boolean; onBooks
     setOver(false)
     if (!list?.length) return
     setBusy(true)
-    const { books, refused } = await readFiles([...list])
+    const read = await readFiles([...list])
     setBusy(false)
-    const problems = refused.map((r) => w.own.refused(r.file, r.why))
-    if (books.length && closeMonth({ books })) return onBooks(books)
-    setTrouble(problems.length ? problems : [w.own.nothing])
+    const { books, memory } = unpack(read.books)
+    if (books.length && closeMonth({ books, memory })) return onPile({ books, memory, refused: read.refused })
+    const problems = read.refused.map((r) => w.own.refused(r.file, r.why))
+    setTrouble(problems.length ? problems : [read.books.length && !books.length ? w.own.alone : w.own.nothing])
   }
   useEffect(() => {
     const files = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files')

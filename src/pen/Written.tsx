@@ -69,7 +69,7 @@ export function Written({ outcomes, draft = false, squares = false, label, delay
   const high = 140 * unit
 
   useEffect(() => {
-    const read = () => setCell(parseFloat(getComputedStyle(box.current!).fontSize))
+    const read = () => { if (box.current) setCell(parseFloat(getComputedStyle(box.current).fontSize)) }
     read()
     const watch = new ResizeObserver(read)
     watch.observe(box.current!)

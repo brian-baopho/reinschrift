@@ -161,6 +161,22 @@ a { color: inherit }
 .report h3 { font-size: 25px; line-height: 30px; font-weight: 700; margin-bottom: 18px }
 .report section > p { max-width: 36em }
 
+/* two files to take along */
+.files { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; margin-top: 30px }
+.files button { display: grid; grid-template-columns: 78px 1fr; column-gap: 16px; align-content: start; border: 2px solid var(--ink); padding: 14px 14px 16px }
+.files button:hover { background: var(--ink); color: var(--clean) }
+.files button:hover span { color: inherit }
+.files button:disabled { cursor: progress }
+.files i { grid-row: span 2; width: 78px; height: 56px; box-shadow: 0 2px 7px rgb(8 16 80 / .3) }
+.files .xlsx i { background: linear-gradient(#1f39cf, #1f39cf) 6px 6px / 38px 5px no-repeat, linear-gradient(90deg, #1f39cf, #1f39cf) 0 48px / 100% 1.5px no-repeat, repeating-linear-gradient(0deg, #d3daec 0 1px, transparent 1px 8px) 0 16px / 100% 40px no-repeat, repeating-linear-gradient(90deg, transparent 0 19px, #d3daec 19px 20px) 0 16px / 100% 40px no-repeat, #fff }
+.files .pptx i { background: linear-gradient(#fff, #fff) 44px 9px / 26px 38px no-repeat, linear-gradient(#fff, #fff) 8px 13px / 28px 5px no-repeat, linear-gradient(#fff, #fff) 8px 22px / 20px 5px no-repeat, #1f39cf }
+.files b { font-size: 21px; line-height: 26px }
+.files span { font-size: 16px; line-height: 20px; color: var(--soft) }
+.files small { grid-column: 1 / -1; font-size: 16px; color: var(--soft) }
+.unread { margin-top: 18px; padding: 12px 18px; border: 2px solid var(--lead); max-width: 36em; font-weight: 600 }
+.unread li:last-child { font-weight: 400 }
+.notes { margin-top: 12px; display: grid; gap: 4px; font-size: 16px; color: var(--soft) }
+
 .squares { background-image: linear-gradient(var(--square) 1px, transparent 1px), linear-gradient(90deg, var(--square) 1px, transparent 1px); background-size: 12px 12px; padding-bottom: 1px }
 .bar { display: block; width: 100%; padding: 0 }
 .bar .words { display: flex; align-items: baseline; gap: 12px; line-height: 35px; background: var(--clean); border-bottom: 1px solid var(--square) }
@@ -259,6 +275,7 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
   .ask { position: static; width: auto; margin: 24px -8px 0; padding: 14px 16px 18px; box-shadow: 0 4px 18px rgb(8 16 80 / .22); animation: none }
   .report { margin: 36px -20px 0; padding: 30px 20px 48px }
   .report section { margin-top: 44px }
+  .files { grid-template-columns: 1fr }
   .bar .words { gap: 8px }
   .bar .note { min-width: 3.6em }
   .pencilled { font-size: 16px; line-height: 32px }
