@@ -51,7 +51,8 @@ export function lastMonth(now: Part[], before: Part[], past?: Memory): { earlier
 export function sentAgain(desk: Desk, past?: Memory) {
   const bare = (e: Entry) => fold(e.id).replace(/ /g, '')
   const before = desk.before.flatMap((part) => open(part.entries).filter((e) => e.written).map((e) => ({ part, e })))
-  const numbers = Map.groupBy(before.filter(({ e }) => bare(e).length > 2 && /\d/.test(e.id)), ({ e }) => bare(e))
+  // With a column for every month, the number in front is an account. Rent has the same amount there every month.
+  const numbers = Map.groupBy(before.filter(({ part, e }) => !part.column.month && bare(e).length > 2 && /\d/.test(e.id)), ({ e }) => bare(e))
 
   for (const [unit, parts] of Map.groupBy(desk.now.filter((p) => p.unit), (p) => unitKey(p.unit))) {
     const rows = parts.flatMap((p) => open(p.entries).filter((e) => e.written))

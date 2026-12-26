@@ -200,10 +200,15 @@ export function rateIn(text: string, from: string, to: string): number | undefin
     if (left.toUpperCase() !== right.toUpperCase()) return left.toUpperCase() === from ? read(b) / read(a) : read(a) / read(b)
   }
   const pair = new RegExp(`(${from}|${to})\\s*(?:/|-|zu|to|in|:|→|->)?\\s*(${from}|${to})\\D{0,24}?${number}`, 'i').exec(text)
-  const single = /(?:kurs|rate|fx)[^\d\n]{0,40}?(\d+[.,]\d+)/i.exec(text) ?? new RegExp(`${from}\\D{0,12}?(\\d+[.,]\\d{3,})`).exec(text)
+  const single = /(?:kurs|(?<!\p{L})rate|(?<!\p{L})fx)[^\d\n]{0,40}?(\d+[.,]\d+)/iu.exec(text) ?? new RegExp(`${from}\\D{0,12}?(\\d+[.,]\\d{3,})`).exec(text)
   const value = pair ? read(pair[3]) : single ? read(single[1]) : undefined
-  return value ? turned(value, from, to, pair?.[1].toUpperCase()) : undefined
+  const rate = value ? turned(value, from, to, pair?.[1].toUpperCase()) : undefined
+  // "Rate" is also German for an instalment. A dollar is never worth a tenth of a cent.
+  return rate && isRate(rate, from, to) ? rate : undefined
 }
+
+/** Could this be an exchange rate at all? Currencies move, but not to half or twice their value. */
+export const isRate = (rate: number, from: string, to: string) => Math.abs(Math.log2(rate / ((ROUGHLY[from] ?? 1) / (ROUGHLY[to] ?? 1)))) < 1
 
 /** A rate says how much one unit of either currency is worth. Only one way round makes sense. */
 export function turned(value: number, from: string, to: string, first?: string): number {

@@ -3,7 +3,7 @@
 
 import { ask, correct, type Desk, drop, everything, follow, isSettled, leaveOut, open, readingOf, sumOf, turn, who } from './desk.ts'
 import { nameKey } from './names.ts'
-import { amountIn, isReturn, isShare, monthNamed, saidBy, signalIn, statusIn, type Signal } from './remarks.ts'
+import { amountIn, isCredit, isReturn, isShare, monthNamed, saidBy, signalIn, statusIn, type Signal } from './remarks.ts'
 import type { Part } from './sort.ts'
 import { type Entry, type Question, type Why, worth } from './types.ts'
 import { cents, distance, fold, shiftMonth } from './values.ts'
@@ -21,6 +21,9 @@ export function duplicates(desk: Desk) {
   for (const part of desk.now) sameMention(desk, part)
 }
 
+/** "VOID, reissued" stands beside the payment that counts. Such a row is no twin of anything. */
+const isOut = (desk: Desk, e: Entry) => e.struck || [e.remark && signalIn(e.remark, desk.month), e.status && statusIn(e.status, desk.month)].some((s) => s && s.signal === 'cancelled')
+
 const twice = (desk: Desk, copy: Entry, first: Entry, how: string, more: Why = {}) =>
   ask(desk, { id: `duplicate:${copy.key}`, kind: 'duplicate', entries: [copy], options: ['out', 'in'], suggest: 'out', why: { twin: first.key, amount: worth(copy), party: who(copy), how, ...more }, apply: leaveOut('duplicate') })
 
@@ -37,7 +40,7 @@ function sameNumber(desk: Desk, parts: Part[], asks: boolean) {
 
   const seen = new Map<string, Entry[]>()
   for (const e of everything(parts)) {
-    if (!e.written) continue
+    if (!e.written || isOut(desk, e)) continue
     const numbers = [...new Set([bare(e.id), bare(e.ref)])].filter((n) => n.length > 2 && /\d/.test(n))
     const first = numbers.flatMap((n) => seen.get(n) ?? []).find((o) => !isSettled(o) && Math.abs(worth(o) - worth(e)) <= 1 && !(o.file === e.file && o.sheet === e.sheet && (o.row === e.row || !alikeIn(o, e, ['line', 'group', 'item', 'article']))))
     if (!first) {
@@ -63,7 +66,7 @@ function sameNumber(desk: Desk, parts: Part[], asks: boolean) {
 
 /** One invoice number with two amounts: somebody corrected the invoice and left the old row in the list. */
 function twoAmounts(desk: Desk, part: Part) {
-  const rows = open(part.entries).filter((e) => e.written && bare(e.id).length > 2 && /\d/.test(e.id))
+  const rows = open(part.entries).filter((e) => e.written && bare(e.id).length > 2 && /\d/.test(e.id) && !isOut(desk, e))
   const again = [...Map.groupBy(rows, (e) => bare(e.id)).values()].filter((list) => list.length > 1)
   // Where many numbers come twice, the rows are the lines of invoices.
   if (rows.length < 4 || again.length > Math.max(1, rows.length * 0.1)) return
@@ -90,7 +93,7 @@ function sameEverything(desk: Desk, part: Part) {
     if (undated.length > 4 && names.length === 1 && names[0].length === 2 && worth(names[0][0]) === worth(names[0][1]) && alikeIn(names[0][0], names[0][1], ['group', 'item', 'article'])) twice(desk, names[0][1], names[0][0], 'name')
     return
   }
-  const plain = open(part.entries).filter((e) => e.written && !e.id && e.date)
+  const plain = open(part.entries).filter((e) => e.written && !e.id && e.date && !isOut(desk, e))
   const sign = (e: Entry) => [e.date, fold(e.party), fold(e.group), fold(e.item), e.quantity, worth(e)].join('|')
   const at = new Map<string, Entry>()
   const pairs: [Entry, Entry][] = []
@@ -109,7 +112,7 @@ function sameEverything(desk: Desk, part: Part) {
 /** "TM-4471" and "Boiler service, inv TM 4471": one invoice paid twice, with its number written in two ways. */
 function sameMention(desk: Desk, part: Part) {
   const numbers = (e: Entry) => new Set(`${e.id} ${e.ref} ${e.remark} ${e.item}`.match(/\d{3,}/g)?.filter((n) => !/^(19|20)\d\d$/.test(n)))
-  const rows = open(part.entries).filter((e) => e.written && !desk.questions.some((q) => q.kind === 'duplicate' && q.entries.includes(e)))
+  const rows = open(part.entries).filter((e) => e.written && !isOut(desk, e) && !desk.questions.some((q) => q.kind === 'duplicate' && q.entries.includes(e)))
   const count = new Map<string, number>()
   for (const e of rows) for (const n of numbers(e)) count.set(n, (count.get(n) ?? 0) + 1)
   for (const same of Map.groupBy(rows.filter((e) => e.party), (e) => `${nameKey(e.party)}|${worth(e)}`).values()) {
@@ -148,10 +151,12 @@ export function otherMonths(desk: Desk) {
   }
   // The day a cost was posted decides in the books. Between invoice and delivery, somebody has to choose.
   const isPosted = (title: string) => /post|buch/.test(fold(title))
-  for (const [id, entries] of Map.groupBy([...between.keys()], (e) => (isPosted(between.get(e)!.title) ? 'posting' : 'cutoff'))) {
+  // "Rented 16 to 30 September, invoice not written until 1 October": the sender has put it into this month and says why.
+  const isLate = (e: Entry) => !e.delivery && between.get(e)!.delivery === desk.month
+  for (const [id, entries] of Map.groupBy([...between.keys()], (e) => (isPosted(between.get(e)!.title) ? 'posting' : isLate(e) ? `late:${e.key}` : 'cutoff'))) {
     const [first] = entries
     ask(desk, {
-      id, kind: 'cutoff', entries, options: ['invoice', 'delivery'], suggest: id === 'posting' ? 'delivery' : 'invoice',
+      id, kind: 'cutoff', entries, options: ['invoice', 'delivery'], suggest: id === 'cutoff' ? 'invoice' : 'delivery',
       from: entries.every((e) => !e.delivery && !signalIn(e.remark, desk.month)) ? 'model' : 'rule',
       why: { count: entries.length, amount: sumOf(entries), party: who(first), remark: first.remark, date: first.date ?? '', other: first.delivery ?? '', unit: first.unit, ...(id === 'posting' && { posted: between.get(first)!.title }) },
       apply: (answer, e, now) => {
@@ -175,6 +180,9 @@ export function statusAndRemarks(desk: Desk) {
     groups.get(id)!.from.add(from)
   }
   const replacing = all.filter((o) => signalIn(o.remark, desk.month)?.signal === 'replaces')
+  const numbered = new Map(all.filter((e) => bare(e.id).length > 3 && /\d/.test(e.id)).map((e) => [bare(e.id), e]))
+  /** Another booking whose number stands in a note. */
+  const mentioned = (e: Entry) => e.remark.split(/[\s,;:()]+/).map((word) => numbered.get(bare(word))).find((o) => o && o !== e)
   // A cancelled invoice whose counter-booking is in the files, too, is already zero.
   const answered = (e: Entry) => all.some((o) => o !== e && worth(o) === -worth(e) && nameKey(o.party) === nameKey(e.party))
 
@@ -201,15 +209,20 @@ export function statusAndRemarks(desk: Desk) {
       const from = byStatus || said ? 'rule' : 'model'
       const single = (kind: Question['kind'], options: string[], apply: Question['apply'], more: Why = {}) => ask(desk, { id: `${kind}:${e.key}`, kind, entries: [e], options, suggest: options[0], from, why: { ...why, ...more }, apply })
       const replaced = replacing.some((o) => o !== e && !!e.id && bare(o.remark).includes(bare(e.id)))
+      const other = e.remark ? mentioned(e) : undefined
 
       if (signal === 'replaces') {
         const old = all.find((o) => o !== e && bare(o.id).length > 2 && bare(e.remark).includes(bare(o.id)))
         if (old && !isSettled(old)) drop(old, 'cancelled', { ...why, by: e.id, id: old.id })
       } else if (e.struck || signal === 'cancelled') {
         if (answered(e)) continue
-        const certain = signal === 'cancelled' && from === 'rule' && (e.struck || fold(e.remark).split(' ').length <= 3)
-        if (certain || replaced) drop(e, 'cancelled', why)
+        // The note is certain if it is short, or if the booking that takes its place is there.
+        const instead = other && !isOut(desk, other) ? other : all.find((o) => o !== e && !!e.id && bare(o.id) === bare(e.id) && worth(o) === worth(e) && !isOut(desk, o))
+        const certain = signal === 'cancelled' && from === 'rule' && (e.struck || !!instead || fold(e.remark).split(' ').length <= 3)
+        if (certain || replaced) drop(e, 'cancelled', { ...why, ...(instead && instead.id !== e.id && { by: instead.id }) })
         else single('cancelled', ['out', 'in'], leaveOut('cancelled'), e.struck ? { struck: 1 } : {})
+      } else if (other && other.unit !== e.unit && worth(e) > 0 && worth(other) > 0 && /rechnung|invoice|faktur|berechnet|billed|abgerechnet|gebucht|booked|enthalten|included|gemeldet|reported/.test(fold(e.remark)) && desk.now.some((p) => p.entries.includes(other))) {
+        single('duplicate', ['out', 'in'], leaveOut('duplicate'), { how: 'elsewhere', twin: other.key, other: other.id, b: other.unit })
       } else if (signal === 'excluded') {
         // A voucher is no sale until somebody redeems it, but a gift for the staff is a cost.
         const topic = byStatus?.topic ?? said?.topic ?? 'draft'
@@ -245,7 +258,8 @@ function credits(desk: Desk, part: Part) {
   const titled = [part.table.sheet.name, ...part.table.title.split('\n')].some(isReturn)
   const list = open(part.entries).filter((e) => titled || statusIn(e.status, desk.month)?.signal === 'credit' || (e.quantity ?? 0) < 0 || isReturn(e.item) || isReturn(e.group) || isReturn(e.section))
   const habit = list.some((e) => worth(e) < 0)
-  for (const e of list) if (worth(e) > 0 && ((e.quantity ?? 0) < 0 || habit)) correct(e, 'sign', -worth(e), { status: e.status || e.item })
+  const surely = (e: Entry) => titled || statusIn(e.status, desk.month)?.signal === 'credit' || [e.item, e.group, e.section].some(isCredit)
+  for (const e of list) if (worth(e) > 0 && ((e.quantity ?? 0) < 0 || (habit && surely(e)))) correct(e, 'sign', -worth(e), { status: e.status || e.item })
   const unsure = list.filter((e) => worth(e) > 0)
   if (!unsure.length) return
   const id = `sign:${unitKey(part.unit || part.table.book.file)}`

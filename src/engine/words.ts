@@ -7,8 +7,8 @@ import { fold, monthsIn } from './values.ts'
 
 const w = (words: string) => new RegExp(`\\b(?:${words})\\b`)
 
-const NET = w('netto|net|nettobetrag|nettoumsatz|nettowert|(?:ohne|exkl|excl|excluding|zzgl|vor|before) (?:\\d+ ?%? ?)?(?:mwst|ust|vat|tax|steuer)')
-const GROSS = w('brutto|gross|bruttobetrag|bruttoumsatz|bruttowert|(?:inkl|incl|inclusive|including|einschl|mit|with) (?:\\d+ ?%? ?)?(?:mwst|ust|vat|tax|steuer)')
+const NET = w('netto|net|nettobetrag|nettoumsatz|nettowert|(?:o|ohne|exkl|excl|excluding|zzgl|vor|before) (?:\\d+ ?%? ?)?(?:mwst|ust|vat|tax|steuer|mw st|u st|st)')
+const GROSS = w('brutto|gross|bruttobetrag|bruttoumsatz|bruttowert|(?:m|inkl|incl|inclusive|including|einschl|mit|with) (?:\\d+ ?%? ?)?(?:mwst|ust|vat|tax|steuer|mw st|u st|st)')
 /** Words behind a price or an amount that only say which one: "EP netto", "Amount in EUR". */
 const TAIL = '(?: (?:netto|brutto|net|gross|in|eur|teur|t eur|k eur|tsd eur|usd|chf|gbp))*$'
 const NUMBER = '(?:nr|no|nummer|number|id|num|code)'
@@ -30,6 +30,8 @@ const ROLES: [Role, RegExp][] = [
   ['price', new RegExp(`\\b(?:ep|vk|preis|price|satz|rate|a(?= (?:netto|brutto|net|gross)))${TAIL}`)],
   ['gross', GROSS],
   ['amount', NET],
+  // "Erlöse o. St. | Erlöse St. | Erlöse m. St."
+  ['tax', /^(?:umsatz|umsaetze|erloese?|betrag|rechnung|summe) (?:st|ust|mwst|u st|mw st)$/],
   ['tax', w('mwst|ust|umsatzsteuer|mehrwertsteuer|vat|tax|steuer|steuerbetrag')],
   ['ignore', w('abw|abweichung|diff|differenz|delta|var|variance|veraenderung|change|prozent|percent|anteil|share|quote|marge|margin|db|deckungsbeitrag|rohertrag|kumuliert|kum|ytd|cumulative|cum|aufgelaufen|lfd|lfd nr|vorjahr|vj|py|last year|prior year|previous year|vorjahresmonat|gewicht|weight')],
   ['delivery', w('liefer ?datum|lieferdat|liefertag|leistungs ?datum|leistungsmonat|leistungszeitraum|delivery date|delivered|service date|service period|ship date|shipped|versanddatum|period')],
@@ -50,6 +52,9 @@ const ROLES: [Role, RegExp][] = [
   ['party', w('kunde|kunden|customer|client|abnehmer|debitor|account|key account|lieferant|supplier|vendor|kreditor|creditor|haendler|reseller|dealer|partner|geschaeftspartner|empfaenger|payee|firma|company|name|auftraggeber|besteller|buyer|zahlungsempfaenger|verein|patient|mandant|sold to')],
   ['amount', w('betrag|umsatz|umsaetze|amount|wert|value|total|summe|sales|revenue|rev|erloes|erloese|kosten|costs?|aufwand|aufwendungen|expenses?|turnover|gesamt|gesamtpreis|ausgaben|spend|spending|einnahmen|income|ist|actual|actuals|eur|teur|t eur|tsd eur|k eur|chf|usd|gbp|\\w+(?:betrag|umsatz|umsaetze|erloese?|aufwand|kosten|wert)')],
 ]
+
+/** What pieces are counted in. "Unit" above these is no plant and no shop. */
+export const MEASURE = /^(?:st(?:ueck|k|ck)?|pcs?|pieces?|ea|each|h|hrs?|hours?|std|stunden?|tage?|days?|kg|g|t|m\d?|m\s?\d|l|ltr|liter|paar|pair|pack(?:ung)?|pkg|karton|box|boxes|rolle|roll|psch|pausch\w*|flat|set|sets|monat|months?|km)$/
 
 export function roleOf(title: string): Role | undefined {
   const t = fold(title)
@@ -76,6 +81,9 @@ export const isBalance = (text: string) => /^(?:opening|closing|starting|ending)
 /** Lines under a total that work with it: "zzgl. 19 % MwSt.", "davon Nord", "Vormonat", "Abweichung zum Plan". */
 export const isTailLabel = (text: string) => /^(?:zzgl|zuzuegl\w*|plus|abzuegl\w*|abzgl|inkl|incl|davon|of which|thereof|umsatzsteuer|mehrwertsteuer|mwst|ust|vat|rechnungsbetrag|zahlbetrag|(?:gesamt|total|summe)? ?(?:brutto|gross)|plan\w*|soll|ziel\w*|budget|target|forecast|abweichung\w*|differenz|difference|variance|delta|vormonat|vorjahr\w*|(?:previous|last|prior) (?:month|year)|zum vergleich)\b/.test(fold(text))
 
+/** "davon Überstunden" and "of which overtime" are part of the line above them. */
+export const isPartOf = (text: string) => /^(?:davon|darunter|hiervon|darin|of which|thereof|including)\b/.test(fold(text))
+
 /** "Durchschnitt" or "Anzahl Rechnungen" beside a number is a figure about the list, wherever it stands. */
 export const isStatistic = (text: string) => /^(?:oe|durchschnitt\w*|mittelwert|im schnitt|average|avg|mean|median|anzahl|count|number|minimum|maximum|min|max)(?: (?:je|pro|per|of|der|aller|umsatz|kosten|wert|betrag|rechnungen|kunden|invoices|customers|sales)\b.*)?$/.test(fold(text)) || /^\s*[Ø⌀]/.test(text)
 
@@ -101,8 +109,11 @@ export function taxIn(text: string): number | undefined {
 
 /** Words in file names and titles that say nothing about who sent the file. */
 const FILLER = w(
-  'umsatz|umsaetze|umsatzmeldung|pivot|ist|actual|plan|q|hj|quartal|quarter|halbjahr|jahr|year|umsatzliste|umsatzjournal|umsatzstatistik|artikelstatistik|statistik|statistics|journal|orders?|fakturen|fakturaliste|actuals?|kontobewegungen|movements|transactions|verkaufsgebiet|verkaufsbuero|zweigstelle|verkauf|verkaeufe|sales|revenue|turnover|summen?|zwischensumme|gesamt|total|subtotal|kosten|kostenuebersicht|costs?|expenses?|ausgaben|aufwand|spend|bericht|report|reporting|monatsbericht|monatsmeldung|monatsabschluss|monthly|monat|month|meldung|liste|list|export|daten|data|datei|file|tabelle|table|sheet|blatt|csv|auswertung|uebersicht|overview|summary|zusammenfassung|abrechnung|statement|abschluss|closing|final|finale|endgueltig|neu|neue|new|alt|old|kopie|copy|korrigiert|korrektur|corrected|correction|korr|rev|version|v ?\\d+|entwurf|draft|stand|as of|von|vom|der|die|das|den|des|fuer|for|of|and|und|in|im|the|per|by|je|nach|regionen|region|vertriebsregion|gebiete?|filialen?|shops?|stores?|abteilung(?:en)?|departments?|dept|abt|kostenstellen?|cost cent(?:er|re)s?|kst|teams?|standorte?|niederlassung(?:en)?|branch(?:es)?|v|eur|chf|usd|gbp|pln|netto|net|brutto|gross|teur|tsd|t|k|mwst|vat|alle|all|betraege|amounts?|values?|werte|angaben|rechnungen|invoices|rechnungsausgang|buchungen|bookings|kunden?|customers?|lieferanten|suppliers|gmbh|ag|kg|ltd|inc|kw|cw|wk|week|woche|kalenderwoche|seite|page|teil|part|fortsetzung|continued|gutschriften?|credit notes?|retouren|returns|\\d+',
+  'umsatz|umsaetze|umsatzmeldung|flash|estimate|prelim\\w*|vorab|vorlaeufig|p|per|periode?|pivot|ist|actual|plan|q|hj|quartal|quarter|halbjahr|jahr|year|umsatzliste|umsatzjournal|umsatzstatistik|artikelstatistik|statistik|statistics|journal|orders?|fakturen|fakturaliste|actuals?|kontobewegungen|movements|transactions|verkaufsgebiet|verkaufsbuero|zweigstelle|verkauf|verkaeufe|sales|revenue|turnover|summen?|zwischensumme|gesamt|total|subtotal|kosten|kostenuebersicht|costs?|expenses?|ausgaben|aufwand|spend|bericht|report|reporting|monatsbericht|monatsmeldung|monatsabschluss|monthly|monat|month|meldung|liste|list|export|daten|data|datei|file|tabelle|table|sheet|blatt|csv|auswertung|uebersicht|overview|summary|zusammenfassung|abrechnung|statement|abschluss|closing|final|finale|endgueltig|neu|neue|new|alt|old|kopie|copy|korrigiert|korrektur|corrected|correction|korr|rev|version|v ?\\d+|entwurf|draft|stand|as of|von|vom|der|die|das|den|des|fuer|for|of|and|und|in|im|the|per|by|je|nach|regionen|region|vertriebsregion|gebiete?|filialen?|shops?|stores?|abteilung(?:en)?|departments?|dept|abt|kostenstellen?|cost cent(?:er|re)s?|kst|teams?|standorte?|niederlassung(?:en)?|branch(?:es)?|v|eur|chf|usd|gbp|pln|netto|net|brutto|gross|teur|tsd|t|k|mwst|vat|alle|all|betraege|amounts?|values?|werte|angaben|rechnungen|invoices|rechnungsausgang|rgausgang|rg|ausgang|buchungen|buchung|bookings|details?|druck|gl|opex|ledger|payout|fiscal|financial|fy|gj|artikel|produkte?|products?|items?|lieferant|kunden?|customers?|lieferanten|suppliers|gmbh|ag|kg|ltd|inc|kw|cw|wk|week|woche|kalenderwoche|seite|page|teil|part|fortsetzung|continued|gutschriften?|credit notes?|retouren|returns|\\d+',
 )
+
+/** German puts words together: "Kostenbuchungen", "Erlösjournal", "Rechnungsliste". None of them is a name. */
+const COMPOUND = /^\w*(?:liste|bericht|journal|buchungen|uebersicht|aufstellung|auswertung|abrechnung|meldung|statistik|rechnungen|umsaetze|umsatz|kosten|erloese|export|report)$/
 
 const SAME_UNIT = [
   'nord north|northern', 'sued south|southern', 'ost east|eastern', 'west western', 'mitte central|centre|center', 'vertrieb sales', 'personal hr|human resources|personnel|people culture|people and culture', 'einkauf purchasing|procurement',
@@ -141,7 +152,7 @@ export function nameIn(text: string, common = new Set<string>(), costs = false):
     const f = fold(word)
     if (!f || common.has(f) || monthsIn(word).length || /^\d+$/.test(f)) return false
     if (costs && /^(sales|verkauf|einkauf)$/.test(f)) return true
-    return !f.split(' ').every((piece) => FILLER.test(piece) && piece.replace(FILLER, '') === '')
+    return !f.split(' ').every((piece) => COMPOUND.test(piece) || (FILLER.test(piece) && piece.replace(FILLER, '') === ''))
   })
   return kept.length && kept.length <= 4 ? kept.join(' ') : ''
 }

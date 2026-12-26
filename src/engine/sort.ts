@@ -5,7 +5,7 @@ import { amountColumns, isAmount, type Table } from './columns.ts'
 import { datesOf, entriesOf } from './table.ts'
 import type { Column, Entry, Note } from './types.ts'
 import { edits } from './names.ts'
-import { fold, monthsIn, nearest, shiftMonth } from './values.ts'
+import { fold, monthsIn, near, nearest, shiftMonth } from './values.ts'
 import { isPlan, isUnitName, nameIn, unitKey } from './words.ts'
 
 /** A table that says something about this month or the one before. */
@@ -124,9 +124,28 @@ export function nameUnits(now: Part[], before: Part[], known: string[], notes: N
   for (const part of all) nameBlocks(part, isUnit)
   // Last month first: a hand-made report often lists all regions, and that is how they are called here.
   // Then the files of one sender each, and at the end those whose rows name several senders.
-  const own = (p: Part) => [...new Set(p.entries.filter((e) => !e.covers && e.unit).map((e) => e.unit))]
-  const rank = (p: Part) => (before.includes(p) ? 0 : own(p).length > 1 ? 2 : 1)
   const alone = new Set(now.map((p) => p.table)).size === 1
+  const own = (p: Part) => {
+    const names = [...new Set(p.entries.filter((e) => !e.covers && e.unit).map((e) => e.unit))]
+    // Cost centres 100, 110 and 120 in one of several files are no units of the report.
+    return alone || names.some((n) => /\p{L}/u.test(n) || spelled.has(unitKey(n))) ? names : []
+  }
+  /** "Telford opex.xlsx" is "Plant Telford", if no other plant has Telford in its name. */
+  const knownIn = (text: string) => {
+    const words = [...spelled.values()].map((name) => ({ name, words: unitKey(name).split(' ') }))
+    const often = (word: string) => words.filter((o) => o.words.includes(word)).length > 1
+    const said = ` ${unitKey(text)} `
+    return words.map((o) => ({ ...o, words: o.words.filter((word) => word.length > 1 && !often(word)) }))
+      .filter((o) => o.words.length && o.words.every((word) => said.includes(` ${word} `))).sort((a, b) => b.words.length - a.words.length)[0]?.name
+  }
+  // Last month by region, and on the next sheet the same total by customer. That is no other region.
+  const total = (p: Part) => p.entries.reduce((s, e) => s + (e.covers ? 0 : (e.written ?? 0)), 0)
+  for (const view of before.filter((p) => !own(p).length && before.some((o) => o.table !== p.table && o.table.book === p.table.book && own(o).length > 1 && near(total(o), total(p))))) {
+    before.splice(before.indexOf(view), 1)
+    all.splice(all.indexOf(view), 1)
+    notes.push({ kind: 'other_sheet', file: view.table.book.file, entries: [], why: { sheet: view.table.sheet.name, how: 'view' } })
+  }
+  const rank = (p: Part) => (before.includes(p) ? 0 : own(p).length > 1 ? 2 : 1)
   for (const part of all.sort((a, b) => rank(a) - rank(b))) {
     const { table, column } = part
     const listed = own(part)
@@ -136,7 +155,7 @@ export function nameUnits(now: Part[], before: Part[], known: string[], notes: N
     const inside = others.some((p) => p.table.sheet === table.sheet) ? [...titles, table.sheet.name] : [table.sheet.name, ...titles]
     const sources = !others.length ? [table.book.file, ...titles, table.sheet.name] : inside.some(name) ? inside : [table.book.file]
     const found = name(LABELLED.exec(table.title)?.[1] ?? '') || (sources.map(name).find(Boolean) ?? '')
-    const known = sources.map((s) => [...spelled.values()].find((n) => ` ${fold(s)} `.includes(` ${fold(n)} `) || unitKey(name(s) || '?') === unitKey(n))).find(Boolean)
+    const known = sources.map((s) => [...spelled.values()].find((n) => ` ${fold(s)} `.includes(` ${fold(n)} `) || unitKey(name(s) || '?') === unitKey(n)) ?? knownIn(s)).find(Boolean)
     const match = listed.filter((u) => spelled.has(unitKey(u))).length
     if (column.part && !listed.length) {
       // "Nord | Süd" are regions. "Paper | Pens" in the file of one region are product groups.
@@ -156,6 +175,23 @@ export function nameUnits(now: Part[], before: Part[], known: string[], notes: N
     }
   }
   for (const part of now) unitTypos(part, notes)
+  shortForms(now, before, known, notes)
+}
+
+/** "EF_Journal.xlsx", and in last month's report "Erfurt" has no file yet. Only if no other name fits. */
+function shortForms(now: Part[], before: Part[], known: string[], notes: Note[]) {
+  const names = (parts: Part[]) => parts.flatMap((p) => p.entries.filter((e) => !e.covers && e.unit).map((e) => e.unit))
+  const today = new Map(names(now).map((n) => [unitKey(n), n]))
+  const last = new Map([...names(before), ...known].map((n) => [unitKey(n), n]))
+  const waiting = [...last].filter(([key]) => !today.has(key))
+  const isShort = (short: string, long: string) => short.length < long.length && short[0] === long[0] && [...short].reduce((at, letter) => (at < 0 ? at : long.indexOf(letter, at) + 1 || -1), 0) >= 0
+  for (const [key, name] of [...today].filter(([k]) => !last.has(k) && /^[a-z]{2,4}$/.test(k))) {
+    const [match, more] = waiting.filter(([long]) => isShort(key, long))
+    if (!match || more) continue
+    for (const part of now) for (const e of part.entries) if (unitKey(e.unit) === key) e.unit = match[1]
+    for (const part of now.filter((p) => unitKey(p.unit) === key)) part.unit = match[1]
+    notes.push({ kind: 'unit_as', file: now.find((p) => p.unit === match[1])?.table.book.file ?? '', entries: [], why: { read: name, as: match[1] } })
+  }
 }
 
 /** One row from "Nrod" in a list full of "Nord". */
@@ -165,7 +201,7 @@ function unitTypos(part: Part, notes: Note[]) {
     const [right] = [...rows].find(([other, many]) => key.length > 3 && many.length > few.length && few.length < 3 && key[0] === other[0] && !/\d/.test(key + other) && edits(key, other) === 1) ?? []
     if (!right) continue
     const name = rows.get(right)![0].unit
-    notes.push({ kind: 'unit_typo', file: part.table.book.file, entries: few, why: { read: few[0].unit, as: name } })
+    notes.push({ kind: 'unit_as', file: part.table.book.file, entries: few, why: { read: few[0].unit, as: name } })
     for (const e of few) e.unit = name
   }
 }
@@ -210,7 +246,7 @@ export function newer(a: Part, b: Part): number {
   const said = (p: Part) => /stand[: ]+(?:vom )?(\d{1,2})\.(\d{1,2})\.(\d{4})/i.exec(p.table.around)?.slice(1).reverse().map((s) => s.padStart(2, '0')).join('') ?? ''
   const word = (p: Part) => {
     const name = ` ${fold(`${p.table.book.file} ${p.table.sheet.name}`.replace(/([a-z])(\d)/gi, '$1 $2'))} `
-    return Number(/ (neu|neue|new|korr\w*|corr\w*|aktuell|update\w*|rev|v 2|v 3|2) /.test(name)) - 2 * Number(/ (alt|old|entwurf|draft|vorab|vorlaeufig|kopie|copy|backup|sicherung|obsolet\w*|v 1|v 0) /.test(name)) - 3 * Number(p.table.sheet.hidden)
+    return Number(/ (neu|neue|new|korr\w*|corr\w*|aktuell|final\w*|endgueltig|update\w*|rev|v 2|v 3|2) /.test(name)) - 2 * Number(/ (alt|old|entwurf|draft|flash|estimate|prelim\w*|vorab|vorlaeufig|kopie|copy|backup|sicherung|obsolet\w*|v 1|v 0) /.test(name)) - 3 * Number(p.table.sheet.hidden)
   }
   const compare = (x: string | number, y: string | number) => (x && y && x !== y ? (x > y ? 1 : -1) : 0)
   return compare(said(a), said(b)) * 3 + compare(a.table.book.modified ?? '', b.table.book.modified ?? '') * 2 + compare(latest(a), latest(b)) + compare(a.entries.length, b.entries.length) + (word(a) - word(b))

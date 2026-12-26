@@ -63,6 +63,8 @@ export interface Column {
   part?: string
   /** Books with one column for debit and one for credit. */
   side?: Side
+  /** The other columns that add up to this one, such as goods and freight. */
+  sums?: number[]
 }
 
 export type Side = 'debit' | 'credit'
@@ -70,7 +72,7 @@ export type Side = 'debit' | 'credit'
 /** Why an amount does not count, or not as it is written. Also the lines of the calculation. */
 export type Cause =
   | 'text' | 'broken' | 'total' | 'summary' | 'version' | 'stale' | 'scale' | 'typo' | 'duplicate' | 'month' | 'cancelled' | 'gross' | 'sign'
-  | 'currency' | 'hidden' | 'credited' | 'carried' | 'cutoff' | 'period' | 'returned' | 'excluded' | 'remark' | 'moved' | 'sum'
+  | 'currency' | 'hidden' | 'credited' | 'carried' | 'cutoff' | 'period' | 'returned' | 'excluded' | 'remark' | 'moved' | 'sum' | 'odd'
 
 /** Who settled it: evidence in the files, the reader now, or the reader last month. */
 export type Judge = 'files' | 'you' | 'memory'
@@ -139,7 +141,7 @@ export const worth = (entry: Entry): Cents => entry.steps.reduce((sum, s) => sum
 
 export type Doubt =
   | 'version' | 'duplicate' | 'typo' | 'cutoff' | 'returned' | 'cancelled' | 'sign' | 'month' | 'hidden' | 'remark' | 'broken'
-  | 'rate' | 'scale' | 'gross' | 'sum' | 'same' | 'unit' | 'counts' | 'period' | 'move' | 'renamed' | 'stale' | 'amounts'
+  | 'rate' | 'scale' | 'gross' | 'sum' | 'same' | 'unit' | 'counts' | 'period' | 'move' | 'renamed' | 'stale' | 'amounts' | 'odd' | 'column'
 
 /** Something the files alone cannot settle. */
 export interface Question {
@@ -166,7 +168,7 @@ export interface Question {
 
 /** Something worth knowing that needs no answer. */
 export interface Note {
-  kind: 'sum_right' | 'sum_explained' | 'hidden_counts' | 'other_file' | 'other_sheet' | 'no_table' | 'gap' | 'unit_typo'
+  kind: 'sum_right' | 'sum_explained' | 'hidden_counts' | 'other_file' | 'other_sheet' | 'no_table' | 'gap' | 'unit_as'
   file: string
   entries: Entry[]
   why: Why

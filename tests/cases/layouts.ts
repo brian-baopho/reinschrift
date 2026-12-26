@@ -434,6 +434,60 @@ const columns: Layout[] = [
       20.11.2026 | Distel | Zahlung | EUR     | 357    | -12    | 345` },
   },
   {
+    name: 'the periods of a financial year that starts in July', total: 1500 + 700,
+    files: { 'Nord GJ27.xlsx': `
+      Geschäftsjahr vom 01.07.2026 bis 30.06.2027
+      Kunde  | P01 | P02 | P03 | P04 | P05 | P06 | Summe
+      Ahorn  | 100 | 110 | 120 | 130 | 140 |     | 600
+      Birke  | 200 | 205 | 215 | 220 | 210 |     | 1050
+      Distel | 300 | 310 | 320 | 330 | 350 |     | 1610` },
+  },
+  {
+    name: 'actual and plan side by side for every month', alone: true, total: 1230,
+    files: { 'Kosten Zentrale 2026.xlsx': `
+      Kostenart | Oktober Ist | Oktober Plan | November Ist | November Plan
+      Personal  | 790         | 800          | 810          | 800
+      Reisen    | 120         | 100          | 130          | 100
+      Material  | 280         | 300          | 290          | 300` },
+  },
+  {
+    name: 'rows that only say "davon"', total: 1500 + 700,
+    files: { 'Nord November 2026.xlsx': `
+      Kunde           | Umsatz
+      Ahorn           | 140
+      davon Neugeräte | 90
+      Birke           | 210
+      Distel          | 350
+      davon Service   | 120
+      Summe           | 700` },
+  },
+  {
+    name: 'two columns of numbers, and no title says which one counts', total: 1500 + 700, asks: ['column'],
+    files: { 'Nord November 2026.xlsx': `
+      Kunde  | Nr    | X1     | X2
+      Ahorn  | N-101 | 140    | 12
+      Birke  | N-102 | 210    | 7
+      Distel | N-103 | 350    | 31` },
+  },
+  {
+    name: 'a short form instead of the name of the branch', alone: true, total: 1650, units: { Kassel: 600, Erfurt: 1050 },
+    files: {
+      'Umsatz Kassel November 2026.xlsx': `
+        Kunde  | Umsatz
+        Ahorn  | 100
+        Birke  | 200
+        Distel | 300`,
+      'EF_Journal_November_2026.xlsx': `
+        Kunde | Umsatz
+        Eiche | 500
+        Farn  | 550`,
+      'Bericht Oktober 2026.xlsx': `
+        Niederlassung | Umsatz
+        Kassel        | 610
+        Erfurt        | 1040`,
+    },
+  },
+  {
     name: 'opening and closing balance around the bookings', alone: true, total: 690 + 300,
     files: {
       'Kosten IT November 2026.xlsx': `

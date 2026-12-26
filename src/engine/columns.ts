@@ -4,7 +4,7 @@
 
 import type { Book, Cell, Column, Role, Sheet } from './types.ts'
 import { currencyIn, type DateOrder, fold, monthsIn, near, nearest, type NumberStyle, numberStyle, parseDate, parseNumber, serialToDate } from './values.ts'
-import { COMPONENT, isFee, isNet, isTotalLabel, isUnitName, nameIn, roleOf, WEEK } from './words.ts'
+import { COMPONENT, isFee, isNet, isTotalLabel, isUnitName, MEASURE, nameIn, roleOf, WEEK } from './words.ts'
 
 export interface Table {
   book: Book
@@ -53,8 +53,12 @@ export function dateOf(cell: Cell | undefined, order: DateOrder = 'dm', month?: 
   return named && parseDate(`${nearest(named, month)}-${day?.[1] ?? '01'}`)
 }
 
+/** What "P08" means depends on when the financial year starts, and that is written somewhere else. */
+export const periods = new WeakMap<Cell, string>()
+
 /** The month a header cell names: "Nov 26", "11/2026" or a real date, which is then the first or the last day. */
 export function monthOfHeader(cell: Cell | undefined): string | undefined {
+  if (cell && periods.has(cell)) return periods.get(cell)
   if (cell?.kind === 'date') return [cell.value, Number(cell.value) + 1].some((v) => /-01$/.test(serialToDate(Number(v)))) ? serialToDate(Number(cell.value)).slice(0, 7) : undefined
   return cell?.kind === 'text' && text(cell).length < 40 ? monthsIn(text(cell))[0] : undefined
 }
@@ -81,9 +85,11 @@ export function readColumns(heads: Row[], all: Row[]): Column[] {
     const names = heads.map((h) => h[c]).filter((v): v is Cell => !!v && v.value !== '')
     const title = [...new Set(names.map((n) => (n.kind === 'date' ? serialToDate(Number(n.value)).slice(0, 7) : text(n))))].join(' ').replace(/(\p{L})- (?=\p{Ll})/gu, '$1')
     if (!cells.length && !title) continue
-    const known = roleOf(title)
+    let known = roleOf(title)
     const share = (test: (cell: Cell) => boolean) => (cells.length ? cells.filter(test).length / cells.length : 0)
     const [numeric, dated] = [share(looksNumeric), share((v) => (dateOf(v, 'dm', '2020-06') ?? dateOf(v, 'md')) !== undefined && (v.kind === 'date' || known === 'date' || looksDated(v)))]
+    // "Unit" is a plant or a shop if that is what stands below it, and not "pcs" or "hours".
+    if (/^(?:business |org |reporting )?units?$|^einheit(?:en)?$/.test(fold(title)) && share((v) => v.kind === 'text' && /\p{L}{3}/u.test(text(v)) && !MEASURE.test(fold(text(v)))) > 0.7) known = 'unit'
     const month = names.map(monthOfHeader).find(Boolean)
     let role = month && numeric >= 0.4 ? (roleOf(title.replace(/\d/g, '')) ?? 'amount') : known
     // The content has the last word: a "date" without dates is no date.
@@ -101,6 +107,9 @@ export function readColumns(heads: Row[], all: Row[]): Column[] {
   prove(drafts)
   split(drafts)
   keepOne(drafts, 'date', /rechnung|invoice|inv|beleg|document/, 'delivery')
+  // Beside a vendor, "Account" is what the money was for.
+  const parties = drafts.filter((c) => c.role === 'party')
+  if (parties.length > 1 && !drafts.some((c) => c.role === 'group')) for (const c of parties.filter((c) => isAccount(c.title)).slice(0, 1)) c.role = 'group'
   keepOne(drafts, 'party', /name/)
   keepOne(drafts, 'id', /\b(?:re|rg|rechn\w*|inv\w*|faktur\w*|bel\w*|doc\w*|voucher)\b/, 'ref')
   if (!drafts.some((c) => c.role === 'id')) for (const c of drafts.filter((c) => c.role === 'ref').slice(0, 1)) c.role = 'id'
@@ -114,8 +123,11 @@ export function readColumns(heads: Row[], all: Row[]): Column[] {
   }
   // Scribbles beside the table have no header but often say what matters.
   for (const c of drafts) if (c.role === 'ignore' && !c.title && c.filled < 0.5 && c.numeric < 0.5) c.role = 'remark'
-  return drafts.map(({ index, title, role, month, by, rate, part, side }) => ({ index, title, role, ...(month && { month }), ...(by && { by }), ...(rate && { rate }), ...(part !== undefined && { part }), ...(side && { side }) }))
+  return drafts.map(({ index, title, role, month, by, rate, part, side, sums }) => ({ index, title, role, ...(month && { month }), ...(by && { by }), ...(rate && { rate }), ...(part !== undefined && { part }), ...(side && { side }), ...(sums && { sums }) }))
 }
+
+/** "Account" can be a customer. In a list of costs it says what the money was for. */
+export const isAccount = (title: string) => /^(?:gl |ledger |cost )?accounts?(?: name)?$/.test(fold(title))
 
 export const isAmount = (c: Column) => c.role === 'amount' || c.role === 'gross'
 
@@ -196,6 +208,7 @@ function split(columns: Draft[]) {
       const named = isNamed(sum) && !columns.some((c) => c.role === 'id')
       if (named) parts(sum, true)
       else for (const c of sum) c.role = 'ignore'
+      if (!named) total.sums = sum.map((c) => c.index)
       total.role = named ? 'ignore' : total.role === 'gross' ? 'gross' : 'amount'
       return
     }
@@ -236,6 +249,17 @@ export function guessAmounts(table: Table): boolean {
   else if (list.length > 1 && (list.every((c) => WEEK.test(fold(c.title))) || list.every((c) => /\p{Ll}/u.test(nameIn(c.title))))) for (const c of list) Object.assign(c, { role: 'amount', by: 'numbers', part: nameIn(c.title) })
   else return false
   return true
+}
+
+/** Every column that could hold the amounts, if no title says which one does. The likeliest comes first. */
+export function couldBeAmounts(table: Table): { column: Column; sum: number }[] {
+  const rows = table.sheet.rows.slice(table.from, table.to + 1)
+  return table.columns.filter((c) => c.role === 'ignore' || c.role === 'price' || c.role === 'quantity').flatMap((column) => {
+    const cells = rows.map((r) => r[column.index]).filter((v) => v && v.value !== '')
+    const numbers = cells.map((cell) => numberOf(cell)).filter((n) => n !== undefined)
+    const plain = numbers.every((n, i) => !i || n === numbers[i - 1] + 1) || numbers.every((n) => n > 1990 && n < 2100)
+    return numbers.length > 1 && numbers.length >= cells.length * 0.6 && !plain ? [{ column, sum: numbers.reduce((a, b) => a + b, 0), money: numbers.some((n) => !Number.isInteger(n)) }] : []
+  }).sort((a, b) => Number(b.money) - Number(a.money) || Math.abs(b.sum) - Math.abs(a.sum))
 }
 
 /** One column per meaning. The others get a second meaning, or none. */

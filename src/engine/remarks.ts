@@ -20,10 +20,10 @@ export interface Said {
 /** Money or goods that are not a sale or a cost yet, or never will be. */
 const EXCLUDED: [string, RegExp][] = [
   ['proforma', w('pro ?forma\\w*|keine rechnung|not an invoice|kein umsatz|no revenue')],
-  ['consignment', w('(?:auf|in) kommission|kommissionsware|konsignation\\w*|consignment|on approval|zur ansicht')],
+  ['consignment', w('(?:auf|in) kommission|kommissionsware|kommission (?:abrechnung|rechnung|erst|bis|noch)|(?:abrechnung|rechnung|berechnung) (?:erst )?nach (?:dem )?(?:ab)?verkauf|(?:billed|invoiced?) (?:only )?(?:when|after|once) (?:it is |they are )?sold|konsignation\\w*|consignment|on approval|zur ansicht')],
   ['voucher', w('(?:geschenk)?gutscheine?|gift (?:vouchers?|cards?)|vouchers?')],
   ['prepayment', w('anzahlung\\w*|down payment')],
-  ['internal', w('intercompany|ic (?:umsatz|sales?|lieferung|rechnung)|innenums(?:atz|aetze)|konzernintern\\w*|konzernumsatz|interne (?:lieferung|verrechnung|leistungsverrechnung|leistung|bestellung|rechnung)|innerbetrieblich\\w*|internal (?:sales?|delivery|supply|order|recharge|charge|invoice)')],
+  ['internal', w('intercompany|ic (?:umsatz|sales?|lieferung|rechnung)|innenums(?:atz|aetze)|konzernintern\\w*|konzernumsatz|interne (?:lieferung|verrechnung|leistungsverrechnung|leistung|bestellung|rechnung)|innerbetrieblich\\w*|internal (?:sales?|delivery|supply|order|recharge|charge|invoice)|(?:konzern|verwaltungs|zentral)umlage\\w*|umlage (?:der |von (?:der )?)?(?:zentrale|konzern\\w*|holding)|management (?:fee|charge)|(?:group|head office|corporate) (?:re)?(?:charge|allocation)')],
   ['deposit', w('kaution\\w*|mietkaution|security deposit|rental deposit')],
   ['loan', w('tilgung\\w*|darlehen\\w*|kredit(?:rate|raten|tilgung)|loan|loan repayment')],
   ['private', w('privat|privatentnahme|privatkauf|privatanteil|private (?:expense|purchase|use)|personal (?:expense|purchase)')],
@@ -33,9 +33,10 @@ const EXCLUDED: [string, RegExp][] = [
 ]
 
 const SIGNALS: [Signal, RegExp][] = [
+  ['cancelled', w('(?:ersetzt|abgeloest|korrigiert|neu berechnet) durch|(?:replaced|superseded|corrected) by')],
   ['replaces', w('ersetzt|ersatz fuer|replaces|replacement for|supersedes')],
   ['cancelled', w('storniert|storno|stornierung|annulliert|cancelled|canceled|cancellation|void|voided|ungueltig|hinfaellig|nicht (?:buchen|werten|zaehlen|beruecksichtigen)|bitte loeschen|do not (?:book|count|include)|please (?:ignore|delete)|testbuchung|test (?:booking|entry)|nur (?:ein )?test')],
-  ['move', w('(?:falsche|wrong) (?:kostenstelle|kst|cost cent(?:er|re)|abteilung|department|region|filiale)|umbuchen|please move|(?:gehoert|belongs) (?:zu|zur|to|in) (?:kostenstelle|kst|cost cent(?:er|re)|abteilung|department|region|filiale)')],
+  ['move', w('(?:falsche|wrong) (?:kostenstelle|kst|cost cent(?:er|re)|abteilung|department|region|filiale)|umbuchen|please move|please (?:charge|allocate|assign) to|(?:irrtuemlich|faelschlich|versehentlich|aus versehen) (?:bei|auf|in) (?:uns|hier|unserer)|(?:booked|posted|charged) (?:to|with|at) us (?:by mistake|in error)|(?:by mistake|in error|mistakenly) (?:booked|posted|charged) (?:to|with|at) us|(?:bitte )?(?:der |dem )?(?:\\w+ )?(?:zurechnen|zuordnen|umhaengen)|(?:gehoert|belongs) (?:zu|zur|to|in) (?:kostenstelle|kst|cost cent(?:er|re)|abteilung|department|region|filiale)')],
   ['duplicate', w('doppelt(?:e|er)?|dublette|duplicate|bereits (?:gebucht|erfasst|berechnet|gemeldet|enthalten)|schon (?:gebucht|erfasst|gemeldet|enthalten)|already (?:booked|invoiced|reported|included|counted)|twice|zweimal (?:gebucht|erfasst)')],
   ['returned', w('retoure?|retourniert|ruecksendung|rueckgabe|(?:kommt|geht|kam|ging|ware|alles) (?:komplett |wieder )?(?:zurueck|retour)|zurueck(?:geschickt|gesendet|gegeben|genommen)|goods (?:returned|coming back)|returned|sent back|will be returned|gutschrift (?:folgt|kommt|im|in|steht aus)|(?:bekommt|erhaelt) (?:eine )?gutschrift|wird gutgeschrieben|credit (?:note )?(?:to follow|follows|pending|will follow|outstanding)|to be credited')],
   ['gross', w('brutto\\w*|gross amount|inkl (?:\\d+ ?% )?(?:mwst|ust)|incl (?:\\d+ ?% )?vat')],
@@ -76,7 +77,9 @@ export function signalIn(note: string, month: string): Said | undefined {
 }
 
 /** A row about goods that came back, or a credit note, judged by the text of the article. */
-export const isReturn = (item: string) => /^(?:retouren?|ruecksendung(?:en)?|ruecknahmen?|rueckgaben?|gutschrift(?:en)?|returned|returns?|refunds?|credit notes?)\b/.test(fold(item))
+export const isReturn = (item: string) => /^(?:retouren?|ruecksendung(?:en)?|ruecknahmen?|rueckgaben?|gutschrift(?:en)?|returned|returns?|refunds?|credit notes?)\b(?! (?:freight|shipping|shipments?|transport|trips?|tickets?|flights?|journey|fracht|fahrt|porto|versand|service|labels?|policy))/.test(fold(item))
+/** These words leave no doubt that the amount goes back. "Return" alone can be a journey or a delivery. */
+export const isCredit = (item: string) => /^(?:gutschrift(?:en)?|storno\w*|refunds?|credit (?:notes?|memos?)|rueckerstattung(?:en)?|erstattung(?:en)?)\b/.test(fold(item))
 
 /** What the status or the kind of document says. Systems like short codes. */
 export function statusIn(status: string, month: string): Said | undefined {
@@ -114,7 +117,7 @@ export function saidBy(e: { remark: string; party: string; item: string; group: 
 // ---- other months ----------------------------------------------------------------------------------
 
 /** Words that tie a booking to the day something was delivered or done. */
-const MOVES = new RegExp(`\\b(?:lieferung|liefertermin|geliefert|ausgeliefert|leistung|leistungszeitraum|abnahme|delivery|delivered|service|shipped|versand|gehoert|gehoert (?:in|zu|zum)|belongs|betrifft|relates|abgrenzung|accrual|erbracht|versendet|warenausgang|(?:fuer|for)(?: den)?(?: monat)? ${MONTH_WORD})\\b`)
+const MOVES = new RegExp(`\\b(?:lieferung|liefertermin|geliefert|ausgeliefert|leistung|leistungszeitraum|abnahme|delivery|delivered|service|shipped|versand|gehoert|gehoert (?:in|zu|zum)|belongs|betrifft|relates|abgrenzung|accrual|erbracht|versendet|mietzeit\\w*|mietdauer|rental|hired?|einsatz\\w*|zeitraum|period|nutzung\\w*|warenausgang|(?:fuer|for)(?: den)?(?: monat)? ${MONTH_WORD})\\b`)
 
 /** Another month a remark names, by a day or by its name. */
 export function monthNamed(remark: string, month: string): string | undefined {

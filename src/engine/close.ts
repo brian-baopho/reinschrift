@@ -3,10 +3,10 @@
 
 import { currencyOf } from './amounts.ts'
 import { check } from './check.ts'
-import { guessAmounts, isAmount } from './columns.ts'
-import type { Desk, Hints } from './desk.ts'
+import { couldBeAmounts, guessAmounts, isAmount, type Table } from './columns.ts'
+import { type Desk, type Hints, leaveOut } from './desk.ts'
 import { holds, lastMonth, remember, renames, sentAgain, settleLeftovers, usualAmounts } from './last.ts'
-import { groupParties, groupUnits, nameRows, partnerOf, sameGroups } from './shares.ts'
+import { accounts, groupParties, groupUnits, nameRows, partnerOf, sameGroups } from './shares.ts'
 import { castParts, isCost, nameUnits, type Part, reportMonth } from './sort.ts'
 import { figureIn, isStatement, tablesIn } from './table.ts'
 import { type Book, type Cause, type Cents, type Entry, type Note, type Question, worth } from './types.ts'
@@ -91,18 +91,20 @@ export interface Input {
 }
 
 /** The calculation always runs in this order: first what is certain, then what somebody decided. */
-const ORDER: Cause[] = ['text', 'broken', 'total', 'summary', 'version', 'stale', 'scale', 'typo', 'duplicate', 'month', 'cancelled', 'gross', 'sign', 'currency', 'hidden', 'credited', 'carried', 'cutoff', 'period', 'returned', 'excluded', 'remark', 'moved', 'sum']
+const ORDER: Cause[] = ['text', 'broken', 'total', 'summary', 'version', 'stale', 'scale', 'typo', 'duplicate', 'month', 'cancelled', 'gross', 'sign', 'currency', 'hidden', 'credited', 'carried', 'cutoff', 'period', 'returned', 'excluded', 'remark', 'moved', 'sum', 'odd']
 
 export const sum = (entries: Entry[], value: (e: Entry) => Cents = worth): Cents => entries.reduce((s, e) => s + value(e), 0)
 
 export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): Report | undefined {
   const notes: Note[] = []
+  const columns = new Map<Table, Question>()
   const usable = books.flatMap((book) => {
-    const tables = book.sheets.flatMap((sheet) => tablesIn(book, sheet)).filter((t) => !isStatement(t) || !notes.push({ kind: 'other_sheet', file: book.file, entries: [], why: { sheet: t.sheet.name, how: 'statement' } }))
-    const figure = figureIn(book)
+    const all = book.sheets.flatMap((sheet) => tablesIn(book, sheet))
+    const tables = all.filter((t) => !isStatement(t) || !notes.push({ kind: 'other_sheet', file: book.file, entries: [], why: { sheet: t.sheet.name, how: 'statement' } }))
+    const figure = tables.length < all.length ? [] : figureIn(book)
     if (figure.length) return figure
     const clear = tables.filter((t) => t.columns.some(isAmount))
-    return clear.length ? clear : tables.filter(guessAmounts)
+    return clear.length ? clear : tables.filter((t) => guessAmounts(t) || columns.has(t) || whichColumn(t, answers, columns))
   })
   const month = reportMonth(usable, memory && shiftMonth(memory.month, 1))
   if (!month) return undefined
@@ -113,8 +115,13 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
   const { now, before } = castParts(usable, month, notes)
   nameUnits(now, before, past?.units.map((u) => u.name) ?? [], notes)
   const measure = isCost([...now, ...before]) ? 'cost' : 'revenue'
+  if (measure === 'cost') accounts([...now, ...before])
 
   const desk: Desk = { month, currency: mainCurrency(now), measure, now, before, texts: textsOf(books), hints, questions: [], notes, usual: usualAmounts(now, before, past) }
+  for (const part of now) {
+    const question = columns.get(part.table)
+    if (question && desk.questions.push(question)) question.entries.push(...part.entries.filter((e) => !e.covers))
+  }
   check(desk)
   sentAgain(desk, past)
   renames(desk, past)
@@ -128,6 +135,9 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
   nameRows([...now, ...before], partner)
   for (const e of entries) if (e.column < 0) e.name = partner === 'group' ? e.group : e.party
   const { earlier, blind } = lastMonth(now, before, old)
+  const doubts = outOfLine(entries, earlier, old)
+  answer(doubts, answers, memory)
+  desk.questions.push(...doubts)
   const { parties, questions } = groupParties(entries, earlier.filter((e) => !blind.has(unitKey(e.unit))), { past: old, hints, answers, memory, same: partner === 'group' ? same : [] })
   const units = groupUnits(entries, earlier, old)
   const [present, absent] = [units.filter((u) => counted(u.entries).length), units.filter((u) => !counted(u.entries).length)]
@@ -147,6 +157,30 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
   }
   report.memory = remember(report, memory)
   return report
+}
+
+/** No title and no arithmetic says which column holds the amounts. The likeliest is taken, and the reader is asked. */
+function whichColumn(table: Table, answers: Record<string, string>, asked: Map<Table, Question>): boolean {
+  const list = couldBeAmounts(table).slice(0, 4)
+  if (!list.length) return false
+  const [id, options] = [`column:${table.book.file}|${table.sheet.name}`, list.map(({ column }) => String(column.index))]
+  const chosen = list.find(({ column }) => String(column.index) === answers[id]) ?? list[0]
+  chosen.column.role = 'amount'
+  const why = Object.fromEntries(list.flatMap(({ column, sum }) => [[`title ${column.index}`, column.title], [`sum ${column.index}`, Math.round(sum * 100)]]))
+  asked.set(table, { id, kind: 'column', entries: [], options, suggest: options[0], why: { file: table.book.file, sheet: table.sheet.name, ...why }, from: 'rule', matters: true, apply: () => undefined })
+  return true
+}
+
+/** Four times as much as last month, or a quarter of it: nothing in the file is wrong, but somebody should look. */
+function outOfLine(entries: Entry[], earlier: Entry[], past?: Memory): Question[] {
+  const last = new Map(past?.units.map((u) => [unitKey(u.name), u.total]))
+  for (const [unit, list] of Map.groupBy(earlier, (e) => unitKey(e.unit))) last.set(unit, sum(list))
+  const all = [...last.values()].reduce((a, b) => a + b, 0)
+  return [...Map.groupBy(counted(entries), (e) => unitKey(e.unit))].flatMap(([unit, list]) => {
+    const [now, then] = [sum(list), last.get(unit) ?? 0]
+    if (then <= 0 || (now < then * 4 && now > then / 4) || Math.abs(now - then) < all * 0.02) return []
+    return [{ id: `odd:${unit}`, kind: 'odd', entries: list, options: ['in', 'out'], suggest: 'in', why: { unit: list[0].unit, now, before: then }, from: 'rule', matters: true, apply: leaveOut('odd') }]
+  })
 }
 
 /** Entries that are part of the total, without the rows a file only used for its own sums. */
@@ -174,7 +208,7 @@ function answer(questions: Question[], answers: Record<string, string>, memory?:
     q.answer = answers[q.id] ?? remembered
     q.by = answers[q.id] ? 'you' : remembered ? 'memory' : undefined
     const does = (o: string, e: Entry) => q.apply(o, e, worth(e))
-    q.matters = !!q.input || q.kind === 'renamed' || q.options.some((o) => q.entries.some((e) => does(o, e)?.change || does(o, e)?.unit))
+    q.matters = !!q.input || q.kind === 'renamed' || q.kind === 'column' || q.options.some((o) => q.entries.some((e) => does(o, e)?.change || does(o, e)?.unit))
     for (const e of [...q.entries, ...(q.also ?? [])]) {
       const { unit, ...step } = does(q.answer ?? q.suggest, e) ?? { change: 0, cause: 'remark' as const }
       if (step.change || unit) e.steps.push({ ...step, by: q.by ?? 'files', question: q.id })

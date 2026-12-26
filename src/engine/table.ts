@@ -1,11 +1,11 @@
 // Finds the tables in a sheet and turns every amount cell into an entry. What the columns mean is
 // worked out in columns.ts.
 
-import { type Table, dateOf, looksDated, looksNumeric, monthOfHeader, NUMERIC, numberOf, readColumns, text } from './columns.ts'
+import { type Table, dateOf, looksDated, looksNumeric, monthOfHeader, NUMERIC, numberOf, periods, readColumns, text } from './columns.ts'
 import { address } from './read.ts'
 import type { Book, Cell, Column, Entry, Role, Sheet } from './types.ts'
-import { cents, currencyIn, dateOrder, fold, monthsIn, near, numberStyle } from './values.ts'
-import { isBalance, isStatistic, isTailLabel, isTotalLabel, isUnitName, nameIn, roleOf } from './words.ts'
+import { cents, currencyIn, dateOrder, fold, MONTH_WORD, monthsIn, near, numberStyle } from './values.ts'
+import { isBalance, isPartOf, isStatistic, isTailLabel, isTotalLabel, isUnitName, nameIn, roleOf } from './words.ts'
 
 const isCsv = (book: Book) => !/\.xlsx$/i.test(book.file)
 
@@ -50,6 +50,7 @@ export function tablesIn(book: Book, sheet: Sheet): Table[] {
     while (top > 0 && filled(top - 1).length <= 2 && !filled(top - 1).some(looksNumeric) && !filled(top - 1).some((c) => isTotalLabel(text(c)))) top--
     return top
   }
+  readPeriods(book, sheet)
   const scores = sheet.rows.map((row) => headerScore(row))
   const best = Math.max(0, ...scores.slice(0, 60))
   const heads: number[][] = []
@@ -77,6 +78,8 @@ export function tablesIn(book: Book, sheet: Sheet): Table[] {
     const words = new Set(above.map(text))
     if (words.size > 1 && above.length >= filled(head[0]).length / 2 && above.every((c) => monthOfHeader(c) || (c!.kind === 'text' && !looksNumeric(c) && !looksDated(c) && !/:|\d[./]\d/.test(text(c))))) head.unshift(head[0] - 1)
   }
+  // Both lines of a header look like one. It is still one table.
+  for (let i = heads.length - 1; i > 0; i--) if (heads[i].every((r) => heads[i - 1].includes(r))) heads.splice(i, 1)
   const tops = heads.map((head, i) => (i ? Math.max(titleAbove(head[0]), heads[i - 1].at(-1)! + 1) : 0))
   return heads.flatMap((header, i) => {
     const [from, to] = [header.at(-1)! + 1, (tops[i + 1] ?? sheet.rows.length) - 1]
@@ -93,6 +96,20 @@ export function tablesIn(book: Book, sheet: Sheet): Table[] {
       return { book, sheet, header: own.filter((r) => r >= 0), from, to, columns, title, above: tops[i], notes, around: [title, columns.map((c) => c.title).join(' | '), notes, sheet.name, book.file, formats].join('\n') }
     })
   })
+}
+
+/** "P01" to "P12", and somewhere above: "financial year 1 July 2026 to 30 June 2027". Then P08 is February. */
+function readPeriods(book: Book, sheet: Sheet) {
+  const number = (cell: Cell | undefined) => Number(/^(?:p|per|period|periode)\.? ?0?([1-9]|1[0-2])$/i.exec(text(cell))?.[1] ?? 0)
+  const row = sheet.rows.slice(0, 40).find((r) => new Set(r.map(number)).size > 3)
+  if (!row) return
+  const words = [...sheet.rows.slice(0, 40).map((r) => r.map(text).join(' ')), sheet.name, book.file].map((t) => fold(t.replace(/(\p{L})(\d)/gu, '$1 $2')))
+  const said = words.map((t) => new RegExp(`\\b(?:financial year|fiscal year|fy|geschaeftsjahr|wirtschaftsjahr|gj)\\b.*?(?:\\b(?:0?1) (0?[1-9]|1[0-2])\\b|\\b(${MONTH_WORD})\\b)(?: (20\\d\\d))?`).exec(t)).find(Boolean)
+  const start = said ? Number(said[1] ?? monthsIn(said[2])[0].slice(-2)) : 1
+  // Without a year beside the month: FY27 and 2026/27 end in 2027, if they do not start in January.
+  const ends = words.map((t) => /\b(?:fy|gj|year|geschaeftsjahr|wirtschaftsjahr) (?:(?:20)?\d\d )?(?:20)?(\d\d)\b/.exec(t)?.[1]).find(Boolean) ?? words.map((t) => /\b20(\d\d)\b/.exec(t)?.[1]).find(Boolean)
+  const year = Number(said?.[3] ?? (ends ? 2000 + Number(ends) - Number(start > 1) : 0))
+  if (year) for (const cell of row) if (cell && number(cell)) periods.set(cell, new Date(Date.UTC(year, start - 1 + number(cell) - 1, 1)).toISOString().slice(0, 7))
 }
 
 /** A report that is only a few figures: "Umsatz | 12.500,40", then the number of invoices and of new customers. */
@@ -126,7 +143,9 @@ export function isStatement({ sheet, from, to }: Table): boolean {
 function sideBySide(header: string[]): [number, number][] {
   const titles = Array.from(header, (text, at) => ({ at, text: fold(text ?? '') })).filter((t) => t.text)
   const starts = titles.flatMap((t, i) => (i + 1 < titles.length && t.text === titles[0].text && titles[i + 1].text === titles[1].text ? [t.at] : []))
-  return starts.length < 2 ? [[0, Infinity]] : starts.map((at, k) => [at, starts[k + 1] ?? Infinity])
+  // "Actual, Budget, Actual, Budget" are the months of one table. A table of its own brings its names along.
+  const named = titles.some((t) => starts.length > 1 && t.at < starts[1] && !NUMERIC.includes(roleOf(t.text)!))
+  return starts.length < 2 || !named ? [[0, Infinity]] : starts.map((at, k) => [at, starts[k + 1] ?? Infinity])
 }
 
 // ---- rows --------------------------------------------------------------------------------------------
@@ -187,10 +206,11 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
   const numberIn = (row: (Cell | undefined)[], role: Role) => numberOf(row[of(role)?.index ?? -1], styles.get(of(role)!))
   const day = (cell: Cell | undefined, c: Column) => dateOf(cell, orders.get(c), month ?? `${/20\d\d/.exec(table.around)?.[0] ?? new Date().getFullYear()}-06`)
 
-  /** "1.200,00*" and, below the table, "* vorläufig". */
-  const footnote = (written: string) => {
-    const mark = /\d[^\d*¹²³]*([*¹²³]+)\D*$/.exec(written)?.[1]
-    return mark && table.notes.split('\n').map((line) => line.trim()).find((line) => line.startsWith(mark) && line[mark.length] !== mark[0])?.slice(mark.length).trim()
+  /** "1.200,00*" or a star in the last column, and below the table "* vorläufig". */
+  const footnotes = table.notes.split('\n').map((line) => /^\s*([*¹²³]+)\s*(.+)/.exec(line)).filter((m) => !!m)
+  const footnote = (row: (Cell | undefined)[]) => {
+    const marks = footnotes.length ? row.map((cell) => /(?<!m)([*¹²³]+)\D{0,4}$/.exec(text(cell))?.[1]) : []
+    return footnotes.filter(([, mark]) => marks.includes(mark)).map(([, , line]) => line.trim())
   }
 
   const entries: Entry[] = []
@@ -217,7 +237,7 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
     }
     const history = others.map((c) => numberOf(row[c.index], styles.get(c))).filter((n) => n !== undefined)
     const side = amount.side ?? (/^[sd]/i.test(get('side')) ? 'debit' : /^[hc]/i.test(get('side')) ? 'credit' : undefined)
-    const remark = [...remarks.map((c) => text(row[c.index])), ...(pinned.get(r) ?? []).map(([, , said]) => said), footnote(text(cell))].filter(Boolean).join(' · ')
+    const remark = [...remarks.map((c) => text(row[c.index])), ...(pinned.get(r) ?? []).map(([, , said]) => said), ...footnote(row)].filter(Boolean).join(' · ')
     // "1.200,00 USD" in the cell itself or "in USD" beside it, then the title of the column, a column of its own, the format of the cell.
     const currency = (cell?.kind === 'text' ? currencyIn(text(cell)) : undefined) ?? currencyBeside(remark) ?? currencyIn(amount.title) ?? currencyIn(get('currency')) ?? (cell?.kind === 'number' ? currencyIn(book.looks[cell.look]?.format ?? '') : undefined) ?? ''
     return {
@@ -250,6 +270,7 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
     const tail = words.find(isTailLabel)
     const balance = words.find(isBalance)
     const statistic = words.find(isStatistic)
+    const within = block.rows.length > 0 && words.find(isPartOf)
 
     if (number === undefined) {
       if (balance) continue
@@ -271,21 +292,21 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
     const covered = (t: Tally) => (entry.currency && !makes(t, number!, '') && t.sums.has(entry.currency) ? t.rows.filter((e) => e.currency === entry.currency) : [...t.rows])
     const adds = number !== undefined && (fits(block) || fits(everything) || fits(closed))
     const summed = /\b(SUM|SUMME|SUBTOTAL|TEILERGEBNIS|AGGREGATE)\(/i.test(cell?.formula ?? '')
-    const leftover = label && fold(label).replace(/\b(summen?|gesamt\w*|total|totals|sub|grand|zwischensumme|sum|netto|net|eur|region|filiale|monat|\d+)\b/g, '').trim()
+    const leftover = label && fold(label).replace(/\b(summen?|gesamt\w*|total|totals|sub|grand|zwischensumme|sum|saldo|soll|haben|debit|credit|s h|netto|net|eur|region|filiale|monat|\d+)\b/g, '').trim()
     // "Summe Nord" needs more than its name to be a total: "Total Büro GmbH" is a customer.
     const plainLabel = leftover === '' || (!!leftover && leftover.split(' ').length < 3 && !!(idColumn || dateColumn))
     const bare = !words.length && filled.every((c) => NUMERIC.includes(c.role) || c.role === 'ignore')
-    const isTotal = (!!balance && filled.length < 5) || (!!statistic && keyless) || (keyless && everything.rows.length > 0 && number !== undefined && ((label && (plainLabel || adds || summed)) || (tail && !block.rows.length) || (bare && (adds || summed || r >= lastNumber)) || (adds && (!!idColumn || !!dateColumn)) || summed))
+    const isTotal = (!!balance && filled.length < 5) || (!!statistic && keyless) || !!within || (keyless && everything.rows.length > 0 && number !== undefined && ((label && (plainLabel || adds || summed)) || (tail && !block.rows.length) || (bare && (adds || summed || r >= lastNumber)) || (adds && (!!idColumn || !!dateColumn)) || summed))
 
     entries.push(entry)
     if (isTotal) {
       // A total right after another one adds up everything; otherwise it closes the rows above it.
       const whole = !block.rows.length || (number !== undefined && fits(everything)) || (closed.rows.length > 0 && /gesamt|grand|total|insgesamt/.test(fold(label ?? '')))
-      const name = label ?? tail ?? balance ?? statistic ?? ''
-      entry.covers = label || (!tail && !balance && !statistic) ? covered(whole ? everything : block) : []
+      const name = within || (label ?? tail ?? balance ?? statistic ?? '')
+      entry.covers = !within && (label || (!tail && !balance && !statistic)) ? covered(whole ? everything : block) : []
       entry.steps.push({ cause: 'total', change: -entry.naive, by: 'files', why: { label: name, rows: entry.covers.length } })
       entry.party = name
-      if (balance || statistic) continue
+      if (balance || statistic || within) continue
       block.rows.forEach((e) => count(closed, e))
       block = tally()
       continue

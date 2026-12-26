@@ -478,6 +478,106 @@ export const trouble: Trouble[] = [
     Materialaufwand | -2000
     Personalaufwand | -1500
     Ergebnis        | 1500` }],
+  ['a flat fee on top of quantity times price, and one slip', 1295, nord(`
+    Kunde  | Nr    | Menge | Preis | Pauschale | Umsatz
+    Ahorn  | N-101 | 10    | 14    | 15        | 155
+    Birke  | N-102 | 20    | 10.5  | 15        | 2250
+    Distel | N-103 | 7     | 50    | 15        | 365
+    Farn   | N-104 | 5     | 107   | 15        | 550`)],
+  ['net plus tax is not the gross amount', 900, nord(`
+    Kunde  | Nr    | Umsatz netto | MwSt  | Umsatz brutto
+    Ahorn  | N-101 | 140          | 26.60 | 166.60
+    Birke  | N-102 | 120          | 39.90 | 249.90
+    Distel | N-103 | 350          | 66.50 | 416.50
+    Farn   | N-104 | 200          | 38    | 238`)],
+  ['one price is ten times the usual one', 540, nord(`
+    Kunde  | Nr    | Artikel | Menge | Preis | Umsatz
+    Ahorn  | N-101 | Schale  | 10    | 13.5  | 135
+    Birke  | N-102 | Schale  | 8     | 13.5  | 108
+    Distel | N-103 | Schale  | 6     | 135   | 810
+    Farn   | N-104 | Schale  | 12    | 13.5  | 162
+    Eiche  | N-105 | Schale  | 4     | 13.5  | 54`), ['typo']],
+  ['the text names the amount, the cell has ten times as much', 990, nord(`
+    Kunde  | Nr    | Text                             | Umsatz
+    Ahorn  | N-101 | Wartung                          | 140
+    Birke  | N-102 | Rate November laut Plan 500,00   | 5000
+    Distel | N-103 | Beratung                         | 350`), ['typo']],
+  ['two tax rates in one line below the title', 700, nord(`
+    Preise inkl. MwSt. (19 %, Bücher 7 %)
+    Kunde  | Nr    | Artikel   | Umsatz
+    Ahorn  | N-101 | Bücher    | 149.80
+    Birke  | N-102 | Hefte     | 249.90
+    Distel | N-103 | Schilder  | 416.50`)],
+  ['a star marks the only row with tax', 700, nord(`
+    Umsatz ohne MwSt.
+    Kunde  | Nr    | Umsatz | Bem.
+    Ahorn  | N-101 | 140    |
+    Birke  | N-102 | 249.90 | *
+    Distel | N-103 | 350    |
+    * Barverkauf inkl. 19 % MwSt.`)],
+  ['cancelled, and the new invoice is in the list', 700, nord(`
+    Kunde  | Nr    | Umsatz | Bemerkung
+    Ahorn  | N-101 | 140    |
+    Birke  | N-102 | 230    | ersetzt durch N-104
+    Distel | N-103 | 350    |
+    Birke  | N-104 | 210    |`)],
+  ['delivered this month, billed on the first of the next', 910, nord(`
+    Kunde  | Nr    | Datum      | Umsatz | Bemerkung
+    Ahorn  | N-101 | 03.11.2026 | 140    |
+    Birke  | N-102 | 09.11.2026 | 210    |
+    Distel | N-103 | 12.11.2026 | 350    |
+    Farn   | N-104 | 01.12.2026 | 210    | Leistung 16.-30.11., Rechnung erst am 01.12. geschrieben`), ['cutoff']],
+  ['another region has billed it, says the note', 490, nord(`
+    Kunde  | Nr    | Umsatz | Bemerkung
+    Ahorn  | N-101 | 140    |
+    Hasel  | N-102 | 500    | schon mit S-204 berechnet
+    Distel | N-103 | 350    |`), ['duplicate']],
+  ['goods on consignment', 490, nord(`
+    Kunde  | Nr    | Umsatz | Bemerkung
+    Ahorn  | N-101 | 140    |
+    Birke  | N-102 | 210    | Kommission, Abrechnung erst nach Verkauf
+    Distel | N-103 | 350    |`), ['counts']],
+  ['please book it to another region', 700, nord(`
+    Kunde  | Nr    | Umsatz | Bemerkung
+    Ahorn  | N-101 | 140    |
+    Birke  | N-102 | 210    | irrtümlich bei uns gebucht, bitte Süd zuordnen
+    Distel | N-103 | 350    |`), ['move']],
+  ['an estimate and the final file', 700, {
+    'Nord November 2026 vorab.xlsx': `
+      Kunde  | Umsatz
+      Ahorn  | 150
+      Birke  | 200
+      Distel | 340`,
+    'Nord November 2026 final.xlsx': `
+      Kunde  | Umsatz
+      Ahorn  | 140
+      Birke  | 210
+      Distel | 350`,
+  }],
+  ['freight for a return is still a cost', 1120, costs(`
+    Kostenart | Text                | Nr    | Kosten
+    Fracht    | Lieferung Bremen    | K-101 | 400
+    Fracht    | Return freight Ulm  | K-102 | 120
+    Fracht    | Lieferung Kassel    | K-103 | 650
+    Fracht    | Gutschrift Spedition | K-104 | -50`)],
+  ['an instalment is no exchange rate', 700, nord(`
+    Kunde  | Nr    | Umsatz | Bemerkung
+    Ahorn  | N-101 | 140    | 1. Rate 0,5 von 2 USD-Kabeln
+    Birke  | N-102 | 210    |
+    Distel | N-103 | 350    |`)],
+  ['four times as much as last month', 3320, {
+    'Nord Oktober 2026.xlsx': `
+      Kunde  | Umsatz
+      Ahorn  | 141.20
+      Birke  | 212.45
+      Distel | 353.10`,
+    'Nord November 2026.xlsx': `
+      Kunde  | Umsatz
+      Ahorn  | 140
+      Birke  | 210
+      Distel | 350
+      Farn   | 2620`,
+  }, ['odd']],
 ]
 
 export function booksOf([, , files]: Trouble): Book[] {

@@ -2,6 +2,7 @@
 // groups in their rows, under one name each.
 
 import type { Memory, Report, Share } from './close.ts'
+import { isAccount } from './columns.ts'
 import { type Hints, sumOf } from './desk.ts'
 import { alike, bestSpelling, nameKey } from './names.ts'
 import type { Part } from './sort.ts'
@@ -10,11 +11,23 @@ import { unitKey } from './words.ts'
 
 // ---- what the rows are about -------------------------------------------------------------------------------
 
-/** Customers or suppliers, if most units name them. Otherwise the product groups or kinds of cost they share. */
+/** Customers or suppliers, if most units name them. Otherwise the product groups or kinds of cost they share, or the products. */
 export function partnerOf(parts: Part[], measure: Report['measure']): Report['partner'] {
   const units = [...Map.groupBy(parts.flatMap((p) => p.entries.filter((e) => !e.covers)), (e) => e.unit).values()]
-  const share = (key: 'party' | 'group') => units.filter((list) => list.filter((e) => e[key]).length >= list.length / 2).length / units.length
-  return share('party') >= 0.5 ? (measure === 'cost' ? 'supplier' : 'customer') : share('group') >= 0.5 ? 'group' : units.flat().some((e) => e.party) ? (measure === 'cost' ? 'supplier' : 'customer') : 'item'
+  const share = (key: 'party' | 'group' | 'item') => units.filter((list) => list.filter((e) => e[key]).length >= list.length / 2).length / units.length
+  const partner = measure === 'cost' ? 'supplier' : 'customer'
+  if (share('party') >= 0.5) return partner
+  return share('group') >= 0.5 ? 'group' : share('item') < 0.5 && units.flat().some((e) => e.party) ? partner : 'item'
+}
+
+/** In a list of costs, "Account" is not who sent the bill but what it was for. */
+export function accounts(parts: Part[]) {
+  for (const { table, entries } of parts) {
+    const column = table.columns.find((c) => c.role === 'party' && isAccount(c.title))
+    if (!column || table.columns.some((c) => c.role === 'group')) continue
+    column.role = 'group'
+    for (const e of entries) if (!e.covers) [e.group, e.party] = [e.party, '']
+  }
 }
 
 /** Gives every row its name. Rows that do not say it stay without one: a product group is not a customer. */

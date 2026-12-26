@@ -92,7 +92,7 @@ function explain(sum: Entry): { by: 'rows' | 'text' | 'hidden' | 'corrected' | '
   const visible = all.filter((e) => !e.hidden)
   const room = 0.02 + all.length * 0.006
   const makes = (list: Entry[], value: (e: Entry) => number, factor = 1) => near(list.reduce((s, e) => s + value(e), 0) * factor, sum.written!, room)
-  const plain = (e: Entry) => e.written ?? 0
+  const plain = (e: Entry) => written([e])
   const summed = (e: Entry) => e.naive / 100
   const right = (e: Entry) => (isSettled(e) && e.steps[0]?.cause !== 'version' ? 0 : inFile(e))
   if (makes(all, plain)) return { by: 'rows', list: all }

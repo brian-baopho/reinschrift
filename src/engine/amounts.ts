@@ -7,45 +7,86 @@ import { isReturn, signalIn } from './remarks.ts'
 import type { Part } from './sort.ts'
 import { numberOf, RATES } from './columns.ts'
 import { type Cents, type Entry, type Question, type Why, worth } from './types.ts'
-import { cents, currencyIn, near, rateIn, turned } from './values.ts'
+import { cents, currencyIn, fold, near, parseNumber, rateIn, turned } from './values.ts'
 import { isNet, scaleIn, scaleOf, taxIn, unitKey } from './words.ts'
 
 export function checkAmounts(desk: Desk) {
   for (const part of [...desk.now, ...desk.before]) {
     for (const e of open(part.entries)) if (e.written !== undefined && !e.naive) correct(e, 'text', cents(e.written))
+    sides(desk, part)
     missing(desk, part)
     if (part.month === desk.month) slips(desk, part)
     scales(desk, part)
-    sides(desk, part)
     turnAround(part)
     taxes(desk, part)
   }
 }
 
-export const written = (entries: Entry[]) => entries.reduce((s, e) => s + (e.written ?? 0), 0)
+/** What was posted to the other side of the books counts with a minus, although the cell has none. */
+const sideOf = (e: Entry) => (e.steps.some((s) => s.why?.side) ? -1 : 1)
+export const written = (entries: Entry[]) => entries.reduce((s, e) => s + sideOf(e) * (e.written ?? 0), 0)
 
 /** The number in the cell, or the one that belongs there if the files prove that. Still in the unit of the file. */
-export const inFile = (e: Entry) => Number(e.steps.find((s) => s.why?.right !== undefined)?.why!.right ?? e.written ?? 0)
+export const inFile = (e: Entry) => sideOf(e) * Number(e.steps.find((s) => s.why?.right !== undefined)?.why!.right ?? e.written ?? 0)
+
+/** What the other columns say the amount of a row has to be, and whether it is that. */
+interface Witness {
+  product: (e: Entry) => number | undefined
+  fits: (e: Entry) => boolean
+}
 
 /**
  * Quantity times price for every row, or undefined if this table does not work that way.
  * Some systems print rounded prices: 1,000 pieces at 1.33 make 1,333.33. If that is the habit of the
  * table, small gaps are fine.
  */
-function multiplies(part: Part): { product: (e: Entry) => number | undefined; fits: (e: Entry) => boolean } | undefined {
+function multiplies(part: Part): Witness | undefined {
   // Amounts with tax are quantity times price plus the tax, and the rate can change from row to row.
   const { role, rate, by } = part.column
   const rates = role !== 'gross' || !by ? [0] : rate !== undefined ? [rate] : RATES
+  const extra = onTop(part)
   const product = (e: Entry) => {
     if (e.quantity === undefined || e.price === undefined || (e.written === undefined && rates.length > 1)) return undefined
     const gap = (value: number) => Math.abs(Math.abs(value) - Math.abs(e.written ?? 0))
-    return rates.map((r) => e.quantity! * e.price! * (1 + r)).sort((a, b) => gap(a) - gap(b))[0]
+    return rates.map((r) => extra(e, e.quantity! * e.price!) * (1 + r)).sort((a, b) => gap(a) - gap(b))[0]
   }
   const known = part.entries.filter((e) => !e.covers && e.written !== undefined && product(e))
   const fits = (rounded: boolean) => (e: Entry) => Math.abs(Math.abs(product(e)!) - Math.abs(e.written!)) <= (rounded ? 0.02 + Math.abs(e.quantity!) * 0.0051 : 0.02)
   const share = (rounded: boolean) => known.filter(fits(rounded)).length / known.length
   if (known.length < 3 || share(true) < 0.7) return undefined
   return { product, fits: fits(share(false) < 0.9 && share(true) >= 0.9) }
+}
+
+/** A flat fee or freight on top of quantity times price, or a discount, each in a column of its own. */
+function onTop({ table, column, entries }: Part): (e: Entry, value: number) => number {
+  const rows = entries.filter((e) => !e.covers && e.quantity !== undefined && e.price !== undefined && e.written !== undefined)
+  const ways = [(v: number, n: number) => v + n, (v: number, n: number) => v - n, (v: number, n: number) => v * (1 - n / 100), (v: number, n: number) => v * (1 - n)]
+  for (const c of rows.length > 2 ? table.columns : []) {
+    if (c === column || c.month || ['quantity', 'price', 'id', 'ref', 'line', 'article', 'account', 'date', 'delivery'].includes(c.role)) continue
+    const number = (e: Entry) => numberOf(table.sheet.rows[e.row]?.[c.index]) ?? 0
+    const told = rows.filter(number)
+    const way = told.length > 2 && ways.find((w) => told.filter((e) => near(w(e.quantity! * e.price!, number(e)), e.written!)).length >= told.length * 0.7)
+    if (way) return (e, value) => (number(e) ? way(value, number(e)) : value)
+  }
+  return (_, value) => value
+}
+
+/** Goods plus freight, or gross less tax: the amount of a row again, as its other columns have it. */
+function besides({ table, column, entries }: Part): Witness | undefined {
+  const rows = entries.filter((e) => !e.covers && e.written)
+  const at = (e: Entry, index: number) => numberOf(table.sheet.rows[e.row]?.[index])
+  const [tax, gross] = ['tax', 'gross'].map((role) => table.columns.find((c) => c.role === role && c !== column && !c.month)?.index)
+  const { sums } = column
+  const product = sums ? (e: Entry) => sums.reduce((s, c) => s + (at(e, c) ?? 0), 0)
+    : tax !== undefined && gross !== undefined ? (e: Entry) => {
+      const [t, g] = [at(e, tax), at(e, gross)]
+      // Only where tax and gross agree with each other are they two witnesses against one.
+      return t !== undefined && g && RATES.concat(0).some((r) => near(g - g / (1 + r), t)) ? g - t : undefined
+    } : undefined
+  if (!product) return undefined
+  const fits = (e: Entry) => near(product(e)!, e.written!)
+  const known = rows.filter((e) => product(e) !== undefined)
+  return known.length > 2 && known.filter(fits).length >= known.length * 0.7 ? { product, fits } : undefined
 }
 
 function missing(desk: Desk, part: Part) {
@@ -88,7 +129,9 @@ function slips(desk: Desk, part: Part) {
       apply: (answer, _, now) => (answer === 'as_is' ? undefined : { cause: 'typo', change: cents(((now / 100) * other) / e.written!) - now }),
     })
 
-  const table = multiplies(part)
+  usualPrices(list, question)
+  const byPrice = multiplies(part)
+  const table = byPrice ?? besides(part)
   if (table) {
     for (const e of list) {
       const value = table.product(e)
@@ -97,24 +140,33 @@ function slips(desk: Desk, part: Part) {
       if (flipped) question(e, -e.written!, { quantity: e.quantity!, price: e.price! }, 'other')
       if (!value || table.fits(e) || explained(part, e, Math.abs(value))) continue
       const right = Math.sign(e.written!) * Math.abs(value)
-      const why = { quantity: e.quantity!, price: e.price!, written: e.written! }
-      if (isSlip(right, e.written!)) correct(e, 'typo', cents(right), { ...why, right })
+      const extra = byPrice ? Math.round((Math.abs(value) - Math.abs(e.quantity! * e.price!)) * 100) / 100 : 0
+      const why: Why = byPrice ? { quantity: e.quantity!, price: e.price!, written: e.written!, ...(extra && { extra }) } : { proof: 'columns', written: e.written! }
+      if (isSlip(right, e.written!)) correct(e, 'typo', sideOf(e) * cents(right), { ...why, right })
       else question(e, right, why)
     }
-    return
+    if (byPrice) return
   }
 
   // The total in the file can give a slip away, too, even if somebody added rows after it was written.
   for (const sum of part.entries.filter((t) => t.covers?.length && t.written !== undefined)) {
     for (const rows of [sum.covers!, ...shorter(sum.covers!)]) {
-      const gap = sum.written! - written(rows)
+      const should = (e: Entry) => e.written! + sideOf(e) * (sum.written! - written(rows))
       if (near(written(rows), sum.written!)) break
-      const guilty = open(rows).filter((e) => e.written && isSlip(e.written + gap, e.written))
+      const guilty = open(rows).filter((e) => e.written && isSlip(should(e), e.written))
       if (guilty.length !== 1) continue
       const [e] = guilty
-      correct(e, 'typo', cents(e.written! + gap), { proof: 'total', total: cents(sum.written!), written: e.written!, right: e.written! + gap })
+      correct(e, 'typo', sideOf(e) * cents(should(e)), { proof: 'total', total: cents(sum.written!), written: e.written!, right: should(e) })
       break
     }
+  }
+
+  // "Instalment for February as agreed 6,480.00", and in the cell 64,800. If a note says that itself, it gets its own question.
+  for (const e of list) {
+    if (signalIn(e.remark, desk.month)?.signal === 'wrong') continue
+    const said = [...`${e.item} ${e.remark}`.matchAll(/(?<![\d.,])\d{1,3}(?:[.,' ]?\d{3})*[.,]\d\d(?![\d.,])/g)].map(([n]) => parseNumber(n))
+    const [other, more] = [...new Set(said)].filter((n): n is number => !!n)
+    if (other && !more && other !== Math.abs(e.written!) && SHIFTS.some((f) => near(other * f, Math.abs(e.written!)))) question(e, Math.sign(e.written!) * other, { note: e.remark || e.item }, 'other')
   }
 
   // The same amount every month, and once ten times as much.
@@ -135,6 +187,18 @@ function slips(desk: Desk, part: Part) {
   const jump = before && list.filter(same).length === 1 ? sizes[0] / Math.abs(before.written!) : undefined
   const middle = sizes[Math.floor(sizes.length / 2)]
   if ((jump && jump > 7 && jump < 14) || (!jump && sizes.length >= 8 && sizes[0] > 10 * sizes[1] && sizes[0] > 25 * middle)) question(first, first.written! / 10, { unit: part.unit })
+}
+
+/** Every bowl costs 13.50, and one row says 135.00. Quantity times price fits there, so only the price gives it away. */
+function usualPrices(list: Entry[], question: (e: Entry, other: number, why: Why, suggest: string) => void) {
+  for (const same of Map.groupBy(list.filter((e) => e.price && (e.article || e.item)), (e) => fold(e.article || e.item)).values()) {
+    const prices = same.map((e) => Math.abs(e.price!)).sort((a, b) => a - b)
+    const usual = prices[Math.floor(prices.length / 2)]
+    const odd = same.filter((e) => Math.abs(e.price!) > usual * 5 || Math.abs(e.price!) < usual / 5)
+    if (same.length < 4 || odd.length !== 1 || prices.filter((p) => p >= usual * 0.7 && p <= usual * 1.4).length < same.length - 1) continue
+    const slip = SHIFTS.find((f) => near(Math.abs(odd[0].price!) * f, usual))
+    if (slip) question(odd[0], odd[0].written! * slip, { price: odd[0].price!, usual, times: same.length - 1 }, 'other')
+  }
 }
 
 /** The same list without its last rows, one by one. */
@@ -189,12 +253,15 @@ function taxes(desk: Desk, part: Part) {
   const { table, column } = part
   const unnamed: Entry[] = []
   const list = open(part.entries).filter((e) => e.written)
+  // "* incl. 19 % VAT" is about the rows with a star, if there are any.
+  const isMarked = (line: string) => /^\s*[*¹²³]/.test(line) && list.some((e) => e.remark.includes(line.replace(/^\s*[*¹²³]+/, '').trim()))
   // A line below the table can say it for all amounts, unless the column or a neighbour knows better.
-  const small = table.columns.some((c) => c !== column && c.role === 'gross') || isNet(column.title) ? undefined : taxIn(`${table.title}\n${table.notes}`.split('\n').filter((line) => !isNet(line)).join('\n'))
+  const small = table.columns.some((c) => c !== column && c.role === 'gross') || isNet(column.title) ? undefined : taxIn(`${table.title}\n${table.notes}`.split('\n').filter((line) => !isNet(line) && !isMarked(line)).join('\n'))
   const said = taxIn(column.title) ?? (column.role === 'gross' ? 0 : small)
   const nearby = taxIn(`brutto ${table.around}`)
   const product = column.role === 'gross' && column.by && column.rate === undefined ? multiplies(part)?.product : undefined
   const rates = said === 0 ? taxPerRow(part, list) : undefined
+  const special = [...small ? taxedWords(`${table.title}\n${table.notes}`) : []]
   for (const e of list) {
     const note = signalIn(e.remark, desk.month)?.signal === 'gross'
     const own = note ? taxIn(`brutto ${e.remark}`) : undefined
@@ -203,7 +270,7 @@ function taxes(desk: Desk, part: Part) {
     const pure = product?.(e) && e.quantity! * e.price!
     if (pure) correct(e, 'gross', cents(Math.sign(worth(e)) * Math.abs(pure)), { rate: percent(Math.abs(e.written! / pure) - 1) })
     else {
-      const rate = own || column.rate || said || rates?.get(e) || nearby
+      const rate = own || column.rate || special.find(([word]) => fold(`${e.item} ${e.group}`).split(' ').includes(word))?.[1] || said || rates?.get(e) || nearby
       if (rates?.get(e) === 0) continue
       if (rate) correct(e, 'gross', net(worth(e), rate), { rate: percent(rate) })
       else unnamed.push(e)
@@ -216,6 +283,9 @@ function taxes(desk: Desk, part: Part) {
   if (part.month === desk.month) ask(desk, { id, kind: 'gross', entries: unnamed, options: ['0.19', '0.07', '0'], suggest: '0.19', why, apply: untaxed })
   else follow(desk, id, unnamed)
 }
+
+/** "Amounts include VAT (19 %, books 7 %)": the rate for the rows that are about books. */
+const taxedWords = (text: string) => [...text.matchAll(/(\p{L}{3,})\s+(\d{1,2})\s?%/gu)].filter(([, word]) => !/^(?:mwst|ust|vat|tax|steuer|inkl|incl|including|with|mit|und|and)$/i.test(word)).flatMap(([, word, rate]) => [fold(word), fold(word).replace(/(?:er|e|s|n)$/, '')].map((w) => [w, Number(rate) / 100] as const))
 
 /** A column beside amounts with tax can hold the rate of every row, or how much of it is tax. */
 function taxPerRow({ table }: Part, list: Entry[]): Map<Entry, number> | undefined {
