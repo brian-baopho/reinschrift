@@ -10,6 +10,9 @@ export const files = Object.entries(urls).map(([path, url]) => {
   return { month, name: name.normalize('NFC'), url }
 })
 
+/** The untouched files, for everybody who wants to check. */
+export const originals = Object.fromEntries(files.map((f) => [f.name, f.url]))
+
 /** English readers see "North"; the files stay as they are. */
 export const wording = { regions: true, names: { Nord: 'North', Ost: 'East', Süd: 'South', Schweiz: 'Switzerland' } }
 

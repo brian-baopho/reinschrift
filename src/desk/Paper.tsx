@@ -46,6 +46,7 @@ interface Props {
 export const Paper = memo(function Paper({ book, sheet, f, from, to, tight }: Props) {
   const columns = Array.from({ length: count(sheet) }, (_, c) => c)
   const last = Math.min(to, sheet.rows.length - 1)
+  const said = new Map(sheet.comments?.map(([r, c, text]) => [`${r} ${c}`, text]))
   return (
     <table className="paper" style={{ width: sizeOf(sheet).width }}>
       <colgroup>
@@ -62,11 +63,12 @@ export const Paper = memo(function Paper({ book, sheet, f, from, to, tight }: Pr
             <th>{from + i + 1}</th>
             {columns.map((c) => {
               const cell = row[c]
-              if (!cell || cell.value === '') return <td key={c} style={fill(book.looks[cell?.look ?? 0]?.fill)} />
+              const note = said.get(`${from + i} ${c}`)
+              if (!cell || cell.value === '') return <td key={c} className={note && 'n'} title={note} style={fill(book.looks[cell?.look ?? 0]?.fill)} />
               const look = book.looks[cell.look]
               const right = look?.align ? look.align === 'right' : cell.kind === 'number' || cell.kind === 'date'
               return (
-                <td key={c} className={`${right ? 'r' : ''}${look?.bold ? ' b' : ''}${look?.strike ? ' s' : ''}` || undefined} style={{ ...fill(look?.fill), ...(look?.color && { color: look.color }), ...(look?.align === 'center' && { textAlign: 'center' }), ...(look?.size && look.size > 11.5 && { fontSize: Math.min(18, look.size * 1.25) }) }}>
+                <td key={c} className={`${right ? 'r' : ''}${look?.bold ? ' b' : ''}${look?.strike ? ' s' : ''}${note ? ' n' : ''}` || undefined} title={note} style={{ ...fill(look?.fill), ...(look?.color && { color: look.color }), ...(look?.align === 'center' && { textAlign: 'center' }), ...(look?.size && look.size > 11.5 && { fontSize: Math.min(18, look.size * 1.25) }) }}>
                   <span style={!right && cell.kind === 'text' ? { maxWidth: room(sheet, row, c) } : undefined}>{shown(cell, look, f)}</span>
                 </td>
               )

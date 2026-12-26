@@ -1,7 +1,7 @@
 // Everything the app says in German. Written, not translated: same shape as English, own sentences.
 
 import type { Report } from '../engine/close.ts'
-import type { Entry, Why } from '../engine/types.ts'
+import type { Cause, Entry, Why } from '../engine/types.ts'
 import { bestSpelling } from '../engine/names.ts'
 import { tell } from '../engine/story.ts'
 import { type Asked, type en, facts, type Sample, signed } from './en.ts'
@@ -9,6 +9,11 @@ import type { Formats } from './format.ts'
 
 const FEW = ['keine', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf']
 const CURRENCY: Record<string, string> = { CHF: 'Schweizer Franken', USD: 'US-Dollar', GBP: 'britischen Pfund', EUR: 'Euro' }
+
+const CAUSES: Record<Cause, string> = {
+  text: 'Text statt Zahl', broken: 'Fehlender Betrag', total: 'Summenzeile', summary: 'Übersicht', version: 'Ältere Fassung', stale: 'Noch einmal der Vormonat', scale: 'Andere Einheit', typo: 'Tippfehler', duplicate: 'Doppelt', month: 'Anderer Monat', cancelled: 'Storniert', gross: 'Brutto', sign: 'Minus fehlt',
+  currency: 'Fremdwährung', hidden: 'Ausgeblendete Zeile', credited: 'Gutschrift zum Vormonat', carried: 'Aus dem Vormonat', cutoff: 'Zwischen zwei Monaten', period: 'Für spätere Monate', returned: 'Ware kommt zurück', excluded: 'Nicht gezählt', remark: 'Notiz', moved: 'Umgebucht', sum: 'Summe zählt, Zeilen nicht', odd: 'Zu prüfen',
+}
 
 export const de: typeof en = (f: Formats, sample: Sample = {}) => {
   const unit = (name: string) => sample.names?.[name] ?? name
@@ -47,7 +52,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       fiction: 'Die Dateien gehören der Karo & Linie GmbH, einem erfundenen Großhandel für Schreibwaren.',
     },
 
-    label: { name: 'Name', study: 'Klasse', seeks: 'Sucht', job: 'Werkstudentenstelle', more: 'Über mich', close: 'Schließen', github: 'GitHub', email: 'E-Mail', linkedin: 'LinkedIn', cv: 'Lebenslauf', start: 'Ab', hours: 'Stunden pro Woche' },
+    label: { name: 'Name', study: 'Klasse', studies: 'Studium', seeks: 'Gesucht', job: 'Werkstudentenstelle', more: 'Über mich', close: 'Schließen', github: 'GitHub', email: 'E-Mail', linkedin: 'LinkedIn', cv: 'Lebenslauf', start: 'Ab', hours: 'Stunden pro Woche' },
 
     run: {
       title: 'Berichtigung',
@@ -239,6 +244,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
         return `Warum ${text}? Das steht nicht in den Dateien.`
       },
       decisions: 'Entschieden',
+      apart: { title: (n) => (n === 1 ? 'Zwei ähnliche Namen blieben getrennt' : `${big(few(n))} Paare ähnlicher Namen blieben getrennt`), show: 'Anzeigen', join: 'Derselbe Name' },
       missing: {
         title: (name) => `${unit(name)} fehlt noch`,
         text: (before, month) => `Im ${f.monthName(month)} waren es ${before}. Eine Erinnerung liegt bereit:`,
@@ -249,6 +255,35 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
         send: 'Als E-Mail öffnen',
       },
       source: (n) => (n === 1 ? 'Zelle zeigen' : `${f.count(n)} Zellen zeigen`),
+    },
+
+    sources: {
+      title: 'Was jede Datei beiträgt',
+      file: 'Datei', naive: 'SUMME in Excel', counts: 'Zählt', total: 'Zusammen',
+      rows: (n, from, column) => `${from.length > 3 ? `${big(few(from.length))} ${units}` : f.list(from.map(unit))}, ${f.count(n)} ${n === 1 ? 'Zeile' : 'Zeilen'}${column ? ` aus der Spalte ${quote(column)}` : ''}.`,
+      fixed: (causes) => (causes.length ? `Berichtigt: ${causes.map((c) => CAUSES[c]).join(', ')}.` : 'Nichts zu berichtigen.'),
+      out: (cause) => `Zählt nicht: ${CAUSES[cause]}.`,
+      note: ({ kind, why, entries }) => {
+        if (kind === 'sum_right') return 'Die Summe in der Datei sagt dasselbe.'
+        if (kind === 'gap') return `Die Nummer ${why.id} fehlt in der Liste.`
+        if (kind === 'unit_as') return `In der Datei steht ${why.read}, gemeint ist ${why.as}.`
+        if (kind === 'hidden_counts') return `${big(some(entries.length, 'eine ausgeblendete Zeile zählt', 'ausgeblendete Zeilen zählen'))} mit, wie in der Summe der Datei.`
+        return `Die Summe in der Datei ${{ text: 'übergeht Beträge, die als Text dastehen', hidden: 'übergeht ausgeblendete Zeilen', corrected: 'bestätigt die berichtigten Beträge', later: 'kennt die später ergänzten Zeilen nicht', tax: 'enthält die Umsatzsteuer' }[String(why.by)]}.`
+      },
+      moved: (month) => `Aus dem Bericht für ${f.monthName(month)}`,
+      before: (file, month) => `Zum Vergleich mit ${f.month(month)}: ${file}.`,
+      original: 'Herunterladen',
+    },
+
+    approval: {
+      by: 'Geprüft und freigegeben von',
+      name: 'Ihr Name',
+      sign: 'Unterschreiben',
+      back: 'Zurücknehmen',
+      stays: 'Ihr Name steht nur in den beiden Dateien.',
+      done: (name, on) => `Geprüft und freigegeben von ${name} am ${f.date(on)}`,
+      none: 'Noch nicht freigegeben',
+      changed: 'Seit der Freigabe geändert',
     },
 
     files: {
@@ -281,10 +316,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       },
       stale: 'Die Zahlen haben sich geändert, seit der Kommentar geschrieben wurde.',
       draft: (n) => `Entwurf. ${n === 1 ? 'Eine Frage ist' : `${big(few(n))} Fragen sind`} offen, die Zahlen können sich noch ändern.`,
-      causes: {
-        text: 'Text statt Zahl', broken: 'Fehlender Betrag', total: 'Summenzeile', summary: 'Übersicht', version: 'Ältere Fassung', stale: 'Noch einmal der Vormonat', scale: 'Andere Einheit', typo: 'Tippfehler', duplicate: 'Doppelt', month: 'Anderer Monat', cancelled: 'Storniert', gross: 'Brutto', sign: 'Minus fehlt',
-        currency: 'Fremdwährung', hidden: 'Ausgeblendete Zeile', credited: 'Gutschrift zum Vormonat', carried: 'Aus dem Vormonat', cutoff: 'Zwischen zwei Monaten', period: 'Für spätere Monate', returned: 'Ware kommt zurück', excluded: 'Zählt nicht', remark: 'Notiz', moved: 'Umgebucht', sum: 'Summe zählt, Zeilen nicht', odd: 'Zu prüfen',
-      },
+      causes: CAUSES,
     },
 
     deck: {
@@ -310,6 +342,9 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       law: 'Beträge und Namen sieht es nie, nur Lücken. Es kann sich also bei keiner Zahl irren. Die App füllt die Lücken, und sie zeigt einen Satz nur, wenn jede Richtung stimmt und nichts über diese Fakten hinausgeht.',
       fault: { gap: 'Diese Lücke gibt es nicht.', number: 'Der Satz enthält eine eigene Zahl.', claim: 'Der Satz behauptet mehr als die Fakten.', direction: 'Die Richtung fehlt oder ist falsch.', owner: 'Der Satz vertauscht, wer sich um wie viel verändert hat.' },
       again: 'Das Modell jetzt noch einmal fragen',
+      word: (name) => `Kommentar von ${name} formulieren lassen`,
+      gives: 'Das würde an Cloudflare gehen, wo das Modell läuft',
+      write: 'Diese Zeilen senden',
       asking: 'Das Modell wird gefragt',
       trouble: { spent: 'Das kostenlose Kontingent des Modells ist für heute aufgebraucht. Alles andere geht auch ohne.', down: 'Das Modell antwortet gerade nicht. Alles andere geht auch ohne.', refused: 'Die neue Antwort hat die Prüfung nicht bestanden, die alte bleibt stehen.' },
       question: (name, says) => `Diese Formulierung kennt keine Regel.${says ? ` ${name} liest sie als ${says}.` : ` ${name} hat sie verstanden.`}`,
@@ -318,10 +353,11 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       effect: (x) => (x.signal !== 'none' ? 'Zu dieser Buchung fragt die App nach.' : x.clue === 'less' ? 'Das könnte ein Grund für weniger Bestellungen sein.' : 'Das könnte ein Grund für mehr Bestellungen sein.'),
       harmless: (n) => (n === 1 ? 'Die andere ändert nichts' : `Die anderen ${few(n)} ändern nichts`),
       hint: (n) => (n === 1 ? 'Eine Notiz könnte ein Hinweis sein:' : `${big(few(n))} Notizen könnten ein Hinweis sein:`),
-      offer: 'Soll das Sprachmodell helfen?',
-      offerText: (name, comment, notes) => `${name} kann ${[comment && 'den Kommentar formulieren', notes && `die Notizen lesen, die keine Regel versteht`].filter(Boolean).join(' und ')}. Das Modell läuft bei Cloudflare. Nur diese Zeilen würden dorthin geschickt:`,
-      send: 'Diese Zeilen senden',
+      offer: (n) => (n === 1 ? 'Soll das Sprachmodell eine Notiz lesen?' : `Soll das Sprachmodell ${few(n)} Notizen lesen?`),
+      offerText: (name) => `Keine Regel versteht sie. ${name} findet darin vielleicht Buchungen, die eine Frage wert sind. Das Modell läuft bei Cloudflare, und genau diese Zeilen würden dorthin gehen:`,
+      send: (n) => (n === 1 ? 'Diese Zeile senden' : `Diese ${few(n)} Zeilen senden`),
       unread: (n) => (n === 1 ? 'Eine Notiz sollten Sie selbst lesen' : `${big(few(n))} Notizen sollten Sie selbst lesen`),
+      kept: 'Keine Regel versteht sie, und Sie haben sie hier behalten.',
       offline: 'Keine Regel versteht sie, und hier ist kein Sprachmodell angeschlossen. Alles andere geht auch ohne.',
     },
 
@@ -353,14 +389,16 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       refused: (file, why) => ({ too_big: `${file} ist zu groß. Möglich sind bis zu 20 MB und 60.000 Zeilen.`, old_excel: `${file} hat noch das alte Format .xls. Bitte in Excel als .xlsx speichern und noch einmal versuchen.`, locked: `${file} ist mit einem Passwort geschützt. Bitte ohne Passwort speichern und noch einmal versuchen.` })[why] ?? `${file} ist keine Excel- oder CSV-Datei.`,
       skipped: (file) => `In ${file} stehen keine Beträge. Die Datei zählt nicht mit.`,
       other: (file, month) => `In ${file} geht es um ${f.month(month)}. Die Datei zählt nicht mit.`,
-      sheet: (file, sheet, how) => `Das Blatt „${sheet}“ in ${file} ${how === 'plan' ? 'enthält Planzahlen' : 'fasst mehrere Monate zusammen'} und zählt nicht mit.`,
+      sheet: (file, sheet, how) => `Das Blatt „${sheet}“ in ${file} ${{ plan: 'enthält Planzahlen', statement: 'ist eine Gewinn- und Verlustrechnung', view: 'teilt den Vormonat nur anders auf' }[how] ?? 'fasst mehrere Monate zusammen'} und zählt nicht mit.`,
       without: (n) => (n === 1 ? 'Die Summe ist ohne diese Datei gerechnet.' : 'Die Summe ist ohne diese Dateien gerechnet.'),
       column: (file, title) => `${file}: Die Beträge stammen aus der Spalte ${quote(title)}.`,
     },
 
     about: {
-      title: 'Eine Reinschrift macht man, wenn der Entwurf stimmt.',
-      code: 'Code und Tests auf GitHub',
+      motto: 'Eine Reinschrift macht man, wenn der Entwurf stimmt.',
+      fiction: 'Die Karo & Linie GmbH und ihre Zahlen sind erfunden. Wie viele Fehler die App findet und wie oft sie sich irrt, ist an Dateien gemessen, die sie vorher nie gesehen hat.',
+      stays: 'Ihre eigenen Dateien bleiben in Ihrem Browser. Das Sprachmodell bekommt nur die Zeilen, die Sie selbst abschicken.',
+      code: 'Code, Tests und Ergebnisse auf GitHub',
     },
   }
 }

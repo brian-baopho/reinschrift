@@ -3,7 +3,8 @@
 
 import type { Report, Share } from './close.ts'
 import { sum } from './close.ts'
-import type { Cents, Entry, Question } from './types.ts'
+import type { Table } from './columns.ts'
+import type { Cause, Cents, Entry, Note, Question } from './types.ts'
 
 export interface Mover {
   party: Share
@@ -66,6 +67,36 @@ export function tell(r: Report): Story {
     units: both.every((u) => u.now < u.before!) ? 'fell' : both.every((u) => u.now > u.before!) ? 'grew' : 'mixed',
     far: [...both].sort((a, b) => shown(b) - shown(a) || Math.abs(b.now - b.before!) - Math.abs(a.now - a.before!))[0],
   }
+}
+
+/** What became of one table: what Excel's SUM makes of it, what counts, and why the two differ. */
+export interface Source {
+  /** Missing for amounts that last month's report has moved into this month. */
+  table?: Table
+  /** The title of the column with the amounts. */
+  column?: string
+  units: string[]
+  /** Its rows, without the ones that are totals of others. */
+  rows: Entry[]
+  naive: Cents
+  counts: Cents
+  causes: Cause[]
+  notes: Note[]
+}
+
+/** One line per table. Both columns add up to the first and the last number of the calculation. */
+export function sourcesOf(r: Report): Source[] {
+  const from = (all: Entry[]) => ({
+    units: [...new Set(all.map((e) => e.unit).filter(Boolean))], rows: all.filter((e) => !e.covers), naive: sum(all, (e) => e.naive), counts: sum(all),
+    causes: [...new Set(r.lines.map((l) => l.cause))].filter((c) => all.some((e) => e.steps.some((s) => s.change && s.cause === c))),
+  })
+  const list = [...Map.groupBy(r.parts.now, (p) => p.table)].map(([table, parts]): Source => {
+    const all = parts.flatMap((p) => p.entries)
+    return { table, column: parts[0].column.title, ...from(all), notes: r.notes.filter((n) => n.file === table.book.file && (n.entries.length ? n.entries.some((e) => all.includes(e)) : n.kind === 'unit_as')) }
+  })
+  const listed = new Set(r.parts.now.flatMap((p) => p.entries))
+  const moved = r.entries.filter((e) => !listed.has(e))
+  return moved.length ? [...list, { ...from(moved), notes: [] }] : list
 }
 
 /** Is a number still in pencil, because an open question could change it? */

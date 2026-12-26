@@ -15,4 +15,6 @@ export const me = {
   linkedin: '',
   cv: '',
   github: 'https://github.com/brian-baopho',
+  /** Where this app is made. */
+  code: 'https://github.com/brian-baopho/monthly-report',
 }

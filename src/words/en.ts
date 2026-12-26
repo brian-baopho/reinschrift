@@ -4,11 +4,17 @@ import type { Reading } from '../engine/desk.ts'
 import type { Line, Report } from '../engine/close.ts'
 import { bestSpelling } from '../engine/names.ts'
 import { tell } from '../engine/story.ts'
-import type { Cause, Entry, Question, Why } from '../engine/types.ts'
+import type { Cause, Entry, Note, Question, Why } from '../engine/types.ts'
 import type { Formats } from './format.ts'
 
 const FEW = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
 const CURRENCY: Record<string, string> = { CHF: 'Swiss francs', USD: 'US dollars', GBP: 'British pounds', EUR: 'euros' }
+
+/** Every reason for a correction in a word or two. */
+const CAUSES: Record<Cause, string> = {
+  text: 'Text instead of numbers', broken: 'Missing amount', total: 'Total row', summary: 'Overview', version: 'Older version', stale: 'Last month again', scale: 'Other unit', typo: 'Typing error', duplicate: 'Listed twice', month: 'Other month', cancelled: 'Cancelled', gross: 'With VAT', sign: 'Minus missing',
+  currency: 'Foreign currency', hidden: 'Hidden row', credited: 'Credit note for last month', carried: 'Moved from last month', cutoff: 'Between two months', period: 'For later months', returned: 'Goods coming back', excluded: 'Not counted', remark: 'Note', moved: 'Moved', sum: 'Total counts, rows do not', odd: 'To be checked',
+}
 
 /** A question in words: what is open, what the files say, and what each answer means. */
 export interface Asked {
@@ -42,6 +48,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
   const kinds = (r: Report) => ({ customer: r.measure === 'cost' ? 'supplier' : 'customer', supplier: 'supplier', group: r.measure === 'cost' ? 'cost type' : 'product group', item: 'item' })
   const party = (r: Report, many = false) => kinds(r)[r.partner] + (many ? 's' : '')
   const big = (text: string) => text.replace(/^./, (c) => c.toUpperCase())
+  const small = (text: string) => text.replace(/^./, (c) => c.toLowerCase())
   /** "9 × 128.70 plus 85.00" */
   const times = (why: Why) => `${f.number(Number(why.quantity))} × ${f.amount(Math.round(Number(why.price) * 100))}${why.extra ? ` ${Number(why.extra) > 0 ? 'plus' : 'less'} ${f.amount(Math.round(Math.abs(Number(why.extra)) * 100))}` : ''}`
   const span = (why: Why) => `${f.monthName(String(why.from))} to ${f.month(String(why.to))}`
@@ -75,7 +82,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
       fiction: 'The files belong to Karo & Linie GmbH, a stationery wholesaler that does not exist.',
     },
 
-    label: { name: 'Name', study: 'Class', seeks: 'Looking for', job: 'Werkstudent', more: 'About me', close: 'Close', github: 'GitHub', email: 'Email', linkedin: 'LinkedIn', cv: 'CV', start: 'From', hours: 'Hours per week' },
+    label: { name: 'Name', study: 'Class', studies: 'Studies', seeks: 'Looking for', job: 'Werkstudent role', more: 'About me', close: 'Close', github: 'GitHub', email: 'Email', linkedin: 'LinkedIn', cv: 'CV', start: 'From', hours: 'Hours per week' },
 
     run: {
       title: 'Corrections',
@@ -258,6 +265,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
       },
       why: (name: string, r: Report) => `Why did ${name} ${{ customer: 'order', supplier: 'charge', group: r.measure === 'cost' ? 'cost' : 'sell', item: r.measure === 'cost' ? 'cost' : 'sell' }[r.partner]} ${tell(r).mover!.change < 0 ? 'less' : 'more'}? The files do not say.`,
       decisions: 'Decided',
+      apart: { title: (n: number) => (n === 1 ? 'Two similar names were kept apart' : `${Few(n)} pairs of similar names were kept apart`), show: 'Show them', join: 'Same name' },
       missing: {
         title: (name: string) => `${unit(name)} is still missing`,
         text: (before: string, month: string) => `It reported ${before} in ${f.monthName(month)}. A reminder is ready:`,
@@ -268,6 +276,35 @@ export const en = (f: Formats, sample: Sample = {}) => {
         send: 'Open as email',
       },
       source: (n: number) => (n === 1 ? 'Show the cell' : `Show the ${f.count(n)} cells`),
+    },
+
+    sources: {
+      title: 'What each file adds',
+      file: 'File', naive: 'Excel’s SUM', counts: 'Counts', total: 'Together',
+      rows: (n: number, from: string[], column?: string) => `${from.length > 3 ? `${Few(from.length)} ${units}` : f.list(from.map(unit))}, ${f.count(n)} ${n === 1 ? 'row' : 'rows'}${column ? ` from the column ${quote(column)}` : ''}.`,
+      fixed: (causes: Cause[]) => (causes.length ? `Corrected: ${causes.map((c) => small(CAUSES[c])).join(', ')}.` : 'Nothing to correct.'),
+      out: (cause: Cause) => `Does not count: ${small(CAUSES[cause])}.`,
+      note: ({ kind, why, entries }: Note): string => {
+        if (kind === 'sum_right') return 'The total in the file says the same.'
+        if (kind === 'gap') return `The number ${why.id} is missing in the list.`
+        if (kind === 'unit_as') return `The file says ${why.read} and means ${why.as}.`
+        if (kind === 'hidden_counts') return `${Few(entries.length)} hidden ${entries.length === 1 ? 'row counts' : 'rows count'}, as in the total of the file.`
+        return `The total in the file ${{ text: 'skips amounts that are text', hidden: 'skips hidden rows', corrected: 'confirms the corrected amounts', later: 'does not know the rows that were added later', tax: 'includes VAT' }[String(why.by)]}.`
+      },
+      moved: (month: string) => `From the report for ${f.monthName(month)}`,
+      before: (file: string, month: string) => `To compare with ${f.month(month)}: ${file}.`,
+      original: 'Download',
+    },
+
+    approval: {
+      by: 'Checked and approved by',
+      name: 'Your name',
+      sign: 'Sign',
+      back: 'Take it back',
+      stays: 'Your name only goes into the two files.',
+      done: (name: string, on: string) => `Checked and approved by ${name} on ${f.date(on)}`,
+      none: 'Not approved yet',
+      changed: 'Changed since it was approved',
     },
 
     files: {
@@ -301,10 +338,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
       },
       stale: 'The numbers have changed since the comment was written.',
       draft: (n: number) => `Draft. ${n === 1 ? 'One question is' : `${Few(n)} questions are`} open, and the numbers can still change.`,
-      causes: {
-        text: 'Text instead of numbers', broken: 'Missing amount', total: 'Total row', summary: 'Overview', version: 'Older version', stale: 'Last month again', scale: 'Other unit', typo: 'Typing error', duplicate: 'Listed twice', month: 'Other month', cancelled: 'Cancelled', gross: 'With VAT', sign: 'Minus missing',
-        currency: 'Foreign currency', hidden: 'Hidden row', credited: 'Credit note for last month', carried: 'Moved from last month', cutoff: 'Between two months', period: 'For later months', returned: 'Goods coming back', excluded: 'Does not count', remark: 'Note', moved: 'Moved', sum: 'Total counts, rows do not', odd: 'To be checked',
-      } satisfies Record<Cause, string> as Record<Cause, string>,
+      causes: CAUSES,
     },
 
     deck: {
@@ -330,6 +364,9 @@ export const en = (f: Formats, sample: Sample = {}) => {
       law: 'It never sees an amount or a name, only gaps, so it cannot get a number wrong. The app fills the gaps, and it shows a sentence only if every direction is right and nothing goes beyond these facts.',
       fault: { gap: 'It uses a gap that does not exist.', number: 'It contains a number of its own.', claim: 'It says more than the facts.', direction: 'The direction is wrong or missing.', owner: 'It mixes up who changed by how much.' },
       again: 'Ask the model again now',
+      word: (name: string) => `Let ${name} word a comment`,
+      gives: 'This would go to Cloudflare, where the model runs',
+      write: 'Send these lines',
       asking: 'Asking the model',
       trouble: { spent: 'The free allowance of the model is used up for today. Everything else works without it.', down: 'The model does not answer at the moment. Everything else works without it.', refused: 'The new answer did not pass the check, so the old one stays.' },
       question: (name: string, says: string) => `No rule knows this wording.${says ? ` ${name} reads it as ${says}.` : ` ${name} understood it.`}`,
@@ -338,10 +375,11 @@ export const en = (f: Formats, sample: Sample = {}) => {
       effect: (x: Reading): string => (x.signal !== 'none' ? 'The app asks you about this booking.' : x.clue === 'less' ? 'It could be a reason for fewer orders.' : 'It could be a reason for more orders.'),
       harmless: (n: number) => (n === 1 ? 'The other one changes nothing' : `The other ${few(n)} change nothing`),
       hint: (n: number) => (n === 1 ? 'One note could be a hint:' : `${Few(n)} notes could be a hint:`),
-      offer: 'Should the language model help?',
-      offerText: (name: string, comment: boolean, notes: boolean) => `${name} can ${[comment && 'word the comment', notes && 'read the notes that no rule understands'].filter(Boolean).join(' and ')}. It runs at Cloudflare. Only these lines would be sent there:`,
-      send: 'Send these lines',
+      offer: (n: number) => (n === 1 ? 'Should the language model read one note?' : `Should the language model read ${few(n)} notes?`),
+      offerText: (name: string) => `No rule understands them. ${name} may find bookings among them that are worth a question. It runs at Cloudflare, and exactly these lines would go there:`,
+      send: (n: number) => (n === 1 ? 'Send this line' : `Send these ${few(n)} lines`),
       unread: (n: number) => (n === 1 ? 'One note needs your eyes' : `${Few(n)} notes need your eyes`),
+      kept: 'No rule understands them, and you kept them here.',
       offline: 'No rule understands them, and no language model is connected here. Everything else works without it.',
     },
 
@@ -373,14 +411,16 @@ export const en = (f: Formats, sample: Sample = {}) => {
       refused: (file: string, why: string) => ({ too_big: `${file} is too large. Up to 20 MB and 60,000 rows work.`, old_excel: `${file} is in the old .xls format. Save it as .xlsx in Excel and try again.`, locked: `${file} is protected with a password. Save it without one and try again.` })[why] ?? `${file} is not an Excel or CSV file.`,
       skipped: (file: string) => `${file} has no amounts and was left out.`,
       other: (file: string, month: string) => `${file} is about ${f.month(month)} and was left out.`,
-      sheet: (file: string, sheet: string, how: string) => `The sheet “${sheet}” in ${file} ${how === 'plan' ? 'holds a plan' : 'adds up several months'} and was left out.`,
+      sheet: (file: string, sheet: string, how: string) => `The sheet “${sheet}” in ${file} ${{ plan: 'holds a plan', statement: 'is an income statement', view: 'only splits last month in another way' }[how] ?? 'adds up several months'} and was left out.`,
       without: (n: number): string => (n === 1 ? 'The total is without this file.' : 'The total is without these files.'),
       column: (file: string, title: string) => `${file}: the amounts were taken from the column ${quote(title)}.`,
     },
 
     about: {
-      title: 'A Reinschrift is the clean copy you write once the draft is right.',
-      code: 'Code and tests on GitHub',
+      motto: 'A Reinschrift is the clean copy you write once the draft is right.',
+      fiction: 'Karo & Linie GmbH and its numbers are made up. How many mistakes the app finds, and how often it is wrong, was measured on files it had never seen.',
+      stays: 'Your own files stay in your browser. The language model only gets the lines you send.',
+      code: 'Code, tests and results on GitHub',
     },
   }
 }

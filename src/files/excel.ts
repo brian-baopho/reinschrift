@@ -22,13 +22,19 @@ const LINK: Style = { color: INK }
 const AMOUNT = '#,##0.00'
 const DAY = 'yyyy-mm-dd'
 
+/** Who approved the report, and on which day: "2026-12-26". */
+export interface Signed {
+  name: string
+  on: string
+}
+
 /** The comment of the language model as plain text, and a line that says so. */
 export interface Worded {
   text: string
   by: string
 }
 
-export function excelOf(r: Report, w: Words, comment?: Worded): Uint8Array {
+export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed): Uint8Array {
   const t = w.excel
   const { unit } = w
   const names = Object.values(t.sheets)
@@ -145,7 +151,9 @@ export function excelOf(r: Report, w: Words, comment?: Worded): Uint8Array {
   ]
   const open = r.questions.filter((q) => !q.answer).length
   const page: OutSheet['rows'] = [
-    [{ value: w.report.title(r.month), style: { size: 12, color: LEAD } }],
+    [{ value: w.report.title(r.month), style: { size: 12, color: LEAD } }, undefined, undefined, undefined, signed && !open
+      ? { formula: whileTrue(w.approval.done(signed.name, signed.on), `B${6 + r.units.length}`, r.total, w.approval.changed), value: w.approval.done(signed.name, signed.on), style: { color: INK, bold: true, align: 'right' } }
+      : { value: open ? '' : w.approval.none, style: { ...SOFT, align: 'right' } }],
     [{ value: w.report.headline(r), style: TITLE, ...(story.change && { formula: t.headline(r, `E${6 + r.units.length}`) }) }],
     ...(open ? [[{ value: t.draft(open), style: SOFT }], []]
       : comment ? [[{ formula: whileTrue(comment.text, `B${6 + r.units.length}`, r.total, t.stale), value: comment.text, style: { color: '#4D5679', wrap: true } }], [{ value: comment.by, style: { ...SOFT, size: 9, vertical: 'top' as const } }]]

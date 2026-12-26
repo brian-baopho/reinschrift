@@ -30,8 +30,8 @@ export interface Hints {
 /** Upper case or umlauts make no difference, and the end of a very long note does not either. */
 export const noteKey = (note: string) => fold(note.slice(0, 160))
 
-/** Two readings need a word in the note that supports them. Otherwise the model sees tax in a cash discount. */
-const NEEDS: Partial<Record<Signal, RegExp>> = { gross: /\b(?:mwst|ust|vat|tax|steuer|brutto|gross)/, wrong: /betrag|preis|summe|wert|amount|price|total|value|\bzu (?:hoch|viel|niedrig|wenig)|too (?:high|low|much)|\d/ }
+/** Three readings need a word in the note that supports them. Otherwise the model sees tax in a cash discount. */
+const NEEDS: Partial<Record<Signal, RegExp>> = { credit: /gutschr|gutgeschr|erstatt|storn|korrektur|zurueck|rueck|retour|credit|refund|return|revers|\bback\b/, gross: /\b(?:mwst|ust|vat|tax|steuer|brutto|gross)/, wrong: /betrag|preis|summe|wert|amount|price|total|value|\bzu (?:hoch|viel|niedrig|wenig)|too (?:high|low|much)|\d/ }
 
 export function readingOf(hints: Hints, note: string): Reading | undefined {
   const key = noteKey(note)

@@ -10,6 +10,7 @@ import { type Question, worth } from '../engine/types.ts'
 import { signed, type Words } from '../words/en.ts'
 import { Comment } from './Comment.tsx'
 import { meaning, Read, Snippet } from './Read.tsx'
+import { Sources } from './Sources.tsx'
 import { type Bar, Squares } from './Squares.tsx'
 
 interface Props {
@@ -18,10 +19,12 @@ interface Props {
   onShow: (spots: Spot[], from?: Element) => void
   onAnswer: (q: Question, answer: string | undefined) => void
   model: Model
+  /** Where the sample's files can be downloaded. */
+  originals?: Record<string, string>
   children?: React.ReactNode
 }
 
-export function Report({ report: r, w, onShow, onAnswer, model, children }: Props) {
+export function Report({ report: r, w, onShow, onAnswer, model, originals, children }: Props) {
   const { f } = w
   const story = tell(r)
   const units: Bar[] = [
@@ -44,6 +47,7 @@ export function Report({ report: r, w, onShow, onAnswer, model, children }: Prop
       </section>
       {story.mover && <Mover {...{ r, w, onShow }} />}
       {r.absent.map((u) => <Missing key={u.name} u={u} r={r} w={w} />)}
+      <Sources {...{ report: r, w, originals, onShow }} />
       <Read {...{ report: r, w, model, onShow }} />
       <Decisions {...{ r, w, onAnswer }} />
     </article>
@@ -108,9 +112,10 @@ function Missing({ u, r, w }: { u: Share; r: Data; w: Words }) {
 
 function Decisions({ r, w, onAnswer }: { r: Data; w: Words; onAnswer: Props['onAnswer'] }) {
   const settled = r.questions.filter((q) => q.answer)
-  if (!settled.length) return null
+  const t = w.report.apart
   return (
-    <section>
+    <>
+    {settled.length > 0 && <section>
       <h3>{w.report.decisions}</h3>
       <ul className="settled">
         {settled.map((q) => (
@@ -120,6 +125,14 @@ function Decisions({ r, w, onAnswer }: { r: Data; w: Words; onAnswer: Props['onA
           </li>
         ))}
       </ul>
-    </section>
+    </section>}
+    {/* Names that look alike, but nothing the report says depends on them. Nobody is asked, everybody can join them. */}
+    {r.asides.length > 0 && <section>
+      <h3>{t.title(r.asides.length)}</h3>
+      <details><summary>{t.show}</summary>
+        <ul className="settled">{r.asides.map((q) => <li key={q.id}>{w.quote(q.why.a)}, {w.quote(q.why.b)} <button type="button" className="link" onClick={() => onAnswer(q, 'yes')}>{t.join}</button></li>)}</ul>
+      </details>
+    </section>}
+    </>
   )
 }

@@ -3,6 +3,7 @@
 
 import { expect, it } from 'vitest'
 import { closeMonth } from '../src/engine/close.ts'
+import { sourcesOf } from '../src/engine/story.ts'
 import { makeMonth } from './random.ts'
 
 const MONTHS = 400
@@ -19,6 +20,9 @@ it(`never gets a month wrong without asking (${MONTHS} months)`, () => {
     const settled = Math.abs(report.total / 100 - made.total) < 0.005
     right += Number(settled)
     const asked = first.questions.some((q) => !['same', 'cutoff', 'returned'].includes(q.kind))
+    // File by file is another way to the same two numbers.
+    const files = sourcesOf(report)
+    expect([files.reduce((s, f) => s + f.naive, 0), files.reduce((s, f) => s + f.counts, 0)]).toEqual([report.naive, report.total])
     if (!settled && !asked) wrong.push(`month ${seed}: ${report.total / 100} instead of ${made.total} (${made.planted.join(', ')})`)
   }
   expect(wrong).toEqual([])

@@ -6,16 +6,18 @@ import { leavesOf } from './engine/leaves.ts'
 import { openOnes, tell } from './engine/story.ts'
 import { type Book, type Cause, type Entry, type Question, worth } from './engine/types.ts'
 import { shiftMonth } from './engine/values.ts'
-import { Label } from './Label.tsx'
+import type { Signed } from './files/excel.ts'
+import { Back, Label } from './Label.tsx'
 import { Calculation } from './paper/Calculation.tsx'
 import { Drop, type Pile } from './paper/Drop.tsx'
 import { Files } from './paper/Files.tsx'
 import { Notes } from './paper/Notes.tsx'
 import { asked, Questions } from './paper/Questions.tsx'
+import { Offer } from './paper/Read.tsx'
 import { Report } from './paper/Report.tsx'
 import { still, Tool } from './pen/Tool.tsx'
 import { Written } from './pen/Written.tsx'
-import { loadMonth, wording } from './sample.ts'
+import { loadMonth, originals, wording } from './sample.ts'
 import { de } from './words/de.ts'
 import { en } from './words/en.ts'
 import { formats, type Lang } from './words/format.ts'
@@ -42,6 +44,8 @@ export function App({ lang: first, books: sample }: Start) {
   const [answers, setAnswers] = useState<Record<string, string>>({})
   /** What the language model said since the page was opened. */
   const [heard, setHeard] = useState<Answers>()
+  /** Who approved the report, and which numbers exactly. */
+  const [signed, setSigned] = useState<Signed & { numbers: string }>()
   /** An answer somebody only points at. */
   const [guess, setGuess] = useState<Record<string, string>>()
   const [turn, setTurn] = useState(0)
@@ -54,13 +58,14 @@ export function App({ lang: first, books: sample }: Start) {
     return lang === 'de' ? de(formats('de'), sampleWords) : en(formats('en'), sampleWords)
   }, [lang, job.kind])
   const saved = job.kind === 'own' ? undefined : kept
-  const model: Model = { saved, heard, onHeard: (more) => setHeard((all) => ({ notes: { ...all?.notes, ...more.notes }, comments: { ...all?.comments, ...more.comments } })) }
+  const model: Model = { saved, heard, onHeard: (more) => setHeard((all) => ({ notes: more.notes ? { ...all?.notes, ...more.notes } : all?.notes, comments: { ...all?.comments, ...more.comments } })) }
   const read = (saved ?? heard)?.notes
   const close = (more = {}) => closeMonth({ books: job.books, memory: job.memory, hints: { notes: read }, answers: { ...answers, ...more } })!
   const report = useMemo(() => close(), [job, answers, read])
   const preview = useMemo(() => (guess ? close(guess) : report), [report, guess])
   const leaves = useMemo(() => leavesOf(report.parts.now, report.parts.before), [job])
   const files = new Set(report.parts.now.map((p) => p.table.book.file)).size
+  const numbers = JSON.stringify([report.month, report.total, answers])
 
   // ---- the calculation is written line by line
   const { lines } = report
@@ -131,6 +136,7 @@ export function App({ lang: first, books: sample }: Start) {
     if (document.getElementById('start')) history.replaceState(null, '', e.currentTarget.href)
     setLang(lang === 'de' ? 'en' : 'de')
   }
+  const other = lang === 'de' ? '../?lang=en' : './de/'
   useEffect(() => {
     document.documentElement.lang = lang
     document.title = w.title
@@ -164,7 +170,7 @@ export function App({ lang: first, books: sample }: Start) {
       <div ref={desk} className="desk">
         <header>
           <a className="mark" href="./">Reinschrift</a>
-          <a className="link" href={lang === 'de' ? '../?lang=en' : './de/'} onClick={translate} lang={lang === 'de' ? 'en' : 'de'} hrefLang={lang === 'de' ? 'en' : 'de'}>{w.language}</a>
+          <a className="link" href={other} onClick={translate} lang={lang === 'de' ? 'en' : 'de'} hrefLang={lang === 'de' ? 'en' : 'de'}>{w.language}</a>
         </header>
         {open && (
           <div className="claim">
@@ -200,18 +206,23 @@ export function App({ lang: first, books: sample }: Start) {
               <p aria-live="polite">{verdict(preview, story)} {pending ? w.result.open(pending) : job.kind === 'second' ? w.next.nothing : w.result.done}</p>
               {job.kind === 'own' && <Notes report={report} memory={job.memory} refused={job.refused} w={w} />}
             </div>
+            {job.kind === 'own' && <Offer {...{ report, w, model }} onShow={point} />}
             <Questions report={report} w={w} turn={turn} onTurn={() => { setTurn(turn + 1); setView(undefined) }} onAnswer={answer} onTry={(q, a) => setGuess(a ? { [q.id]: a } : undefined)} />
-            <Report report={report} w={w} onShow={point} onAnswer={answer} model={model}><Files key={`${report.month} ${lang} ${JSON.stringify(answers)}`} {...{ report, w, model }} /></Report>
+            <Report report={report} w={w} originals={job.kind === 'own' ? undefined : originals} onShow={point} onAnswer={answer} model={model}>
+              <Files key={`${lang} ${numbers}`} {...{ report, w, model }} signed={signed?.numbers === numbers ? signed : undefined} onSign={(by) => setSigned(by && { ...by, numbers })} />
+            </Report>
             {job.kind === 'first' && <Next report={report} w={w} onGo={(books) => begin({ kind: 'second', books, memory: report.memory })} />}
             <section className="own">
               <h2>{w.own.title}</h2>
               <p>{w.own.text}</p>
               <p>{w.own.remember}</p>
               <Drop w={w} onPile={(pile) => begin({ kind: 'own', ...pile })} />
+              {job.kind !== 'first' && <p><button type="button" className="link" onClick={() => begin({ kind: 'first', books: sample })}>{job.kind === 'own' ? w.own.again : w.next.back}</button></p>}
             </section>
           </>
         )}
       </main>
+      {!open && !running && <Back w={w} other={other} onTranslate={translate} />}
       <Label w={w} />
       <Tool />
     </div>

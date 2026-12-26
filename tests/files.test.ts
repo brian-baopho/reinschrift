@@ -54,6 +54,14 @@ describe.each([['November', november], ['December', december], ['a draft', open]
   it('remembers', () => expect(unpack([file])).toEqual({ books: [], memory: report.memory }))
 })
 
+it('carries the signature, and the Excel file takes it back when the total changes', async () => {
+  const signed = { name: 'Ada "Test" Muster', on: '2026-12-02' }
+  const [plain, named, draft] = [excelOf(november, words.en), excelOf(november, words.en, undefined, signed), excelOf(open, words.en, undefined, signed)].map((b) => readFile('r.xlsx', b).sheets[0].rows[0][4])
+  expect([plain?.value, named?.value, draft?.value ?? '']).toEqual(['Not approved yet', 'Checked and approved by Ada "Test" Muster on 2\u00a0December\u00a02026', ''])
+  expect(named?.formula).toMatch(/^IF\(ROUND\(B\d+,2\)=1362247\.76,"Checked .*Ada ""Test"" Muster.*","Changed since it was approved"\)$/)
+  expect(strFromU8(unzipSync(await slidesOf(november, words.de, undefined, signed))['ppt/slides/slide1.xml'])).toContain('Geprüft und freigegeben von Ada')
+})
+
 it('writes the next month the same way, whether the memory comes from the page or from the file', () => {
   const { books, memory } = unpack([...load('2026-12'), readFile('last.xlsx', excelOf(november, words.de))])
   expect(closeMonth({ books, hints, memory })!.total).toBe(december.total)

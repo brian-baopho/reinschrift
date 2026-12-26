@@ -10,14 +10,14 @@ import { moversOf, openOnes, tell } from '../engine/story.ts'
 import type { Cents, Entry } from '../engine/types.ts'
 import type { Words } from '../words/en.ts'
 import { bars, type Chart, type Series } from './chart.ts'
-import type { Worded } from './excel.ts'
+import type { Signed, Worded } from './excel.ts'
 import { writeBook } from './xlsx.ts'
 
 const [INK, NAVY, LEAD, SQUARE, MARKER] = ['1F39CF', '141D4B', '565B6C', 'DCE2F6', 'ECFB4E']
 const [LEFT, WIDTH] = [0.75, 11.83]
 const SIGNED = '+#,##0;\u2212#,##0'
 
-export async function slidesOf(r: Report, w: Words, comment?: Worded): Promise<Uint8Array> {
+export async function slidesOf(r: Report, w: Words, comment?: Worded, signed?: Signed): Promise<Uint8Array> {
   const { default: Pptx } = await import('pptxgenjs')
   const { f } = w
   const t = w.deck
@@ -63,6 +63,7 @@ export async function slidesOf(r: Report, w: Words, comment?: Worded): Promise<U
   const rows = Math.ceil(w.report.headline(r).length / 18.5)
   cover.addText(w.report.lead(r), { ...text, x: LEFT, y: 1.35 + rows * 0.77, w: 5.7, h: 1.9, fontSize: 18, color: 'FFFFFF', valign: 'top', lineSpacingMultiple: 1.1 })
   if (open.length) cover.addText(w.excel.draft(open.length), { ...text, x: LEFT, y: 5.96, w: 6.2, h: 0.54, fontSize: 13, bold: true, fill: { color: MARKER }, margin: 9, valign: 'middle' })
+  else cover.addText(signed ? w.approval.done(signed.name, signed.on) : w.approval.none, { ...text, x: LEFT, y: 5.96, w: 6.2, h: 0.54, fontSize: 14, bold: !!signed, color: signed ? 'FFFFFF' : SQUARE, valign: 'middle' })
   const [px, py, pw, ph] = [7.33, 1, 5.25, 5.5]
   cover.addShape('rect', { x: px, y: py, w: pw, h: ph, fill: { color: 'FFFFFF' } })
   for (let i = 1; i < pw / 0.25; i++) cover.addShape('line', { x: px + i * 0.25, y: py, w: 0, h: ph, line: { color: SQUARE, width: 0.5 } })

@@ -23,7 +23,7 @@ const vite = await createServer({ root, appType: 'custom', logLevel: 'error', se
 try {
   const { render, words } = (await vite.ssrLoadModule('/src/page.tsx')) as typeof import('../src/page.tsx')
   const empty = readFileSync(join(dist, 'index.html'), 'utf8')
-  const fonts = readdirSync(join(dist, 'assets')).filter((f) => /^(ysabeau|playwrite|carlito-regular).*woff2$/.test(f))
+  const fonts = readdirSync(join(dist, 'assets')).filter((f) => /^(ysabeau|playwrite-de-la-(?!names)|carlito-regular).*woff2$/.test(f))
   for (const lang of ['en', 'de'] as const) {
     const { title, description } = words[lang]
     const image = `/share-${lang}.png`

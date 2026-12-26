@@ -7,6 +7,7 @@ import { matters, unknownNotes } from '../src/ai/notes.ts'
 import { closeMonth, type Report } from '../src/engine/close.ts'
 import { nameKey } from '../src/engine/names.ts'
 import { readFile } from '../src/engine/read.ts'
+import { sourcesOf } from '../src/engine/story.ts'
 import key from './sample-key.json' with { type: 'json' }
 
 const load = (month: string) => readdirSync(`samples/${month}`).filter((f) => f.endsWith('.xlsx')).sort().map((f) => readFile(f, new Uint8Array(readFileSync(`samples/${month}/${f}`))))
@@ -24,6 +25,13 @@ describe.each([['November', november, key['2026-11']], ['December', december, ke
     expect(report.naive).toBe(cents(truth.naive))
     expect(report.total).toBe(cents(truth.total))
     expect(report.naive + report.lines.reduce((s, l) => s + l.change, 0)).toBe(report.total)
+  })
+  it('reaches both numbers file by file as well', () => {
+    const files = sourcesOf(report)
+    expect([files.reduce((s, f) => s + f.naive, 0), files.reduce((s, f) => s + f.counts, 0)]).toEqual([report.naive, report.total])
+    // In the file from Ost every amount is text, so Excel's SUM is nothing at all.
+    const east = files.find((f) => f.units[0] === 'Ost')!
+    expect([east.naive, east.counts, east.causes[0]]).toEqual([0, cents(truth.units.Ost), 'text'])
   })
   it('knows every region and every customer', () => {
     for (const [name, amount] of Object.entries(truth.units)) expect([name, report.units.find((u) => u.name === name)?.now]).toEqual([name, cents(amount as number)])

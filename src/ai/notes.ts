@@ -12,14 +12,17 @@ export interface Unknown {
   entries: Entry[]
   /** Undefined as long as nobody has read it. */
   reading?: Reading
+  /** From a list with such a text in nearly every row. Then it describes the booking and is no note. */
+  everywhere?: boolean
 }
 
 export function unknownNotes(r: Report): Unknown[] {
   const list = new Map<string, Unknown>()
+  const everywhere = new Set(r.parts.now.filter((p) => p.entries.filter((e) => e.remark).length > p.entries.length * 0.6).flatMap((p) => p.entries))
   for (const e of r.entries) {
     const key = noteKey(e.remark)
     if (!/[a-z]{3}/.test(key) || signalIn(e.remark, e.date?.slice(0, 7) ?? r.month)) continue
-    if (!list.has(key)) list.set(key, { note: e.remark.slice(0, MOST.letters), entries: [], reading: readingOf(r.hints, e.remark) })
+    if (!list.has(key)) list.set(key, { note: e.remark.slice(0, MOST.letters), entries: [], reading: readingOf(r.hints, e.remark), everywhere: everywhere.has(e) })
     list.get(key)!.entries.push(e)
   }
   return [...list.values()].slice(0, MOST.notes)
