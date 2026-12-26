@@ -1,0 +1,60 @@
+// What the numbers of a report say. The screen, the Excel file, the slides and the language model all
+// start from here, so they cannot tell different stories.
+
+import type { Report, Share } from './close.ts'
+import { sum } from './close.ts'
+import type { Cents, Question } from './types.ts'
+
+export interface Mover {
+  party: Share
+  now: Cents
+  before: Cents
+  change: Cents
+}
+
+export interface Story {
+  /** Change against last month, only counting who reported in both. */
+  change?: { cents: Cents; share: number }
+  /** What a quick look would have said: Excel's sum against last month's total. */
+  naive?: number
+  /** The customer who moved the month the most, and all others together. */
+  mover?: Mover
+  others: { count: number; now: Cents; before: Cents; change: Cents }
+  /** How much of the change the mover explains. */
+  part: 'whole' | 'most' | 'spread' | 'against'
+  /** Did all units move the same way? */
+  units: 'fell' | 'grew' | 'mixed'
+  /** The unit that moved the most. */
+  far?: Share
+}
+
+export const share = (now: Cents, before: Cents) => (before ? (now - before) / Math.abs(before) : 0)
+
+export function tell(r: Report): Story {
+  const change = r.comparable && { cents: r.comparable.now - r.comparable.before, share: share(r.comparable.now, r.comparable.before) }
+  const last = r.units.reduce((s, u) => s + (u.before ?? 0), 0) + r.absent.reduce((s, u) => s + (u.before ?? 0), 0)
+
+  // Customers of a unit that has not reported did not stop buying. They are left out of both months.
+  const before = (p: Share) => (p.before ?? 0) - sum(p.earlier.filter((e) => r.missing.includes(e.unit)))
+  const list = r.parties.map((party) => ({ party, now: party.now, before: before(party), change: party.now - before(party) })).filter((m) => m.now || m.before)
+  const [mover, ...rest] = [...list].sort((a, b) => Math.abs(b.change) - Math.abs(a.change))
+  const total = (value: (m: Mover) => Cents) => rest.reduce((s, m) => s + value(m), 0)
+  const others = { count: rest.length, now: total((m) => m.now), before: total((m) => m.before), change: total((m) => m.change) }
+
+  const both = r.units.filter((u) => u.before !== undefined)
+  const all = mover ? mover.change + others.change : 0
+  const known = r.comparable && mover?.change
+  return {
+    change, naive: last ? share(r.naive, last) : undefined, mover: known ? mover : undefined, others,
+    part: Math.sign(mover?.change ?? 0) !== Math.sign(all) ? 'against' : Math.abs(mover.change) >= Math.abs(all) ? 'whole' : Math.abs(mover.change) >= Math.abs(all) / 2 ? 'most' : 'spread',
+    units: both.every((u) => u.now < u.before!) ? 'fell' : both.every((u) => u.now > u.before!) ? 'grew' : 'mixed',
+    far: [...both].sort((a, b) => Math.abs(share(b.now, b.before!)) - Math.abs(share(a.now, a.before!)))[0],
+  }
+}
+
+/** Is a number still in pencil, because an open question could change it? */
+export const unsettled = (r: Report, of: { unit?: string; party?: Share } = {}) =>
+  r.questions.some((q) => !q.answer && q.kind !== 'same' && q.entries.some((e) => (!of.unit || e.unit === of.unit) && (!of.party || of.party.members.includes(e.party)))
+    || (!q.answer && q.kind === 'same' && !!of.party && [q.why.a, q.why.b].some((name) => of.party!.members.some((m) => m.toLowerCase().includes(String(name).toLowerCase())))))
+
+export const openOnes = (r: Report): Question[] => r.questions.filter((q) => !q.answer)

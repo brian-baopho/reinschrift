@@ -44,6 +44,8 @@ export interface Report {
   month: string
   previous: string
   measure: 'revenue' | 'cost'
+  /** What the names in the rows are. */
+  partner: 'customer' | 'supplier' | 'item'
   currency: string
   parts: { now: Part[]; before: Part[] }
   /** Every amount cell of this month, whether it counts or not. */
@@ -59,6 +61,8 @@ export interface Report {
   notes: Note[]
   units: Share[]
   parties: Share[]
+  /** Units that were in last month's report and have sent nothing yet. */
+  absent: Share[]
   missing: string[]
   /** Only regions that reported in both months, so that a missing file does not look like a loss. */
   comparable: { now: Cents; before: Cents } | undefined
@@ -103,12 +107,13 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
   const both = units.filter((u) => u.before !== undefined && counted(u.entries).length)
   const lines = calculation(entries, all)
   const total = sum(entries)
+  const measure = isCost([...now, ...before]) ? 'cost' : 'revenue'
   const report: Report = {
-    month, previous, measure: isCost([...now, ...before]) ? 'cost' : 'revenue', currency: desk.currency, parts: { now, before },
+    month, previous, measure, partner: !entries.some((e) => e.party && !e.covers) ? 'item' : measure === 'cost' ? 'supplier' : 'customer', currency: desk.currency, parts: { now, before },
     entries, naive: sum(entries, (e) => e.naive), lines, total,
     outcomes: outcomes(total, desk.questions), unknown: desk.questions.some((q) => !q.answer && q.input === 'rate'),
     questions: all, notes, units: units.filter((u) => counted(u.entries).length), parties,
-    missing: units.filter((u) => !counted(u.entries).length).map((u) => u.name),
+    absent: units.filter((u) => !counted(u.entries).length), missing: units.filter((u) => !counted(u.entries).length).map((u) => u.name),
     comparable: both.length ? { now: both.reduce((s, u) => s + u.now, 0), before: both.reduce((s, u) => s + u.before!, 0) } : undefined,
     memory: { month, answers: {}, total, units: [], parties: [], left: [] },
   }

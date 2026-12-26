@@ -1,0 +1,236 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { type Area, Desk, leavesOf, type Spot, type View } from './desk/Desk.tsx'
+import { closeMonth, type Memory, type Report as Data } from './engine/close.ts'
+import { openOnes, tell } from './engine/story.ts'
+import { type Book, type Cause, type Entry, type Question, worth } from './engine/types.ts'
+import { shiftMonth } from './engine/values.ts'
+import { Label } from './Label.tsx'
+import { Calculation } from './paper/Calculation.tsx'
+import { Drop } from './paper/Drop.tsx'
+import { asked, Questions } from './paper/Questions.tsx'
+import { Report } from './paper/Report.tsx'
+import { still, Tool } from './pen/Tool.tsx'
+import { Written } from './pen/Written.tsx'
+import { loadMonth, wording } from './sample.ts'
+import { de } from './words/de.ts'
+import { en } from './words/en.ts'
+import { formats, type Lang } from './words/format.ts'
+
+export interface Start {
+  lang: Lang
+  books: Book[]
+}
+
+/** One month being closed: the sample's first, its second, or the visitor's own files. */
+interface Job {
+  kind: 'first' | 'second' | 'own'
+  books: Book[]
+  memory?: Memory
+}
+
+/** Three beats for every line of the calculation: find the cells, mark them, write the line. */
+const BEATS = [520, 380, 560]
+
+export function App({ lang: first, books: sample }: Start) {
+  const [lang, setLang] = useState(first)
+  const [job, setJob] = useState<Job>({ kind: 'first', books: sample })
+  const [answers, setAnswers] = useState<Record<string, string>>({})
+  /** An answer somebody only points at. */
+  const [guess, setGuess] = useState<Record<string, string>>()
+  const [turn, setTurn] = useState(0)
+  /** How far the calculation is written. Before the first beat the opening is on screen. */
+  const [beat, setBeat] = useState(-1)
+  const [view, setView] = useState<View>()
+
+  const w = useMemo(() => {
+    const sampleWords = job.kind === 'own' ? {} : lang === 'de' ? { regions: true } : wording
+    return lang === 'de' ? de(formats('de'), sampleWords) : en(formats('en'), sampleWords)
+  }, [lang, job.kind])
+  const close = (more = {}) => closeMonth({ books: job.books, memory: job.memory, answers: { ...answers, ...more } })!
+  const report = useMemo(() => close(), [job, answers])
+  const preview = useMemo(() => (guess ? close(guess) : report), [report, guess])
+  const leaves = useMemo(() => leavesOf(report.parts.now, report.parts.before), [job])
+  const files = new Set(report.parts.now.map((p) => p.table.book.file)).size
+
+  // ---- the calculation is written line by line
+  const { lines } = report
+  const end = lines.length * BEATS.length
+  const open = beat < 0
+  const running = !open && beat < end
+  const at = Math.floor(beat / BEATS.length)
+  useEffect(() => {
+    if (!running) return
+    const haste = Math.max(0.62, 1.12 - at * 0.09)
+    const timer = setTimeout(() => setBeat((b) => b + 1), BEATS[beat % BEATS.length] * haste)
+    return () => clearTimeout(timer)
+  }, [beat, running])
+
+  const pad = useRef<HTMLElement>(null)
+  const desk = useRef<HTMLDivElement>(null)
+  const from = useRef<DOMRect[]>(null)
+  const places = () => [pad.current!, desk.current!.querySelector('.sheets')!].map((el) => el.getBoundingClientRect())
+  const begin = (next?: Job) => {
+    from.current = open ? places() : null
+    if (next) {
+      setJob(next)
+      setAnswers({})
+    }
+    setTurn(0)
+    setGuess(undefined)
+    setView(undefined)
+    setBeat(still() ? 1e6 : 0)
+    scrollTo({ top: 0 })
+  }
+  // The squared pad and the sheets slide from where they lay to their working places.
+  useLayoutEffect(() => {
+    if (open || !from.current || still()) return
+    const now = places()
+    ;[pad.current!, desk.current!.querySelector('.sheets')!].forEach((el, i) => {
+      const [a, b] = [from.current![i], now[i]]
+      el.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: 760, easing: 'cubic-bezier(.3,.7,.15,1)' })
+    })
+    from.current = null
+  }, [open])
+
+  // ---- what the desk shows
+  const question = running || open ? undefined : asked(report, turn)
+  const area = useArea(open, !!question)
+  const shown = useMemo<View>(() => view ?? { spots: running ? lines[at].entries : question ? spotsOf(question, leaves) : [] }, [view, running, at, question, leaves])
+  const marked = useMemo(() => {
+    if (open) return []
+    const written = running ? lines.slice(0, Math.floor((beat + 2) / 3)) : lines
+    const doubts = running ? [] : openOnes(report).filter((q) => q.kind !== 'same' && !lines.some((l) => l.question === q)).map((q) => ({ cause: q.kind as Cause, entries: q.entries, open: true }))
+    return [...doubts, ...written.map((l) => ({ ...l, open: !!l.question && !l.question.answer }))]
+  }, [report, open, running, beat])
+  const write = useCallback((cause: Cause, e: Entry) => {
+    const why = e.steps.find((s) => s.cause === cause)?.why
+    return cause === 'currency' ? `× ${w.f.number(Number(why?.rate))}` : cause === 'scale' ? `× ${w.f.number(Number(why?.factor))}` : w.f.amount(worth(e))
+  }, [w])
+
+  const answer = (q: Question, value: string | undefined) => {
+    setGuess(undefined)
+    setView(undefined)
+    setAnswers(({ [q.id]: _, ...rest }) => (value === undefined ? rest : { ...rest, [q.id]: value }))
+  }
+  const point = (spots: Spot[]) => setView({ spots })
+
+  // On a phone the desk folds away while the report is read, and returns when a number is tapped.
+  const [reading, setReading] = useState(false)
+  useEffect(() => {
+    if (open || running) return setReading(false)
+    let last = scrollY
+    const look = () => {
+      setReading(pad.current!.querySelector('.report')!.getBoundingClientRect().top < innerHeight * 0.72)
+      if (Math.abs(scrollY - last) > innerHeight * 0.35) {
+        last = scrollY
+        if (innerWidth < 900) setView(undefined)
+      }
+    }
+    addEventListener('scroll', look, { passive: true })
+    return () => removeEventListener('scroll', look)
+  }, [open, running, view])
+
+  const story = tell(preview)
+  const pending = openOnes(report).length
+  const total = {
+    outcomes: preview.outcomes.map((c, i) => ({ text: w.f.amount(c), weight: i ? 1 : 2 })),
+    label: preview.outcomes.length > 1 ? w.result.range(w.f.money(Math.min(...preview.outcomes), report.currency), w.f.money(Math.max(...preview.outcomes), report.currency)) : w.f.money(preview.total, report.currency),
+  }
+
+  return (
+    <div className={open ? 'app open' : reading && !view ? 'app work reading' : 'app work'} lang={lang}>
+      <div ref={desk} className="desk">
+        <header>
+          <a className="mark" href="./">Reinschrift</a>
+          <button type="button" className="link" onClick={() => setLang(lang === 'de' ? 'en' : 'de')} lang={lang === 'de' ? 'en' : 'de'}>{w.language}</button>
+        </header>
+        {open && (
+          <div className="claim">
+            <h1>{w.opening.claim(files, report.month, tell(report).naive!)} <span>{w.opening.twist}</span></h1>
+            <p>{w.opening.what} <span>{w.opening.asks}</span></p>
+          </div>
+        )}
+        <Desk leaves={leaves} fan={open} view={shown} lines={marked} w={w} write={write} area={area} live={running} onFront={(front) => setView({ ...shown, front })} />
+      </div>
+
+      <main ref={pad} className="pad">
+        {open ? (
+          <div className="sketch">
+            <p>{w.opening.sum(files)}</p>
+            <Written className="huge" outcomes={[{ text: w.f.amount(report.naive), weight: 1 }]} draft label={w.f.money(report.naive)} delay={500} />
+            <div className="act">
+              <button type="button" className="go" onClick={() => begin()}>{w.opening.start}</button>
+              <Drop w={w} small onBooks={(books) => begin({ kind: 'own', books })} />
+            </div>
+            <small>{w.opening.fiction}</small>
+          </div>
+        ) : (
+          <>
+            <div className="top"><h1>{w.run.title}</h1><p>{w.f.month(report.month)}. {w.run.hint}</p></div>
+            <Calculation report={report} files={files} shown={running ? Math.floor((beat + 1) / 3) : lines.length} live={running} w={w} onShow={(l) => point(l.entries)} />
+            {running && <button type="button" className="link skip" onClick={() => setBeat(end)}>{w.run.skip}</button>}
+          </>
+        )}
+        {!open && !running && (
+          <>
+            <div className="result">
+              <Written className="total" outcomes={total.outcomes} label={total.label} delay={0} />
+              <p aria-live="polite">{verdict(preview, story)} {pending ? w.result.open(pending) : job.kind === 'second' ? w.next.nothing : w.result.done}</p>
+            </div>
+            <Questions report={report} w={w} turn={turn} onTurn={() => { setTurn(turn + 1); setView(undefined) }} onAnswer={answer} onTry={(q, a) => setGuess(a ? { [q.id]: a } : undefined)} />
+            <Report report={report} w={w} onShow={point} onAnswer={answer} />
+            {job.kind === 'first' && <Next report={report} w={w} onGo={(books) => begin({ kind: 'second', books, memory: report.memory })} />}
+            <section className="own">
+              <h2>{w.own.title}</h2>
+              <p>{w.own.text}</p>
+              <Drop w={w} onBooks={(books) => begin({ kind: 'own', books })} />
+            </section>
+          </>
+        )}
+      </main>
+      <Label w={w} />
+      <Tool />
+    </div>
+  )
+
+  function verdict(r: Data, s: ReturnType<typeof tell>) {
+    if (r.unknown) return w.result.unknown
+    return s.change && s.naive !== undefined && r.naive !== r.total ? w.result.versus(s.naive, s.change.share, r.previous, r.missing) : ''
+  }
+}
+
+/** The second month of the sample. Its files are fetched and read only now. */
+function Next({ report, w, onGo }: { report: Data; w: ReturnType<typeof en>; onGo: (books: Book[]) => void }) {
+  const month = shiftMonth(report.month, 1)
+  const [books, setBooks] = useState<Book[]>()
+  useEffect(() => void loadMonth(month).then(setBooks, () => undefined), [])
+  if (!books) return null
+  return (
+    <section className="next">
+      <h2>{w.next.title}</h2>
+      <p>{w.next.text(month, books.length)}</p>
+      <button type="button" className="go" onClick={() => onGo(books)}>{w.next.go(month)}</button>
+    </section>
+  )
+}
+
+/** The cells that raised a question. For two spellings of a name these are the names, not the amounts. */
+function spotsOf(q: Question, leaves: ReturnType<typeof leavesOf>): Spot[] {
+  if (q.kind !== 'same') return q.entries
+  const rare = q.entries.filter((e) => String(q.why.b).toLowerCase() === e.party.toLowerCase())
+  return (rare.length ? rare : q.entries).map((e) => ({ ...e, column: leaves.find((l) => l.key === `${e.file}|${e.sheet}`)?.names ?? e.column }))
+}
+
+/** The part of the window that is desk. A question lies on its lower half. */
+function useArea(open: boolean, question: boolean): Area {
+  const [area, setArea] = useState<Area>({ width: 0, height: 0, top: 0 })
+  useLayoutEffect(() => {
+    const measure = () => setArea(innerWidth < 900
+      ? { width: innerWidth, height: innerHeight * 0.38 - 40, top: 40 }
+      : { width: innerWidth * 0.4, height: innerHeight - 132 - (question ? 296 : 0), top: 132 })
+    measure()
+    addEventListener('resize', measure)
+    return () => removeEventListener('resize', measure)
+  }, [open, question])
+  return area
+}

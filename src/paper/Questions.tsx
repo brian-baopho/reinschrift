@@ -1,0 +1,72 @@
+// What the files leave open, one question at a time. It lies on the desk below the cell that raised
+// it; pointing at an answer already changes the number on the pad.
+
+import { useEffect, useRef, useState } from 'react'
+import type { Report } from '../engine/close.ts'
+import { openOnes } from '../engine/story.ts'
+import type { Question } from '../engine/types.ts'
+import type { Words } from '../words/en.ts'
+
+interface Props {
+  report: Report
+  w: Words
+  /** Which of the open questions, counted in turn. */
+  turn: number
+  onTurn: () => void
+  onAnswer: (q: Question, answer: string) => void
+  onTry: (q: Question, answer: string | undefined) => void
+}
+
+export const asked = (report: Report, turn: number): Question | undefined => {
+  const open = openOnes(report)
+  return open[turn % Math.max(1, open.length)]
+}
+
+export function Questions({ report, w, turn, onTurn, onAnswer, onTry }: Props) {
+  const box = useRef<HTMLElement>(null)
+  const first = useRef(true)
+  const q = asked(report, turn)
+  useEffect(() => {
+    // After an answer the next question gets the focus, but the first one does not grab it.
+    if (!first.current) box.current?.focus({ preventScroll: true })
+    first.current = false
+  }, [q?.id])
+  if (!q) return null
+  const all = report.questions.filter((x) => !x.answer || x.by === 'you')
+  const text = w.ask(q, report)
+  return (
+    <section key={q.id} ref={box} className="ask" tabIndex={-1} aria-label={text.title}>
+      <p className="count">
+        {all.length > 1 && w.questions.count(all.indexOf(q) + 1, all.length)}
+        {openOnes(report).length > 1 && <button type="button" className="link" onClick={onTurn}>{w.questions.later}</button>}
+      </p>
+      <h3>{text.title}</h3>
+      <p>{text.evidence}</p>
+      <div className="answers">
+        {q.options.filter((o) => text.options[o]).map((o) => (
+          <button key={o} type="button" onClick={() => onAnswer(q, o)} onPointerEnter={(e) => e.pointerType === 'mouse' && onTry(q, o)} onPointerLeave={() => onTry(q, undefined)} onFocus={(e) => e.target.matches(':focus-visible') && onTry(q, o)} onBlur={() => onTry(q, undefined)}>
+            <b>{text.options[o].label}</b>
+            {text.options[o].effect && <span>{text.options[o].effect}</span>}
+          </button>
+        ))}
+        {q.input && <Typed q={q} label={text.title} unit={text.unit} w={w} onAnswer={onAnswer} />}
+      </div>
+    </section>
+  )
+}
+
+/** An answer that is a number: an exchange rate or a missing amount. */
+function Typed({ q, label, unit, w, onAnswer }: { q: Question; label: string; unit?: string; w: Words; onAnswer: Props['onAnswer'] }) {
+  const [typed, setTyped] = useState('')
+  // 1.234,56 and 1,234.56 and 0.95 all mean what they look like.
+  const last = Math.max(typed.lastIndexOf(','), typed.lastIndexOf('.'))
+  const thousands = /[.,]\d{3}$/.test(typed) && q.input === 'amount'
+  const number = Number(last < 0 || thousands ? typed.replace(/[^\d-]/g, '') : `${typed.slice(0, last).replace(/[^\d-]/g, '')}.${typed.slice(last + 1).replace(/\D/g, '')}`)
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); if (number > 0) onAnswer(q, String(number)) }}>
+      <input value={typed} onChange={(e) => setTyped(e.target.value)} inputMode="decimal" aria-label={label} placeholder={q.input === 'rate' ? w.f.number(1.05) : w.f.amount(0)} />
+      <span>{unit}</span>
+      <button type="submit" disabled={!(number > 0)}>OK</button>
+    </form>
+  )
+}

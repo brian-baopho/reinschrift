@@ -2,9 +2,10 @@
 // the digits they share are in ink and every other place shows all its possible digits in pencil,
 // on top of each other. Nobody has to be told that such a number is not settled yet.
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { advance, strokes } from './glyphs.ts'
 import { graphite, ink, pencil } from './pen.ts'
+import { still, touch } from './Tool.tsx'
 
 export interface Outcome {
   /** The finished text, for example "1.362.247,76". */
@@ -34,8 +35,6 @@ interface Props {
   outcomes: Outcome[]
   /** Pencil although there is only one number: the sum nobody has checked. */
   draft?: boolean
-  /** Width of one digit in CSS pixels. */
-  cell: number
   /** One digit per square: separators sit on the line between two squares. */
   squares?: boolean
   /** Read out instead of the drawing. */
@@ -45,32 +44,46 @@ interface Props {
   className?: string
 }
 
+/** Width of a character in digits. */
+const gap = (char: string, squares: boolean) => (squares ? (char === '.' || char === ',' ? 0 : 1) : advance(char))
+
 /** Milliseconds for one digit, and from the start of one to the start of the next. */
 const DIGIT = 260
 const NEXT = 62
 
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
-
-export function Written({ outcomes, draft = false, cell, squares = false, label, delay = null, className }: Props) {
+/** One digit is as wide as the font size of the element around it, so style sheets decide how large a number is. */
+export function Written({ outcomes, draft = false, squares = false, label, delay = null, className }: Props) {
   const box = useRef<HTMLSpanElement>(null)
   const inkCanvas = useRef<HTMLCanvasElement>(null)
   const leadCanvas = useRef<HTMLCanvasElement>(null)
   /** What is on the page now, to know what has to change. */
   const shown = useRef<Place[] | null>(null)
+  const [cell, setCell] = useState(0)
   const now = places(outcomes)
   const key = JSON.stringify([now, draft, cell, squares])
 
-  const scale = cell / (squares ? 128 : 114)
-  const gap = (char: string) => (squares ? (char === '.' || char === ',' ? 0 : 1) : advance(char)) * cell
-  const width = now.reduce((w, p) => w + gap(p[0].char), 0)
-  const pad = { left: cell * 0.14, right: cell * 0.3, top: scale * 12, bottom: scale * 30 }
-  const height = 140 * scale + pad.top + pad.bottom
+  // In digits: the size of the box, and the room around it for strokes that reach further.
+  const wide = now.reduce((w, p) => w + gap(p[0].char, squares), 0)
+  const unit = 1 / (squares ? 128 : 114)
+  const pad = { left: 0.14, right: 0.3, top: unit * 12, bottom: unit * 30 }
+  const high = 140 * unit
 
   useEffect(() => {
+    const read = () => setCell(parseFloat(getComputedStyle(box.current!).fontSize))
+    read()
+    const watch = new ResizeObserver(read)
+    watch.observe(box.current!)
+    return () => watch.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!cell) return
+    const scale = cell * unit
+    const [width, height] = [(wide + pad.left + pad.right) * cell, (high + pad.top + pad.bottom) * cell]
     const [a, b] = [inkCanvas.current!, leadCanvas.current!]
     const density = Math.min(3, devicePixelRatio || 1)
     const contexts = [a, b].map((canvas) => {
-      canvas.width = Math.ceil((width + pad.left + pad.right) * density)
+      canvas.width = Math.ceil(width * density)
       canvas.height = Math.ceil(height * density)
       const ctx = canvas.getContext('2d')!
       ctx.scale(density, density)
@@ -85,9 +98,9 @@ export function Written({ outcomes, draft = false, cell, squares = false, label,
     const at: number[] = []
     now.reduce((x, p) => {
       const separator = squares && (p[0].char === '.' || p[0].char === ',')
-      at.push(separator ? x - cell * 0.17 : x + (squares ? cell * 0.02 : 0))
-      return x + gap(p[0].char)
-    }, pad.left)
+      at.push(separator ? x - cell * 0.14 : x + (squares ? cell * 0.02 : 0))
+      return x + gap(p[0].char, squares) * cell
+    }, pad.left * cell)
 
     const sure = (p: Place) => p.length === 1 && !draft
     const before = shown.current
@@ -108,13 +121,13 @@ export function Written({ outcomes, draft = false, cell, squares = false, label,
     shown.current = now
 
     const drawLead = (time: number) => {
-      lead.clearRect(0, 0, width + pad.left + pad.right, height)
+      lead.clearRect(0, 0, width, height)
       for (const job of jobs) {
         if (sure(job.place)) continue
         const progress = Math.min(1, Math.max(0, (time - job.start) / DIGIT))
         job.place.forEach(({ char, weight }, n) => {
           const strength = draft ? 0.95 : 0.34 + 0.6 * weight
-          for (const s of strokes(char)) pencil(lead, s, job.x, pad.top, scale, progress, grey, job.seed + n * 31, strength, draft ? 3 : 2)
+          for (const s of strokes(char)) pencil(lead, s, job.x, pad.top * cell, scale, progress, grey, job.seed + n * 31, strength, draft ? 3 : 2)
         })
       }
     }
@@ -130,11 +143,23 @@ export function Written({ outcomes, draft = false, cell, squares = false, label,
           // A digit of two strokes is one movement of the hand: each stroke gets its share.
           all.forEach((s, n) => {
             const part = (v: number) => Math.min(1, Math.max(0, v * all.length - n))
-            if (part(to) > part(from)) ink(pen, s, job.x, pad.top, scale, part(from), part(to), colour, layer, squares ? 1.35 : 1)
+            if (part(to) > part(from)) ink(pen, s, job.x, pad.top * cell, scale, part(from), part(to), colour, layer, squares ? (/[.,]/.test(job.place[0].char) ? 2.1 : 1.6) : 1)
           })
           job[layer] = to
         }
       }
+    }
+
+    /** Takes the visible pen along to the place that is being written now. */
+    const follow = (time: number) => {
+      const job = jobs.findLast((j) => time >= j.start && time < j.start + DIGIT && j.place[0].char !== ' ')
+      if (!job) return
+      const all = strokes(job.place[0].char)
+      const progress = ((time - job.start) / DIGIT) * all.length
+      const stroke = all[Math.min(all.length - 1, Math.floor(progress))]
+      const p = stroke[Math.min(stroke.length - 1, Math.floor((progress % 1) * stroke.length))]
+      const page = a.getBoundingClientRect()
+      touch(page.left + job.x + p.x * scale, page.top + pad.top * cell + p.y * scale, sure(job.place) ? 'pen' : 'pencil')
     }
 
     const start = performance.now()
@@ -144,6 +169,7 @@ export function Written({ outcomes, draft = false, cell, squares = false, label,
       const time = quick ? 1e6 : stamp - start
       drawLead(time)
       drawInk(time)
+      if (!quick) follow(time)
       if (time < end) frame = requestAnimationFrame(tick)
     }
     tick(start)
@@ -153,9 +179,9 @@ export function Written({ outcomes, draft = false, cell, squares = false, label,
   }, [key])
 
   return (
-    <span ref={box} className={`written ${className ?? ''}`} role="img" aria-label={label} style={{ width: width + 1, height: 140 * scale }}>
+    <span ref={box} className={`written ${className ?? ''}`} role="img" aria-label={label} style={{ width: `${wide}em`, height: `${high}em` }}>
       {[leadCanvas, inkCanvas].map((ref, i) => (
-        <canvas key={i} ref={ref} aria-hidden style={{ left: -pad.left, top: -pad.top, width: width + pad.left + pad.right, height }} />
+        <canvas key={i} ref={ref} aria-hidden style={{ left: `${-pad.left}em`, top: `${-pad.top}em`, width: `${wide + pad.left + pad.right}em`, height: `${high + pad.top + pad.bottom}em` }} />
       ))}
     </span>
   )

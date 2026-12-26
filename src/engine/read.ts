@@ -85,7 +85,10 @@ function readSheet(sheet: Node, name: string, hidden: boolean, strings: string[]
   for (const row of all(at(sheet, 'sheetData'), 'row')) {
     const r = row.attr.r ? Number(row.attr.r) - 1 : next
     next = r + 1
-    if (r >= MAX_ROWS) break
+    if (r >= MAX_ROWS) {
+      if (at(row, 'c')) throw new Refused('too_big')
+      break
+    }
     const cells: (Cell | undefined)[] = []
     for (const c of all(row, 'c')) {
       const column = c.attr.r ? columnIndex(c.attr.r) : cells.length
@@ -188,7 +191,8 @@ function readCsv(file: string, bytes: Uint8Array): Book {
     return usual && counts.filter((n) => n === usual).length * 10 + usual
   }
   const separator = said?.[1] ?? [';', '\t', ',', '|'].map((s) => [s, score(s)] as const).sort((a, b) => b[1] - a[1])[0][0]
-  const rows = splitCsv(text, separator).slice(0, MAX_ROWS)
+  const rows = splitCsv(text, separator)
+  if (rows.length > MAX_ROWS) throw new Refused('too_big')
   const cells = rows.map((row) => row.slice(0, MAX_COLUMNS).map((v): Cell | undefined => (v.trim() ? { value: v.trim(), kind: /^#[A-Z/0!?]+$/.test(v.trim()) ? 'error' : 'text', look: 0 } : undefined)))
   if (!cells.length) throw new Refused('not_a_table')
   return { file, sheets: [{ name: 'CSV', hidden: false, rows: cells, hiddenRows: [], widths: [], merges: [] }], looks: [{ format: '' }] }

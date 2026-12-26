@@ -1,0 +1,117 @@
+// The finished report. Every number is a button: the desk then shows the cells it is made of.
+
+import { useState } from 'react'
+import type { Spot } from '../desk/Desk.tsx'
+import type { Report as Data, Share } from '../engine/close.ts'
+import { openOnes, share, tell, unsettled } from '../engine/story.ts'
+import { type Question, worth } from '../engine/types.ts'
+import { signed, type Words } from '../words/en.ts'
+import { type Bar, Squares } from './Squares.tsx'
+
+interface Props {
+  report: Data
+  w: Words
+  onShow: (spots: Spot[], from?: Element) => void
+  onAnswer: (q: Question, answer: string | undefined) => void
+  children?: React.ReactNode
+}
+
+export function Report({ report: r, w, onShow, onAnswer, children }: Props) {
+  const { f } = w
+  const story = tell(r)
+  const units: Bar[] = [
+    ...r.units.map((u) => ({
+      key: u.name, name: w.unit(u.name), figure: f.money(u.now, r.currency), note: u.before === undefined ? undefined : signed(f, share(u.now, u.before)),
+      now: u.now / 100, before: u.before === undefined ? undefined : u.before / 100, soft: unsettled(r, { unit: u.name }), onShow: () => onShow([...u.entries, ...u.earlier]), title: w.report.source(u.entries.length),
+    })),
+    ...r.absent.map((u) => ({ key: u.name, name: w.unit(u.name), figure: w.report.units.missing, now: 0, before: u.before! / 100, onShow: u.earlier.length ? () => onShow(u.earlier) : undefined, title: w.report.source(u.earlier.length) })),
+  ]
+  return (
+    <article className={openOnes(r).length ? 'report draft' : 'report'}>
+      <header>
+        <h2>{w.report.headline(r)}</h2>
+        <p>{w.report.lead(r)}</p>
+        {children}
+      </header>
+      <section>
+        <h3>{w.report.units.title(r)}</h3>
+        <Squares bars={units} w={w} currency={r.currency} caption={(square) => (r.comparable ? w.report.units.square(square, r.previous) : w.report.units.plain(square))} />
+      </section>
+      {story.mover && <Mover {...{ r, w, onShow }} />}
+      {r.absent.map((u) => <Missing key={u.name} u={u} r={r} w={w} />)}
+      <Decisions {...{ r, w, onAnswer }} />
+    </article>
+  )
+}
+
+/** Who moved the month, and under how many names. */
+function Mover({ r, w, onShow }: { r: Data; w: Words; onShow: Props['onShow'] }) {
+  const { f } = w
+  const { mover, others } = tell(r)
+  const { party, now, change } = mover!
+  const spots = [...party.entries, ...party.earlier.filter((e) => !r.missing.includes(e.unit))]
+  const bars: Bar[] = [
+    { key: 'mover', name: party.name, figure: f.change(change, r.currency), note: signed(f, share(now, mover!.before)), now: change / 100, soft: unsettled(r, { party }), onShow: () => onShow(spots), title: w.report.source(spots.length) },
+    { key: 'others', name: w.report.parties.others(others.count, r), figure: f.change(others.change, r.currency), note: signed(f, share(others.now, others.before)), now: others.change / 100, soft: unsettled(r) },
+  ]
+  // One line per spelling, the way it stands in the files.
+  const spellings = party.members.map((name) => ({ name, entries: party.entries.filter((e) => e.party === name) })).filter((s) => s.entries.length)
+  return (
+    <section>
+      <h3>{w.report.parties.title(r)}</h3>
+      <Squares bars={bars} w={w} currency={r.currency} caption={(square) => `${w.report.parties.change(r.previous)}. ${w.report.units.plain(square)}`} />
+      {spellings.length > 1 && (
+        <>
+          <p>{w.report.parties.spellings(party.name, spellings.length)}</p>
+          <ul className="snippets">
+            {spellings.map(({ name, entries }) => (
+              <li key={name}>
+                <button type="button" onClick={() => onShow(entries)} title={w.report.source(entries.length)}>
+                  <span>{name}</span><span>{f.amount(entries.reduce((s, e) => s + worth(e), 0))}</span>
+                </button>
+                <small>{w.unit(entries[0].unit)}</small>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p className="pencilled">{w.report.why(party.name, r)}</p>
+    </section>
+  )
+}
+
+function Missing({ u, r, w }: { u: Share; r: Data; w: Words }) {
+  const [copied, setCopied] = useState(false)
+  const t = w.report.missing
+  const before = w.f.money(u.before!, r.currency)
+  const mail = t.mail(u.name, r, before)
+  return (
+    <section>
+      <h3>{t.title(u.name)}</h3>
+      <p>{t.text(before, r.previous)}</p>
+      <blockquote>{mail}</blockquote>
+      <p className="links">
+        <button type="button" className="link" onClick={() => navigator.clipboard.writeText(mail).then(() => setCopied(true))}>{copied ? t.copied : t.copy}</button>
+        <a href={`mailto:?subject=${encodeURIComponent(t.subject(u.name, r.month))}&body=${encodeURIComponent(mail)}`}>{t.send}</a>
+      </p>
+    </section>
+  )
+}
+
+function Decisions({ r, w, onAnswer }: { r: Data; w: Words; onAnswer: Props['onAnswer'] }) {
+  const settled = r.questions.filter((q) => q.answer)
+  if (!settled.length) return null
+  return (
+    <section>
+      <h3>{w.report.decisions}</h3>
+      <ul className="settled">
+        {settled.map((q) => (
+          <li key={q.id}>
+            <span>{w.decided(q, r)}</span> <small>{q.by === 'memory' ? w.by.memory(r.previous) : w.by.you}</small>{' '}
+            {q.by === 'you' && <button type="button" className="link" onClick={() => onAnswer(q, undefined)}>{w.change}</button>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
