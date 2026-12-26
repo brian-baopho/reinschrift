@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { MODEL } from '../ai/model.ts'
 import { meaningOf } from '../ai/notes.ts'
-import { readingOf } from '../engine/check.ts'
+import { readingOf } from '../engine/desk.ts'
 import type { Report } from '../engine/close.ts'
 import { openOnes } from '../engine/story.ts'
 import type { Question } from '../engine/types.ts'

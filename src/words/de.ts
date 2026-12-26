@@ -1,6 +1,7 @@
 // Everything the app says in German. Written, not translated: same shape as English, own sentences.
 
-import type { Entry } from '../engine/types.ts'
+import type { Report } from '../engine/close.ts'
+import type { Entry, Why } from '../engine/types.ts'
 import { bestSpelling } from '../engine/names.ts'
 import { tell } from '../engine/story.ts'
 import { type Asked, type en, facts, type Sample, signed } from './en.ts'
@@ -17,6 +18,10 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
   const some = (n: number, one: string, many: string) => (n === 1 ? one : `${few(n)} ${many}`)
   const row = (e: Entry, n: number) => (e.id ? some(n, 'eine Rechnung', 'Rechnungen') : some(n, 'eine Zeile', 'Zeilen'))
   const quote = (text: string | number) => `„${text}“`
+  const partner = (r: Report, many = false) => ({ customer: ['Kunde', 'Kunden'], supplier: ['Lieferant', 'Lieferanten'], group: r.measure === 'cost' ? ['Kostenart', 'Kostenarten'] : ['Warengruppe', 'Warengruppen'], item: ['Position', 'Positionen'] })[r.partner][many ? 1 : 0]
+  const span = (why: Why) => `${f.monthName(String(why.from))} bis ${f.month(String(why.to))}`
+  /** Money that may not count: one of its kind, and several. */
+  const TOPIC: Record<string, [string, string]> = { proforma: ['eine Proformarechnung', 'Proformarechnungen'], draft: ['ein Entwurf', 'Entwürfe'], consignment: ['eine Lieferung auf Kommission', 'Lieferungen auf Kommission'], voucher: ['ein Gutschein', 'Gutscheine'], prepayment: ['eine Anzahlung', 'Anzahlungen'], transfer: ['eine interne Umbuchung', 'interne Umbuchungen'] }
 
   return {
     f,
@@ -24,6 +29,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
     senders: sample.regions ? 'region' : 'area',
     few,
     quote,
+    partner: (kind, r) => partner({ ...r, partner: kind === 'customer' && r.measure === 'cost' ? 'supplier' : kind }),
     language: 'English',
     title: 'Reinschrift: aus unordentlichen Excel-Dateien wird ein fertiger Monatsbericht',
     description: 'Excel-Dateien eines Monats ablegen. Reinschrift findet die Fehler, fragt nur, wo die Dateien etwas offenlassen, und schreibt den Bericht. Jede Zahl führt zurück zu ihren Zellen.',
@@ -62,18 +68,20 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
           case 'summary': return 'diese Übersicht wiederholt nur die anderen Tabellen.'
           case 'version': return 'zwei Fassungen liegen vor, die ältere zählt nicht.'
           case 'scale': return 'die Beträge stehen in Tausend.'
-          case 'typo': return n > 1 ? `in ${few(n)} Beträgen steckt ein Tippfehler.` : why.quantity ? `${f.number(Number(why.quantity))} × ${f.amount(Math.round(Number(why.price) * 100))} sind ${f.amount(Math.round(Number(why.quantity) * Number(why.price) * 100))}, nicht ${f.amount(Math.round(Number(why.written) * 100))}.` : 'das Komma war verrutscht.'
+          case 'typo': return n > 1 ? `in ${few(n)} Beträgen steckt ein Tippfehler.` : why.proof === 'total' ? `die Summe der Datei geht nur mit ${f.amount(Math.round(Number(why.right) * 100))} auf, nicht mit ${f.amount(Math.round(Number(why.written) * 100))}.` : why.quantity ? `${f.number(Number(why.quantity))} × ${f.amount(Math.round(Number(why.price) * 100))} sind ${f.amount(Math.round(Number(why.quantity) * Number(why.price) * 100))}, nicht ${f.amount(Math.round(Number(why.written) * 100))}.` : 'das Komma war verrutscht.'
           case 'duplicate': return n > 1 ? `${few(n)} Zeilen stehen doppelt in der Liste.` : twin && twin.unit !== first.unit ? `${first.id || 'die Zeile'} gehört zu ${unit(twin.unit)} und zählt dort.` : `${first.id ? `Rechnung ${first.id}` : `Zeile ${first.row + 1}`} steht doppelt in der Liste.`
           case 'month': return `${row(first, n)} ${n === 1 ? 'stammt' : 'stammen'} aus ${why.month && l.entries.every((e) => e.date?.slice(0, 7) === why.month) ? `dem ${f.monthName(String(why.month))}` : n === 1 ? 'einem anderen Monat' : 'anderen Monaten'}.`
-          case 'cancelled': return `${some(n, 'eine Buchung', 'Buchungen')} ${n === 1 ? 'ist' : 'sind'} storniert.`
+          case 'cancelled': return n === 1 && why.by ? `${why.id || 'diese Buchung'} ist storniert, ${why.by} ersetzt sie.` : `${some(n, 'eine Buchung', 'Buchungen')} ${n === 1 ? 'ist' : 'sind'} storniert.`
           case 'gross': return `die Beträge enthalten ${why.rate ? `${f.number(Number(why.rate))}\u00a0% ` : ''}Mehrwertsteuer. Der Bericht rechnet netto.`
-          case 'sign': return `${some(n, 'eine Gutschrift', 'Gutschriften')} ${n === 1 ? 'steht' : 'stehen'} ohne Minus da.`
+          case 'sign': return why.all ? `diese Liste schreibt ${r.measure === 'cost' ? 'Kosten' : 'Umsätze'} mit Minus.` : `${some(n, 'eine Gutschrift', 'Gutschriften')} ${n === 1 ? 'steht' : 'stehen'} ohne Minus da.`
           case 'currency': return `${n === 1 ? 'ein Betrag steht' : `${f.count(n)} Beträge stehen`} in ${why.currency}, Kurs ${f.number(Number(why.rate))}\u00a0${r.currency}.`
           case 'hidden': return `${n === 1 ? 'eine ausgeblendete Zeile zählt' : `${few(n)} ausgeblendete Zeilen zählen`} nicht.`
-          case 'orphan': return `${amounts} ohne Namen und ohne Datum.`
           case 'credited': return `diese Gutschrift gehört zu ${why.id}. Den Umsatz hat schon der ${f.monthName(String(why.month))} weggelassen.`
-          case 'carried': return `${why.id || 'ein Betrag'} kommt aus dem ${f.monthName(String(why.month))} hierher.`
-          case 'cutoff': return `${n === 1 ? 'eine Lieferung fällt' : `${few(n)} Lieferungen fallen`} in einen anderen Monat.`
+          case 'carried': return Number(why.months) > 1 ? `${why.id || 'ein Betrag'} aus dem ${f.monthName(String(why.month))} verteilt sich gleichmäßig auf ${few(Number(why.months))} Monate.` : `${why.id || 'ein Betrag'} kommt aus dem ${f.monthName(String(why.month))} hierher.`
+          case 'cutoff': return r.measure === 'cost' ? `${n === 1 ? 'eine Buchung gehört' : `${few(n)} Buchungen gehören`} in einen anderen Monat.` : `${n === 1 ? 'eine Lieferung fällt' : `${few(n)} Lieferungen fallen`} in einen anderen Monat.`
+          case 'period': return n === 1 ? `eine Rechnung gilt für ${span(why)}.` : `${few(n)} Rechnungen gelten für spätere Monate.`
+          case 'excluded': return `${n === 1 ? (TOPIC[why.topic]?.[0] ?? 'eine Buchung') : `${few(n)} ${TOPIC[why.topic]?.[1] ?? 'Buchungen'}`} ${n === 1 ? 'zählt' : 'zählen'} nicht.`
+          case 'moved': return `${some(n, 'eine Buchung', 'Buchungen')} ${n === 1 ? 'wurde' : 'wurden'} umgebucht.`
           case 'returned': return `${n === 1 ? 'diese Ware kommt' : `die Ware aus ${few(n)} Lieferungen kommt`} zurück.`
           case 'remark': return `in der Notiz steht ${quote(first.remark)}.`
           case 'sum': return 'es zählt die Summe der Datei, nicht ihre Zeilen.'
@@ -96,25 +104,48 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       const { why } = q
       const who = why.party ? bestSpelling([String(why.party)]) : ''
       const now = f.monthName(r.month)
-      const same = { customer: ['derselbe Kunde', 'Derselbe Kunde', 'Zwei Kunden'], supplier: ['derselbe Lieferant', 'Derselbe Lieferant', 'Zwei Lieferanten'], item: ['dasselbe', 'Dasselbe', 'Zwei verschiedene'] }[r.partner]
+      const many = q.entries.length > 1
+      const cost = r.measure === 'cost'
+      const kind = partner(r)
+      const same = r.partner === 'group' ? [`dieselbe ${kind}`, `Dieselbe ${kind}`, `Zwei ${partner(r, true)}`] : { customer: ['derselbe Kunde', 'Derselbe Kunde', 'Zwei Kunden'], supplier: ['derselbe Lieferant', 'Derselbe Lieferant', 'Zwei Lieferanten'], item: ['dasselbe', 'Dasselbe', 'Zwei verschiedene'] }[r.partner]
       switch (q.kind) {
-        case 'cutoff': return {
-          title: 'Welches Datum entscheidet über den Monat?',
-          evidence: q.entries.length > 1 ? `Bei ${few(q.entries.length)} Buchungen liegen Rechnung und Lieferung in verschiedenen Monaten.` : `Die Rechnung an ${who} ist vom ${f.day(String(why.date))}, in der Notiz steht aber ${quote(why.remark)}.`,
-          options: { invoice: { label: 'Das Rechnungsdatum', effect: `zählt im ${now}` }, delivery: { label: 'Das Lieferdatum', effect: 'zählt im Monat der Lieferung' } },
+        case 'cutoff': {
+          const other = why.posted ? 'Buchung' : 'Lieferung'
+          return {
+            title: 'Welches Datum entscheidet über den Monat?',
+            evidence: many ? `Bei ${few(q.entries.length)} Buchungen liegen Rechnung und ${other} in verschiedenen Monaten.` : `Die Rechnung ${cost ? 'von' : 'an'} ${who} ist vom ${f.day(String(why.date))}, ${why.other ? `${why.posted ? 'gebucht' : 'geliefert'} wurde sie aber am ${f.day(String(why.other))}` : `in der Notiz steht aber ${quote(why.remark)}`}.`,
+            options: { invoice: { label: 'Das Rechnungsdatum', effect: many ? 'zählt im Monat der Rechnung' : `zählt im ${f.monthName(String(why.date).slice(0, 7))}` }, delivery: { label: why.posted ? 'Das Buchungsdatum' : 'Das Lieferdatum', effect: !many && why.other ? `zählt im ${f.monthName(String(why.other).slice(0, 7))}` : `zählt im Monat der ${other}` } },
+          }
         }
+        case 'counts': {
+          const text = ({
+            proforma: [`Zählt eine Proformarechnung als ${cost ? 'Kosten' : 'Umsatz'}?`, 'erst die echte Rechnung zählt'],
+            draft: ['Zählt ein Entwurf?', 'erst die endgültige Fassung zählt'],
+            consignment: [`Zählt Kommissionsware als ${cost ? 'Kosten' : 'Umsatz'}?`, cost ? 'erst wenn sie verbraucht ist' : 'erst wenn sie verkauft ist'],
+            voucher: ['Zählt ein verkaufter Gutschein als Umsatz?', 'erst wenn ihn jemand einlöst'],
+            prepayment: [`Zählt eine Anzahlung als ${cost ? 'Kosten' : 'Umsatz'}?`, 'erst die Schlussrechnung zählt'],
+            transfer: [`Zählt eine interne Umbuchung als ${cost ? 'Kosten' : 'Umsatz'}?`, 'das Geld wechselt nur das Konto'],
+          } as Record<string, string[]>)[why.topic]
+          return { title: text[0], evidence: `${many ? `${big(few(q.entries.length))} Zeilen, zusammen ${f.amount(Number(why.amount))}` : [who, f.amount(Number(why.amount))].filter(Boolean).join(', ')}: ${quote(why.remark)}`, options: { out: { label: 'Nein', effect: text[1] }, in: { label: 'Ja', effect: `zählt im ${now}` } } }
+        }
+        case 'period': return {
+          title: many ? 'Zählen Rechnungen für spätere Monate schon jetzt?' : 'Zählt eine Rechnung für spätere Monate schon jetzt?',
+          evidence: many ? `${big(few(q.entries.length))} Rechnungen, zusammen ${f.amount(Number(why.amount))}, gelten für die Zeit nach dem ${now}.` : `${who}, ${f.amount(Number(why.amount))}: ${quote(why.remark)}`,
+          options: { out: { label: 'Nein', effect: many ? 'sie zählen in den Monaten, für die sie gelten' : `sie zählt von ${span(why)}` }, in: { label: 'Ja', effect: `alles im ${now}` } },
+        }
+        case 'move': return { title: cost ? 'Wohin gehören diese Kosten?' : 'Wohin gehört dieser Umsatz?', evidence: `${who}, ${f.amount(Number(why.amount))}: ${quote(why.remark)}`, options: Object.fromEntries(q.options.map((o) => [o, { label: unit(o), effect: o === why.target ? 'wie in der Notiz' : 'wie in der Datei' }])) }
+        case 'renamed': return { title: `Heißt ${unit(String(why.a))} jetzt ${unit(String(why.b))}?`, evidence: `${unit(String(why.a))} steht in den Zahlen vom ${f.monthName(r.previous)} und fehlt jetzt. ${unit(String(why.b))} ist neu.`, options: { yes: { label: 'Ja', effect: 'beide vergleichen' }, no: { label: 'Nein', effect: `${unit(String(why.a))} fehlt noch` } } }
         case 'returned': return { title: 'Zählt ein Umsatz, wenn die Ware zurückkommt?', evidence: `${who}, ${unit(String(why.unit))}: ${quote(why.remark)}`, options: { out: { label: 'Nein', effect: 'weglassen' }, in: { label: 'Ja', effect: 'bis die Gutschrift kommt' } } }
         case 'same': return { title: `Ist das ${same[0]}?`, evidence: why.how === 'initials' ? `${quote(why.b)} sieht nach einer Kurzform von ${quote(why.a)} aus.` : `${quote(why.a)} und ${quote(why.b)}`, options: { yes: { label: same[1], effect: `zusammen ${f.amount(Number(why.amountA) + Number(why.amountB))}` }, no: { label: same[2], effect: 'getrennt lassen' } } }
         case 'version': return { title: `Welche Datei aus ${unit(String(why.unit))} gilt?`, evidence: 'Beide enthalten fast dieselben Zeilen, und nichts verrät, welche neuer ist.', options: Object.fromEntries(q.options.map((o) => [o, { label: o }])) }
-        case 'duplicate': return { title: 'Steht diese Zeile aus Versehen doppelt da?', evidence: `${who}, ${f.amount(Number(why.amount))}: gleiches Datum, gleicher Betrag, keine Rechnungsnummer.`, options: { out: { label: 'Aus Versehen', effect: 'einmal zählen' }, in: { label: 'Zwei Buchungen', effect: 'beide zählen' } } }
-        case 'typo': return { title: 'Welcher Betrag stimmt?', evidence: why.quantity ? `${who}: ${f.number(Number(why.quantity))} × ${f.amount(Math.round(Number(why.price) * 100))} ergibt nicht den Betrag aus der Datei.` : `${who}: Dieser Betrag liegt weit über allen anderen in der Liste.`, options: { as_is: { label: f.amount(Number(why.written)), effect: 'wie in der Datei' }, other: { label: f.amount(Number(why.other)), effect: why.quantity ? 'Menge mal Preis' : 'das Komma ist verrutscht' } } }
+        case 'duplicate': return { title: 'Ist das aus Versehen doppelt?', evidence: `${who}, ${f.amount(Number(why.amount))}: ${why.how === 'number' ? `${why.id} steht zweimal da, mit zwei verschiedenen Daten` : why.how === 'mention' ? `Die Nummer ${why.number} kommt zweimal vor, verschieden geschrieben` : 'gleiches Datum, gleicher Betrag, keine Rechnungsnummer'}.`, options: { out: { label: 'Aus Versehen', effect: 'einmal zählen' }, in: { label: 'Zwei Buchungen', effect: 'beide zählen' } } }
+        case 'typo': return { title: 'Welcher Betrag stimmt?', evidence: why.months ? `${who}: In den anderen ${few(Number(why.months))} Monaten sind es etwa ${f.amount(Number(why.other))}.` : why.quantity ? `${who}: ${f.number(Number(why.quantity))} × ${f.amount(Math.round(Number(why.price) * 100))} ergibt nicht den Betrag aus der Datei.` : `${who}: Dieser Betrag liegt weit über allen anderen in der Liste.`, options: { as_is: { label: f.amount(Number(why.written)), effect: 'wie in der Datei' }, other: { label: f.amount(Number(why.other)), effect: why.quantity ? 'Menge mal Preis' : 'das Komma ist verrutscht' } } }
         case 'cancelled': return { title: 'Ist diese Buchung storniert?', evidence: why.struck ? `${who}, ${f.amount(Number(why.amount))}: Die Zeile ist durchgestrichen.` : `${who}, ${f.amount(Number(why.amount))}: ${quote(why.remark)}`, options: { out: { label: 'Ja', effect: 'zählt nicht' }, in: { label: 'Nein', effect: 'zählt' } } }
         case 'sign': return { title: q.entries.length > 1 ? 'Diese Gutschriften abziehen?' : 'Diese Gutschrift abziehen?', evidence: `${unit(String(why.unit))}: ${quote(why.status || why.remark || '')}, aber der Betrag hat kein Minus.`, options: { minus: { label: 'Ja', effect: 'abziehen' }, plus: { label: 'Nein', effect: 'dazuzählen' } } }
         case 'month': return { title: 'In welchen Monat gehört das?', evidence: `${who}, ${why.id || f.amount(Number(why.amount))}, trägt das Datum ${f.date(String(why.date))}. Die Zeilen darum herum sind aus dem ${now}.`, options: { in: { label: now, effect: 'das Datum ist vertippt' }, out: { label: f.month(String(why.date).slice(0, 7)), effect: 'zählt hier nicht' } } }
         case 'hidden': return { title: 'Zählen die ausgeblendeten Zeilen?', evidence: `${unit(String(why.unit))}: ${big(some(Number(why.count), 'eine Zeile', 'Zeilen'))} ${Number(why.count) === 1 ? 'ist' : 'sind'} ausgeblendet, zusammen ${f.money(Number(why.amount), r.currency)}.`, options: { in: { label: 'Ja', effect: 'mitzählen' }, out: { label: 'Nein', effect: 'weglassen' } } }
-        case 'orphan':
         case 'remark': return { title: 'Zählt dieser Betrag?', evidence: `${who}, ${f.amount(Number(why.amount))}: ${quote(why.remark)}`, options: { in: { label: 'Ja' }, out: { label: 'Nein' } } }
-        case 'broken': return { title: 'Welcher Betrag gehört hierher?', evidence: `${who || unit(String(why.unit))}: In der Zelle steht ${quote(why.said || 'nichts')}.`, options: { out: { label: 'Weglassen' } }, unit: r.currency }
+        case 'broken': return { title: 'Welcher Betrag gehört hierher?', evidence: `${who || unit(String(why.unit))}: ${why.said ? `In der Zelle steht ${quote(why.said)}` : 'Die Zelle ist leer'}.`, options: { out: { label: 'Weglassen' } }, unit: r.currency }
         case 'rate': return { title: `Wie viel ${why.to} ist ein ${why.currency}?`, evidence: `${why.file} rechnet in ${CURRENCY[why.currency] ?? why.currency}, aber in keiner Datei steht ein Kurs.`, options: {}, unit: String(why.to) }
         case 'scale': return { title: `Stehen die Beträge aus ${unit(String(why.unit))} in Tausend?`, evidence: `Zusammen ergeben sie ${f.amount(Number(why.sum))}. Im Vormonat waren es ${f.amount(Number(why.usual))}.`, options: { 1000: { label: 'In Tausend' }, 1: { label: 'Wie geschrieben' } } }
         case 'gross': return { title: 'Wie viel Mehrwertsteuer steckt in diesen Beträgen?', evidence: `${unit(String(why.unit))}: ${quote(why.column ?? why.remark)}. Der Bericht rechnet netto.`, options: { '0.19': { label: '19\u00a0%' }, '0.07': { label: '7\u00a0%' }, 0: { label: 'Keine' } } }
@@ -126,7 +157,12 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
     decided: (q, r) => {
       const answer = q.answer ?? q.suggest
       switch (q.kind) {
-        case 'cutoff': return answer === 'invoice' ? 'Das Rechnungsdatum entscheidet über den Monat.' : 'Das Lieferdatum entscheidet über den Monat.'
+        case 'cutoff': return `Das ${answer === 'invoice' ? 'Rechnungsdatum' : q.why.posted ? 'Buchungsdatum' : 'Lieferdatum'} entscheidet über den Monat.`
+        case 'counts': return `${big(TOPIC[q.why.topic]?.[1] ?? 'Buchungen')} zählen${answer === 'out' ? ' nicht' : ''}.`
+        case 'period': return answer === 'out' ? 'Eine Rechnung für spätere Monate zählt in diesen Monaten.' : 'Eine Rechnung für spätere Monate zählt sofort.'
+        case 'move': return `${bestSpelling([String(q.why.party)])}, ${f.amount(Number(q.why.amount))}, gehört zu ${unit(answer)}.`
+        case 'renamed': return answer === 'yes' ? `${unit(String(q.why.a))} heißt jetzt ${unit(String(q.why.b))}.` : `${unit(String(q.why.b))} ist neu, ${unit(String(q.why.a))} fehlt noch.`
+        case 'rate': return `Ein ${q.why.currency} sind ${f.number(Number(answer))} ${q.why.to}.`
         case 'returned': return answer === 'out' ? 'Ein Umsatz zählt nicht, wenn die Ware zurückkommt.' : 'Ein Umsatz zählt, bis die Gutschrift kommt.'
         case 'same': return answer === 'yes' ? `${q.why.b} ist ${q.why.a}.` : `${q.why.b} ist nicht ${q.why.a}.`
         default: {
@@ -177,11 +213,15 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
           if (part === 'against') return fell ? `${name} verliert, der Rest legt zu` : `${name} legt zu, der Rest verliert`
           return `${name} hat den Monat am stärksten bewegt`
         },
-        others: (n, r) => `${f.count(n)} andere ${{ customer: 'Kunden', supplier: 'Lieferanten', item: 'Positionen' }[r.partner]}`,
+        others: (n, r) => `${f.count(n)} andere ${partner(r, true)}`,
         spellings: (name, n) => `In den Dateien steht ${name} in ${few(n)} Schreibweisen:`,
         change: (month) => `Veränderung gegenüber ${f.monthName(month)}`,
       },
-      why: (name, r) => `Warum hat ${name} ${tell(r).mover!.change < 0 ? 'weniger' : 'mehr'} bestellt? Das steht nicht in den Dateien.`,
+      why: (name, r) => {
+        const less = tell(r).mover!.change < 0
+        const text = r.partner === 'customer' ? `hat ${name} ${less ? 'weniger' : 'mehr'} bestellt` : r.partner === 'supplier' ? `hat ${name} ${less ? 'weniger' : 'mehr'} berechnet` : r.measure === 'cost' ? `hat ${name} ${less ? 'weniger' : 'mehr'} gekostet` : `hat sich ${name} ${less ? 'schlechter' : 'besser'} verkauft`
+        return `Warum ${text}? Das steht nicht in den Dateien.`
+      },
       decisions: 'Entschieden',
       missing: {
         title: (name) => `${unit(name)} fehlt noch`,
@@ -209,14 +249,14 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
     excel: {
       sheets: { report: 'Bericht', corrections: 'Berichtigung', data: 'Bereinigte Tabelle', changes: 'Änderungen', decisions: 'Entscheidungen', last: 'Vormonat' },
       tables: { data: 'Bereinigt', changes: 'Aenderungen', last: 'Vormonat' },
-      month: 'Monat', unit: sample.regions ? 'Region' : 'Bereich', party: { customer: 'Kunde', supplier: 'Lieferant', item: 'Position' }, group: 'Gruppe', id: 'Nummer', date: 'Datum',
+      month: 'Monat', unit: sample.regions ? 'Region' : 'Bereich', party: (r) => partner(r), group: 'Gruppe', item: 'Artikel', id: 'Nummer', date: 'Datum',
       written: 'Wie geschrieben', amount: 'Betrag', changed: 'Berichtigt', comparable: 'In beiden Monaten', spelling: 'Name in der Datei', file: 'Datei', sheet: 'Blatt', cell: 'Zelle',
       yes: 'ja', no: 'nein',
       line: 'Zeile', what: 'Was', before: 'Vorher', after: 'Nachher', change: 'Änderung', share: 'Änderung, %', by: 'Wer entschieden hat', open: 'Offen, vorläufig angenommen',
       total: 'Summe', check: 'Abweichung zur bereinigten Tabelle. Hier muss null stehen.',
       kind: 'Art', name: 'Name',
       how: 'Jede Zahl ist eine Formel. Sie führt zur bereinigten Tabelle und von dort zur Zelle in der Datei, aus der sie stammt.',
-      moved: (r) => ({ customer: 'Kunden, die den Monat bewegt haben', supplier: 'Lieferanten, die den Monat bewegt haben', item: 'Was den Monat bewegt hat' })[r.partner],
+      moved: (r) => (r.partner === 'item' ? 'Was den Monat bewegt hat' : `${partner(r, true)}, die den Monat bewegt haben`),
       question: 'Frage', evidence: 'Was in den Dateien steht', answer: 'Antwort', assumed: (answer) => `${answer} (angenommen)`,
       rates: 'Wechselkurs', rate: 'Kurs',
       headline: (r, cell) => {
@@ -227,7 +267,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       draft: (n) => `Entwurf. ${n === 1 ? 'Eine Frage ist' : `${big(few(n))} Fragen sind`} offen, die Zahlen können sich noch ändern.`,
       causes: {
         text: 'Text statt Zahl', broken: 'Fehlender Betrag', total: 'Summenzeile', summary: 'Übersicht', version: 'Ältere Fassung', scale: 'In Tausend', typo: 'Tippfehler', duplicate: 'Doppelt', month: 'Anderer Monat', cancelled: 'Storniert', gross: 'Brutto', sign: 'Minus fehlt',
-        currency: 'Fremdwährung', hidden: 'Ausgeblendete Zeile', orphan: 'Ohne Namen und Datum', credited: 'Gutschrift zum Vormonat', carried: 'Aus dem Vormonat', cutoff: 'Lieferung in anderem Monat', returned: 'Ware kommt zurück', remark: 'Notiz', sum: 'Summe zählt, Zeilen nicht',
+        currency: 'Fremdwährung', hidden: 'Ausgeblendete Zeile', credited: 'Gutschrift zum Vormonat', carried: 'Aus dem Vormonat', cutoff: 'Zwischen zwei Monaten', period: 'Für spätere Monate', returned: 'Ware kommt zurück', excluded: 'Zählt nicht', remark: 'Notiz', moved: 'Umgebucht', sum: 'Summe zählt, Zeilen nicht',
       },
     },
 
@@ -235,7 +275,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       sources: 'Woher die Zahlen kommen:',
       without: (r) => `Beide Monate ohne ${f.list(r.missing.map(unit))}.`,
       mover: (name, now, before, month) => `${name}: ${now} nach ${before} im ${f.monthName(month)}.`,
-      others: (n, amount, change, r) => `Die anderen ${f.count(n)} ${{ customer: 'Kunden', supplier: 'Lieferanten', item: 'Positionen' }[r.partner]} zusammen: ${amount} ${change < 0 ? 'weniger' : 'mehr'}.`,
+      others: (n, amount, change, r) => `Die anderen ${f.count(n)} ${partner(r, true)} zusammen: ${amount} ${change < 0 ? 'weniger' : 'mehr'}.`,
       naive: (r, share) => (Math.abs(share) < 0.0005 ? `Ohne Berichtigung läge der ${f.monthName(r.month)} auf Vormonatsniveau` : `Ohne Berichtigung wäre der ${f.monthName(r.month)} um ${f.percent(Math.abs(share))} ${share > 0 ? 'gewachsen' : 'geschrumpft'}`),
       bridge: 'Von der Excel-Summe zur richtigen Zahl',
       naiveShort: 'SUMME in Excel',

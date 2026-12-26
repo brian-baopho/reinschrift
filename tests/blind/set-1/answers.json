@@ -1,16 +1,8 @@
 {
- "broken:Umsatzliste Nord März 2026.xlsx|März 2026|I56": "out",
- "broken:Umsatzliste Nord März 2026.xlsx|März 2026|I57": "out",
- "broken:Umsatzliste Nord März 2026.xlsx|März 2026|I58": "out",
- "cutoff": "invoice",
- "cancelled:Export_invoices_March_2026.xlsx|Invoices|I16": "in",
- "remark:Fakturaliste_West_Maerz.xlsx|Liste|G22": "in",
- "remark:Umsatz Süd 03_2026 neu.xlsx|Umsatz|G37": "in",
- "cancelled:Umsatzliste Nord März 2026.xlsx|März 2026|I21": "out",
- "remark:Umsatzliste Nord März 2026.xlsx|März 2026|I35": "in",
- "sign:umsatz_ost_202603.csv|CSV|K39": "minus",
- "returned": "in",
- "sum:Export_invoices_March_2026.xlsx|Invoices|I42": "rows",
+ "counts:export|proforma": "out",
+ "period": "out",
  "rate:CHF": "1.0648",
- "rate:USD": "0.8616"
+ "rate:USD": "0.8616",
+ "same:luedersheim maschinenbau|mbl": "yes",
+ "same:altmuehlberg stadtwerke|altmuehlberg sw": "yes"
 }

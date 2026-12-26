@@ -54,7 +54,11 @@ export function excelOf(r: Report, w: Words, comment?: Worded): Uint8Array {
   for (const p of r.parties) for (const m of p.members) shares.set(m, p.name)
   const both = new Set(r.units.filter((u) => u.before !== undefined).map((u) => u.name))
   const rates: Record<string, number> = {}
-  const columns = [t.month, t.unit, t.party[r.partner], t.group, t.id, t.date, t.written, t.amount, t.changed, t.comparable, t.spelling, t.file, t.sheet, t.cell]
+  const partner = t.party(r)
+  // If the report counts product groups, the customers get the second column.
+  const byGroup = r.partner === 'group'
+  const items = r.entries.some((e) => e.item && worth(e))
+  const columns = [t.month, t.unit, partner, byGroup ? w.partner('customer', r) : t.group, ...(items ? [t.item] : []), t.id, t.date, t.written, t.amount, t.changed, t.comparable, t.spelling, t.file, t.sheet, t.cell]
   const WRITTEN = columns.indexOf(t.written)
   const earlier = new Set([...r.units, ...r.absent].flatMap((u) => u.earlier))
   const clean = [...r.entries, ...earlier].filter(worth)
@@ -64,21 +68,20 @@ export function excelOf(r: Report, w: Words, comment?: Worded): Uint8Array {
     const copy = home(e)
     const cell = copy?.leaf.sheet.rows[e.row]?.[e.column]
     const source = copy && cell && at(copy.name, e.row, e.column)
-    const party = e.party || e.group || e.section
     data.push([
       { value: earlier.has(e) ? before : now, style: { format: MONTH, align: 'left' } },
-      { value: unit(e.unit) }, { value: shares.get(party) ?? party }, { value: group(e.group) }, { value: e.id },
+      { value: unit(e.unit) }, { value: shares.get(e.name) ?? e.name }, { value: byGroup ? e.party : group(e.group) }, ...(items ? [{ value: e.item }] : []), { value: e.id },
       e.date ? { value: dateToSerial(e.date), style: { format: DAY } } : undefined,
       source ? { formula: source, value: cell.value, style: { align: 'right', format: typeof cell.value === 'number' ? '#,##0.00##' : undefined } } : undefined,
       { ...amountOf(e, address(data.length, WRITTEN), copy?.leaf, copy?.name, rates), style: { format: AMOUNT } },
       { value: [...new Set(e.steps.filter((s) => s.change).map((s) => t.causes[s.cause]))].join(', '), style: { indent: 1 } },
-      { value: both.has(e.unit) ? t.yes : t.no }, { value: e.party }, { value: e.file }, { value: e.sheet },
+      { value: both.has(e.unit) ? t.yes : t.no }, { value: e.name }, { value: e.file }, { value: e.sheet },
       { value: e.column >= 0 ? address(e.row, e.column) : '', link: source || undefined, style: LINK },
     ])
   }
 
   // ---- every change, with who decided it
-  const changes: OutSheet['rows'] = [[t.line, t.what, t.unit, t.party[r.partner], t.before, t.after, t.change, t.by, t.file, t.sheet, t.cell].map((value) => ({ value, style: HEAD }))]
+  const changes: OutSheet['rows'] = [[t.line, t.what, t.unit, partner, t.before, t.after, t.change, t.by, t.file, t.sheet, t.cell].map((value) => ({ value, style: HEAD }))]
   r.lines.forEach((line, i) => {
     for (const e of line.entries) {
       const step = e.steps.findIndex((s) => s.cause === line.cause && s.change && (s.question ?? '') === (line.question?.id ?? ''))
@@ -87,7 +90,7 @@ export function excelOf(r: Report, w: Words, comment?: Worded): Uint8Array {
       const { by, change } = e.steps[step]
       const copy = home(e)
       changes.push([
-        { value: i + 1 }, { value: t.causes[line.cause] }, { value: unit(e.unit) }, { value: e.party },
+        { value: i + 1 }, { value: t.causes[line.cause] }, { value: unit(e.unit) }, { value: e.name || e.party },
         { value: old / 100, style: { format: AMOUNT } }, { value: (old + change) / 100, style: { format: AMOUNT } },
         { formula: `${address(row, 5)}-${address(row, 4)}`, value: change / 100, style: { format: AMOUNT } },
         { value: line.question && !line.question.answer ? t.open : by === 'files' ? w.by.files : by === 'you' ? w.by.you : w.by.memory(r.previous) },
@@ -121,7 +124,7 @@ export function excelOf(r: Report, w: Words, comment?: Worded): Uint8Array {
   // ---- what last month's report said, if only its totals are known
   const past = r.units.some((u) => u.before !== undefined && !u.earlier.length) || (!r.parts.before.length && r.parties.some((p) => p.before))
   const memory: OutSheet['rows'] = [[t.kind, t.name, t.amount].map((value) => ({ value, style: HEAD }))]
-  if (past) for (const [kind, list] of [[t.unit, [...r.units, ...r.absent]], [t.party[r.partner], r.parties]] as [string, Share[]][]) for (const s of list) {
+  if (past) for (const [kind, list] of [[t.unit, [...r.units, ...r.absent]], [partner, r.parties]] as [string, Share[]][]) for (const s of list) {
     const known = (s.before ?? 0) - s.earlier.reduce((sum, e) => sum + worth(e), 0)
     if (known) memory.push([{ value: kind }, { value: kind === t.unit ? unit(s.name) : s.name }, { value: known / 100, style: { format: AMOUNT } }])
   }
@@ -166,7 +169,7 @@ export function excelOf(r: Report, w: Words, comment?: Worded): Uint8Array {
     page.push([], [], [{ value: t.moved(r), style: HEAD }, ...[1, 2, 3, 4].map((c) => ({ ...page[4][c]!, ...(c < 3 && { formula: `${columnLetter(c)}5` }) }))])
     for (const m of movers) {
       const n = page.length + 1
-      page.push(line(n, m.party.name, [amounts(t.party[r.partner], '$B$5', `$A${n}`, t.party[r.partner]), amounts(t.party[r.partner], '$C$5', `$A${n}`, t.party[r.partner], true)], [m.now, m.before]))
+      page.push(line(n, m.party.name, [amounts(partner, '$B$5', `$A${n}`, partner, true), amounts(partner, '$C$5', `$A${n}`, partner, true)], [m.now, m.before]))
     }
   }
   page.push([], [], [{ value: t.how, style: SOFT }])
@@ -205,7 +208,7 @@ export function excelOf(r: Report, w: Words, comment?: Worded): Uint8Array {
     sheets: [
       { name: t.sheets.report, rows: page, widths: [34, 17, 17, 16, 14, 3], charts, grid: false, tab: '1F39CF', wide: true, single: true, height: 18, ...(comment && !open ? { heights: { 1: 32, 2: 15.5 * Math.ceil(comment.text.length / 104), 3: 26 }, merges: ['A3:E3'] } : { heights: { 1: 32 } }) },
       { name: t.sheets.corrections, rows: corrections, widths: [5, 19, 90], grid: false, tab: '1F39CF', height: 20, heights: { 0: 32, [last + 1]: 26 }, wide: true },
-      { name: t.sheets.data, rows: data, widths: [16, 14, 28, 14, 14, 12, 15, 15, 26, 12, 30, 30, 18, 8], frozen: 1, table: { name: t.tables.data, from: 0, to: data.length - 1, columns: columns.length }, tab: '1F39CF', wide: true },
+      { name: t.sheets.data, rows: data, widths: [16, 14, 28, byGroup ? 28 : 14, ...(items ? [30] : []), 14, 12, 15, 15, 26, 12, 30, 30, 18, 8], frozen: 1, table: { name: t.tables.data, from: 0, to: data.length - 1, columns: columns.length }, tab: '1F39CF', wide: true },
       ...(changes.length > 1 ? [{ name: t.sheets.changes, rows: changes, widths: [7, 32, 14, 28, 15, 15, 15, 26, 30, 18, 8], frozen: 1, table: { name: t.tables.changes, from: 0, to: changes.length - 1, columns: 11 }, tab: '1F39CF', wide: true }] : []),
       { name: t.sheets.decisions, rows: decisions, widths: [42, 60, 34, 30], grid: false, tab: '1F39CF', heights: { 0: 28 }, wide: true },
       ...(past ? [{ name: t.sheets.last, rows: memory, widths: [18, 34, 16], frozen: 1, table: { name: t.tables.last, from: 0, to: memory.length - 1, columns: 3 }, tab: '1F39CF' }] : []),

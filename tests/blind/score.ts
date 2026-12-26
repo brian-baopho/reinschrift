@@ -15,8 +15,8 @@ import { close, type Key, load, type Planted, setNames } from './sets.ts'
 /** Which corrections and questions count as having found an error of this kind. */
 const FITTING: Record<string, string[]> = {
   old_version: ['version'], currency: ['currency', 'rate'], gross_net: ['gross'], total_row: ['total', 'summary'], duplicate: ['duplicate', 'unit'], sign: ['sign'], cancelled: ['cancelled'],
-  other_month: ['month', 'cutoff'], typo_amount: ['typo'], hidden: ['hidden', 'version'], broken_cell: ['broken'], text_note: ['remark', 'cancelled', 'returned', 'cutoff', 'unit'],
-  unit_scale: ['scale'], number_format: ['text'], date_format: ['month'], header: [], other: ['remark', 'summary'], name_variant: ['same'], checksum: ['sum'], missing_file: [],
+  other_month: ['month', 'cutoff', 'period'], typo_amount: ['typo'], hidden: ['hidden', 'version'], broken_cell: ['broken'], text_note: ['remark', 'cancelled', 'returned', 'cutoff', 'unit', 'period', 'excluded', 'counts', 'move', 'moved'],
+  unit_scale: ['scale'], number_format: ['text'], date_format: ['month', 'cutoff'], header: [], other: ['remark', 'summary', 'excluded', 'counts', 'move', 'moved'], name_variant: ['same'], checksum: ['sum'], missing_file: [],
 }
 
 const cents = (euros: number) => Math.round(euros * 100)
@@ -39,7 +39,7 @@ function found(p: Planted, r: Report, key: Key): boolean {
   const cells = r.entries.filter((e) => e.file === p.file && (!p.sheet || e.sheet === p.sheet) && (wide || p.rows.includes(e.row + 1)))
   const fits = (cause: string) => (FITTING[p.kind] ?? []).includes(cause)
   if (cells.some((e) => e.steps.some((s) => fits(s.cause)))) return true
-  if (r.questions.some((q) => fits(q.kind) && q.entries.some((e) => cells.includes(e)))) return true
+  if ([...r.questions, ...r.asides].some((q) => fits(q.kind) && q.entries.some((e) => cells.includes(e)))) return true
   // Some errors leave no trace if they are read correctly: then the numbers behind them have to be right.
   if (p.kind === 'name_variant') return (key.aliases ? Object.keys(key.aliases) : []).length > 0 && namesRight(p, r, key)
   if (p.kind === 'checksum') return r.notes.some((n) => /^sum/.test(n.kind) && n.file === p.file)

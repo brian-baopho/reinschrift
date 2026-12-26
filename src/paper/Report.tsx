@@ -62,7 +62,7 @@ function Mover({ r, w, onShow }: { r: Data; w: Words; onShow: Props['onShow'] })
     { key: 'others', name: w.report.parties.others(others.count, r), figure: f.change(others.change, r.currency), note: signed(f, share(others.now, others.before)), now: others.change / 100, soft: unsettled(r) },
   ]
   // One line per spelling, the way it stands in the files.
-  const spellings = party.members.map((name) => ({ name, entries: party.entries.filter((e) => e.party === name) })).filter((s) => s.entries.length)
+  const spellings = party.members.map((name) => ({ name, entries: party.entries.filter((e) => e.name === name) })).filter((s) => s.entries.length)
   return (
     <section>
       <h3>{w.report.parties.title(r)}</h3>

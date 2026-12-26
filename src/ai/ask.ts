@@ -3,7 +3,7 @@
 
 import saved from './saved.json' with { type: 'json' }
 import type { Task } from './model.ts'
-import type { Hints } from '../engine/check.ts'
+import type { Hints } from '../engine/desk.ts'
 import type { Report } from '../engine/close.ts'
 import type { Words } from '../words/en.ts'
 import { type Comment, commentOf, shapeKey, shapeOf } from './comment.ts'

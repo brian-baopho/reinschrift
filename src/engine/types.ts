@@ -46,8 +46,8 @@ export interface Book {
 // ---- what the engine makes of it -----------------------------------------------------------------
 
 export type Role =
-  | 'id' | 'date' | 'delivery' | 'party' | 'account' | 'group' | 'unit' | 'quantity' | 'price' | 'amount' | 'gross' | 'tax'
-  | 'plan' | 'before' | 'currency' | 'remark' | 'status' | 'ignore'
+  | 'id' | 'ref' | 'line' | 'date' | 'delivery' | 'party' | 'account' | 'group' | 'item' | 'article' | 'unit' | 'quantity' | 'price'
+  | 'amount' | 'gross' | 'tax' | 'plan' | 'before' | 'currency' | 'remark' | 'status' | 'ignore'
 
 export interface Column {
   index: number
@@ -55,14 +55,16 @@ export interface Column {
   role: Role
   /** For tables with one column per month: "2026-11". */
   month?: string
-  /** The role was not in the vocabulary: numbers proved it, or the language model suggested it. */
-  by?: 'numbers' | 'model'
+  /** The role was not in the vocabulary, but the numbers prove it. */
+  by?: 'numbers'
+  /** For amounts with tax: the rate, if quantity times price gives it away. */
+  rate?: number
 }
 
 /** Why an amount does not count, or not as it is written. Also the lines of the calculation. */
 export type Cause =
   | 'text' | 'broken' | 'total' | 'summary' | 'version' | 'scale' | 'typo' | 'duplicate' | 'month' | 'cancelled' | 'gross' | 'sign'
-  | 'currency' | 'hidden' | 'orphan' | 'credited' | 'carried' | 'cutoff' | 'returned' | 'remark' | 'sum'
+  | 'currency' | 'hidden' | 'credited' | 'carried' | 'cutoff' | 'period' | 'returned' | 'excluded' | 'remark' | 'moved' | 'sum'
 
 /** Who settled it: evidence in the files, the reader now, or the reader last month. */
 export type Judge = 'files' | 'you' | 'memory'
@@ -88,8 +90,17 @@ export interface Entry {
   column: number
   unit: string
   party: string
+  /** What the report counts it under: a customer, a supplier, or a product group if that is what all files share. */
+  name: string
+  /** What kind of thing it is, such as "Pens" or "Travel", and the thing itself. */
   group: string
+  item: string
   id: string
+  /** A second number, such as the one the supplier wrote on the invoice. */
+  ref: string
+  /** The line of an order, and the number of an article. */
+  line: string
+  article: string
   /** The number of the customer or supplier, if the file has one. */
   account: string
   currency: string
@@ -107,6 +118,8 @@ export interface Entry {
   written?: number
   /** What Excel's SUM would add for this cell. */
   naive: Cents
+  /** The same row in other months, if every month has its own column. */
+  history?: number[]
   steps: Step[]
   /** For a total: the rows it adds up. */
   covers?: Entry[]
@@ -116,21 +129,23 @@ export interface Entry {
 export const worth = (entry: Entry): Cents => entry.steps.reduce((sum, s) => sum + s.change, entry.naive)
 
 export type Doubt =
-  | 'version' | 'duplicate' | 'typo' | 'cutoff' | 'returned' | 'cancelled' | 'sign' | 'month' | 'hidden' | 'orphan' | 'remark' | 'broken'
-  | 'rate' | 'scale' | 'gross' | 'sum' | 'same' | 'unit'
+  | 'version' | 'duplicate' | 'typo' | 'cutoff' | 'returned' | 'cancelled' | 'sign' | 'month' | 'hidden' | 'remark' | 'broken'
+  | 'rate' | 'scale' | 'gross' | 'sum' | 'same' | 'unit' | 'counts' | 'period' | 'move' | 'renamed'
 
 /** Something the files alone cannot settle. */
 export interface Question {
   id: string
   kind: Doubt
   entries: Entry[]
+  /** Amounts of last month the answer holds for, too, such as an exchange rate. */
+  also?: Entry[]
   options: string[]
   /** The answer is a number the reader types in. */
   input?: 'rate' | 'amount'
   /** What the app would assume. The report uses it until somebody answers. */
   suggest: string
   /** What an answer does to an entry that is worth `now`. */
-  apply: (answer: string, entry: Entry, now: Cents) => { cause: Cause; change: Cents; why?: Why } | undefined
+  apply: (answer: string, entry: Entry, now: Cents) => { cause: Cause; change: Cents; why?: Why; unit?: string } | undefined
   why: Why
   /** A rule saw it, or the language model did. */
   from: 'rule' | 'model'
@@ -142,7 +157,7 @@ export interface Question {
 
 /** Something worth knowing that needs no answer. */
 export interface Note {
-  kind: 'sum_right' | 'sum_explained' | 'similar_names' | 'other_file' | 'no_table' | 'new_unit' | 'late' | 'guess' | 'jump'
+  kind: 'sum_right' | 'sum_explained' | 'hidden_counts' | 'other_file' | 'no_table'
   file: string
   entries: Entry[]
   why: Why

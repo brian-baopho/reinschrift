@@ -45,8 +45,16 @@ export function alike(a: string, b: string): Likeness | undefined {
     if (Math.min(v.length, w.length) >= 5 && !/\d/.test(v + w) && edits(v, w) <= (Math.min(v.length, w.length) >= 9 ? 2 : 1)) return 'typo'
   }
   if (few.length !== many.length && plain(a) === plain(b)) return 'typo'
+  // "SW Altmühlberg", "Harrowmead Clng": without its vowels, one word is short for the other.
+  if (onlyFew.length === 1 && onlyMany.length === 1 && few.length > 1 && [onlyFew, onlyMany].some(([v], i) => shortFor(v, [onlyMany, onlyFew][i][0]))) return 'initials'
   if (few.join('').length >= 5 && few.every((word) => many.includes(word))) return 'part'
   return initials(a, b) || initials(b, a) ? 'initials' : undefined
+}
+
+/** The consonants of a word in their order: "clng" for "cleaning", but not for "catering". */
+function shortFor(short: string, long: string): boolean {
+  let at = -1
+  return short.length > 1 && short.length < long.length - 2 && short[0] === long[0] && !/[aeiou\d]/.test(short) && [...short].every((c) => (at = long.indexOf(c, at + 1)) >= 0)
 }
 
 /** "PHV Filiale Ulm" and "Papierhaus Vennemann": capitals that start the parts of the other name. */

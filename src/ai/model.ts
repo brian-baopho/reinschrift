@@ -2,7 +2,7 @@
 // comment of the report. Both prompts are fixed here and the server fills them in, so a visitor
 // cannot use the model for anything else.
 
-import { noteKey, type Reading } from '../engine/check.ts'
+import { noteKey, type Reading } from '../engine/desk.ts'
 import { formats, type Lang } from '../words/format.ts'
 import { factLines, type Shape } from './facts.ts'
 

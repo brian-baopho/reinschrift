@@ -1,17 +1,18 @@
 // Three months written by somebody who had never seen the app, each with about twenty planted
 // errors, an answer key and a page on what the person who closes the month knows.
 
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { Hints } from '../../src/engine/check.ts'
+import type { Hints } from '../../src/engine/desk.ts'
 import { closeMonth, type Report } from '../../src/engine/close.ts'
 import { readFile } from '../../src/engine/read.ts'
 
 const here = fileURLToPath(new URL('.', import.meta.url))
 const json = <T>(path: string, otherwise: T): T => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : otherwise)
 
-export const setNames = readdirSync(here).filter((name) => name.startsWith('set-') && statSync(join(here, name)).isDirectory()).sort()
+/** The months the rules were improved with, and those nobody has looked into yet. */
+export const setNames = ['set-1', 'set-2', 'set-3']
 
 export interface Planted {
   id: string

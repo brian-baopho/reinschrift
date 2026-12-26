@@ -1,0 +1,93 @@
+// What the checks work on: this month's tables, last month's, and what has come out of them so far.
+//
+// Every doubt ends in one of three ways. The files prove what is right: then it is corrected, and the
+// proof is kept. The files leave it open: then it becomes a question. It looks odd but is fine: then
+// nothing happens. No rule ever changes an amount without evidence in the files.
+
+import type { Signal } from './remarks.ts'
+import type { Part } from './sort.ts'
+import { type Cause, type Cents, type Entry, type Note, type Question, type Why, worth } from './types.ts'
+import { fold } from './values.ts'
+
+/** What a note means, for the notes no rule understands. */
+export interface Reading {
+  /** What it does to its booking, in the words of the rules. */
+  signal: Signal
+  /** Why somebody might be buying less or more. */
+  clue?: 'less' | 'more'
+  /** What the note means, for readers of both languages. */
+  says?: { en: string; de: string }
+}
+
+/** What the language model may contribute: meanings of words. Never a number, never a decision. */
+export interface Hints {
+  /** By note, in folded form. */
+  notes?: Record<string, Reading>
+  /** Pairs of names that could be the same company. */
+  same?: [string, string][]
+}
+
+/** Upper case or umlauts make no difference, and the end of a very long note does not either. */
+export const noteKey = (note: string) => fold(note.slice(0, 160))
+
+/** Two readings need a word in the note that supports them. Otherwise the model sees tax in a cash discount. */
+const NEEDS: Partial<Record<Signal, RegExp>> = { gross: /\b(?:mwst|ust|vat|tax|steuer|brutto|gross)/, wrong: /betrag|preis|summe|wert|amount|price|total|value|\bzu (?:hoch|viel|niedrig|wenig)|too (?:high|low|much)|\d/ }
+
+export function readingOf(hints: Hints, note: string): Reading | undefined {
+  const key = noteKey(note)
+  const reading = key && hints.notes && Object.hasOwn(hints.notes, key) ? hints.notes[key] : undefined
+  return reading && NEEDS[reading.signal]?.test(key) === false ? { ...reading, signal: 'none' } : reading
+}
+
+export interface Desk {
+  month: string
+  currency: string
+  measure: 'revenue' | 'cost'
+  now: Part[]
+  before: Part[]
+  /** Every text of every file, to look for exchange rates. */
+  texts: { file: string; text: string }[]
+  hints: Hints
+  questions: Question[]
+  notes: Note[]
+  /** What each region reported last month, for the question whether an amount is plausible. */
+  usual: Map<string, Cents>
+}
+
+const settled = new WeakSet<Entry>()
+export const isSettled = (entry: Entry) => settled.has(entry)
+
+/** Entries that can still change: no totals, and nothing that is already out. */
+export const open = (entries: Entry[]) => entries.filter((e) => !e.covers && !settled.has(e))
+export const everything = (parts: Part[]) => open(parts.flatMap((p) => p.entries))
+
+/** The files prove that an amount does not count. */
+export function drop(entry: Entry, cause: Cause, why?: Why) {
+  entry.steps = [{ cause, change: -entry.naive, by: 'files', why }]
+  settled.add(entry)
+}
+
+/** The files prove what an amount should be. */
+export function correct(entry: Entry, cause: Cause, value: Cents, why?: Why) {
+  const change = value - worth(entry)
+  if (change) entry.steps.push({ cause, change, by: 'files', why })
+}
+
+type Asked = Omit<Question, 'matters' | 'from'> & { from?: Question['from'] }
+export const ask = (desk: Desk, question: Asked) => void desk.questions.push({ from: 'rule', matters: true, ...question })
+
+/** Nobody is asked about last month. If this month raises the same question, its answer holds for both. */
+export function follow(desk: Desk, id: string, entries: Entry[]): boolean {
+  const question = desk.questions.find((q) => q.id === id)
+  if (question) question.also = [...(question.also ?? []), ...entries]
+  return !!question
+}
+
+/** The usual pair of answers: the amount counts, or it does not. */
+export const leaveOut = (cause: Cause) => (answer: string, _: Entry, now: Cents) => (answer === 'out' ? { cause, change: -now } : undefined)
+
+/** The other usual pair: a credit note is subtracted, or it is not. */
+export const turn = (answer: string, _: Entry, now: Cents) => (answer === 'minus' ? { cause: 'sign' as const, change: -2 * now } : undefined)
+
+export const who = (e: Entry) => e.party || e.item || e.group
+export const sumOf = (entries: Entry[]) => entries.reduce((s, e) => s + worth(e), 0)

@@ -39,7 +39,7 @@ function parse(text: string): Memory | undefined {
     total: m.total!,
     answers: Object.fromEntries(Object.entries(m.answers ?? {}).filter(([id, answer]) => words(id, answer))),
     units: list<Memory['units'][0]>(m.units, (u) => words(u.name) && Number.isSafeInteger(u.total)),
-    parties: list<Memory['parties'][0]>(m.parties, (p) => words(p.name) && Number.isSafeInteger(p.total) && (p.before === undefined || Number.isSafeInteger(p.before)) && Array.isArray(p.members) && p.members.length > 0 && words(...p.members)),
-    left: list<Memory['left'][0]>(m.left, (l) => words(l.key, l.id, l.party, l.group, l.unit) && /^(returned|cutoff)$/.test(l.reason) && /^[^|]+\|[^|]*\|[A-Z]+\d+$/.test(l.key) && Number.isSafeInteger(l.amount)),
+    parties: list<Memory['parties'][0]>(m.parties, (p) => words(p.name) && Number.isSafeInteger(p.total) && (p.moved === undefined || Number.isSafeInteger(p.moved)) && Array.isArray(p.members) && p.members.length > 0 && words(...p.members) && Object.entries(p.units ?? 0).every(([unit, amount]) => words(unit) && Number.isSafeInteger(amount))).map((p) => ({ ...p, units: { ...p.units } })),
+    left: list<Memory['left'][0]>(m.left, (l) => words(l.key, l.id, l.party, l.group, l.unit) && /^(returned|cutoff|period)$/.test(l.reason) && [l.from, l.to].every((m) => m === undefined || /^\d{4}-\d{2}$/.test(m)) && /^[^|]+\|[^|]*\|[A-Z]+\d+$/.test(l.key) && Number.isSafeInteger(l.amount)),
   }
 }

@@ -1,7 +1,7 @@
 // Small helpers to write workbooks by hand inside a test.
 
 import { closeMonth, type Memory, type Report } from '../src/engine/close.ts'
-import type { Hints } from '../src/engine/check.ts'
+import type { Hints } from '../src/engine/desk.ts'
 import type { Book, Cell, Look, Sheet } from '../src/engine/types.ts'
 
 export type Value = string | number | null | undefined | Cell

@@ -1,10 +1,13 @@
 {
  "broken:Kosten Personal Oktober 2025.xlsx|Oktober|E44": "out",
- "cutoff": "invoice",
- "remark:IT costs Oct 2025.xlsx|Oct 2025|H30": "in",
- "gross:Kosten Personal Oktober 2025.xlsx|Oktober|E9": "0",
- "gross:Kosten Personal Oktober 2025.xlsx|Oktober|E41": "0.19",
- "gross:Kosten Personal Oktober 2025.xlsx|Oktober|E42": "0.19",
- "sum:R&D costs 2025-10.xlsx|Costs|H46": "rows",
- "rate:GBP": "1.148"
+ "typo:Marketing_Kosten_2025.xlsx|Lieferanten|L5": "other",
+ "unit:R&D costs 2025-10.xlsx|Costs|H30": "F&E",
+ "duplicate:facilities_reading_oct25.csv|CSV|E27": "out",
+ "posting": "delivery",
+ "move:IT costs Oct 2025.xlsx|Oct 2025|H30": "F&E",
+ "period": "out",
+ "counts:gebaeude reading|transfer": "out",
+ "rate:GBP": "1.148",
+ "renamed:gebaeude uk|gebaeude reading": "yes",
+ "same:cleaning harrowmead|clng harrowmead": "yes"
 }

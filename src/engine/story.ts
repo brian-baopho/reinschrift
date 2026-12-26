@@ -3,7 +3,7 @@
 
 import type { Report, Share } from './close.ts'
 import { sum } from './close.ts'
-import type { Cents, Question } from './types.ts'
+import type { Cents, Entry, Question } from './types.ts'
 
 export interface Mover {
   party: Share
@@ -35,12 +35,15 @@ export const share = (now: Cents, before: Cents) => (before ? (now - before) / M
 /** The change in per mille: what is left of it after rounding to one decimal place. */
 const shown = (u: Share) => Math.round(Math.abs(share(u.now, u.before!)) * 1000)
 
-/** Customers by how much they moved the month. Those of a unit that has not reported did not stop
- *  buying, so they are left out of both months. */
+/** Customers by how much they moved the month, counting only units that reported in both. */
 export function moversOf(r: Report): Mover[] {
-  const before = (p: Share) => (p.before ?? 0) - sum(p.earlier.filter((e) => r.missing.includes(e.unit)))
+  const both = new Set(r.units.filter((u) => u.before !== undefined).map((u) => u.name))
+  const from = (list: Entry[]) => sum(list.filter((e) => both.has(e.unit)))
   return r.parties
-    .map((party) => ({ party, now: party.now, before: before(party), change: party.now - before(party) }))
+    .map((party) => {
+      const [now, before] = [from(party.entries), from(party.earlier) + Object.entries(party.last).reduce((s, [unit, amount]) => s + (both.has(unit) ? amount : 0), 0)]
+      return { party, now, before, change: now - before }
+    })
     .filter((m) => m.now || m.before)
     .sort((a, b) => Math.abs(b.change) - Math.abs(a.change))
 }
@@ -55,7 +58,7 @@ export function tell(r: Report): Story {
 
   const both = r.units.filter((u) => u.before !== undefined)
   const all = mover ? mover.change + others.change : 0
-  const known = r.comparable && mover?.change
+  const known = r.comparable && r.detailed && mover?.change
   return {
     change, naive: last ? share(r.naive, last) : undefined, mover: known ? mover : undefined, others,
     again: !!known && !!mover.party.moved && Math.sign(mover.party.moved) === Math.sign(mover.change),
@@ -67,7 +70,7 @@ export function tell(r: Report): Story {
 
 /** Is a number still in pencil, because an open question could change it? */
 export const unsettled = (r: Report, of: { unit?: string; party?: Share } = {}) =>
-  r.questions.some((q) => !q.answer && q.kind !== 'same' && q.entries.some((e) => (!of.unit || e.unit === of.unit) && (!of.party || of.party.members.includes(e.party)))
+  r.questions.some((q) => !q.answer && q.kind !== 'same' && q.kind !== 'renamed' && q.entries.some((e) => (!of.unit || e.unit === of.unit) && (!of.party || of.party.members.includes(e.name)))
     || (!q.answer && q.kind === 'same' && !!of.party && [q.why.a, q.why.b].some((name) => of.party!.members.some((m) => m.toLowerCase().includes(String(name).toLowerCase())))))
 
 export const openOnes = (r: Report): Question[] => r.questions.filter((q) => !q.answer)

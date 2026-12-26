@@ -46,7 +46,7 @@ function loop(x: number, y: number, width: number, height: number, seed: number)
 }
 
 const WHOLE_ROW: Cause[] = ['duplicate', 'cancelled', 'credited']
-const CIRCLED: Cause[] = ['returned', 'cutoff', 'remark', 'sign', 'orphan', 'hidden']
+const CIRCLED: Cause[] = ['returned', 'cutoff', 'period', 'excluded', 'remark', 'sign', 'hidden']
 
 /** The marks one line of the calculation leaves on a sheet. */
 export function marksOf(line: Pick<Line, 'cause' | 'entries'> & { open?: boolean }, sheet: Sheet, dateColumn: number | undefined, write: (e: Entry) => string): { marks: Mark[]; scribbles: Scribble[] } {

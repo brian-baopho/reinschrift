@@ -4,6 +4,7 @@
 import { amountColumn, entriesOf, type Table } from './table.ts'
 import type { Book, Column, Entry, Note } from './types.ts'
 import { fold, monthsIn, shiftMonth } from './values.ts'
+import { distance } from './remarks.ts'
 import { FILLER, unitKey } from './words.ts'
 
 /** A table that says something about this month or the one before. */
@@ -26,13 +27,14 @@ const place = (t: Table) => `${t.title}\n${t.sheet.name}\n${t.book.file}`
 
 /** The months a table is about: columns named after months, else its title, else its dates. */
 function monthsOf(table: Table, year: string): { wide: string[]; named: string[]; dated?: string } {
-  const full = (m: string) => (m.startsWith('-') ? year + m : m)
-  const wide = table.columns.filter((c) => c.month && c.role === 'amount').map((c) => (c.month = full(c.month!)))
-  const amount = amountColumn(table, wide[0] ?? '')
-  const dates = amount ? entriesOf(table, amount).flatMap((e) => (e.date ? [e.date.slice(0, 7)] : [])) : []
-  const dated = mode(dates)
-  const named = [...new Set([table.title, table.sheet.name, table.book.file].flatMap(monthsIn).map((m) => (m.startsWith('-') ? (dated?.slice(0, 4) ?? year) + m : m)))]
-  return { wide, named, dated }
+  const months = table.columns.filter((c) => c.month && (c.role === 'amount' || c.role === 'gross'))
+  const amount = amountColumn(table, '') ?? amountColumn(table, months[0]?.month ?? '')
+  const dated = mode(amount ? entriesOf(table, amount).flatMap((e) => (e.date ? [e.date.slice(0, 7)] : [])) : [])
+  const own = /20\d\d/.exec(place(table))?.[0] ?? dated?.slice(0, 4) ?? year
+  const named = [...new Set([table.title, table.sheet.name, table.book.file].flatMap(monthsIn).map((m) => (m.startsWith('-') ? own + m : m)))]
+  // A column called "Dez" in a file about January belongs to the year before.
+  const full = (m: string) => (!m.startsWith('-') ? m : [own, String(+own - 1), String(+own + 1)].slice(0, named.length ? 3 : 1).map((y) => y + m).sort((a, b) => (named.length ? distance(a, named[0]) - distance(b, named[0]) : 0))[0])
+  return { wide: months.map((c) => (c.month = full(c.month!))), named, dated }
 }
 
 export function reportMonth(tables: Table[], expected?: string): string | undefined {
@@ -40,35 +42,38 @@ export function reportMonth(tables: Table[], expected?: string): string | undefi
   const votes = new Map<string, Set<string>>()
   for (const table of tables) {
     const { wide, named, dated } = monthsOf(table, year)
-    const speaks = wide.length ? wide : named.length === 1 || !dated ? named : [dated]
+    const speaks = named.length === 1 ? named : wide.length ? wide : named.length || !dated ? named : [dated]
     for (const m of speaks) votes.set(m, (votes.get(m) ?? new Set()).add(table.book.file))
   }
   const best = [...votes].sort((a, b) => b[1].size - a[1].size || Number(b[0] === expected) - Number(a[0] === expected) || (a[0] < b[0] ? 1 : -1))
   return best[0]?.[0]
 }
 
-/** Gives every table its part: this month, last month, or none. */
+/** Gives every table its part: this month, last month, both, or none. */
 export function castParts(tables: Table[], month: string, notes: Note[]): { now: Part[]; before: Part[] } {
   const previous = shiftMonth(month, -1)
   const result = { now: [] as Part[], before: [] as Part[] }
   for (const table of tables) {
     const { wide, named, dated } = monthsOf(table, month.slice(0, 4))
-    const add = (m: string, column: Column | undefined) => {
-      if (column) result[m === month ? 'now' : 'before'].push({ table, column, month: m, unit: '', entries: entriesOf(table, column, m) })
-    }
-    if (wide.length) {
-      if (wide.includes(month)) add(month, amountColumn(table, month))
-      if (wide.includes(previous)) add(previous, amountColumn(table, previous))
-      if (!wide.includes(month) && !wide.includes(previous)) notes.push({ kind: 'other_file', file: table.book.file, entries: [], why: { month: wide[wide.length - 1] } })
-      continue
-    }
     const own = named.includes(month) ? month : named.includes(previous) ? previous : dated === month || dated === previous ? dated : (named[0] ?? dated ?? month)
-    if (own !== month && own !== previous) {
-      notes.push({ kind: 'other_file', file: table.book.file, entries: [], why: { month: own } })
-      continue
+    const add = (m: string, column: Column | undefined, rows = (list: Entry[]) => list) => {
+      const entries = column ? rows(entriesOf(table, column, m)) : []
+      // Quantities, notes and dates in the row are about the month of the file, not about the column beside it.
+      if (m !== own && column !== amountColumn(table, own)) for (const e of entries) Object.assign(e, { quantity: undefined, price: undefined, delivery: undefined, date: undefined, remark: '', status: '' })
+      // A sheet without a single amount still says who has not reported yet.
+      if (column && (entries.length || m === month)) return result[m === month ? 'now' : 'before'].push({ table, column, month: m, unit: '', entries })
     }
-    add(own, amountColumn(table, own))
-    if (own === month) add(previous, table.columns.find((c) => c.role === 'before'))
+    const now = add(month, amountColumn(table, month, own))
+    const before = add(previous, amountColumn(table, previous, own) ?? (own === month ? table.columns.find((c) => c.role === 'before') : undefined))
+    // An export of several months has last month in the same rows, if it covers the whole of it.
+    if (now && !before) {
+      add(previous, amountColumn(table, month, own), (list) => {
+        const days = list.filter((e) => !e.covers && e.date?.startsWith(previous))
+        const span = days.map((e) => Number(e.date!.slice(8))).sort((a, b) => a - b)
+        return days.length > 9 && span[0] <= 5 && span[span.length - 1] >= 25 ? days : []
+      })
+    }
+    if (!now && !before) notes.push({ kind: 'other_file', file: table.book.file, entries: [], why: { month: wide.at(-1) ?? own } })
   }
   return result
 }
@@ -86,6 +91,9 @@ function nameIn(text: string, common: Set<string>, costs: boolean): string {
   })
   return kept.length && kept.length <= 4 ? kept.join(' ') : ''
 }
+
+/** "Lindwerth Filiale Hamburg" and "Region Süd – März" say who it is, whatever the file is called. */
+const LABELLED = /(?<!\p{L})(?:Filiale|Region|Verkaufsgebiet|Vertriebsgebiet|Gebiet|Niederlassung|Standort|Zweigstelle|Verkaufsbüro|Abteilung|Bereich|Branch|Store|Office|Department):?\s+(\p{Lu}[\p{L}&-]*(?:\s+(?:(?:am|an der|im|bei|&|und|and)\s+)?\p{Lu}[\p{L}&-]*){0,2})/u
 
 export function nameUnits(now: Part[], before: Part[], known: string[]) {
   const all = [...now, ...before]
@@ -114,7 +122,8 @@ export function nameUnits(now: Part[], before: Part[], known: string[]) {
     const several = all.some((p) => p !== part && p.table.book === table.book && p.table.sheet !== table.sheet && p.month === part.month)
     const sources = several ? [table.sheet.name, ...table.title.split('\n')] : [table.book.file, ...table.title.split('\n'), table.sheet.name]
     const words = ` ${fold(sources.join(' '))} `
-    const found = sources.map((s) => nameIn(s, common, costs)).find(Boolean) ?? ''
+    const labelled = nameIn(LABELLED.exec(table.title)?.[1] ?? '', common, costs)
+    const found = labelled || (sources.map((s) => nameIn(s, common, costs)).find(Boolean) ?? '')
     const known = [...spelled.values()].find((name) => words.includes(` ${fold(name)} `) || sources.some((s) => unitKey(nameIn(s, common, costs) || '?') === unitKey(name)))
     const match = listed.filter((u) => spelled.has(unitKey(u))).length
     if (listed.length > 1 && (before.includes(part) || !(known ?? found) || match >= listed.length / 2 || now.length === 1)) {
@@ -134,7 +143,7 @@ export const isCost = (parts: Part[]) => {
 
 // ---- older copies ------------------------------------------------------------------------------------
 
-const rowKey = (e: Entry) => (e.id ? fold(e.id) : `${e.date ?? ''}|${fold(e.party)}|${fold(e.group)}`)
+const rowKey = (e: Entry) => [fold(e.id || e.article), e.line, ...(e.id || e.article ? [] : [e.date ?? '', fold(e.party), fold(e.group), fold(e.item)])].join('|')
 
 /** The share of the rows of the smaller table that the other one has, too. */
 export function overlap(a: Part, b: Part): number {

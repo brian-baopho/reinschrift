@@ -1,9 +1,9 @@
 // The notes no rule understands: which ones there are, and what the language model makes of them.
 
-import { noteKey, type Reading, readingOf } from '../engine/check.ts'
+import { noteKey, type Reading, readingOf } from '../engine/desk.ts'
 import type { Report, Share } from '../engine/close.ts'
 import type { Entry } from '../engine/types.ts'
-import { signalIn } from '../engine/words.ts'
+import { signalIn } from '../engine/remarks.ts'
 import { MOST } from './model.ts'
 
 export interface Unknown {

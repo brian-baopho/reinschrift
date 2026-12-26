@@ -1,6 +1,6 @@
 // Everything the app says in English. German has the same shape, so nothing can be missing.
 
-import type { Reading } from '../engine/check.ts'
+import type { Reading } from '../engine/desk.ts'
 import type { Line, Report } from '../engine/close.ts'
 import { bestSpelling } from '../engine/names.ts'
 import { tell } from '../engine/story.ts'
@@ -35,11 +35,19 @@ export const en = (f: Formats, sample: Sample = {}) => {
   const unit = (name: string) => sample.names?.[name] ?? name
   const [unitWord, units] = sample.regions ? ['region', 'regions'] : ['area', 'areas']
   const few = (n: number) => FEW[n] ?? f.count(n)
-  const Few = (n: number) => few(n).replace(/^./, (c) => c.toUpperCase())
+  const Few = (n: number) => big(few(n))
   const some = (n: number, one: string, many = `${one}s`) => (n === 1 ? `${/^[aeiou]/.test(one) ? 'an' : 'a'} ${one}` : `${few(n)} ${many}`)
   const row = (e: Entry) => (e.id ? 'invoice' : 'row')
   const quote = (text: string | number) => `“${text}”`
-  const party = (r: Report, many = false) => ({ customer: many ? 'customers' : 'customer', supplier: many ? 'suppliers' : 'supplier', item: many ? 'items' : 'item' })[r.partner]
+  const kinds = (r: Report) => ({ customer: r.measure === 'cost' ? 'supplier' : 'customer', supplier: 'supplier', group: r.measure === 'cost' ? 'cost type' : 'product group', item: 'item' })
+  const party = (r: Report, many = false) => kinds(r)[r.partner] + (many ? 's' : '')
+  const big = (text: string) => text.replace(/^./, (c) => c.toUpperCase())
+  const span = (why: Why) => `${f.monthName(String(why.from))} to ${f.month(String(why.to))}`
+  /** Money that may not count, by the word a rule found. */
+  const topic = (name: string | number, n: number) => {
+    const [one, many] = { proforma: ['pro forma invoice'], draft: ['draft'], consignment: ['delivery on consignment', 'deliveries on consignment'], voucher: ['gift voucher'], prepayment: ['payment in advance', 'payments in advance'], transfer: ['transfer within the company', 'transfers within the company'] }[name] ?? ['booking']
+    return some(n, one, many)
+  }
 
   return {
     f,
@@ -48,6 +56,8 @@ export const en = (f: Formats, sample: Sample = {}) => {
     senders: (sample.regions ? 'region' : 'area') as 'region' | 'area',
     few,
     quote,
+    /** What to call a name in the rows, whatever the report counts. */
+    partner: (kind: Report['partner'], r: Report) => big(kinds(r)[kind]),
     language: 'Deutsch',
     title: 'Reinschrift: from messy Excel files to a finished monthly report',
     description: 'Drop the Excel files of a month. Reinschrift finds what is wrong, asks only when the files leave something open, and writes the report. Every number leads back to its cells.',
@@ -86,18 +96,20 @@ export const en = (f: Formats, sample: Sample = {}) => {
         case 'summary': return 'this overview only repeats the other tables.'
         case 'version': return 'two versions arrived, the older one is out.'
         case 'scale': return 'the amounts are written in thousands.'
-        case 'typo': return n > 1 ? `${amounts} have a slip.` : why.quantity ? `${f.number(Number(why.quantity))} × ${f.amount(Math.round(Number(why.price) * 100))} is ${f.amount(Math.round(Number(why.quantity) * Number(why.price) * 100))}, not ${f.amount(Math.round(Number(why.written) * 100))}.` : 'the decimal point had slipped.'
+        case 'typo': return n > 1 ? `${amounts} have a slip.` : why.proof === 'total' ? `the total of the file only works out with ${f.amount(Math.round(Number(why.right) * 100))}, not with ${f.amount(Math.round(Number(why.written) * 100))}.` : why.quantity ? `${f.number(Number(why.quantity))} × ${f.amount(Math.round(Number(why.price) * 100))} is ${f.amount(Math.round(Number(why.quantity) * Number(why.price) * 100))}, not ${f.amount(Math.round(Number(why.written) * 100))}.` : 'the decimal point had slipped.'
         case 'duplicate': return n > 1 ? `${few(n)} rows are in the list twice.` : twin && twin.unit !== first.unit ? `${first.id || 'this row'} belongs to ${unit(twin.unit)} and counts there.` : `${first.id ? `invoice ${first.id}` : `row ${first.row + 1}`} is in the list twice.`
         case 'month': return `${some(n, row(first))} ${n === 1 ? 'is' : 'are'} from ${why.month && l.entries.every((e) => e.date?.slice(0, 7) === why.month) ? f.monthName(String(why.month)) : n === 1 ? 'another month' : 'other months'}.`
-        case 'cancelled': return `${some(n, 'booking')} ${n === 1 ? 'is' : 'are'} cancelled.`
+        case 'cancelled': return n === 1 && why.by ? `${why.id || 'this booking'} is cancelled, ${why.by} replaces it.` : `${some(n, 'booking')} ${n === 1 ? 'is' : 'are'} cancelled.`
         case 'gross': return `the amounts include ${why.rate ? `${f.number(Number(why.rate))}% ` : ''}VAT. The report counts net.`
-        case 'sign': return `${some(n, 'credit note')} ${n === 1 ? 'is' : 'are'} written without a minus.`
+        case 'sign': return why.all ? `this list writes ${r.measure === 'cost' ? 'costs' : 'sales'} with a minus.` : `${some(n, 'credit note')} ${n === 1 ? 'is' : 'are'} written without a minus.`
         case 'currency': return `${n === 1 ? 'one amount is' : `${f.count(n)} amounts are`} in ${why.currency}, at ${f.number(Number(why.rate))} ${r.currency}.`
         case 'hidden': return `${n === 1 ? 'a hidden row does' : `${few(n)} hidden rows do`} not count.`
-        case 'orphan': return `${amounts} without a name or a date.`
         case 'credited': return `this credit note is for ${why.id}. ${f.monthName(String(why.month))} already left that sale out.`
-        case 'carried': return `${why.id || 'one amount'} was moved here from ${f.monthName(String(why.month))}.`
-        case 'cutoff': return `${n === 1 ? 'one delivery falls' : `${few(n)} deliveries fall`} into another month.`
+        case 'carried': return Number(why.months) > 1 ? `${why.id || 'one amount'} from ${f.monthName(String(why.month))} counts in equal parts over ${few(Number(why.months))} months.` : `${why.id || 'one amount'} was moved here from ${f.monthName(String(why.month))}.`
+        case 'cutoff': return r.measure === 'cost' ? `${n === 1 ? 'one booking belongs' : `${few(n)} bookings belong`} to another month.` : `${n === 1 ? 'one delivery falls' : `${few(n)} deliveries fall`} into another month.`
+        case 'period': return n === 1 ? `one invoice is for ${span(why)}.` : `${few(n)} invoices are for later months.`
+        case 'excluded': return `${topic(why.topic, n)} ${n === 1 ? 'does' : 'do'} not count.`
+        case 'moved': return `${some(n, 'booking')} ${n === 1 ? 'was' : 'were'} moved.`
         case 'returned': return `${n === 1 ? 'these goods are' : `${few(n)} deliveries are`} coming back.`
         case 'remark': return `the note says ${quote(first.remark)}.`
         case 'sum': return 'the total in the file counts, not its rows.'
@@ -117,24 +129,46 @@ export const en = (f: Formats, sample: Sample = {}) => {
       const { why } = q
       const who = why.party ? bestSpelling([String(why.party)]) : ''
       const now = f.monthName(r.month)
+      const many = q.entries.length > 1
+      const cost = r.measure === 'cost'
       switch (q.kind) {
-        case 'cutoff': return {
-          title: 'Which date decides the month?',
-          evidence: q.entries.length > 1 ? `${Few(q.entries.length)} bookings have an invoice date in one month and a delivery in another.` : `The invoice for ${who} is dated ${f.day(String(why.date))}, but the note says ${quote(why.remark)}.`,
-          options: { invoice: { label: 'The invoice date', effect: `it counts in ${now}` }, delivery: { label: 'The delivery date', effect: q.entries.length > 1 ? 'they move to the month of delivery' : 'it counts in the month of delivery' } },
+        case 'cutoff': {
+          const other = why.posted ? 'posting' : 'delivery'
+          return {
+            title: 'Which date decides the month?',
+            evidence: many ? `${Few(q.entries.length)} bookings have an invoice date in one month and ${why.posted ? 'a posting date' : 'a delivery'} in another.` : `The invoice ${cost ? 'from' : 'for'} ${who} is dated ${f.day(String(why.date))}, but ${why.other ? `${why.posted ? 'was posted' : 'was delivered'} on ${f.day(String(why.other))}` : `the note says ${quote(why.remark)}`}.`,
+            options: { invoice: { label: 'The invoice date', effect: many ? 'they count in the month of the invoice' : `it counts in ${f.monthName(String(why.date).slice(0, 7))}` }, delivery: { label: `The ${other} date`, effect: many ? `they count in the month of ${other}` : why.other ? `it counts in ${f.monthName(String(why.other).slice(0, 7))}` : `it counts in the month of ${other}` } },
+          }
         }
+        case 'counts': {
+          const text = ({
+            proforma: [`Does a pro forma invoice count as a ${cost ? 'cost' : 'sale'}?`, 'not until the real invoice arrives'],
+            draft: ['Does a draft count?', 'not until it is final'],
+            consignment: [cost ? 'Do goods on consignment count as a cost?' : 'Do goods on consignment count as sold?', cost ? 'not until they are used' : 'not until the shop sells them'],
+            voucher: ['Does selling a gift voucher count as a sale?', 'not until somebody redeems it'],
+            prepayment: [`Does a payment in advance count as a ${cost ? 'cost' : 'sale'}?`, 'not until the final invoice'],
+            transfer: [`Does a transfer within the company count as a ${cost ? 'cost' : 'sale'}?`, 'the money only changes the account'],
+          } as Record<string, string[]>)[why.topic]
+          return { title: text[0], evidence: `${many ? `${Few(q.entries.length)} rows, together ${f.amount(Number(why.amount))}` : [who, f.amount(Number(why.amount))].filter(Boolean).join(', ')}: ${quote(why.remark)}`, options: { out: { label: 'No', effect: text[1] }, in: { label: 'Yes', effect: `count it in ${now}` } } }
+        }
+        case 'period': return {
+          title: many ? 'Do invoices for later months count now?' : 'Does an invoice for later months count now?',
+          evidence: many ? `${Few(q.entries.length)} invoices, together ${f.amount(Number(why.amount))}, are for months after ${now}.` : `${who}, ${f.amount(Number(why.amount))}: ${quote(why.remark)}`,
+          options: { out: { label: 'No', effect: many ? 'they count in the months they are for' : `it counts from ${span(why)}` }, in: { label: 'Yes', effect: `all of it in ${now}` } },
+        }
+        case 'move': return { title: `Where does this ${cost ? 'cost' : 'sale'} belong?`, evidence: `${who}, ${f.amount(Number(why.amount))}: ${quote(why.remark)}`, options: Object.fromEntries(q.options.map((o) => [o, { label: unit(o), effect: o === why.target ? 'as the note asks' : 'as in the file' }])) }
+        case 'renamed': return { title: `Is ${unit(String(why.b))} the new name of ${unit(String(why.a))}?`, evidence: `${unit(String(why.a))} was in the figures for ${f.monthName(r.previous)} and is missing now. ${unit(String(why.b))} is new.`, options: { yes: { label: 'Yes', effect: 'compare the two' }, no: { label: 'No', effect: `${unit(String(why.a))} is still missing` } } }
         case 'returned': return { title: 'Does a sale count if the goods are coming back?', evidence: `${who}, ${unit(String(why.unit))}: ${quote(why.remark)}`, options: { out: { label: 'No', effect: 'leave it out' }, in: { label: 'Yes', effect: 'until the credit note arrives' } } }
         case 'same': return { title: `Are these the same ${party(r)}?`, evidence: why.how === 'initials' ? `${quote(why.b)} looks like a short form of ${quote(why.a)}.` : `${quote(why.a)} and ${quote(why.b)}`, options: { yes: { label: `The same ${party(r)}`, effect: `${f.amount(Number(why.amountA) + Number(why.amountB))} together` }, no: { label: `Two ${party(r, true)}`, effect: 'keep them apart' } } }
         case 'version': return { title: `Which file from ${unit(String(why.unit))} is the right one?`, evidence: 'Both hold mostly the same rows, and nothing says which one is newer.', options: Object.fromEntries(q.options.map((o) => [o, { label: o }])) }
-        case 'duplicate': return { title: 'Is this row in the list twice by mistake?', evidence: `${who}, ${f.amount(Number(why.amount))}: the same date, the same amount, no invoice number.`, options: { out: { label: 'By mistake', effect: 'count it once' }, in: { label: 'Two bookings', effect: 'count both' } } }
-        case 'typo': return { title: 'Which amount is right?', evidence: why.quantity ? `${who}: ${f.number(Number(why.quantity))} × ${f.amount(Math.round(Number(why.price) * 100))} does not give the amount in the file.` : `${who}: this amount is far above everything else in the list.`, options: { as_is: { label: f.amount(Number(why.written)), effect: 'as in the file' }, other: { label: f.amount(Number(why.other)), effect: why.quantity ? 'quantity times price' : 'the decimal point slipped' } } }
+        case 'duplicate': return { title: 'Is this in the files twice by mistake?', evidence: `${who}, ${f.amount(Number(why.amount))}: ${why.how === 'number' ? `${why.id} is there twice, with two dates` : why.how === 'mention' ? `the number ${why.number} is there twice, written in two ways` : 'the same date, the same amount, no invoice number'}.`, options: { out: { label: 'By mistake', effect: 'count it once' }, in: { label: 'Two bookings', effect: 'count both' } } }
+        case 'typo': return { title: 'Which amount is right?', evidence: why.months ? `${who}: in the other ${few(Number(why.months))} months it is about ${f.amount(Number(why.other))}.` : why.quantity ? `${who}: ${f.number(Number(why.quantity))} × ${f.amount(Math.round(Number(why.price) * 100))} does not give the amount in the file.` : `${who}: this amount is far above everything else in the list.`, options: { as_is: { label: f.amount(Number(why.written)), effect: 'as in the file' }, other: { label: f.amount(Number(why.other)), effect: why.quantity ? 'quantity times price' : 'the decimal point slipped' } } }
         case 'cancelled': return { title: 'Is this booking cancelled?', evidence: why.struck ? `${who}, ${f.amount(Number(why.amount))}: the row is crossed out.` : `${who}, ${f.amount(Number(why.amount))}: ${quote(why.remark)}`, options: { out: { label: 'Yes', effect: 'it does not count' }, in: { label: 'No', effect: 'it counts' } } }
         case 'sign': return { title: q.entries.length > 1 ? 'Should these credit notes be subtracted?' : 'Should this credit note be subtracted?', evidence: `${unit(String(why.unit))}: ${quote(why.status || why.remark || '')}, but the amount has no minus.`, options: { minus: { label: 'Yes', effect: 'subtract it' }, plus: { label: 'No', effect: 'add it' } } }
         case 'month': return { title: 'Which month does this belong to?', evidence: `${who}, ${why.id || f.amount(Number(why.amount))}, is dated ${f.date(String(why.date))}. The rows around it are from ${now}.`, options: { in: { label: now, effect: 'the date has a slip' }, out: { label: f.month(String(why.date).slice(0, 7)), effect: 'it does not count here' } } }
         case 'hidden': return { title: 'Do the hidden rows count?', evidence: `${unit(String(why.unit))}: ${some(Number(why.count), 'row')} ${Number(why.count) === 1 ? 'is' : 'are'} hidden, worth ${f.money(Number(why.amount), r.currency)}.`, options: { in: { label: 'Yes', effect: 'count them' }, out: { label: 'No', effect: 'leave them out' } } }
-        case 'orphan':
         case 'remark': return { title: 'Does this amount count?', evidence: `${who}, ${f.amount(Number(why.amount))}: ${quote(why.remark)}`, options: { in: { label: 'Yes' }, out: { label: 'No' } } }
-        case 'broken': return { title: 'Which amount belongs here?', evidence: `${who || unit(String(why.unit))}: the cell says ${quote(why.said || 'nothing')}.`, options: { out: { label: 'Leave it out' } }, unit: r.currency }
+        case 'broken': return { title: 'Which amount belongs here?', evidence: `${who || unit(String(why.unit))}: ${why.said ? `the cell says ${quote(why.said)}` : 'the cell is empty'}.`, options: { out: { label: 'Leave it out' } }, unit: r.currency }
         case 'rate': return { title: `What is one ${why.currency} worth in ${why.to}?`, evidence: `${why.file} is written in ${CURRENCY[why.currency] ?? why.currency}, and no file names a rate.`, options: {}, unit: String(why.to) }
         case 'scale': return { title: `Are the amounts from ${unit(String(why.unit))} in thousands?`, evidence: `They add up to ${f.amount(Number(why.sum))}. Last month it was ${f.amount(Number(why.usual))}.`, options: { 1000: { label: 'In thousands' }, 1: { label: 'As written' } } }
         case 'gross': return { title: 'How much VAT is in these amounts?', evidence: `${unit(String(why.unit))}: ${quote(why.column ?? why.remark)}. The report counts net.`, options: { '0.19': { label: '19%' }, '0.07': { label: '7%' }, 0: { label: 'None' } } }
@@ -147,7 +181,12 @@ export const en = (f: Formats, sample: Sample = {}) => {
     decided: (q: Question, r: Report): string => {
       const answer = q.answer ?? q.suggest
       switch (q.kind) {
-        case 'cutoff': return answer === 'invoice' ? 'The invoice date decides the month.' : 'The delivery date decides the month.'
+        case 'cutoff': return answer === 'invoice' ? 'The invoice date decides the month.' : `The ${q.why.posted ? 'posting' : 'delivery'} date decides the month.`
+        case 'counts': return `${big(topic(q.why.topic, 2).replace(/^\S+ /, ''))} ${answer === 'out' ? 'do not count' : 'count'}.`
+        case 'period': return answer === 'out' ? 'An invoice for later months counts in those months.' : 'An invoice for later months counts right away.'
+        case 'move': return `${bestSpelling([String(q.why.party)])}, ${f.amount(Number(q.why.amount))}, belongs to ${unit(answer)}.`
+        case 'renamed': return answer === 'yes' ? `${unit(String(q.why.b))} is the new name of ${unit(String(q.why.a))}.` : `${unit(String(q.why.b))} is new, ${unit(String(q.why.a))} is still missing.`
+        case 'rate': return `One ${q.why.currency} is worth ${f.number(Number(answer))} ${q.why.to}.`
         case 'returned': return answer === 'out' ? 'A sale does not count if the goods are coming back.' : 'A sale counts until the credit note arrives.'
         case 'same': return answer === 'yes' ? `${q.why.b} is ${q.why.a}.` : `${q.why.b} is not ${q.why.a}.`
         default: {
@@ -201,7 +240,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
         spellings: (name: string, n: number) => `The files write ${name} in ${few(n)} ways:`,
         change: (month: string) => `Change against ${f.monthName(month)}`,
       },
-      why: (name: string, r: Report) => `Why did ${name} ${tell(r).mover!.change < 0 ? 'order less' : 'order more'}? The files do not say.`,
+      why: (name: string, r: Report) => `Why did ${name} ${{ customer: 'order', supplier: 'charge', group: r.measure === 'cost' ? 'cost' : 'sell', item: r.measure === 'cost' ? 'cost' : 'sell' }[r.partner]} ${tell(r).mover!.change < 0 ? 'less' : 'more'}? The files do not say.`,
       decisions: 'Decided',
       missing: {
         title: (name: string) => `${unit(name)} is still missing`,
@@ -230,14 +269,14 @@ export const en = (f: Formats, sample: Sample = {}) => {
       sheets: { report: 'Report', corrections: 'Corrections', data: 'Clean table', changes: 'Changes', decisions: 'Decisions', last: 'Last month' },
       /** Names of the tables, as formulas and Power BI use them. */
       tables: { data: 'Clean', changes: 'Changes', last: 'LastMonth' },
-      month: 'Month', unit: unitWord.replace(/^./, (c) => c.toUpperCase()), party: { customer: 'Customer', supplier: 'Supplier', item: 'Item' }, group: 'Group', id: 'Number', date: 'Date',
+      month: 'Month', unit: unitWord.replace(/^./, (c) => c.toUpperCase()), party: (r: Report) => big(party(r)), group: 'Group', item: 'Item', id: 'Number', date: 'Date',
       written: 'As written', amount: 'Amount', changed: 'Corrected', comparable: 'In both months', spelling: 'Name in the file', file: 'File', sheet: 'Sheet', cell: 'Cell',
       yes: 'yes', no: 'no',
       line: 'Line', what: 'What', before: 'Before', after: 'After', change: 'Change', share: 'Change, %', by: 'Who decided', open: 'Open, assumed for now',
       total: 'Total', check: 'Difference to the clean table. It has to be zero.',
       kind: 'Kind', name: 'Name',
       how: 'Every number is a formula. It leads to the clean table, and from there to the cell in the file it came from.',
-      moved: (r: Report) => ({ customer: 'Customers who moved the month', supplier: 'Suppliers who moved the month', item: 'What moved the month' })[r.partner],
+      moved: (r: Report) => (r.partner === 'customer' || r.partner === 'supplier' ? `${big(party(r, true))} who moved the month` : 'What moved the month'),
       question: 'Question', evidence: 'What the files say', answer: 'Answer', assumed: (answer: string) => `${answer} (assumed)`,
       rates: 'Exchange rate', rate: 'Rate',
       headline: (r: Report, cell: string) => {
@@ -248,7 +287,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
       draft: (n: number) => `Draft. ${n === 1 ? 'One question is' : `${Few(n)} questions are`} open, and the numbers can still change.`,
       causes: {
         text: 'Text instead of numbers', broken: 'Missing amount', total: 'Total row', summary: 'Overview', version: 'Older version', scale: 'In thousands', typo: 'Typing error', duplicate: 'Listed twice', month: 'Other month', cancelled: 'Cancelled', gross: 'With VAT', sign: 'Minus missing',
-        currency: 'Foreign currency', hidden: 'Hidden row', orphan: 'No name, no date', credited: 'Credit note for last month', carried: 'Moved from last month', cutoff: 'Delivery in another month', returned: 'Goods coming back', remark: 'Note', sum: 'Total counts, rows do not',
+        currency: 'Foreign currency', hidden: 'Hidden row', credited: 'Credit note for last month', carried: 'Moved from last month', cutoff: 'Between two months', period: 'For later months', returned: 'Goods coming back', excluded: 'Does not count', remark: 'Note', moved: 'Moved', sum: 'Total counts, rows do not',
       } satisfies Record<Cause, string> as Record<Cause, string>,
     },
 
