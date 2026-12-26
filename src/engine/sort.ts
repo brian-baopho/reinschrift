@@ -2,7 +2,7 @@
 // month's, which one is an older copy of another.
 
 import { amountColumns, isAmount, type Table } from './columns.ts'
-import { entriesOf } from './table.ts'
+import { datesOf, entriesOf } from './table.ts'
 import type { Column, Entry, Note } from './types.ts'
 import { fold, monthsIn, nearest, shiftMonth } from './values.ts'
 import { isPlan, isUnitName, nameIn, unitKey } from './words.ts'
@@ -26,17 +26,17 @@ const mode = <T>(list: T[]): T | undefined => {
 const place = (t: Table) => `${t.title}\n${t.sheet.name}\n${t.book.file}`
 
 /** The months a table is about: columns named after months, else its title, else its dates. */
-function monthsOf(table: Table, year: string): { wide: string[]; named: string[]; dated?: string } {
+function monthsOf(table: Table, year: string): { wide: string[]; named: string[]; dated?: string; dates: string[] } {
   const months = table.columns.filter((c) => c.month && isAmount(c))
   const [amount] = [...amountColumns(table, ''), ...amountColumns(table, months[0]?.month ?? '')]
-  const dates = amount ? entriesOf(table, amount).flatMap((e) => (e.date && e.written ? [e.date] : [])) : []
+  const dates = amount ? datesOf(table, amount, `${/20\d\d/.exec(place(table))?.[0] ?? year}-06`) : []
   // One row per month: the last one is what the table is about. Otherwise the month most rows are from.
   const dated = dates.every((d) => d.endsWith('-01')) && new Set(dates).size === dates.length ? dates.sort().at(-1)?.slice(0, 7) : mode(dates.map((d) => d.slice(0, 7)))
   const own = /20\d\d/.exec(place(table))?.[0] ?? dated?.slice(0, 4) ?? year
   const named = [...new Set([table.title, table.sheet.name, table.book.file].flatMap(monthsIn).map((m) => (m.startsWith('-') ? own + m : m)))]
   // A column called "Dez" in a file about January belongs to the year before.
   const full = (m: string) => (named.length ? nearest(m, named[0]) : m.startsWith('-') ? own + m : m)
-  return { wide: months.map((c) => (c.month = full(c.month!))), named, dated }
+  return { wide: months.map((c) => (c.month = full(c.month!))), named, dated, dates }
 }
 
 export function reportMonth(tables: Table[], expected?: string): string | undefined {
@@ -56,7 +56,7 @@ export function castParts(tables: Table[], month: string, notes: Note[]): { now:
   const previous = shiftMonth(month, -1)
   const result = { now: [] as Part[], before: [] as Part[] }
   for (const table of tables) {
-    const { wide, named, dated } = monthsOf(table, month.slice(0, 4))
+    const { wide, named, dated, dates } = monthsOf(table, month.slice(0, 4))
     // Next to sheets for October and November, a sheet without a month adds them up. And a plan is no result.
     const siblings = new Set(tables.filter((t) => t.book === table.book && t.sheet !== table.sheet).flatMap((t) => monthsIn(t.sheet.name)))
     const adds = siblings.size > 1 && !wide.length && !named.length && !dated
@@ -81,7 +81,7 @@ export function castParts(tables: Table[], month: string, notes: Note[]): { now:
     const listed = amountColumns(table, previous, own)
     const before = add(previous, listed.length || own !== month ? listed : table.columns.filter((c) => c.role === 'before').slice(0, 1))
     // An export of several months has last month in the same rows, if it covers the whole of it.
-    if (now && !before) {
+    if (now && !before && dates.some((d) => d.startsWith(previous))) {
       add(previous, amountColumns(table, month, own), (list) => {
         const days = list.filter((e) => !e.covers && e.date?.startsWith(previous))
         const span = days.map((e) => Number(e.date!.slice(8))).sort((a, b) => a - b)

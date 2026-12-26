@@ -104,6 +104,15 @@ function sideBySide(header: string[]): [number, number][] {
 
 // ---- rows --------------------------------------------------------------------------------------------
 
+/** The dates of the rows with an amount, to see which month a table is about. */
+export function datesOf(table: Table, amount: Column, near: string): string[] {
+  const column = table.columns.find((c) => c.role === 'date')
+  if (!column) return []
+  const rows = table.sheet.rows.slice(table.from, table.to + 1)
+  const order = dateOrder(rows.map((r) => r[column.index]).filter((v) => v?.kind === 'text').map(text))
+  return rows.flatMap((r) => (numberOf(r[amount.index]) ? (dateOf(r[column.index], order, near) ?? []) : []))
+}
+
 /** Rows and their sums so far, in all and by currency. A long list is not added up again for every row. */
 interface Tally {
   rows: Entry[]
@@ -133,7 +142,7 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
   const cellsOf = (c: Column | undefined) => (c ? sheet.rows.slice(table.from, table.to + 1).map((r) => r[c.index]) : [])
   const textsOf = (c: Column | undefined) => cellsOf(c).filter((v) => v?.kind === 'text').map(text)
   const usual = numberStyle(columns.filter((c) => NUMERIC.includes(c.role)).flatMap(textsOf))
-  const styles = new Map(columns.map((c) => [c, numberStyle(textsOf(c)) ?? usual]))
+  const styles = new Map(columns.filter((c) => NUMERIC.includes(c.role)).map((c) => [c, numberStyle(textsOf(c)) ?? usual]))
   const orders = new Map(columns.filter((c) => c.role === 'date' || c.role === 'delivery').map((c) => [c, dateOrder(textsOf(c), month)]))
   const remarks = columns.filter((c) => c.role === 'remark')
   const others = columns.filter((c) => c.month && c.month !== amount.month && c.role === amount.role && c.part === amount.part)

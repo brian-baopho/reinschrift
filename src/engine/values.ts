@@ -2,6 +2,18 @@
 
 import type { Cents } from './types.ts'
 
+/** In a list of 60,000 rows the same words come again and again. Each is worked out once. */
+function once<T>(work: (text: string) => T): (text: string) => T {
+  const known = new Map<string, T>()
+  return (text) => {
+    if (!known.has(text)) {
+      if (known.size > 100_000) known.clear()
+      known.set(text, work(text))
+    }
+    return known.get(text)!
+  }
+}
+
 // ---- money ---------------------------------------------------------------------------------------
 
 /** To whole cents, half a cent always away from zero, exactly like ROUND in Excel. */
@@ -69,15 +81,15 @@ const monthNumber = (word: string) => MONTH_NAMES.findIndex((names) => names.inc
 export const MONTH_WORD = `(?:${MONTH_NAMES.flat().sort((a, b) => b.length - a.length).join('|')})`
 
 /** Lower case, umlauts written out, no accents, no punctuation. "Müßig & Partner" becomes "muessig partner". */
-export function fold(text: string): string {
-  return text
+export const fold = once((text) =>
+  text
     .toLowerCase()
     .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
     .replace(/€/g, ' eur ').replace(/\$/g, ' usd ').replace(/£/g, ' gbp ').replace(/#/g, ' nr ')
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9%]+/g, ' ')
-    .trim()
-}
+    .trim(),
+)
 
 const iso = (y: number, m: number, d: number) => {
   const year = y < 100 ? 2000 + y : y
@@ -91,8 +103,12 @@ export const dateToSerial = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86
 /** Is 03/04 the third of April ('dm') or the fourth of March ('md')? */
 export type DateOrder = 'dm' | 'md'
 
-export function parseDate(text: string, order: DateOrder = 'dm'): string | undefined {
+export const parseDate = (text: string, order: DateOrder = 'dm') => (order === 'dm' ? dayFirst(text) : monthFirst(text))
+const [dayFirst, monthFirst] = (['dm', 'md'] as const).map((order) => once((text) => readDate(text, order)))
+
+function readDate(text: string, order: DateOrder): string | undefined {
   const s = text.trim()
+  if (!/\d/.test(s) || s.length > 30) return undefined
   let m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T ].*)?$/.exec(s) ?? /^(20\d\d)(\d\d)(\d\d)$/.exec(s)
   if (m) return iso(+m[1], +m[2], +m[3])
   m = /^(\d{1,2})\s?([./-])\s?(\d{1,2})\s?[./-]\s?(\d{4}|\d{2})(?:\s.*)?$/.exec(s)
@@ -117,7 +133,7 @@ export function dateOrder(texts: string[], month?: string): DateOrder {
 }
 
 /** The months a text talks about: "Ost_Nov26" is 2026-11. Without a year it is "-11". */
-export function monthsIn(text: string): string[] {
+export const monthsIn = once((text): string[] => {
   const s = ' ' + fold(text.replace(/([a-zäöü])(\d)/gi, '$1 $2').replace(/(\d)([a-zäöü])/gi, '$1 $2')) + ' '
   const found: string[] = []
   const add = (year: string | undefined, month: number) => {
@@ -131,7 +147,7 @@ export function monthsIn(text: string): string[] {
   for (const m of rest.matchAll(/ (20\d\d)(0[1-9]|1[0-2]) /g)) add(m[1], +m[2])
   for (const m of text.matchAll(/(?<![\d./-])(0?[1-9]|1[0-2])[/-](2\d)(?![\d./-])/g)) add(m[2], +m[1])
   return [...new Set(found)]
-}
+})
 
 export function shiftMonth(month: string, by: number): string {
   const [y, m] = month.split('-').map(Number)

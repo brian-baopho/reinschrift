@@ -69,10 +69,11 @@ const SIDES = /^(?:s|h|d|c|dr|cr|soll|haben|debit|credit)$/i
 /** A column while it is being read: how much of it is numbers or dates, and what its title says on its own. */
 type Draft = Column & { numeric: number; dated: number; monthly: boolean; filled: number; known?: Role; values: (number | undefined)[] }
 
-/** Enough rows to prove something. A longer list only makes it slower. */
+/** Enough rows to prove something. More of them only take longer. */
 const ENOUGH = 3000
 
-export function readColumns(heads: Row[], rows: Row[]): Column[] {
+export function readColumns(heads: Row[], all: Row[]): Column[] {
+  const rows = all.length > ENOUGH ? all.filter((_, i) => i % Math.ceil(all.length / ENOUGH) === 0) : all
   const width = Math.max(0, ...rows.map((r) => r.length), ...heads.map((r) => r.length))
   const drafts: Draft[] = []
   for (let c = 0; c < width; c++) {
@@ -92,7 +93,7 @@ export function readColumns(heads: Row[], rows: Row[]): Column[] {
     if (role === 'party' && numeric > 0.8) role = 'account'
     if (!role && dated > 0.8) role = 'date'
     const style = numberStyle(cells.filter((v) => v.kind === 'text').map(text))
-    drafts.push({ index: c, title, role: role ?? 'ignore', ...(month && (role === 'amount' || role === 'gross') && { month }), known, numeric, dated, monthly: share(looksDated) < 0.4, filled: cells.length / Math.max(1, rows.length), values: rows.slice(0, ENOUGH).map((r) => numberOf(r[c], style)) })
+    drafts.push({ index: c, title, role: role ?? 'ignore', ...(month && (role === 'amount' || role === 'gross') && { month }), known, numeric, dated, monthly: share(looksDated) < 0.4, filled: cells.length / Math.max(1, rows.length), values: rows.map((r) => numberOf(r[c], style)) })
   }
   // "November" in every row says less than the date beside it.
   if (drafts.filter((c) => c.role === 'date').length > 1) for (const c of drafts) if (c.role === 'date' && c.monthly) c.role = 'ignore'
