@@ -2,6 +2,8 @@
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { kept } from '../src/ai/ask.ts'
+import { matters, unknownNotes } from '../src/ai/notes.ts'
 import { closeMonth, type Report } from '../src/engine/close.ts'
 import { nameKey } from '../src/engine/names.ts'
 import { readFile } from '../src/engine/read.ts'
@@ -10,10 +12,12 @@ import key from './sample-key.json' with { type: 'json' }
 const load = (month: string) => readdirSync(`samples/${month}`).filter((f) => f.endsWith('.xlsx')).sort().map((f) => readFile(f, new Uint8Array(readFileSync(`samples/${month}/${f}`))))
 const cents = (euros: number) => Math.round(euros * 100)
 
-const open = closeMonth({ books: [...load('2026-10'), ...load('2026-11')] })!
+const hints = { notes: kept.notes }
+const autumn = [...load('2026-10'), ...load('2026-11')]
+const open = closeMonth({ books: autumn, hints })!
 const answers = Object.fromEntries(open.questions.map((q) => [q.id, q.kind === 'same' ? 'yes' : q.kind === 'cutoff' ? 'invoice' : 'out']))
-const november = closeMonth({ books: [...load('2026-10'), ...load('2026-11')], answers })!
-const december = closeMonth({ books: load('2026-12'), memory: november.memory })!
+const november = closeMonth({ books: autumn, hints, answers })!
+const december = closeMonth({ books: load('2026-12'), hints, memory: november.memory })!
 
 describe.each([['November', november, key['2026-11']], ['December', december, key['2026-12']]] as const)('%s', (_, report: Report, truth) => {
   it('adds up what Excel would add up, and what is right', () => {
@@ -39,6 +43,21 @@ describe.each([['November', november, key['2026-11']], ['December', december, ke
 it('asks three things in November and nothing in December', () => {
   expect(open.questions.map((q) => q.kind).sort()).toEqual(['cutoff', 'returned', 'same'])
   expect(december.questions.filter((q) => !q.answer)).toEqual([])
+})
+
+it('would miss the returned truck without the language model', () => {
+  const rules = closeMonth({ books: autumn, answers })!
+  expect(rules.questions.map((q) => q.kind).sort()).toEqual(['cutoff', 'same'])
+  expect(rules.total - november.total).toBe(cents(26_180))
+  // Nobody has to know it: the note stays on the list of those no rule understands.
+  expect(unknownNotes(rules).map((n) => n.note)).toContain('NICHT ABGELADEN, LKW WIEDER HIER')
+  expect(unknownNotes(rules).every((n) => !n.reading)).toBe(true)
+})
+
+it('lets the language model point at notes, but never decide', () => {
+  expect(open.questions.find((q) => q.kind === 'returned')).toMatchObject({ from: 'model', by: undefined })
+  expect(unknownNotes(open).filter(matters).map((n) => n.note)).toEqual(['NICHT ABGELADEN, LKW WIEDER HIER', 'neuer Einkäufer, holt Vergleichsangebote'])
+  expect(unknownNotes(december).filter(matters).map((n) => n.note)).toEqual(['Rahmenvertrag nicht verlängert'])
 })
 
 it('keeps the cells behind every number', () => {

@@ -1,0 +1,88 @@
+{
+ "model": "Gemma 4 26B",
+ "date": "2026-12-26",
+ "notes": {
+  "teillieferung": {
+   "signal": "none"
+  },
+  "lieferschein fehlt noch": {
+   "signal": "none"
+  },
+  "2 % skonto bis 14 tage": {
+   "signal": "none"
+  },
+  "neue lieferadresse": {
+   "signal": "none"
+  },
+  "picked up by customer": {
+   "signal": "none"
+  },
+  "framework contract": {
+   "signal": "none"
+  },
+  "express": {
+   "signal": "none"
+  },
+  "muster lagen bei": {
+   "signal": "none"
+  },
+  "rahmenvertrag": {
+   "signal": "none"
+  },
+  "rahmenvertrag nicht verlaengert": {
+   "signal": "none",
+   "clue": "less",
+   "says": {
+    "en": "framework contract not renewed",
+    "de": "Rahmenvertrag nicht verlängert"
+   }
+  },
+  "abholung durch kunden": {
+   "signal": "none"
+  },
+  "per spedition": {
+   "signal": "none"
+  },
+  "nicht abgeladen lkw wieder hier": {
+   "signal": "returned",
+   "says": {
+    "en": "not unloaded, truck returned",
+    "de": "nicht abgeladen, LKW wieder hier"
+   }
+  },
+  "partial delivery": {
+   "signal": "none"
+  },
+  "new delivery address": {
+   "signal": "none"
+  },
+  "neuer einkaeufer holt vergleichsangebote": {
+   "signal": "none",
+   "clue": "less",
+   "says": {
+    "en": "new buyer seeking comparison offers",
+    "de": "neuer Einkäufer, holt Vergleichsangebote"
+   }
+  }
+ },
+ "comments": {
+  "de 2026-11 revenue customer region -1 fell -1 -1 false -1 1": "Der Umsatz im November liegt mit {TOTAL} um {CHANGE} unter dem Oktober.\nAlle {COUNT} Regionen sind gefallen, am stärksten die Region {AREA} um {AREA_CHANGE}.\nDer Kunde {NAME} hat für {NAME_CHANGE} weniger gekauft und die anderen {OTHERS} Kunden zusammen für {OTHERS_CHANGE} weniger.\nDie Region {MISSING} hat noch keine Datei geschickt.",
+  "de 2026-11 revenue customer region -1 fell -1 -1 false 1 1": "Der Umsatz im November liegt mit {TOTAL} um {CHANGE} unter dem Oktober.\nAlle {COUNT} Regionen sind gefallen, wobei die Region {AREA} um {AREA_CHANGE} am stärksten sank.\nDer Kunde {NAME} hat für {NAME_CHANGE} weniger gekauft, während die anderen {OTHERS} Kunden zusammen für {OTHERS_CHANGE} mehr gekauft haben.\nDie Region {MISSING} hat noch keine Datei geschickt.",
+  "de 2026-11 revenue customer region -1 mixed -1 -1 false -1 1": "Der Umsatz im November liegt mit {TOTAL} um {CHANGE} unter dem Oktober.\nDie Entwicklung der {COUNT} Regionen zeigt einen Rückgang in der Region {AREA} um {AREA_CHANGE}, wobei der Kunde {NAME} für {NAME_CHANGE} weniger und die {OTHERS} Kunden zusammen für {OTHERS_CHANGE} weniger gekauft haben.\nDie Region {MISSING} hat noch keine Datei geschickt.",
+  "de 2026-11 revenue customer region -1 mixed -1 -1 false 1 1": "Der Umsatz im November liegt mit {TOTAL} um {CHANGE} unter dem Oktober.\nDie {COUNT} Regionen entwickelten sich unterschiedlich, wobei die Region {AREA} um {AREA_CHANGE} gefallen ist.\nDer Kunde {NAME} kaufte für {NAME_CHANGE} weniger, während die anderen {OTHERS} Kunden zusammen für {OTHERS_CHANGE} mehr kauften.\nDie Region {MISSING} hat noch keine Datei geschickt.",
+  "de 2026-12 revenue customer region 1 grew 1 -1 true 1 0": "Der Umsatz im Dezember liegt mit {TOTAL} um {CHANGE} über dem November.\nAlle {COUNT} Regionen sind gestiegen, wobei die Region {AREA} um {AREA_CHANGE} am stärksten stieg.\nDer Kunde {NAME} hat für {NAME_CHANGE} weniger gekauft, während die anderen {OTHERS} Kunden zusammen für {OTHERS_CHANGE} mehr gekauft haben.",
+  "de 2026-12 revenue customer region 1 grew 1 1 false 1 0": "Der Umsatz im Dezember liegt mit {TOTAL} um {CHANGE} über dem November.\nAlle {COUNT} Regionen sind gestiegen, wobei die Region {AREA} um {AREA_CHANGE} den stärksten Zuwachs verzeichnete.\nDer Kunde {NAME} kaufte für {NAME_CHANGE} mehr als im November, während die anderen {OTHERS} Kunden zusammen für {OTHERS_CHANGE} mehr kauften.",
+  "de 2026-12 revenue customer region 1 mixed -1 -1 true 1 0": "Der Umsatz im Dezember liegt mit {TOTAL} um {CHANGE} über dem November.\nDie {COUNT} Regionen entwickelten sich unterschiedlich, wobei die Region {AREA} um {AREA_CHANGE} gefallen ist.\nDer Kunde {NAME} kaufte für {NAME_CHANGE} weniger als im November, während die anderen {OTHERS} Kunden zusammen für {OTHERS_CHANGE} mehr kauften.",
+  "de 2026-12 revenue customer region 1 mixed 1 -1 true 1 0": "Der Umsatz im Dezember liegt mit {TOTAL} um {CHANGE} über dem November.\nDie {COUNT} Regionen entwickelten sich unterschiedlich, wobei die Region {AREA} um {AREA_CHANGE} gestiegen ist.\nDer Kunde {NAME} kaufte für {NAME_CHANGE} weniger als im November, während die anderen {OTHERS} Kunden zusammen für {OTHERS_CHANGE} mehr kauften.",
+  "de 2026-12 revenue customer region 1 mixed 1 1 false 1 0": "Der Umsatz im Dezember liegt mit {TOTAL} um {CHANGE} über dem November.\nDie {COUNT} Regionen entwickelten sich unterschiedlich, wobei die Region {AREA} um {AREA_CHANGE} gestiegen ist.\nDer Kunde {NAME} kaufte für {NAME_CHANGE} mehr als im November, während die anderen {OTHERS} Kunden zusammen für {OTHERS_CHANGE} mehr kauften.",
+  "en 2026-11 revenue customer region -1 fell -1 -1 false -1 1": "Sales in November were {TOTAL}, {CHANGE} below October, with all {COUNT} regions falling.\n{AREA} fell the most by {AREA_CHANGE}, while customer {NAME} bought {NAME_CHANGE} less and the other {OTHERS} customers together bought {OTHERS_CHANGE} less.\n{MISSING} has not sent a file yet and is left out of both months.",
+  "en 2026-11 revenue customer region -1 fell -1 -1 false 1 1": "Sales in November were {TOTAL}, {CHANGE} below October, with all {COUNT} regions falling.\n{AREA} fell the most by {AREA_CHANGE}, while customer {NAME} bought {NAME_CHANGE} less and the other {OTHERS} customers together bought {OTHERS_CHANGE} more than in October.\n{MISSING} has not sent a file yet and is left out of both months.",
+  "en 2026-11 revenue customer region -1 mixed -1 -1 false -1 1": "Sales in November were {TOTAL}, {CHANGE} below October.\nThe {COUNT} regions showed different trends, with {AREA} falling by {AREA_CHANGE}.\nCustomer {NAME} bought {NAME_CHANGE} less, while the other {OTHERS} customers together bought {OTHERS_CHANGE} less.\n{MISSING} has not sent a file and is excluded from the comparison.",
+  "en 2026-11 revenue customer region -1 mixed -1 -1 false 1 1": "Sales in November were {TOTAL}, {CHANGE} below October.\nThe {COUNT} regions showed different trends, with {AREA} falling by {AREA_CHANGE}.\nCustomer {NAME} bought {NAME_CHANGE} less, while the other {OTHERS} customers together bought {OTHERS_CHANGE} more.\n{MISSING} has not sent a file yet and is excluded from the comparison.",
+  "en 2026-12 revenue customer region 1 grew 1 -1 true 1 0": "Sales in December reached {TOTAL}, which is {CHANGE} more than in November.\nAll {COUNT} regions grew, with {AREA} showing the highest increase of {AREA_CHANGE}.\nWhile {NAME} bought {NAME_CHANGE} less, the other {OTHERS} customers together bought {OTHERS_CHANGE} more than in November.",
+  "en 2026-12 revenue customer region 1 grew 1 1 false 1 0": "Sales in December were {TOTAL}, {CHANGE} more than in November.\nAll {COUNT} regions grew, with {AREA} showing the highest increase of {AREA_CHANGE}.\nCustomer {NAME} bought {NAME_CHANGE} more, while the other {OTHERS} customers together bought {OTHERS_CHANGE} more than in November.",
+  "en 2026-12 revenue customer region 1 mixed -1 -1 true 1 0": "Sales in December reached {TOTAL}, which is {CHANGE} above November.\nThe {COUNT} regions showed diverging trends, with {AREA} falling by {AREA_CHANGE}.\nCustomer {NAME} bought {NAME_CHANGE} less than in November, while the other {OTHERS} customers together bought {OTHERS_CHANGE} more.",
+  "en 2026-12 revenue customer region 1 mixed 1 -1 true 1 0": "Sales in December were {TOTAL}, {CHANGE} more than in November.\nThe {COUNT} regions showed different trends, with {AREA} changing by {AREA_CHANGE} more.\nCustomer {NAME} bought {NAME_CHANGE} less, while the other {OTHERS} customers bought {OTHERS_CHANGE} more.",
+  "en 2026-12 revenue customer region 1 mixed 1 1 false 1 0": "Sales in December were {TOTAL}, {CHANGE} more than in November.\nThe {COUNT} regions showed different trends, with {AREA} changing {AREA_CHANGE} more.\nCustomer {NAME} bought {NAME_CHANGE} more, while the other {OTHERS} customers together bought {OTHERS_CHANGE} more than in November."
+ }
+}

@@ -3,6 +3,7 @@
 import { strFromU8, unzipSync } from 'fflate'
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { kept } from '../src/ai/ask.ts'
 import { closeMonth } from '../src/engine/close.ts'
 import { pack, unpack } from '../src/engine/memory.ts'
 import { readFile } from '../src/engine/read.ts'
@@ -17,10 +18,11 @@ import { book } from './desk.ts'
 
 const load = (month: string) => readdirSync(`samples/${month}`).filter((f) => f.endsWith('.xlsx')).sort().map((f) => readFile(f, new Uint8Array(readFileSync(`samples/${month}/${f}`))))
 const first = [...load('2026-10'), ...load('2026-11')]
-const open = closeMonth({ books: first })!
+const hints = { notes: kept.notes }
+const open = closeMonth({ books: first, hints })!
 const answers = Object.fromEntries(open.questions.map((q) => [q.id, q.suggest]))
-const november = closeMonth({ books: first, answers })!
-const december = closeMonth({ books: load('2026-12'), memory: november.memory })!
+const november = closeMonth({ books: first, hints, answers })!
+const december = closeMonth({ books: load('2026-12'), hints, memory: november.memory })!
 const words = { en: en(formats('en')), de: de(formats('de')) }
 
 describe.each([['November', november], ['December', december], ['a draft', open]] as const)('the Excel file of %s', (_, report) => {
@@ -54,8 +56,8 @@ describe.each([['November', november], ['December', december], ['a draft', open]
 
 it('writes the next month the same way, whether the memory comes from the page or from the file', () => {
   const { books, memory } = unpack([...load('2026-12'), readFile('last.xlsx', excelOf(november, words.de))])
-  expect(closeMonth({ books, memory })!.total).toBe(december.total)
-  expect(closeMonth({ books, memory })!.questions.filter((q) => !q.answer)).toEqual([])
+  expect(closeMonth({ books, hints, memory })!.total).toBe(december.total)
+  expect(closeMonth({ books, hints, memory })!.questions.filter((q) => !q.answer)).toEqual([])
 })
 
 it('does not trust a memory somebody changed', () => {
