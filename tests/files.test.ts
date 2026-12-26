@@ -1,0 +1,83 @@
+// The two files the app writes. What Excel itself makes of the formulas is checked by office.py.
+
+import { strFromU8, unzipSync } from 'fflate'
+import { readdirSync, readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { closeMonth } from '../src/engine/close.ts'
+import { pack, unpack } from '../src/engine/memory.ts'
+import { readFile } from '../src/engine/read.ts'
+import { worth } from '../src/engine/types.ts'
+import { parseXml } from '../src/engine/xml.ts'
+import { excelOf } from '../src/files/excel.ts'
+import { slidesOf } from '../src/files/slides.ts'
+import { de } from '../src/words/de.ts'
+import { en } from '../src/words/en.ts'
+import { formats } from '../src/words/format.ts'
+import { book } from './desk.ts'
+
+const load = (month: string) => readdirSync(`samples/${month}`).filter((f) => f.endsWith('.xlsx')).sort().map((f) => readFile(f, new Uint8Array(readFileSync(`samples/${month}/${f}`))))
+const first = [...load('2026-10'), ...load('2026-11')]
+const open = closeMonth({ books: first })!
+const answers = Object.fromEntries(open.questions.map((q) => [q.id, q.suggest]))
+const november = closeMonth({ books: first, answers })!
+const december = closeMonth({ books: load('2026-12'), memory: november.memory })!
+const words = { en: en(formats('en')), de: de(formats('de')) }
+
+describe.each([['November', november], ['December', december], ['a draft', open]] as const)('the Excel file of %s', (_, report) => {
+  const file = readFile('report.xlsx', excelOf(report, words.en))
+  const [page, corrections, clean] = file.sheets
+  it('ends with the right number, on the page and in the corrections', () => {
+    const total = page.rows.find((r) => r[0]?.value === 'Total')![1]!
+    expect([Math.round(Number(total.value) * 100), total.formula]).toEqual([report.total, expect.stringContaining('SUM')])
+    expect(Math.round(Number(corrections.rows.find((r) => r[2]?.value === 'Total')![1]!.value) * 100)).toBe(report.total)
+  })
+  it('has one row per amount that counts, each a formula on its own cell', () => {
+    const head = clean.rows[0].map((c) => c?.value)
+    const [amount, written, cell] = ['Amount', 'As written', 'Cell'].map((title) => head.indexOf(title))
+    const rows = clean.rows.slice(1).filter((r) => r.length)
+    const entries = [...report.entries, ...[...report.units, ...report.absent].flatMap((u) => u.earlier)].filter((e) => worth(e))
+    expect(rows.length).toBe(entries.length)
+    rows.forEach((row, i) => {
+      expect(Math.round(Number(row[amount]!.value) * 100)).toBe(worth(entries[i]))
+      expect(row[amount]!.formula).toBeTruthy()
+      expect(row[written]!.formula).toMatch(new RegExp(`!${row[cell]!.value}$`))
+    })
+  })
+  it('brings the original files along, unchanged', () => {
+    for (const part of report.parts.now) {
+      const copy = file.sheets.find((s) => s.name === part.table.book.file.replace('.xlsx', ''))!
+      expect(copy.rows.map((r) => r.map((c) => c?.value))).toEqual(part.table.sheet.rows.map((r) => r.map((c) => c?.value)))
+    }
+  })
+  it('remembers', () => expect(unpack([file])).toEqual({ books: [], memory: report.memory }))
+})
+
+it('writes the next month the same way, whether the memory comes from the page or from the file', () => {
+  const { books, memory } = unpack([...load('2026-12'), readFile('last.xlsx', excelOf(november, words.de))])
+  expect(closeMonth({ books, memory })!.total).toBe(december.total)
+  expect(closeMonth({ books, memory })!.questions.filter((q) => !q.answer)).toEqual([])
+})
+
+it('does not trust a memory somebody changed', () => {
+  const file = (text: string) => ({ ...book('x.xlsx', [['reinschrift'], [text]]), sheets: [{ ...book('x.xlsx', [['reinschrift'], [text]]).sheets[0], name: '_reinschrift' }] })
+  expect(unpack([file('{ broken')])).toEqual({ books: [], memory: undefined })
+  expect(unpack([file('{"month":"2026-13","total":1}')]).memory).toBeUndefined()
+  const twisted = { ...november.memory, total: 5, answers: { cutoff: 7, returned: 'out' }, units: [{ name: 'Nord', total: 'many' }, { name: 'Ost', total: 1 }], parties: [null, { name: 'A', total: 1, members: [] }], left: [{ reason: 'returned', key: 'no' }] }
+  expect(unpack([file(pack(twisted as never)[1])]).memory).toEqual({ month: '2026-11', total: 5, answers: { returned: 'out' }, units: [{ name: 'Ost', total: 1 }], parties: [], left: [] })
+})
+
+it.each([['en', november], ['de', december], ['en', open]] as const)('writes slides whose charts can be edited (%s)', async (lang, report) => {
+  const files = unzipSync(await slidesOf(report, words[lang]))
+  const paths = Object.keys(files)
+  expect(paths.filter((p) => /slides\/slide\d+\.xml$/.test(p)).length).toBe(5)
+  const charts = paths.filter((p) => /charts\/chart\d+\.xml$/.test(p))
+  expect(charts.length).toBe(3)
+  for (const path of paths.filter((p) => p.endsWith('.xml') || p.endsWith('.rels'))) expect(() => parseXml(strFromU8(files[path]))).not.toThrow()
+  for (const path of charts) {
+    // The numbers in the chart and in the small workbook behind it are the same.
+    const data = readFile('data.xlsx', files[path.replace('charts/chart', 'embeddings/Microsoft_Excel_Worksheet').replace('.xml', '.xlsx')]).sheets[0].rows
+    const drawn = [...strFromU8(files[path]).matchAll(/<c:numCache>(.*?)<\/c:numCache>/g)].map((m) => [...m[1].matchAll(/<c:v>([^<]*)<\/c:v>/g)].map((v) => Number(v[1])))
+    expect(drawn).toEqual(drawn.map((_, i) => data.slice(1).flatMap((r) => r[i + 1]?.value ?? []).map(Number)))
+  }
+  expect(strFromU8(files['ppt/slides/slide1.xml'])).toContain(words[lang].report.headline(report).replace(/&/g, '&amp;'))
+})

@@ -83,6 +83,7 @@ const iso = (y: number, m: number, d: number) => {
 }
 
 export const serialToDate = (serial: number) => new Date(Math.round((serial - 25569) * 864e5)).toISOString().slice(0, 10)
+export const dateToSerial = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 864e5 + 25569
 
 /** Is 03/04 the third of April ('dm') or the fourth of March ('md')? */
 export type DateOrder = 'dm' | 'md'

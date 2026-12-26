@@ -3,44 +3,16 @@
 
 import { type CSSProperties, useEffect, useState } from 'react'
 import type { Line } from '../engine/close.ts'
+import { blocks, keyOf, type Leaf } from '../engine/leaves.ts'
 import { columnLetter } from '../engine/read.ts'
-import type { Part } from '../engine/sort.ts'
-import type { Book, Entry, Sheet } from '../engine/types.ts'
+import type { Entry, Sheet } from '../engine/types.ts'
 import type { Words } from '../words/en.ts'
-import { blocks, type Mark, marksOf, type Scribble } from './marks.ts'
+import { type Mark, marksOf, type Scribble } from './marks.ts'
 import { boxOf, Paper, ROW, sizeOf } from './Paper.tsx'
 import { Stroke } from './Stroke.tsx'
 
-export interface Leaf {
-  key: string
-  name: string
-  book: Book
-  sheet: Sheet
-  /** Where the header is, and which columns hold dates and names. */
-  header: number
-  dates?: number
-  names?: number
-  /** Last month's file. It stays in the drawer until a number needs it. */
-  earlier: boolean
-}
-
 /** A place in a file. */
 export type Spot = Pick<Entry, 'file' | 'sheet' | 'row' | 'column'>
-
-export const keyOf = (s: Pick<Spot, 'file' | 'sheet'>) => `${s.file}|${s.sheet}`
-
-/** Every sheet that says something about this month or the one before, in the order of the files. */
-export function leavesOf(now: Part[], before: Part[]): Leaf[] {
-  const list = new Map<string, Leaf>()
-  for (const part of [...now, ...before]) {
-    const { book, sheet, columns, header } = part.table
-    const key = `${book.file}|${sheet.name}`
-    if (list.has(key)) continue
-    const at = (role: string) => columns.find((c) => c.role === role)?.index
-    list.set(key, { key, name: book.sheets.length > 1 ? `${book.file}, ${sheet.name}` : book.file, book, sheet, header: header.at(-1) ?? 0, dates: at('date'), names: at('party'), earlier: !now.includes(part) })
-  }
-  return [...list.values()].sort((a, b) => Number(a.earlier) - Number(b.earlier))
-}
 
 /** What the desk is showing: these cells, and the file in front if they are in several. */
 export interface View {

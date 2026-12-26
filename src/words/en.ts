@@ -3,7 +3,7 @@
 import type { Line, Report } from '../engine/close.ts'
 import { bestSpelling } from '../engine/names.ts'
 import { tell } from '../engine/story.ts'
-import type { Entry, Question, Why } from '../engine/types.ts'
+import type { Cause, Entry, Question, Why } from '../engine/types.ts'
 import type { Formats } from './format.ts'
 
 const FEW = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
@@ -216,9 +216,51 @@ export const en = (f: Formats, sample: Sample = {}) => {
       excel: 'Excel',
       excelWhat: 'Every amount is a formula on its original cell.',
       slides: 'PowerPoint',
-      slidesWhat: 'Five slides, with charts you can edit.',
+      slidesWhat: 'Every title is a conclusion, every chart can be edited.',
       draft: (n: number) => `${n === 1 ? 'One question is' : `${Few(n)} questions are`} still open. Both files say so.`,
       making: 'Writing the file',
+      done: 'Saved in your downloads.',
+      failed: 'That did not work. Please try again.',
+    },
+
+    excel: {
+      sheets: { report: 'Report', corrections: 'Corrections', data: 'Clean table', changes: 'Changes', decisions: 'Decisions', last: 'Last month' },
+      /** Names of the tables, as formulas and Power BI use them. */
+      tables: { data: 'Clean', changes: 'Changes', last: 'LastMonth' },
+      month: 'Month', unit: unitWord.replace(/^./, (c) => c.toUpperCase()), party: { customer: 'Customer', supplier: 'Supplier', item: 'Item' }, group: 'Group', id: 'Number', date: 'Date',
+      written: 'As written', amount: 'Amount', changed: 'Corrected', comparable: 'In both months', spelling: 'Name in the file', file: 'File', sheet: 'Sheet', cell: 'Cell',
+      yes: 'yes', no: 'no',
+      line: 'Line', what: 'What', before: 'Before', after: 'After', change: 'Change', share: 'Change, %', by: 'Who decided', open: 'Open, assumed for now',
+      total: 'Total', check: 'Difference to the clean table. It has to be zero.',
+      kind: 'Kind', name: 'Name',
+      how: 'Every number is a formula. It leads to the clean table, and from there to the cell in the file it came from.',
+      moved: (r: Report) => ({ customer: 'Customers who moved the month', supplier: 'Suppliers who moved the month', item: 'What moved the month' })[r.partner],
+      question: 'Question', evidence: 'What the files say', answer: 'Answer', assumed: (answer: string) => `${answer} (assumed)`,
+      rates: 'Exchange rate', rate: 'Rate',
+      headline: (r: Report, cell: string) => {
+        const [now, then] = [f.monthName(r.month), f.monthName(r.previous)]
+        return `IF(ABS(${cell})<0.0005,"${now} closes level with ${then}","${now} closes "&FIXED(ABS(${cell})*100,1)&"% "&IF(${cell}<0,"below","above")&" ${then}")`
+      },
+      draft: (n: number) => `Draft. ${n === 1 ? 'One question is' : `${Few(n)} questions are`} open, and the numbers can still change.`,
+      causes: {
+        text: 'Text instead of numbers', broken: 'Missing amount', total: 'Total row', summary: 'Overview', version: 'Older version', scale: 'In thousands', typo: 'Typing error', duplicate: 'Listed twice', month: 'Other month', cancelled: 'Cancelled', gross: 'With VAT', sign: 'Minus missing',
+        currency: 'Foreign currency', hidden: 'Hidden row', orphan: 'No name, no date', credited: 'Credit note for last month', carried: 'Moved from last month', cutoff: 'Delivery in another month', returned: 'Goods coming back', remark: 'Note', sum: 'Total counts, rows do not',
+      } satisfies Record<Cause, string> as Record<Cause, string>,
+    },
+
+    deck: {
+      sources: 'Where the numbers come from:',
+      without: (r: Report) => `Both months without ${f.list(r.missing.map(unit))}.`,
+      mover: (name: string, now: string, before: string, month: string) => `${name}: ${now} after ${before} in ${f.monthName(month)}.`,
+      others: (n: number, amount: string, change: number, r: Report) => `The other ${f.count(n)} ${party(r, n !== 1)} together: ${amount} ${change < 0 ? 'less' : 'more'}.`,
+      naive: (r: Report, share: number) => (Math.abs(share) < 0.0005 ? `Uncorrected, ${f.monthName(r.month)} would have been level` : `Uncorrected, ${f.monthName(r.month)} would have ${share > 0 ? 'grown' : 'shrunk'} ${f.percent(Math.abs(share))}`),
+      bridge: 'From Excel’s sum to the right number',
+      naiveShort: 'Excel’s SUM',
+      right: 'Right number',
+      rest: (n: number) => `${Few(n)} smaller ones`,
+      open: (n: number) => (n === 1 ? 'One question is still open' : `${Few(n)} questions are still open`),
+      closed: 'Nothing is open any more',
+      waiting: (name: string, before: string, month: string) => `${name} reported ${before} in ${f.monthName(month)} and is left out of both months.`,
     },
 
     cells: {
@@ -243,8 +285,13 @@ export const en = (f: Formats, sample: Sample = {}) => {
       reading: 'Reading the files',
       again: 'Back to the sample',
       nothing: 'None of these files has a column of amounts that belongs to a month.',
+      alone: 'This is a finished report. Drop it in together with the files of the next month.',
+      remember: 'The Excel file you save keeps your answers. Drop it in next month, together with the new files.',
+      remembered: (month: string) => `Your answers from ${f.monthName(month)} are in use.`,
       refused: (file: string, why: string) => ({ too_big: `${file} is too large. Up to 20 MB and 60,000 rows work.`, old_excel: `${file} is in the old .xls format. Save it as .xlsx in Excel and try again.`, locked: `${file} is protected with a password. Save it without one and try again.` })[why] ?? `${file} is not an Excel or CSV file.`,
       skipped: (file: string) => `${file} has no amounts and was left out.`,
+      other: (file: string, month: string) => `${file} is about ${f.month(month)} and was left out.`,
+      without: (n: number): string => (n === 1 ? 'The total is without this file.' : 'The total is without these files.'),
       column: (file: string, title: string) => `${file}: the amounts were taken from the column ${quote(title)}.`,
     },
 

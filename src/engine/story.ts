@@ -30,14 +30,21 @@ export interface Story {
 
 export const share = (now: Cents, before: Cents) => (before ? (now - before) / Math.abs(before) : 0)
 
+/** Customers by how much they moved the month. Those of a unit that has not reported did not stop
+ *  buying, so they are left out of both months. */
+export function moversOf(r: Report): Mover[] {
+  const before = (p: Share) => (p.before ?? 0) - sum(p.earlier.filter((e) => r.missing.includes(e.unit)))
+  return r.parties
+    .map((party) => ({ party, now: party.now, before: before(party), change: party.now - before(party) }))
+    .filter((m) => m.now || m.before)
+    .sort((a, b) => Math.abs(b.change) - Math.abs(a.change))
+}
+
 export function tell(r: Report): Story {
   const change = r.comparable && { cents: r.comparable.now - r.comparable.before, share: share(r.comparable.now, r.comparable.before) }
   const last = r.units.reduce((s, u) => s + (u.before ?? 0), 0) + r.absent.reduce((s, u) => s + (u.before ?? 0), 0)
 
-  // Customers of a unit that has not reported did not stop buying. They are left out of both months.
-  const before = (p: Share) => (p.before ?? 0) - sum(p.earlier.filter((e) => r.missing.includes(e.unit)))
-  const list = r.parties.map((party) => ({ party, now: party.now, before: before(party), change: party.now - before(party) })).filter((m) => m.now || m.before)
-  const [mover, ...rest] = [...list].sort((a, b) => Math.abs(b.change) - Math.abs(a.change))
+  const [mover, ...rest] = moversOf(r)
   const total = (value: (m: Mover) => Cents) => rest.reduce((s, m) => s + value(m), 0)
   const others = { count: rest.length, now: total((m) => m.now), before: total((m) => m.before), change: total((m) => m.change) }
 

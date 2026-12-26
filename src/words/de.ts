@@ -173,7 +173,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
           const [name, fell] = [mover.party.name, mover.change < 0]
           if (part === 'whole') return `Der ${fell ? 'Rückgang' : 'Zuwachs'} kommt allein von ${name}`
           if (part === 'most') return `Der größte Teil des ${fell ? 'Rückgangs' : 'Zuwachses'} kommt von ${name}`
-          if (part === 'against') return fell ? `${name} verliert, alle anderen zusammen legen zu` : `${name} legt zu, alle anderen zusammen verlieren`
+          if (part === 'against') return fell ? `${name} verliert, der Rest legt zu` : `${name} legt zu, der Rest verliert`
           return `${name} hat den Monat am stärksten bewegt`
         },
         others: (n, r) => `${f.count(n)} andere ${{ customer: 'Kunden', supplier: 'Lieferanten', item: 'Positionen' }[r.partner]}`,
@@ -198,9 +198,50 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       excel: 'Excel',
       excelWhat: 'Jeder Betrag ist eine Formel auf seine Originalzelle.',
       slides: 'PowerPoint',
-      slidesWhat: 'Fünf Folien mit Diagrammen, die sich bearbeiten lassen.',
+      slidesWhat: 'Jeder Titel ist eine Aussage, jedes Diagramm lässt sich bearbeiten.',
       draft: (n) => `${n === 1 ? 'Eine Frage ist' : `${big(few(n))} Fragen sind`} noch offen. Das steht auch in beiden Dateien.`,
       making: 'Datei wird geschrieben',
+      done: 'Liegt in Ihren Downloads.',
+      failed: 'Das hat nicht geklappt. Bitte noch einmal versuchen.',
+    },
+
+    excel: {
+      sheets: { report: 'Bericht', corrections: 'Berichtigung', data: 'Bereinigte Tabelle', changes: 'Änderungen', decisions: 'Entscheidungen', last: 'Vormonat' },
+      tables: { data: 'Bereinigt', changes: 'Aenderungen', last: 'Vormonat' },
+      month: 'Monat', unit: sample.regions ? 'Region' : 'Bereich', party: { customer: 'Kunde', supplier: 'Lieferant', item: 'Position' }, group: 'Gruppe', id: 'Nummer', date: 'Datum',
+      written: 'Wie geschrieben', amount: 'Betrag', changed: 'Berichtigt', comparable: 'In beiden Monaten', spelling: 'Name in der Datei', file: 'Datei', sheet: 'Blatt', cell: 'Zelle',
+      yes: 'ja', no: 'nein',
+      line: 'Zeile', what: 'Was', before: 'Vorher', after: 'Nachher', change: 'Änderung', share: 'Änderung, %', by: 'Wer entschieden hat', open: 'Offen, vorläufig angenommen',
+      total: 'Summe', check: 'Abweichung zur bereinigten Tabelle. Hier muss null stehen.',
+      kind: 'Art', name: 'Name',
+      how: 'Jede Zahl ist eine Formel. Sie führt zur bereinigten Tabelle und von dort zur Zelle in der Datei, aus der sie stammt.',
+      moved: (r) => ({ customer: 'Kunden, die den Monat bewegt haben', supplier: 'Lieferanten, die den Monat bewegt haben', item: 'Was den Monat bewegt hat' })[r.partner],
+      question: 'Frage', evidence: 'Was in den Dateien steht', answer: 'Antwort', assumed: (answer) => `${answer} (angenommen)`,
+      rates: 'Wechselkurs', rate: 'Kurs',
+      headline: (r, cell) => {
+        const [now, then] = [f.monthName(r.month), f.monthName(r.previous)]
+        return `IF(ABS(${cell})<0.0005,"Der ${now} schließt auf dem Stand vom ${then}","Der ${now} schließt "&FIXED(ABS(${cell})*100,1)&"\u00a0% "&IF(${cell}<0,"unter","über")&" dem ${then}")`
+      },
+      draft: (n) => `Entwurf. ${n === 1 ? 'Eine Frage ist' : `${big(few(n))} Fragen sind`} offen, die Zahlen können sich noch ändern.`,
+      causes: {
+        text: 'Text statt Zahl', broken: 'Fehlender Betrag', total: 'Summenzeile', summary: 'Übersicht', version: 'Ältere Fassung', scale: 'In Tausend', typo: 'Tippfehler', duplicate: 'Doppelt', month: 'Anderer Monat', cancelled: 'Storniert', gross: 'Brutto', sign: 'Minus fehlt',
+        currency: 'Fremdwährung', hidden: 'Ausgeblendete Zeile', orphan: 'Ohne Namen und Datum', credited: 'Gutschrift zum Vormonat', carried: 'Aus dem Vormonat', cutoff: 'Lieferung in anderem Monat', returned: 'Ware kommt zurück', remark: 'Notiz', sum: 'Summe zählt, Zeilen nicht',
+      },
+    },
+
+    deck: {
+      sources: 'Woher die Zahlen kommen:',
+      without: (r) => `Beide Monate ohne ${f.list(r.missing.map(unit))}.`,
+      mover: (name, now, before, month) => `${name}: ${now} nach ${before} im ${f.monthName(month)}.`,
+      others: (n, amount, change, r) => `Die anderen ${f.count(n)} ${{ customer: 'Kunden', supplier: 'Lieferanten', item: 'Positionen' }[r.partner]} zusammen: ${amount} ${change < 0 ? 'weniger' : 'mehr'}.`,
+      naive: (r, share) => (Math.abs(share) < 0.0005 ? `Ohne Berichtigung läge der ${f.monthName(r.month)} auf Vormonatsniveau` : `Ohne Berichtigung wäre der ${f.monthName(r.month)} um ${f.percent(Math.abs(share))} ${share > 0 ? 'gewachsen' : 'geschrumpft'}`),
+      bridge: 'Von der Excel-Summe zur richtigen Zahl',
+      naiveShort: 'SUMME in Excel',
+      right: 'Richtige Zahl',
+      rest: (n) => `${big(few(n))} kleinere`,
+      open: (n) => (n === 1 ? 'Eine Frage ist noch offen' : `${big(few(n))} Fragen sind noch offen`),
+      closed: 'Es ist nichts mehr offen',
+      waiting: (name, before, month) => `${name} hatte im ${f.monthName(month)} ${before} gemeldet und fehlt in beiden Monaten.`,
     },
 
     cells: {
@@ -225,8 +266,13 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       reading: 'Dateien werden gelesen',
       again: 'Zurück zum Beispiel',
       nothing: 'In keiner dieser Dateien steht eine Spalte mit Beträgen, die zu einem Monat gehört.',
+      alone: 'Das ist ein fertiger Bericht. Legen Sie ihn zusammen mit den Dateien des nächsten Monats ab.',
+      remember: 'Die gespeicherte Excel-Datei merkt sich Ihre Antworten. Legen Sie sie im nächsten Monat einfach zu den neuen Dateien.',
+      remembered: (month) => `Ihre Antworten aus dem ${f.monthName(month)} gelten weiter.`,
       refused: (file, why) => ({ too_big: `${file} ist zu groß. Möglich sind bis zu 20 MB und 60.000 Zeilen.`, old_excel: `${file} hat noch das alte Format .xls. Bitte in Excel als .xlsx speichern und noch einmal versuchen.`, locked: `${file} ist mit einem Passwort geschützt. Bitte ohne Passwort speichern und noch einmal versuchen.` })[why] ?? `${file} ist keine Excel- oder CSV-Datei.`,
       skipped: (file) => `In ${file} stehen keine Beträge. Die Datei zählt nicht mit.`,
+      other: (file, month) => `In ${file} geht es um ${f.month(month)}. Die Datei zählt nicht mit.`,
+      without: (n) => (n === 1 ? 'Die Summe ist ohne diese Datei gerechnet.' : 'Die Summe ist ohne diese Dateien gerechnet.'),
       column: (file, title) => `${file}: Die Beträge stammen aus der Spalte ${quote(title)}.`,
     },
 

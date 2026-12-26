@@ -2,6 +2,7 @@
 // irregularities of a hand, always the same ones for the same cell.
 
 import type { Line } from '../engine/close.ts'
+import { blocks } from '../engine/leaves.ts'
 import type { Cause, Entry, Sheet } from '../engine/types.ts'
 import { dice } from '../pen/pen.ts'
 import { boxOf, sizeOf } from './Paper.tsx'
@@ -42,17 +43,6 @@ function loop(x: number, y: number, width: number, height: number, seed: number)
     const [a, b, c, d] = [points[Math.max(0, i - 2)], points[i - 1], points[i], points[Math.min(8, i + 1)]]
     return `C${n(b[0] + (c[0] - a[0]) / 6)} ${n(b[1] + (c[1] - a[1]) / 6)} ${n(c[0] - (d[0] - b[0]) / 6)} ${n(c[1] - (d[1] - b[1]) / 6)} ${n(c[0])} ${n(c[1])}`
   }).join('')
-}
-
-/** Cells of one column that follow each other become one block. */
-export function blocks(entries: Pick<Entry, 'row' | 'column'>[]): { from: number; to: number; column: number }[] {
-  const list: { from: number; to: number; column: number }[] = []
-  for (const e of [...entries].sort((a, b) => a.column - b.column || a.row - b.row)) {
-    const last = list[list.length - 1]
-    if (last && last.column === e.column && e.row - last.to <= 1) last.to = e.row
-    else list.push({ from: e.row, to: e.row, column: e.column })
-  }
-  return list
 }
 
 const WHOLE_ROW: Cause[] = ['duplicate', 'cancelled', 'credited']
