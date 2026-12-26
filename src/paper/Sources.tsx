@@ -23,6 +23,8 @@ export function Sources({ report: r, w, originals = {}, onShow, onAnswer }: Prop
   const { f } = w
   const list = sourcesOf(r).filter((s) => s.rows.length)
   const open = new Set(openOnes(r).filter((q) => !aboutNames(q)).flatMap((q) => q.entries))
+  /** Amounts in a currency without a rate. */
+  const priceless = new Set(openOnes(r).filter((q) => q.input === 'rate').flatMap((q) => q.entries))
   const before = [...new Set(r.parts.before.map((p) => p.table.book.file))].filter((file) => !r.parts.now.some((p) => p.table.book.file === file))
   const words = (s: Source) => [
     t.rows(s.rows.length, s.units, s.column),
@@ -48,12 +50,12 @@ export function Sources({ report: r, w, originals = {}, onShow, onAnswer }: Prop
                   <small>{words(s)} {originals[file] && <a href={originals[file]} download={file} aria-label={`${t.original}: ${file}`}>{t.original}</a>} {file && turn && <button type="button" className="link" aria-label={`${turn}: ${file}`} onClick={() => onAnswer({ id }, said ? undefined : s.counts ? 'out' : 'in')}>{turn}</button>}</small>
                 </th>
                 <td data-label={t.naive}>{f.amount(s.naive)}</td>
-                <td data-label={t.counts} className={s.rows.some((e) => open.has(e)) ? 'soft' : undefined}>{f.amount(s.counts)}</td>
+                <td data-label={t.counts} className={s.rows.some((e) => open.has(e)) ? 'soft' : undefined}>{s.rows.some((e) => priceless.has(e)) ? '?' : f.amount(s.counts)}</td>
               </tr>
             )
           })}
         </tbody>
-        <tfoot><tr><th scope="row">{t.total}</th><td data-label={t.naive}>{f.amount(r.naive)}</td><td data-label={t.counts} className={open.size ? 'soft' : undefined}>{f.amount(r.total)}</td></tr></tfoot>
+        <tfoot><tr><th scope="row">{t.total}</th><td data-label={t.naive}>{f.amount(r.naive)}</td><td data-label={t.counts} className={open.size ? 'soft' : undefined}>{r.unknown ? '?' : f.amount(r.total)}</td></tr></tfoot>
       </table>
       {before.map((file) => <p key={file}>{t.before(file, r.previous)} {originals[file] && <a href={originals[file]} download={file} aria-label={`${t.original}: ${file}`}>{t.original}</a>}</p>)}
     </section>

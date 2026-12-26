@@ -19,6 +19,8 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
   const units = sample.regions ? 'Regionen' : 'Bereiche'
   const few = (n: number) => FEW[n] ?? f.count(n)
   const big = (text: string) => text.replace(/^./, (c) => c.toUpperCase())
+  /** Inside a sentence only nouns keep their capital letter. */
+  const small = (text: string) => (/^(?:Text|Summe|Übersicht|Tippfehler|Brutto|Minus|Fremdwährung|Gutschrift|Ware|Notiz)/.test(text) ? text : text.replace(/^./, (c) => c.toLowerCase()))
   const some = (n: number, one: string, many: string) => (n === 1 ? one : `${few(n)} ${many}`)
   const row = (e: Entry, n: number) => (e.id ? some(n, 'eine Rechnung', 'Rechnungen') : some(n, 'eine Zeile', 'Zeilen'))
   const quote = (text: string | number) => `„${text}“`
@@ -102,7 +104,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
     },
 
     result: {
-      open: (n, grey) => `${n === 1 ? 'Eine Frage ist' : `${big(few(n))} Fragen sind`} offen. ${grey ? `An ${n === 1 ? 'ihr' : 'ihnen'} hängen die grauen Ziffern.` : `Die Summe hängt nicht ${n === 1 ? 'an ihr' : 'an ihnen'}.`}`,
+      open: (n, grey) => `${n === 1 ? 'Eine Frage ist' : `${big(few(n))} Fragen sind`} offen.${grey === undefined ? '' : grey ? ` An ${n === 1 ? 'ihr' : 'ihnen'} hängen die grauen Ziffern.` : ` Die Summe hängt nicht ${n === 1 ? 'an ihr' : 'an ihnen'}.`}`,
       done: 'Jede Ziffer steht fest.',
       unknown: 'Ohne Wechselkurs gibt es noch keine Summe.',
       range: (low, high) => `Zwischen ${low} und ${high}`,
@@ -205,8 +207,10 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
 
     report: {
       title: (month) => `Monatsbericht ${f.month(month)}`,
+      later: 'Den Bericht und die beiden Dateien gibt es, sobald der Wechselkurs bekannt ist.',
       headline: (r) => {
         const { change } = tell(r)
+        if (r.unknown) return `Für ${f.month(r.month)} gibt es noch keine Summe`
         if (!change) return `Der ${f.month(r.month)} schließt mit ${f.whole(r.total, r.currency)}`
         if (Math.abs(change.share) < 0.0005) return `Der ${f.monthName(r.month)} schließt auf dem Stand vom ${f.monthName(r.previous)}`
         return `Der ${f.monthName(r.month)} schließt ${f.percent(Math.abs(change.share))} ${change.cents < 0 ? 'unter' : 'über'} dem ${f.monthName(r.previous)}`
@@ -268,8 +272,8 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       title: 'Was jede Datei beiträgt',
       file: 'Datei', naive: 'SUMME in Excel', counts: 'Zählt', total: 'Zusammen',
       rows: (n, from, column) => `${from.length > 3 ? `${big(few(from.length))} ${units}` : f.list(from.map(unit))}, ${f.count(n)} ${n === 1 ? 'Zeile' : 'Zeilen'}${column ? ` aus der Spalte ${quote(column)}` : ''}.`,
-      fixed: (causes) => (causes.length ? `Berichtigt: ${causes.map((c) => CAUSES[c]).join(', ')}.` : 'Nichts zu berichtigen.'),
-      out: (cause) => `Zählt nicht: ${CAUSES[cause]}.`,
+      fixed: (causes) => (causes.length ? `Berichtigt: ${causes.map((c) => small(CAUSES[c])).join(', ')}.` : 'Nichts zu berichtigen.'),
+      out: (cause) => `Zählt nicht: ${small(CAUSES[cause])}.`,
       note: ({ kind, why, entries }) => {
         if (kind === 'sum_right') return 'Die Summe in der Datei sagt dasselbe.'
         if (kind === 'gap') return `Die Nummer ${why.id} fehlt in der Liste.`

@@ -57,6 +57,8 @@ a { color: inherit }
 .desk :focus-visible { outline-color: #fff }
 .link { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px }
 
+.app { overflow-x: clip }
+
 /* ---- the desk ---- */
 .desk { position: absolute; inset: 0; background: linear-gradient(170deg, var(--desk) 55%, var(--desk-low)); color: #fff; overflow: clip }
 .work .desk { position: fixed }
@@ -206,6 +208,9 @@ a { color: inherit }
 .readings { display: grid; gap: 12px; margin-top: 18px }
 .readings li, .clue { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px }
 .snippets + span { max-width: 32em }
+.clue { margin-top: 12px }
+.report .clue .pencilled { margin: 0 }
+.report section > .by { margin-top: 12px }
 summary { cursor: pointer; margin-top: 18px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px }
 .offer { margin-top: 48px }
 .offer h2 { font-size: 25px; line-height: 30px; font-weight: 700; margin-bottom: 12px }
@@ -239,6 +244,7 @@ summary { cursor: pointer; margin-top: 18px; text-decoration: underline; text-un
 .unread li:last-child { font-weight: 400 }
 .notes { margin-top: 12px; display: grid; gap: 4px; font-size: 16px; color: var(--soft) }
 
+.squares + p { margin-top: 24px }
 .squares { background-image: linear-gradient(var(--square) 1px, transparent 1px), linear-gradient(90deg, var(--square) 1px, transparent 1px); background-size: 12px 12px; padding-bottom: 1px }
 .bar { display: block; width: 100%; padding: 0 }
 .bar .words { display: flex; align-items: baseline; gap: 12px; line-height: 35px; background: var(--clean); border-bottom: 1px solid var(--square) }
@@ -371,7 +377,7 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
   .work .desk header { height: 40px; padding: 0 }
   .work .desk header > * { display: none }
   .source { top: 6px; left: 14px; right: 14px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none }
-  .source > * { flex: none }
+  .source > * { flex: none; max-width: none; white-space: nowrap }
   .work .pad { margin-top: 34svh; min-height: 66svh; padding-top: 20px }
   .top h1 { font-size: 27px; line-height: 32px }
   .top h1 span { display: block }

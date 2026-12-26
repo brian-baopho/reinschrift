@@ -181,7 +181,7 @@ export function App({ lang: first, books: sample }: Start) {
 
   const story = tell(preview)
   const pending = openOnes(report).length
-  const total = {
+  const total = preview.unknown ? { outcomes: [{ text: '?', weight: 1 }], label: w.result.unknown } : {
     outcomes: preview.outcomes.map((c, i) => ({ text: w.f.amount(c), weight: i ? 1 : 2 })),
     label: preview.outcomes.length > 1 ? w.result.range(w.f.money(Math.min(...preview.outcomes), report.currency), w.f.money(Math.max(...preview.outcomes), report.currency)) : w.f.money(preview.total, report.currency),
   }
@@ -223,8 +223,8 @@ export function App({ lang: first, books: sample }: Start) {
         {!open && !running && (
           <>
             <div className="result">
-              <Written className="total" outcomes={total.outcomes} label={total.label} delay={0} />
-              <p aria-live="polite">{verdict(preview, story)} {pending ? w.result.open(pending, unsettled(preview)) : job.kind === 'second' ? w.next.nothing : w.result.done}</p>
+              <Written className="total" {...total} draft={preview.unknown} delay={0} />
+              <p aria-live="polite">{verdict(preview, story)} {pending ? w.result.open(pending, preview.unknown ? undefined : unsettled(preview)) : job.kind === 'second' ? w.next.nothing : w.result.done}</p>
               {job.kind === 'own' && <Notes report={report} memory={job.memory} refused={job.refused} w={w} />}
             </div>
             {job.kind === 'own' && <Offer {...{ report, w, model }} onShow={point} onAsk={turnTo} />}

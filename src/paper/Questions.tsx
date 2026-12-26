@@ -79,24 +79,28 @@ export function Questions({ report, w, turn, onTurn, onAnswer, onTry }: Props) {
             {text.options[o].effect && <span>{text.options[o].effect}</span>}
           </button>
         ))}
-        {q.input && <Typed q={q} label={text.title} unit={text.unit} w={w} onAnswer={onAnswer} />}
+        {q.input && <Typed q={q} label={text.title} unit={text.unit} {...{ w, onAnswer, onTry }} />}
       </div>
     </section>
   )
 }
 
 /** An answer that is a number: an exchange rate or a missing amount. */
-function Typed({ q, label, unit, w, onAnswer }: { q: Question; label: string; unit?: string; w: Words; onAnswer: Props['onAnswer'] }) {
+function Typed({ q, label, unit, w, onAnswer, onTry }: { q: Question; label: string; unit?: string } & Pick<Props, 'w' | 'onAnswer' | 'onTry'>) {
   const [typed, setTyped] = useState('')
-  // 1.234,56 and 1,234.56 and 0.95 all mean what they look like.
-  const last = Math.max(typed.lastIndexOf(','), typed.lastIndexOf('.'))
-  const thousands = /[.,]\d{3}$/.test(typed) && q.input === 'amount'
-  const number = Number(last < 0 || thousands ? typed.replace(/[^\d-]/g, '') : `${typed.slice(0, last).replace(/[^\d-]/g, '')}.${typed.slice(last + 1).replace(/\D/g, '')}`)
+  const number = numberIn(typed, q.input === 'amount')
   return (
     <form onSubmit={(e) => { e.preventDefault(); if (number > 0) onAnswer(q, String(number)) }}>
-      <input value={typed} onChange={(e) => setTyped(e.target.value)} inputMode="decimal" aria-label={label} placeholder={q.input === 'rate' ? w.f.number(1.05) : w.f.amount(0)} />
+      <input value={typed} onChange={(e) => { setTyped(e.target.value); const n = numberIn(e.target.value, q.input === 'amount'); onTry(q, n > 0 ? String(n) : undefined) }} onBlur={() => onTry(q, undefined)} inputMode="decimal" aria-label={label} placeholder={q.input === 'rate' ? w.f.number(1.05) : w.f.amount(0)} />
       <span>{unit}</span>
       <button type="submit" disabled={!(number > 0)}>OK</button>
     </form>
   )
+}
+
+/** 1.234,56 and 1,234.56 and 0.95 all mean what they look like. */
+function numberIn(typed: string, amount: boolean): number {
+  const last = Math.max(typed.lastIndexOf(','), typed.lastIndexOf('.'))
+  const thousands = /[.,]\d{3}$/.test(typed) && amount
+  return Number(last < 0 || thousands ? typed.replace(/[^\d-]/g, '') : `${typed.slice(0, last).replace(/[^\d-]/g, '')}.${typed.slice(last + 1).replace(/\D/g, '')}`)
 }

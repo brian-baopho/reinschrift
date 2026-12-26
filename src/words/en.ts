@@ -133,7 +133,8 @@ export const en = (f: Formats, sample: Sample = {}) => {
     },
 
     result: {
-      open: (n: number, grey: boolean) => `${n === 1 ? 'One question is' : `${Few(n)} questions are`} open. ${grey ? 'The grey digits depend' : 'The total does not depend'} on ${n === 1 ? 'it' : 'them'}.`,
+      /** Without a total nobody can say what depends on it. */
+      open: (n: number, grey?: boolean) => `${n === 1 ? 'One question is' : `${Few(n)} questions are`} open.${grey === undefined ? '' : ` ${grey ? 'The grey digits depend' : 'The total does not depend'} on ${n === 1 ? 'it' : 'them'}.`}`,
       done: 'Every digit is settled.',
       unknown: 'Without an exchange rate there is no total yet.',
       range: (low: string, high: string) => `Between ${low} and ${high}`,
@@ -235,8 +236,10 @@ export const en = (f: Formats, sample: Sample = {}) => {
 
     report: {
       title: (month: string) => `Monthly report ${f.month(month)}`,
+      later: 'The report and both files follow as soon as the exchange rate is known.',
       headline: (r: Report) => {
         const { change } = tell(r)
+        if (r.unknown) return `${f.month(r.month)} has no total yet`
         if (!change) return `${f.month(r.month)} closes at ${f.whole(r.total, r.currency)}`
         if (Math.abs(change.share) < 0.0005) return `${f.monthName(r.month)} closes level with ${f.monthName(r.previous)}`
         return `${f.monthName(r.month)} closes ${f.percent(Math.abs(change.share))} ${change.cents < 0 ? 'below' : 'above'} ${f.monthName(r.previous)}`

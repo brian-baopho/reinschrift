@@ -34,6 +34,9 @@ export function Report({ report: r, w, onShow, onAnswer, model, originals, child
     })),
     ...r.absent.map((u) => ({ key: u.name, name: w.unit(u.name), figure: w.report.units.missing, now: 0, before: u.before! / 100, onShow: u.earlier.length ? () => onShow(u.earlier) : undefined, title: w.report.source(u.earlier.length) })),
   ]
+  const [files, read, decided] = [<Sources {...{ report: r, w, originals, onShow, onAnswer }} />, <Read {...{ report: r, w, model, onShow }} />, <Decisions {...{ r, w, onAnswer }} />]
+  // Dollars and euros cannot be added up without a rate, so there is nothing to report yet.
+  if (r.unknown) return <article className="report draft"><header><h2>{w.report.headline(r)}</h2><p>{w.report.later}</p></header>{files}{read}{decided}</article>
   return (
     <article className={unsettled(r) ? 'report draft' : 'report'}>
       <header>
@@ -47,9 +50,9 @@ export function Report({ report: r, w, onShow, onAnswer, model, originals, child
       </section>
       {story.mover ? <Mover {...{ r, w, onShow }} /> : r.comparable && !sameWords(r.parties) && /group|item/.test(r.partner) && <p className="pencilled">{w.report.parties.foreign(r)}</p>}
       {r.absent.map((u) => <Missing key={u.name} u={u} r={r} w={w} />)}
-      <Sources {...{ report: r, w, originals, onShow, onAnswer }} />
-      <Read {...{ report: r, w, model, onShow }} />
-      <Decisions {...{ r, w, onAnswer }} />
+      {files}
+      {read}
+      {decided}
     </article>
   )
 }
