@@ -1,0 +1,486 @@
+// What goes wrong in a real month, one thing at a time, and what only looks wrong. Every file is drawn as
+// text, next to what it is worth and to the question it has to raise, if any.
+
+import type { Book } from '../../src/engine/types.ts'
+import { draw } from '../desk.ts'
+
+const nord = (rows: string) => ({ 'Nord November 2026.xlsx': rows })
+const costs = (rows: string) => ({ 'Kosten IT November 2026.xlsx': rows })
+
+/** One more file, so that the odd one has company. Both are worth 1,500. */
+const SALES = draw('Süd November 2026.xlsx', `
+  Kunde   | Rechnungsnr | Datum      | Umsatz
+  Eiche   | S-201       | 12.11.2026 | 400.50
+  Farn    | S-202       | 16.11.2026 | 350.25
+  Ginster | S-203       | 19.11.2026 | 249.25
+  Hasel   | S-204       | 24.11.2026 | 500`)
+const COSTS = draw('Kosten Personal November 2026.xlsx', `
+  Lieferant | Datum      | Kosten
+  Ahorn     | 10.11.2026 | 1000
+  Birke     | 12.11.2026 | 500`)
+
+type Trouble = [name: string, worth: number, files: Record<string, string>, asks?: string[]]
+
+export const trouble: Trouble[] = [
+  ['two dots: 1.200.50', 1690.5, nord(`
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 140
+    Birke  | N-102 | "1.200.50"
+    Distel | N-103 | 350`)],
+  ['words behind: 1.200,50 netto', 1690.5, nord(`
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 140
+    Birke  | N-102 | 1.200,50 netto
+    Distel | N-103 | 350`)],
+  ['12,5 T€', 30000, nord(`
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 14000
+    Birke  | N-102 | 12,5 T€
+    Distel | N-103 | 3500`)],
+  ['a star at the number and a footnote', 1690.5, nord(`
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 140
+    Birke  | N-102 | 1.200,50*
+    Distel | N-103 | 350
+    * vorläufig`)],
+  ['amount turned into a date', 490, nord(`
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 140
+    Birke  | N-102 | 01.12.2026
+    Distel | N-103 | 350`), ['broken']],
+  ['error cell', 490, nord(`
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 140
+    Birke  | N-102 | #WERT!
+    Distel | N-103 | 350`), ['broken']],
+  ['a dash for nothing', 490, nord(`
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 140
+    Birke  | N-102 | -
+    Distel | N-103 | 350`)],
+  ['folgt', 490, nord(`
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 140
+    Birke  | N-102 | folgt
+    Distel | N-103 | 350`), ['broken']],
+  ['the sum stops too early', 900, nord(`
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 140
+    Birke  | N-102 | 210
+    Distel | N-103 | 350
+    Farn   | N-104 | 200
+    Summe  |       | =SUM(C2:C4) 700`)],
+  ['a typed total that is wrong', 900, nord(`
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 140
+    Birke  | N-102 | 210
+    Distel | N-103 | 350
+    Farn   | N-104 | 200
+    Summe  |       | 950`), ['sum']],
+  ['wrong year in one date', 900, nord(`
+    Kunde  | Nr    | Datum      | Umsatz
+    Ahorn  | N-101 | 03.11.2026 | 140
+    Birke  | N-102 | 09.11.2025 | 210
+    Distel | N-103 | 12.11.2026 | 350
+    Farn   | N-104 | 20.11.2026 | 200`), ['month']],
+  ['year in the far future', 900, nord(`
+    Kunde  | Nr    | Datum      | Umsatz
+    Ahorn  | N-101 | 03.11.2026 | 140
+    Birke  | N-102 | 09.11.2062 | 210
+    Distel | N-103 | 12.11.2026 | 350
+    Farn   | N-104 | 20.11.2026 | 200`), ['month']],
+  ['day and month swapped in one row', 900, nord(`
+    Kunde  | Nr    | Datum      | Umsatz
+    Ahorn  | N-101 | 03.11.2026 | 140
+    Birke  | N-102 | 11.09.2026 | 210
+    Distel | N-103 | 12.11.2026 | 350
+    Farn   | N-104 | 20.11.2026 | 200`), ['month']],
+  ['last month sent again, no dates', 0, {
+    'Nord Oktober 2026.xlsx': `
+      Kunde  | Umsatz
+      Ahorn  | 141.20
+      Birke  | 212.45
+      Distel | 353.10`,
+    'Süd Oktober 2026.xlsx': `
+      Kunde | Umsatz
+      Eiche | 390
+      Farn  | 360`,
+    'Nord November 2026.xlsx': `
+      Kunde  | Umsatz
+      Ahorn  | 141.20
+      Birke  | 212.45
+      Distel | 353.10`,
+  }, ['stale']],
+  ['a test row', 490, nord(`
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 140
+    TEST   | N-102 | 999
+    Distel | N-103 | 350`), ['counts']],
+  ['Max Mustermann', 490, nord(`
+    Kunde          | Nr    | Umsatz
+    Ahorn          | N-101 | 140
+    Max Mustermann | N-102 | 999
+    Distel         | N-103 | 350`), ['counts']],
+  ['a company called Test & Mess', 1489, nord(`
+    Kunde            | Nr    | Umsatz
+    Ahorn            | N-101 | 140
+    Test & Mess GmbH | N-102 | 999
+    Distel           | N-103 | 350`)],
+  ['a customer called Total', 1489, nord(`
+    Kunde           | Nr    | Umsatz
+    Ahorn           | N-101 | 140
+    Total Büro GmbH | N-102 | 999
+    Distel          | N-103 | 350`)],
+  ['a customer called Summa', 830, nord(`
+    Kunde         | Umsatz
+    Ahorn         | 140
+    Birke         | 210
+    Summe & Söhne | 390
+    Farn          | 90`)],
+  ['duplicate, said in the note only', 700, nord(`
+    Kunde  | Nr    | Umsatz | Notiz
+    Ahorn  | N-101 | 140    |
+    Birke  | N-102 | 210    |
+    Birke  | N-122 | 210    | doppelt erfasst, siehe N-102
+    Distel | N-103 | 350    |`)],
+  ['carried forward between pages', 900, nord(`
+    Kunde    | Nr    | Umsatz
+    Ahorn    | N-101 | 140
+    Birke    | N-102 | 210
+    Übertrag |       | 350
+    Seite 2
+    Übertrag von Seite 1 |       | 350
+    Distel               | N-103 | 350
+    Farn                 | N-104 | 200
+    Summe                |       | 900`)],
+  ['ditto marks', 900, nord(`
+    Kunde | Nr    | Umsatz
+    Ahorn | N-101 | 140
+    dito  | N-102 | 210
+    dto.  | N-103 | 350
+    Farn  | N-104 | 200`)],
+  ['number in front of the name', 700, nord(`
+    Kunde            | Nr    | Umsatz
+    10021 Ahorn GmbH | N-101 | 140
+    10022 Farn       | N-102 | 210
+    10023 Ginster    | N-103 | 350`)],
+  ['gross with a rate in every row', 400, nord(`
+    Kunde  | Nr    | Brutto | MwSt-Satz
+    Ahorn  | N-101 | 119    | 19 %
+    Birke  | N-102 | 107    | 7 %
+    Distel | N-103 | 200    | 0 %`)],
+  ['gross with a rate as numbers', 400, nord(`
+    Kunde  | Nr    | Brutto | MwSt %
+    Ahorn  | N-101 | 119    | 19
+    Birke  | N-102 | 107    | 7
+    Distel | N-103 | 238    | 19`)],
+  ['gross and the tax amount, no net', 400, nord(`
+    Kunde  | Nr    | Brutto | MwSt
+    Ahorn  | N-101 | 119    | 19
+    Birke  | N-102 | 107    | 7
+    Distel | N-103 | 238    | 38`)],
+  ['amounts in cent', 700.5, nord(`
+    Kunde  | Nr    | Betrag (Cent)
+    Ahorn  | N-101 | 14000
+    Birke  | N-102 | 21050
+    Distel | N-103 | 35000`)],
+  ['row without a name', 700, nord(`
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 140
+           | N-102 | 210
+    Distel | N-103 | 350`)],
+  ['estimate in the note', 700, nord(`
+    Kunde  | Nr    | Umsatz | Bemerkung
+    Ahorn  | N-101 | 140    |
+    Birke  | N-102 | 210    | geschätzt, Rechnung folgt
+    Distel | N-103 | 350    |`)],
+  ['amount given as quantity times price formula, wrong cell', 760, nord(`
+    Kunde  | Nr    | Menge | Preis | Umsatz
+    Ahorn  | N-101 | 10    | 14    | =C2*D2 140
+    Birke  | N-102 | 10    | 21    | =C2*D3 210
+    Distel | N-103 | 7     | 50    | 530
+    Farn   | N-104 | 3     | 20    | 60`)],
+  ['same invoice, two amounts', 691, nord(`
+    Kunde  | Nr    | Datum      | Umsatz | Bemerkung
+    Ahorn  | N-101 | 03.11.2026 | 140    |
+    Birke  | N-102 | 04.11.2026 | 210    |
+    Birke  | N-102 | 09.11.2026 | 201    | korrigierte Rechnung
+    Distel | N-103 | 12.11.2026 | 350    |`), ['amounts']],
+  ['the invoice number gap', 1500, nord(`
+    Kunde    | Nr    | Umsatz
+    Ahorn    | N-101 | 140
+    Birke    | N-102 | 210
+    Distel   | N-104 | 350
+    Farn     | N-105 | 100
+    Ginster  | N-106 | 100
+    Hasel    | N-107 | 100
+    Iris     | N-108 | 100
+    Jasmin   | N-109 | 100
+    Kresse   | N-110 | 100
+    Lavendel | N-111 | 100
+    Malve    | N-112 | 100`)],
+  ['amounts all 100 times too big', 710.75, {
+    'Nord Oktober 2026.xlsx': `
+      Kunde  | Umsatz
+      Ahorn  | 141.20
+      Birke  | 212.45
+      Distel | 353.10`,
+    'Nord November 2026.xlsx': `
+      Kunde  | Umsatz
+      Ahorn  | 14920
+      Birke  | 20045
+      Distel | 36110`,
+  }, ['scale']],
+  ['one region twice as a sheet and a file', 800, {
+    'Nord November 2026.xlsx': `
+      Kunde  | Nr    | Umsatz
+      Ahorn  | N-101 | 140
+      Birke  | N-102 | 210
+      Distel | N-103 | 350`,
+    'Alle Regionen November 2026.xlsx': `
+      == Nord
+      Kunde  | Nr    | Umsatz
+      Ahorn  | N-101 | 140
+      Birke  | N-102 | 210
+      Distel | N-103 | 350
+      == West
+      Kunde  | Nr    | Umsatz
+      Ahorn  | W-301 | 40
+      Birke  | W-302 | 10
+      Distel | W-303 | 50`,
+  }],
+  ['hidden old sheet', 700, nord(`
+    == Umsatz
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 140
+    Birke  | N-102 | 210
+    Distel | N-103 | 350
+    == alt
+    Kunde | Nr    | Umsatz
+    Ahorn | N-101 | 140
+    Birke | N-102 | 215`)],
+  ['sign flipped in one row with quantity', 700, nord(`
+    Kunde  | Nr    | Menge | Preis | Umsatz
+    Ahorn  | N-101 | 10    | 14    | 140
+    Birke  | N-102 | 10    | 21    | -210
+    Distel | N-103 | 7     | 50    | 350`), ['typo']],
+  ['quantity negative, amount positive', 280, nord(`
+    Kunde  | Nr    | Menge | Preis | Umsatz
+    Ahorn  | N-101 | 10    | 14    | 140
+    Birke  | N-102 | -10   | 21    | 210
+    Distel | N-103 | 7     | 50    | 350`)],
+  ['amount in the wrong column', 490, nord(`
+    Kunde  | Nr    | Umsatz | Bemerkung
+    Ahorn  | N-101 | 140    |
+    Birke  | N-102 |        | 210,00
+    Distel | N-103 | 350    |`), ['broken']],
+  ['name and amount swapped', 490, nord(`
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 140
+    "210"  | N-102 | Birke
+    Distel | N-103 | 350`), ['broken']],
+  ['two currencies in two columns', 642, { 'Export November 2026.xlsx': `
+    Kunde  | Nr    | Betrag CHF | Betrag EUR
+    Ahorn  | X-401 | 100        | 107
+    Birke  | X-402 | 200        | 214
+    Distel | X-403 | 300        | 321` }],
+  ['average under the total', 700, nord(`
+    Kunde        | Nr    | Umsatz
+    Ahorn        | N-101 | 140
+    Birke        | N-102 | 210
+    Distel       | N-103 | 350
+    Summe        |       | 700
+    Durchschnitt |       | 233.33`)],
+  ['plan and difference under the total', 700, nord(`
+    Kunde      | Nr    | Umsatz
+    Ahorn      | N-101 | 140
+    Birke      | N-102 | 210
+    Distel     | N-103 | 350
+    Summe      |       | 700
+    Plan       |       | 800
+    Abweichung |       | -100
+    Vormonat   |       | 650`)],
+  ['average without a total', 700, nord(`
+    Kunde        | Nr    | Umsatz
+    Ahorn        | N-101 | 140
+    Birke        | N-102 | 210
+    Distel       | N-103 | 350
+    Durchschnitt |       | 233.33`)],
+  ['sale to another region', 490, nord(`
+    Kunde       | Nr    | Umsatz | Bemerkung
+    Ahorn       | N-101 | 140    |
+    Filiale Süd | N-102 | 999    | interne Lieferung
+    Distel      | N-103 | 350    |`), ['counts']],
+  ['intercompany in the note', 490, nord(`
+    Kunde            | Nr    | Umsatz | Bemerkung
+    Ahorn            | N-101 | 140    |
+    Birke Verwaltung | N-102 | 999    | Innenumsatz
+    Distel           | N-103 | 350    |`), ['counts']],
+  ['customer is another region', 490, nord(`
+    Kunde             | Nr    | Umsatz
+    Ahorn             | N-101 | 140
+    Niederlassung Süd | N-102 | 999
+    Distel            | N-103 | 350`), ['counts']],
+  ['deposit among costs', 300, costs(`
+    Lieferant | Datum      | Kosten | Bemerkung
+    Distel    | 03.11.2026 | 100    |
+    Farn      | 05.11.2026 | 900    | Kaution Büro Hafenstraße
+    Ginster   | 09.11.2026 | 200    |`), ['counts']],
+  ['loan repayment among costs', 300, costs(`
+    Datum      | Text                  | Betrag
+    03.11.2026 | Hosting               | 100
+    05.11.2026 | Tilgung Darlehen 4711 | 900
+    09.11.2026 | Lizenzen              | 200`), ['counts']],
+  ['private expense', 300, costs(`
+    Datum      | Text       | Betrag | Notiz
+    03.11.2026 | Hosting    | 100    |
+    05.11.2026 | Restaurant | 90     | privat, wird erstattet
+    09.11.2026 | Lizenzen   | 200    |`), ['counts']],
+  ['shop export with refunded orders', 490, { 'Online November 2026.csv': `
+    Order | Date       | Customer | Status    | Total
+    #1101 | 2026-11-03 | Ahorn    | completed | 140.00
+    #1102 | 2026-11-05 | Birke    | refunded  | 210.00
+    #1103 | 2026-11-07 | Distel   | cancelled | 99.00
+    #1104 | 2026-11-09 | Farn     | completed | 350.00
+    #1105 | 2026-11-11 | Ginster  | failed    | 60.00` }],
+  ['pending order', 700, { 'Online November 2026.csv': `
+    Order | Date       | Customer | Status          | Total
+    #1101 | 2026-11-03 | Ahorn    | completed       | 140.00
+    #1102 | 2026-11-05 | Birke    | completed       | 210.00
+    #1103 | 2026-11-07 | Distel   | pending payment | 99.00
+    #1104 | 2026-11-09 | Farn     | completed       | 350.00` }, ['counts']],
+  ['dates as bare numbers', 700, nord(`
+    Kunde  | Nr    | Datum      | Umsatz
+    Ahorn  | N-101 | 03.11.2026 | 140
+    Birke  | N-102 | 46331      | 210
+    Distel | N-103 | 12.11.2026 | 350`)],
+  ['typo in the region of one row', 900, { 'Umsatz November 2026.xlsx': `
+    Region | Kunde   | Nr    | Umsatz
+    Nord   | Ahorn   | N-101 | 140
+    Nord   | Birke   | N-102 | 210
+    Nrod   | Distel  | N-103 | 350
+    West   | Farn    | N-104 | 100
+    West   | Ginster | N-105 | 100` }],
+  ['region in capitals and with a blank', 900, { 'Umsatz November 2026.xlsx': `
+    Region      | Kunde   | Nr    | Umsatz
+    Nord        | Ahorn   | N-101 | 140
+    NORD        | Birke   | N-102 | 210
+    nord        | Distel  | N-103 | 350
+    West        | Farn    | N-104 | 100
+    Region West | Ginster | N-105 | 100` }],
+  ['same row twice in a list by customer', 940.6, nord(`
+    Kunde   | Umsatz
+    Ahorn   | 140.20
+    Birke   | 210.10
+    Distel  | 350.30
+    Birke   | 210.10
+    Farn    | 90
+    Ginster | 80
+    Hasel   | 70`), ['duplicate']],
+  ['copy of a sheet', 700, nord(`
+    == Nord
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 140
+    Birke  | N-102 | 210
+    Distel | N-103 | 350
+    == Nord (2)
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 140
+    Birke  | N-102 | 210
+    Distel | N-103 | 350`)],
+  ['one region has already sent December', 350, {
+    'Nord November 2026.xlsx': `
+      Kunde | Nr    | Datum      | Umsatz
+      Ahorn | N-101 | 03.11.2026 | 140
+      Birke | N-102 | 05.11.2026 | 210`,
+    'West Dezember 2026.xlsx': `
+      Kunde | Nr    | Datum      | Umsatz
+      Ahorn | W-301 | 03.12.2026 | 140
+      Birke | W-302 | 05.12.2026 | 210`,
+  }],
+  ['a second file with late invoices', 700, {
+    'Nord November 2026.xlsx': `
+      Kunde | Nr    | Datum      | Umsatz
+      Ahorn | N-101 | 03.11.2026 | 140
+      Birke | N-102 | 05.11.2026 | 210`,
+    'Nord Nachmeldung November 2026.xlsx': `
+      Kunde  | Nr    | Datum      | Umsatz
+      Distel | N-103 | 28.11.2026 | 350`,
+  }],
+  ['disputed', 700, nord(`
+    Kunde  | Nr    | Umsatz | Bemerkung
+    Ahorn  | N-101 | 140    |
+    Birke  | N-102 | 210    | Betrag strittig, in Klärung
+    Distel | N-103 | 350    |`), ['remark']],
+  ['note about the wrong amount with two numbers', 700, nord(`
+    Kunde  | Nr    | Umsatz | Bemerkung
+    Ahorn  | N-101 | 140    |
+    Birke  | N-102 | 2100   | Tippfehler, 210,00 statt 2.100,00
+    Distel | N-103 | 350    |`), ['remark']],
+  ['new line inside a name', 700, nord(`
+    Kunde       | Nr    | Umsatz
+    Ahorn  GmbH | N-101 | 140
+    Ahorn GmbH  | N-102 | 210
+    AHORN GMBH  | N-103 | 350`)],
+  ['total only, no rows', 12500.4, nord(`
+    Umsatz Nord November 2026 | 12500.40`)],
+  ['vertical report', 12500.4, nord(`
+    Bericht Nord      | November 2026
+    Umsatz            | 12500.40
+    Anzahl Rechnungen | 41
+    Neue Kunden       | 3`)],
+  ['units sold beside revenue, no price', 3850.8, nord(`
+    Artikel | Stück | Umsatz
+    Mappe   | 120   | 1400.40
+    Heft    | 300   | 2100.10
+    Stift   | 900   | 350.30`)],
+  ['revenue per month, sum and average column', 700, { 'Nord 2026.xlsx': `
+    Kunde  | Okt | Nov | Summe | Ø
+    Ahorn  | 100 | 140 | 240   | 120
+    Birke  | 200 | 210 | 410   | 205
+    Distel | 300 | 350 | 650   | 325` }],
+  ['quarter columns with month', 700, { 'Nord 2026.xlsx': `
+    Kunde  | Okt 26 | Nov 26 | Dez 26 | Q4
+    Ahorn  | 100    | 140    | 0      | 240
+    Birke  | 200    | 210    | 0      | 410
+    Distel | 300    | 350    | 0      | 650` }],
+  ['thousands only in the look of the cells', 70000, nord(`
+    Umsatz in T€
+    Kunde  | Nr    | Umsatz
+    Ahorn  | N-101 | 14
+    Birke  | N-102 | 21
+    Distel | N-103 | 35`)],
+  ['discount rows', 1700, nord(`
+    Kunde        | Nr    | Umsatz
+    Ahorn        | N-101 | 1400
+    Rabatt Ahorn | N-101 | -140
+    Distel       | N-103 | 350
+    Farn         | N-104 | 90`)],
+  ['cash discount in its own column', 1000, nord(`
+    Kunde  | Nr    | Rechnungsbetrag | Skonto | Zahlbetrag
+    Ahorn  | N-101 | 100             | 2      | 98
+    Birke  | N-102 | 200             | 4      | 196
+    Distel | N-103 | 300             | 0      | 300
+    Farn   | N-104 | 400             | 8      | 392`)],
+  ['invoice to be paid in rates', 700, nord(`
+    Kunde  | Nr    | Umsatz | Bemerkung
+    Ahorn  | N-101 | 140    | Ratenzahlung vereinbart
+    Birke  | N-102 | 210    | zahlt am 15.12.
+    Distel | N-103 | 350    | überfällig`)],
+  ['notes with other months that mean nothing', 700, nord(`
+    Kunde  | Nr    | Umsatz | Bemerkung
+    Ahorn  | N-101 | 140    | Bestellung vom 28.10.
+    Birke  | N-102 | 210    | fällig 15.12.2026
+    Distel | N-103 | 350    | Zahlung erst im Januar`)],
+  ['income statement', 0, { 'GuV November 2026.xlsx': `
+    Position        | Betrag
+    Umsatzerlöse    | 5000
+    Materialaufwand | -2000
+    Personalaufwand | -1500
+    Ergebnis        | 1500` }],
+]
+
+export function booksOf([, , files]: Trouble): Book[] {
+  const books = Object.entries(files).map(([name, text]) => draw(name, text))
+  return [...books, books.some((b) => b.file.startsWith('Kosten')) ? COSTS : SALES]
+}

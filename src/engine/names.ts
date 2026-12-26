@@ -11,8 +11,8 @@ const SMALL = /\b(?:und|and|u|et|e|der|die|das|the)\b(?= )/g
 
 /** The part of a name that counts: "VENNEMANN PAPIERHAUS" and "Papierhaus Vennemann GmbH" agree. */
 export function nameKey(name: string): string {
-  // "10022 Falke": the number of the customer in front of the name.
-  const words = fold(name).replace(/^\d{4,} (?=[a-z]{2})/, '').replace(LEGAL, ' ').replace(SMALL, ' ').trim().split(/\s+/).filter(Boolean)
+  // "10022 Falke" has the customer's number in front, "Rabatt Falke" what the row is about.
+  const words = fold(name).replace(/^\d{4,} (?=[a-z]{2})/, '').replace(/^(?:rabatt|nachlass|skonto|bonus|gutschrift|storno|korrektur|discount|rebate|refund|credit(?: note)?) (?:(?:fuer|an|for|to) )?(?=[a-z]{3})/, '').replace(LEGAL, ' ').replace(SMALL, ' ').trim().split(/\s+/).filter(Boolean)
   return [...new Set(words)].sort().join(' ') || fold(name)
 }
 
