@@ -1,0 +1,194 @@
+{
+ "ab 4471 v 08 12 2025 abnahme am 25 03": {
+  "signal": "cutoff",
+  "says": {
+   "en": "order from December 2025",
+   "de": "Auftrag vom Dezember 2025"
+  }
+ },
+ "abholung durch kunden": {
+  "signal": "none"
+ },
+ "abholung": {
+  "signal": "none"
+ },
+ "adsorptionstrockner 60 m h": {
+  "signal": "none"
+ },
+ "anlieferung nur vormittags": {
+  "signal": "none"
+ },
+ "ansprechpartnerin fr lampl": {
+  "signal": "none"
+ },
+ "bestellnr fehlt noch": {
+  "signal": "wrong",
+  "says": {
+   "en": "order number missing",
+   "de": "Bestellnummer fehlt noch"
+  }
+ },
+ "bestellung per telefon hr clasen": {
+  "signal": "none"
+ },
+ "dap": {
+  "signal": "none"
+ },
+ "druckluftbehaelter 1 000 l verzinkt": {
+  "signal": "none"
+ },
+ "druckluftschlauch dn 10 20 m": {
+  "signal": "none"
+ },
+ "ersetzt n26 0301": {
+  "signal": "duplicate",
+  "says": {
+   "en": "replaces N26-0301",
+   "de": "ersetzt N26-0301"
+  }
+ },
+ "express": {
+  "signal": "none"
+ },
+ "exw": {
+  "signal": "none"
+ },
+ "fca hamburg": {
+  "signal": "none"
+ },
+ "feinfilter 3 4 zoll mit element": {
+  "signal": "none"
+ },
+ "filterelement satz": {
+  "signal": "none"
+ },
+ "gutschrift rueckgabe verdichterstufe": {
+  "signal": "none"
+ },
+ "halle 2": {
+  "signal": "none"
+ },
+ "halle 5": {
+  "signal": "none"
+ },
+ "inbetriebnahme und einweisung": {
+  "signal": "none"
+ },
+ "kaeltetrockner 180 m h": {
+  "signal": "none"
+ },
+ "kaeltetrockner 45 m h": {
+  "signal": "none"
+ },
+ "kolbenkompressor 4 kw 270 l": {
+  "signal": "none"
+ },
+ "kompressorenoel synthetisch 20 l": {
+  "signal": "none"
+ },
+ "kondensatableiter elektronisch": {
+  "signal": "none"
+ },
+ "kugelhahn 2 zoll": {
+  "signal": "none"
+ },
+ "leckageortung tagessatz": {
+  "signal": "none"
+ },
+ "lieferadresse abweichend": {
+  "signal": "none"
+ },
+ "lieferschein liegt bei": {
+  "signal": "none"
+ },
+ "lieferung an lager dortmund": {
+  "signal": "none"
+ },
+ "lieferung bis bordsteinkante": {
+  "signal": "none"
+ },
+ "lieferung frei haus": {
+  "signal": "none"
+ },
+ "luftentoelelement": {
+  "signal": "none"
+ },
+ "menge korrigiert war 3": {
+  "signal": "wrong",
+  "says": {
+   "en": "quantity corrected",
+   "de": "Menge korrigiert"
+  }
+ },
+ "miete kompressor 45 kw wochensatz": {
+  "signal": "none"
+ },
+ "monteurstunden": {
+  "signal": "none"
+ },
+ "oel wasser trenner 10 m min": {
+  "signal": "none"
+ },
+ "per mail versandt": {
+  "signal": "none"
+ },
+ "po by e mail": {
+  "signal": "none"
+ },
+ "proforma for customs only goods leave in april invoice follows": {
+  "signal": "cutoff",
+  "says": {
+   "en": "goods leave in April",
+   "de": "Ware geht im April raus"
+  }
+ },
+ "rahmenauftrag 2026": {
+  "signal": "none"
+ },
+ "rahmenvertrag 2026": {
+  "signal": "none"
+ },
+ "rahmenvertrag": {
+  "signal": "none"
+ },
+ "rg lief ueber hh": {
+  "signal": "none"
+ },
+ "rohrleitung aluminium 40 mm stange 6 m": {
+  "signal": "none"
+ },
+ "schnellkupplung dn 7 2": {
+  "signal": "none"
+ },
+ "schraubenkompressor 11 kw 10 bar": {
+  "signal": "none"
+ },
+ "schraubenkompressor 22 kw drehzahlgeregelt": {
+  "signal": "none"
+ },
+ "schraubenkompressor 37 kw drehzahlgeregelt": {
+  "signal": "none"
+ },
+ "selbstabholer": {
+  "signal": "none"
+ },
+ "summe": {
+  "signal": "none"
+ },
+ "vorausrechnung april juni": {
+  "signal": "cutoff",
+  "says": {
+   "en": "advance invoice for April to June",
+   "de": "Vorausrechnung April–Juni"
+  }
+ },
+ "wartung kaeltetrockner": {
+  "signal": "none"
+ },
+ "wartung kompressorstation 4 000 bh": {
+  "signal": "none"
+ },
+ "zahlungsziel 60 tage": {
+  "signal": "none"
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "auf kommission abrechnung nach abverkauf": {
+  "signal": "none"
+ },
+ "auslaufmodell 30 % nachlass": {
+  "signal": "credit",
+  "clue": "less",
+  "says": {
+   "en": "discontinued model with discount",
+   "de": "Auslaufmodell mit Nachlass"
+  }
+ },
+ "erstausstattung 3 haeuser auftrag gh 26 0417": {
+  "signal": "none",
+  "clue": "more",
+  "says": {
+   "en": "initial equipment for three houses",
+   "de": "Erstausstattung für drei Häuser"
+  }
+ },
+ "kommissionsware": {
+  "signal": "none"
+ }
+}
