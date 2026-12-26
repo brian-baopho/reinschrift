@@ -25,6 +25,7 @@ const december = closeMonth({ books: sample('2026-12'), memory: november.memory 
 const big: Record<string, Report> = {
   november, december,
   'november alone': closeMonth({ books: sample('2026-11'), answers })!,
+  'november by hand': closeMonth({ books: [...sample('2026-10'), ...sample('2026-11')], answers: { ...answers, 'cell:Umsatz Nord November 2026.xlsx|November 2026|G12': 'out', 'cell:Süd_Nov_final.xlsx|Umsatz|G9': 'in', 'file:Sales Switzerland 11-2026.xlsx|Sales': 'out' } })!,
   'december without Nord': closeMonth({ books: sample('2026-12').filter((b) => !/Nord/.test(b.file)), memory: november.memory })!,
   'december without Switzerland': closeMonth({ books: sample('2026-12').filter((b) => !/Switz/.test(b.file)), memory: november.memory })!,
 }

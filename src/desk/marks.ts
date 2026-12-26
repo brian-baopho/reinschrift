@@ -3,7 +3,7 @@
 
 import type { Line } from '../engine/close.ts'
 import { blocks } from '../engine/leaves.ts'
-import type { Cause, Entry, Sheet } from '../engine/types.ts'
+import { type Cause, type Entry, type Sheet, worth } from '../engine/types.ts'
 import { dice } from '../pen/pen.ts'
 import { boxOf, sizeOf } from './Paper.tsx'
 
@@ -67,7 +67,8 @@ export function marksOf(line: Pick<Line, 'cause' | 'entries'> & { open?: boolean
     if (cause === 'total') marks.push({ d: stroke(box.x + 6, middle + 3, end - 2, middle - 3, seed), by }, { d: stroke(box.x + 9, middle + 7, end - 4, middle + 1, seed + 1), by })
     else if (cause === 'typo') {
       marks.push({ d: stroke(box.x + 8, middle + 2, end - 2, middle - 2, seed), by })
-      scribbles.push({ text: write(entries.find((e) => e.row === from) ?? first), x: end + 10, y: middle + 6, by })
+      const entry = entries.find((e) => e.row === from) ?? first
+      if (worth(entry)) scribbles.push({ text: write(entry), x: end + 10, y: middle + 6, by })
     } else if (WHOLE_ROW.includes(cause)) marks.push({ d: stroke(boxOf(sheet, from, 0).x + 4, middle + 1, end - 2, middle - 1, seed), by })
     else if (cause === 'month' && dateColumn !== undefined) {
       const date = boxOf(sheet, from, dateColumn, to)

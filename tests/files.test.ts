@@ -22,10 +22,11 @@ const hints = { notes: kept.notes }
 const open = closeMonth({ books: first, hints })!
 const answers = Object.fromEntries(open.questions.map((q) => [q.id, q.suggest]))
 const november = closeMonth({ books: first, hints, answers })!
+const byHand = closeMonth({ books: first, hints, answers: { ...answers, 'cell:Umsatz Nord November 2026.xlsx|November 2026|G12': 'out', 'cell:Süd_Nov_final.xlsx|Umsatz|G9': 'in', 'file:Sales Switzerland 11-2026.xlsx|Sales': 'out' } })!
 const december = closeMonth({ books: load('2026-12'), hints, memory: november.memory })!
 const words = { en: en(formats('en')), de: de(formats('de')) }
 
-describe.each([['November', november], ['December', december], ['a draft', open]] as const)('the Excel file of %s', (_, report) => {
+describe.each([['November', november], ['December', december], ['a draft', open], ['a month with decisions of its own', byHand]] as const)('the Excel file of %s', (_, report) => {
   const file = readFile('report.xlsx', excelOf(report, words.en))
   const [page, corrections, clean] = file.sheets
   it('ends with the right number, on the page and in the corrections', () => {
@@ -52,6 +53,14 @@ describe.each([['November', november], ['December', december], ['a draft', open]
     }
   })
   it('remembers', () => expect(unpack([file])).toEqual({ books: [], memory: report.memory }))
+})
+
+it('says what somebody decided by hand', () => {
+  const [, corrections, , , decisions] = readFile('r.xlsx', excelOf(byHand, words.en)).sheets
+  const text = (sheet: typeof corrections) => sheet.rows.map((r) => r.map((c) => c?.value ?? '').join(' | ')).join('\n')
+  expect(text(corrections)).toMatch(/taken out by hand/)
+  expect(text(decisions)).toContain('Does this amount count? | G9 in Süd_Nov_final.xlsx | Yes')
+  expect(text(decisions)).toContain('Does this file count? | Sales Switzerland 11-2026.xlsx | No')
 })
 
 it('carries the signature, and the Excel file takes it back when the total changes', async () => {

@@ -62,7 +62,7 @@ export function App({ lang: first, books: sample }: Start) {
   }, [lang, job.kind])
   const saved = job.kind === 'own' ? undefined : kept
   const model: Model = { saved, heard, onHeard: (more) => setHeard((all) => ({ notes: more.notes ? { ...all?.notes, ...more.notes } : all?.notes, names: more.names ?? all?.names, comments: { ...all?.comments, ...more.comments } })) }
-  const { notes, names } = saved ?? heard ?? {}
+  const [notes, names] = [heard?.notes ?? saved?.notes, heard?.names ?? saved?.names]
   const close = (more = {}) => closeMonth({ books: job.books, memory: job.memory, hints: { notes, names }, answers: { ...answers, ...more } })!
   const report = useMemo(() => close(), [job, answers, notes, names])
   const preview = useMemo(() => (guess ? close(guess) : report), [report, guess])

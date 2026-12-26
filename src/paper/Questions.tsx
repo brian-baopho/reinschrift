@@ -37,7 +37,7 @@ export function Questions({ report, w, turn, onTurn, onAnswer, onTry }: Props) {
     first.current = false
   }, [q?.id])
   if (!q) return null
-  const all = report.questions.filter((x) => !x.answer || x.by === 'you')
+  const all = report.questions.filter((x) => (!x.answer || x.by === 'you') && x.kind !== 'hand')
   const text = w.ask(q, report)
   const note = q.entries[0]?.remark ?? ''
   const says = meaningOf(note, readingOf(report.hints, note), w.f.lang)

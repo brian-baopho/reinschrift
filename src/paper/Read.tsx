@@ -24,19 +24,28 @@ export function Read({ report: r, w, model, onShow }: Props) {
   const [some, rest] = [read.filter(matters), read.filter((n) => !matters(n))]
   // Without a model, or if somebody kept them here, notes are for people. Texts that stand in every row are none.
   const left = model.saved || (connected() && !model.heard?.notes) ? [] : notes.filter((n) => !n.reading && !n.everywhere)
+  const [state, setState] = useState<'asking' | Trouble>()
+  const again = async () => {
+    setState('asking')
+    const lines = read.map((n) => n.note)
+    const got = await ask({ task: 'read', month: r.month, notes: lines })
+    if (typeof got !== 'string') model.onHeard({ notes: readings(lines, got) })
+    setState(typeof got === 'string' ? got : undefined)
+  }
   const list = (all: Unknown[]) => <ul className="snippets">{all.map((n) => <li key={n.note}><Snippet {...{ n, w, onShow }} /></li>)}</ul>
   return (
     <>
       {read.length > 0 && (
         <section>
           <h3>{t.notes(some.length)}</h3>
-          <p>{t.notesText(read.length, MODEL.name, model.saved?.date)}</p>
+          <p>{t.notesText(read.length, MODEL.name, model.heard?.notes ? undefined : model.saved?.date)}</p>
           <ul className="readings">
             {some.map((n) => (
               <li key={n.note}><Snippet {...{ n, w, onShow }} /> <span>{meaning(n, w)}{t.effect(n.reading!)}</span></li>
             ))}
           </ul>
           {rest.length > 0 && <details><summary>{t.harmless(rest.length)}</summary>{list(rest)}</details>}
+          {model.saved && connected() && <p className="by"><button type="button" className="link" disabled={state === 'asking'} onClick={again}>{state === 'asking' ? t.asking : t.again}</button> <span role="status">{state && state !== 'asking' && t.trouble[state]}</span></p>}
         </section>
       )}
       {left.length > 0 && <section><h3>{t.unread(left.length)}</h3><p>{connected() ? t.kept : t.offline}</p>{list(left)}</section>}
