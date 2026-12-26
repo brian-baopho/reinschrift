@@ -1,6 +1,6 @@
 # Months nobody had prepared for
 
-Six months with about twenty planted errors each, written by somebody who had never seen the app or its
+Nine months with about twenty planted errors each, written by somebody who had never seen the app or its
 code. Every set has the files, an answer key (`key.json`), a page on what the person who closes the month
 knows (`human.md`), and the scripts that made and checked it.
 
@@ -12,6 +12,8 @@ A set can be scored honestly only once: before anybody looks inside. These are t
 | | | rules and language model | 39 of 59 | 0 of 3 | 7 |
 | `b84c550` | 4 to 6 | rules alone | 35 of 60 | 0 of 3 | 0 |
 | | | rules and language model | 38 of 60 | 0 of 3 | 1 |
+| `8cbd8b7` | 7 to 9 | rules alone | 43 of 60 | 0 of 3 | 1 |
+| | | rules and language model | 44 of 60 | 0 of 3 | 3 |
 
 After its first score a set is opened, and the app learns from it. `node tests/blind/score.ts` shows how it
 does on all of them today.

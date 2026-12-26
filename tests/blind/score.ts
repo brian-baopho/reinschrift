@@ -1,4 +1,4 @@
-// Scores the app on the three hidden sets, with rules alone and with the language model on top.
+// Scores the app on the hidden sets, with rules alone and with the language model on top.
 //
 //   node tests/blind/score.ts
 //

@@ -1,0 +1,194 @@
+{
+ "2 aushilfen montage kw 41": {
+  "signal": "cutoff",
+  "says": {
+   "en": "belongs to week 41",
+   "de": "gehört zu KW 41"
+  }
+ },
+ "2 aushilfen montage kw 42": {
+  "signal": "none"
+ },
+ "2 aushilfen montage kw 43": {
+  "signal": "none"
+ },
+ "altoel": {
+  "signal": "none"
+ },
+ "approved by m farrant": {
+  "signal": "none"
+ },
+ "bahnfahrten lt angebot": {
+  "signal": "none"
+ },
+ "bohrer und fraeser": {
+  "signal": "none"
+ },
+ "dachreparatur halle 2": {
+  "signal": "none"
+ },
+ "dichtungen presse 2": {
+  "signal": "none"
+ },
+ "druckpruefung gehaeuse bestellung liegt vor": {
+  "signal": "none"
+ },
+ "festnetz und internet oktober": {
+  "signal": "none"
+ },
+ "flachdichtungen": {
+  "signal": "none"
+ },
+ "fracht bleche": {
+  "signal": "none"
+ },
+ "fracht gussteile nach leeds re rb 88213": {
+  "signal": "none"
+ },
+ "fracht motoren": {
+  "signal": "none"
+ },
+ "fracht muster": {
+  "signal": "none"
+ },
+ "gas abschlag oktober": {
+  "signal": "none"
+ },
+ "gehoerschutz brillen geprueft": {
+  "signal": "none"
+ },
+ "gewerbeabfall": {
+  "signal": "none"
+ },
+ "gleitringdichtungen": {
+  "signal": "none"
+ },
+ "handschuhe": {
+  "signal": "none"
+ },
+ "hydraulikoel hlp 46 4 fass berichtigt": {
+  "signal": "wrong",
+  "says": {
+   "en": "corrected entry",
+   "de": "berichtigt"
+  }
+ },
+ "hydraulikoel hlp 46 4 fass": {
+  "signal": "none"
+ },
+ "invoice not here yet": {
+  "signal": "cutoff",
+  "says": {
+   "en": "invoice not yet received",
+   "de": "Rechnung liegt noch nicht vor"
+  }
+ },
+ "justage pruefstand": {
+  "signal": "none"
+ },
+ "kleinteile": {
+  "signal": "none"
+ },
+ "kranschein 3 personen": {
+  "signal": "none"
+ },
+ "kundendienst uebernachtungen": {
+  "signal": "none"
+ },
+ "leasing stapler vertrag 4471": {
+  "signal": "none"
+ },
+ "leasing stapler vertrag 4472": {
+  "signal": "none"
+ },
+ "leuchten halle 1 bestellung liegt vor": {
+  "signal": "none"
+ },
+ "messschieber": {
+  "signal": "none"
+ },
+ "miete halle 3": {
+  "signal": "none"
+ },
+ "monteure kunde in lyon": {
+  "signal": "none"
+ },
+ "o ringe bestellung liegt vor": {
+  "signal": "none"
+ },
+ "ordner etiketten": {
+  "signal": "none"
+ },
+ "paid monthly": {
+  "signal": "none"
+ },
+ "papier und toner": {
+  "signal": "none"
+ },
+ "pforte und streife oktober freigabe werksleitung": {
+  "signal": "none"
+ },
+ "pruefung ortsfeste anlagen": {
+  "signal": "none"
+ },
+ "reinigungsmittel lt angebot": {
+  "signal": "none"
+ },
+ "reparatur presse 4": {
+  "signal": "none"
+ },
+ "sach und ausfallversicherung jahresbeitrag 10 25 bis 09 26": {
+  "signal": "cutoff"
+ },
+ "schaltschrank prueffeld": {
+  "signal": "none"
+ },
+ "schlauchwechsel": {
+  "signal": "none"
+ },
+ "schleifscheiben": {
+  "signal": "none"
+ },
+ "schrauben und muttern": {
+  "signal": "none"
+ },
+ "schweisslehrgang geprueft": {
+  "signal": "none"
+ },
+ "sicherheitsschuhe": {
+  "signal": "none"
+ },
+ "spaene und schrott": {
+  "signal": "none"
+ },
+ "spindel drehmaschine 5": {
+  "signal": "none"
+ },
+ "stoerung foerderband": {
+  "signal": "none"
+ },
+ "strom abschlag oktober": {
+  "signal": "none"
+ },
+ "uebertrag": {
+  "signal": "none"
+ },
+ "unterhaltsreinigung oktober": {
+  "signal": "none"
+ },
+ "wartung aggregat": {
+  "signal": "none"
+ },
+ "wartung fraeszentrum bestellung liegt vor": {
+  "signal": "none"
+ },
+ "wasser und abwasser": {
+  "signal": "none"
+ },
+ "werksleitung messebesuch": {
+  "signal": "none"
+ },
+ "werkstoffpruefung": {
+  "signal": "none"
+ }
+}

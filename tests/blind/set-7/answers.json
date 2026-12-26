@@ -1,0 +1,10 @@
+{
+ "cutoff": "invoice",
+ "sign:chemnitz": "minus",
+ "sign:export_chemnitz_202603.csv|CSV|H8": "minus",
+ "sign:export_chemnitz_202603.csv|CSV|H24": "minus",
+ "sign:export_chemnitz_202603.csv|CSV|H38": "minus",
+ "sign:export_chemnitz_202603.csv|CSV|H43": "minus",
+ "rate:CHF": "1.0645",
+ "renamed:trier|preise": "no"
+}
