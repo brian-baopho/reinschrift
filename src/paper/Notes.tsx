@@ -7,7 +7,7 @@ import type { Pile } from './Drop.tsx'
 export function Notes({ report: r, memory, refused = [], w }: { report: Report; memory?: Memory; refused?: Pile['refused']; w: Words }) {
   const unread = refused.map((x) => w.own.refused(x.file, x.why))
   const inferred = r.parts.now.flatMap(({ table }) => table.columns.filter((c) => c.role === 'amount' && c.by).map((c) => w.own.column(table.book.file, c.title)))
-  const left = r.notes.flatMap((n) => (n.kind === 'no_table' ? w.own.skipped(n.file) : n.kind === 'other_file' ? w.own.other(n.file, String(n.why.month)) : []))
+  const left = r.notes.flatMap((n) => (n.kind === 'no_table' ? w.own.skipped(n.file) : n.kind === 'other_file' ? w.own.other(n.file, String(n.why.month)) : n.kind === 'other_sheet' ? w.own.sheet(n.file, String(n.why.sheet), String(n.why.how)) : []))
   const list = [...new Set([...(memory?.month === r.previous ? [w.own.remembered(memory.month)] : []), ...left, ...inferred])]
   return (
     <>

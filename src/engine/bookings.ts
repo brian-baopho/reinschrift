@@ -3,10 +3,10 @@
 
 import { ask, correct, type Desk, drop, everything, follow, isSettled, leaveOut, open, readingOf, sumOf, turn, who } from './desk.ts'
 import { nameKey } from './names.ts'
-import { isReturn, isShare, monthNamed, saidBy, signalIn, statusIn, type Signal } from './remarks.ts'
+import { amountIn, isReturn, isShare, monthNamed, saidBy, signalIn, statusIn, type Signal } from './remarks.ts'
 import type { Part } from './sort.ts'
 import { type Entry, type Question, type Why, worth } from './types.ts'
-import { distance, fold, shiftMonth } from './values.ts'
+import { cents, distance, fold, shiftMonth } from './values.ts'
 import { unitKey } from './words.ts'
 
 const bare = (id: string) => fold(id).replace(/ /g, '')
@@ -197,7 +197,10 @@ export function statusAndRemarks(desk: Desk) {
         const target = unitNamed(desk, e.remark, e.unit)
         if (target) single('move', [target, e.unit], (answer, entry) => (answer === entry.unit ? undefined : { cause: 'moved', change: 0, unit: answer }), { target })
         else single('remark', ['in', 'out'], leaveOut('remark'))
-      } else if (signal === 'wrong') single('remark', ['in', 'out'], leaveOut('remark'))
+      } else if (signal === 'wrong') {
+        const right = amountIn(e.remark, e.written)
+        single('remark', right ? ['note', 'in', 'out'] : ['in', 'out'], (answer, _, now) => (answer === 'in' ? undefined : { cause: 'remark', change: (answer === 'note' ? cents(right!) : 0) - now }), right ? { right: cents(right) } : {})
+      }
     }
   }
   for (const [id, { kind, entries, from, why }] of groups) {

@@ -48,11 +48,11 @@ function olderCopies(desk: Desk) {
 /** A sheet or file that only repeats what the others add up to. */
 function summaries(desk: Desk) {
   const alive = desk.now.map((part) => ({ part, entries: open(part.entries) })).filter((p) => p.entries.length)
-  // The same region with the same total in two places: the one with fewer details is the summary.
+  // The same total twice, for one region or in one file: the table with fewer details is the summary.
   const details = (list: Entry[]) => list.length + list.filter((e) => e.id || e.date).length
   for (const { part, entries } of alive) {
     const sum = sumOf(entries)
-    if (sum && alive.some((o) => o.part.table !== part.table && o.part.unit === part.unit && sumOf(open(o.entries)) === sum && details(o.entries) > details(entries))) for (const e of entries) drop(e, 'summary')
+    if (sum && alive.some((o) => o.part.table !== part.table && (o.part.unit === part.unit || o.part.table.book === part.table.book) && sumOf(open(o.entries)) === sum && details(o.entries) > details(entries))) for (const e of entries) drop(e, 'summary')
   }
   for (const { part, entries } of alive) {
     const others = alive.filter((o) => o.part !== part && o.entries.length > 1)

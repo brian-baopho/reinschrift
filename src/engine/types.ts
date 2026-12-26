@@ -166,7 +166,7 @@ export interface Question {
 
 /** Something worth knowing that needs no answer. */
 export interface Note {
-  kind: 'sum_right' | 'sum_explained' | 'hidden_counts' | 'other_file' | 'no_table'
+  kind: 'sum_right' | 'sum_explained' | 'hidden_counts' | 'other_file' | 'other_sheet' | 'no_table'
   file: string
   entries: Entry[]
   why: Why

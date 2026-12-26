@@ -62,20 +62,20 @@ export function tablesIn(book: Book, sheet: Sheet): Table[] {
     scores.forEach((s, r) => {
       if (r === first || (s >= Math.max(4, best * 0.6) && !same(r) && (r > first || hasRows(r)))) heads.push([r])
     })
-    // A header in two lines: "Rechnungs-" over "nummer", or "November" over "Ist" and "Plan".
-    const onlyText = (r: number) => filled(r).length > 1 && filled(r).every((c) => monthOfHeader(c) || (c!.kind === 'text' && !looksNumeric(c) && !looksDated(c)))
-    for (const head of heads) {
-      if (onlyText(head[0] + 1) && filled(head[0] + 1).some((c) => roleOf(text(c)) || monthOfHeader(c)) && !filled(head[0] + 1).some((c) => isTotalLabel(text(c)))) head.push(head[0] + 1)
-      // The line above belongs to the header if it covers the columns. A line such as "Period 01/10/2025 | GBP" does not.
-      const above = head[0] > 0 ? spread(sheet, head[0] - 1).filter((c) => text(c)) : []
-      const words = new Set(above.map(text))
-      if (words.size > 1 && above.length >= filled(head[0]).length / 2 && above.every((c) => monthOfHeader(c) || (c!.kind === 'text' && !looksNumeric(c) && !looksDated(c) && !/:|\d[./]\d/.test(text(c))))) head.unshift(head[0] - 1)
-    }
   } else {
     // No header at all: start where the first row with a number starts.
     const start = sheet.rows.findIndex((row) => row.filter((c) => looksNumeric(c)).length > 0 && row.filter(Boolean).length > 1)
     if (start < 0) return []
     heads.push([start - 1])
+  }
+  // A header in two lines: "Rechnungs-" over "nummer", or "November" over "Ist" and "Plan".
+  const onlyText = (r: number) => filled(r).length > 1 && filled(r).every((c) => monthOfHeader(c) || (c!.kind === 'text' && !looksNumeric(c) && !looksDated(c)))
+  for (const head of heads.filter(([r]) => r >= 0)) {
+    if (best >= 4 && onlyText(head[0] + 1) && filled(head[0] + 1).some((c) => roleOf(text(c)) || monthOfHeader(c)) && !filled(head[0] + 1).some((c) => isTotalLabel(text(c)))) head.push(head[0] + 1)
+    // The line above belongs to the header if it covers the columns. A line such as "Period 01/10/2025 | GBP" does not.
+    const above = head[0] > 0 ? spread(sheet, head[0] - 1).filter((c) => text(c)) : []
+    const words = new Set(above.map(text))
+    if (words.size > 1 && above.length >= filled(head[0]).length / 2 && above.every((c) => monthOfHeader(c) || (c!.kind === 'text' && !looksNumeric(c) && !looksDated(c) && !/:|\d[./]\d/.test(text(c))))) head.unshift(head[0] - 1)
   }
   const tops = heads.map((head, i) => (i ? Math.max(titleAbove(head[0]), heads[i - 1].at(-1)! + 1) : 0))
   return heads.flatMap((header, i) => {
@@ -175,15 +175,15 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
     }
     const history = others.map((c) => numberOf(row[c.index], styles.get(c))).filter((n) => n !== undefined)
     const side = amount.side ?? (/^[sd]/i.test(get('side')) ? 'debit' : /^[hc]/i.test(get('side')) ? 'credit' : undefined)
-    // "1.200,00 USD" in the cell itself, then the title of the column, then a column of its own, then the format of the cell.
-    const currency = (cell?.kind === 'text' ? currencyIn(text(cell)) : undefined) ?? currencyIn(amount.title) ?? currencyIn(get('currency')) ?? (cell?.kind === 'number' ? currencyIn(book.looks[cell.look]?.format ?? '') : undefined) ?? ''
+    const remark = [...remarks.map((c) => text(row[c.index])), ...(pinned.get(r) ?? []).map(([, , said]) => said)].filter(Boolean).join(' · ')
+    // "1.200,00 USD" in the cell itself or "in USD" beside it, then the title of the column, a column of its own, the format of the cell.
+    const currency = (cell?.kind === 'text' ? currencyIn(text(cell)) : undefined) ?? currencyBeside(remark) ?? currencyIn(amount.title) ?? currencyIn(get('currency')) ?? (cell?.kind === 'number' ? currencyIn(book.looks[cell.look]?.format ?? '') : undefined) ?? ''
     return {
       key: `${book.file}|${sheet.name}|${address(r, amount.index)}`,
       file: book.file, sheet: sheet.name, row: r, column: amount.index,
       unit: get('unit'), party: get('party'), name: '', group: get('group'), item: get('item'), id: get('id'), ref: get('ref'), line: get('line'), article: get('article'), account: get('account'),
       currency, date: dated('date'), delivery: dated('delivery'), quantity: numberIn(row, 'quantity'), price: numberIn(row, 'price'), rate: numberIn(row, 'rate'), side,
-      remark: [...remarks.map((c) => text(row[c.index])), ...(pinned.get(r) ?? []).map(([, , said]) => said)].filter(Boolean).join(' · '),
-      status: get('status'), section, hidden: sheet.hidden || hiddenRows.has(r),
+      remark, status: get('status'), section, hidden: sheet.hidden || hiddenRows.has(r),
       struck: columns.some((c) => (c === amount || c.role === 'party' || c.role === 'id') && text(row[c.index]) && book.looks[row[c.index]!.look]?.strike),
       written: number,
       // SUM in Excel skips text. A CSV has only text, and Excel turns it into numbers when it opens the file.
@@ -259,6 +259,9 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
   }
   return entries
 }
+
+/** "Betrag in USD" as a note. Not if it tells a rate or an amount: then somebody has converted it. */
+const currencyBeside = (note: string) => (/^(?:\p{L}+ )?(?:in |ist )?(?:US-?Dollar|USD|GBP|CHF|PLN|CZK|SEK|DKK|NOK|\$|£)[.!]*$/iu.test(note.trim()) ? (currencyIn(note) ?? 'USD') : undefined)
 
 /** Pivot tables put the total of a block above it: "Nord 412" and then the customers of Nord. */
 function totalsOnTop(entries: Entry[]) {

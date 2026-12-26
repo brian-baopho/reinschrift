@@ -1,7 +1,7 @@
 // What people write next to a booking, as far as a rule can tell. Notes no rule knows are read by the
 // language model, if the reader wants that. A note is a reason to look or to ask, never to guess.
 
-import { distance, fold, MONTH_WORD, monthsIn, nearest, parseDate, shiftMonth } from './values.ts'
+import { distance, fold, MONTH_WORD, monthsIn, nearest, parseDate, parseNumber, shiftMonth } from './values.ts'
 
 const w = (words: string) => new RegExp(`\\b(?:${words})\\b`)
 
@@ -79,6 +79,14 @@ export function statusIn(status: string, month: string): Signal | undefined {
   if (/^(?:entwurf|draft|angebot|offer|quote|quotation)$/.test(text)) return 'excluded'
   if (/^(?:failed|fehlgeschlagen|abgebrochen|aborted|expired|abgelehnt|declined|rejected)$/.test(text)) return 'cancelled'
   return signalIn(status, month)?.signal
+}
+
+/** The other amount a note names, as in "richtig sind 1.250,00". Only if there is exactly one. */
+export function amountIn(note: string, written: number): number | undefined {
+  const words = note.replace(/\d{1,2}\.\d{1,2}\.(?:\d{2,4})?/g, ' ').split(/[\s€$£]+|(?<=\d)[.,;:!?]+(?!\d)/)
+  const numbers = words.map((word) => (/^-?\d/.test(word) && !/^(?:19|20)\d\d$/.test(word) ? parseNumber(word) : undefined)).filter((n) => n !== undefined && Math.abs(n) >= 10)
+  const [right, more] = [...new Set(numbers.map((n) => Math.abs(n!)))].filter((n) => n !== Math.abs(written))
+  return right && !more ? Math.sign(written) * right : undefined
 }
 
 /** One invoice, split between two units on purpose. */

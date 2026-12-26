@@ -101,7 +101,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
         case 'month': return `${some(n, row(first))} ${n === 1 ? 'is' : 'are'} from ${why.month && l.entries.every((e) => e.date?.slice(0, 7) === why.month) ? f.monthName(String(why.month)) : n === 1 ? 'another month' : 'other months'}.`
         case 'cancelled': return n === 1 && why.by ? `${why.id || 'this booking'} is cancelled, ${why.by} replaces it.` : `${some(n, 'booking')} ${n === 1 ? 'is' : 'are'} cancelled.`
         case 'gross': return `the amounts include ${why.rate ? `${f.number(Number(why.rate))}% ` : ''}VAT. The report counts net.`
-        case 'sign': return why.all ? `this list writes ${r.measure === 'cost' ? 'costs' : 'sales'} with a minus.` : `${some(n, 'credit note')} ${n === 1 ? 'is' : 'are'} written without a minus.`
+        case 'sign': return why.side ? `${amounts} ${n === 1 ? 'is' : 'are'} on the ${why.side} side and ${n === 1 ? 'is' : 'are'} subtracted.` : why.all ? `this list writes ${r.measure === 'cost' ? 'costs' : 'sales'} with a minus.` : `${some(n, 'credit note')} ${n === 1 ? 'is' : 'are'} written without a minus.`
         case 'currency': return `${n === 1 ? 'one amount is' : `${f.count(n)} amounts are`} in ${why.currency}, at ${f.number(Number(why.rate))} ${r.currency}.`
         case 'hidden': return `${n === 1 ? 'a hidden row does' : `${few(n)} hidden rows do`} not count.`
         case 'credited': return `this credit note is for ${why.id}. ${f.monthName(String(why.month))} already left that sale out.`
@@ -167,7 +167,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
         case 'sign': return { title: q.entries.length > 1 ? 'Should these credit notes be subtracted?' : 'Should this credit note be subtracted?', evidence: `${unit(String(why.unit))}: ${quote(why.status || why.remark || '')}, but the amount has no minus.`, options: { minus: { label: 'Yes', effect: 'subtract it' }, plus: { label: 'No', effect: 'add it' } } }
         case 'month': return { title: 'Which month does this belong to?', evidence: `${who}, ${why.id || f.amount(Number(why.amount))}, is dated ${f.date(String(why.date))}. The rows around it are from ${now}.`, options: { in: { label: now, effect: 'the date has a slip' }, out: { label: f.month(String(why.date).slice(0, 7)), effect: 'it does not count here' } } }
         case 'hidden': return { title: 'Do the hidden rows count?', evidence: `${unit(String(why.unit))}: ${some(Number(why.count), 'row')} ${Number(why.count) === 1 ? 'is' : 'are'} hidden, worth ${f.money(Number(why.amount), r.currency)}.`, options: { in: { label: 'Yes', effect: 'count them' }, out: { label: 'No', effect: 'leave them out' } } }
-        case 'remark': return { title: 'Does this amount count?', evidence: `${who}, ${f.amount(Number(why.amount))}: ${quote(why.remark)}`, options: { in: { label: 'Yes' }, out: { label: 'No' } } }
+        case 'remark': return why.right ? { title: 'Which amount is right?', evidence: `${who}: ${quote(why.remark)}`, options: { note: { label: f.amount(Number(why.right)), effect: 'from the note' }, in: { label: f.amount(Number(why.amount)), effect: 'from the cell' }, out: { label: 'Neither', effect: 'leave it out' } } } : { title: 'Does this amount count?', evidence: `${who}, ${f.amount(Number(why.amount))}: ${quote(why.remark)}`, options: { in: { label: 'Yes' }, out: { label: 'No' } } }
         case 'broken': return { title: 'Which amount belongs here?', evidence: `${who || unit(String(why.unit))}: ${why.said ? `the cell says ${quote(why.said)}` : 'the cell is empty'}.`, options: { out: { label: 'Leave it out' } }, unit: r.currency }
         case 'rate': return { title: `What is one ${why.currency} worth in ${why.to}?`, evidence: `${why.file} is written in ${CURRENCY[why.currency] ?? why.currency}, and no file names a rate.`, options: {}, unit: String(why.to) }
         case 'scale': return { title: `Are the amounts from ${unit(String(why.unit))} in thousands?`, evidence: `They add up to ${f.amount(Number(why.sum))}. Last month it was ${f.amount(Number(why.usual))}.`, options: { 1000: { label: 'In thousands' }, 1: { label: 'As written' } } }
@@ -357,6 +357,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
       refused: (file: string, why: string) => ({ too_big: `${file} is too large. Up to 20 MB and 60,000 rows work.`, old_excel: `${file} is in the old .xls format. Save it as .xlsx in Excel and try again.`, locked: `${file} is protected with a password. Save it without one and try again.` })[why] ?? `${file} is not an Excel or CSV file.`,
       skipped: (file: string) => `${file} has no amounts and was left out.`,
       other: (file: string, month: string) => `${file} is about ${f.month(month)} and was left out.`,
+      sheet: (file: string, sheet: string, how: string) => `The sheet “${sheet}” in ${file} ${how === 'plan' ? 'holds a plan' : 'adds up several months'} and was left out.`,
       without: (n: number): string => (n === 1 ? 'The total is without this file.' : 'The total is without these files.'),
       column: (file: string, title: string) => `${file}: the amounts were taken from the column ${quote(title)}.`,
     },

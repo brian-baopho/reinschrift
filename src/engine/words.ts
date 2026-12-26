@@ -15,8 +15,10 @@ const NUMBER = '(?:nr|no|nummer|number|id|num|code)'
 
 /** The first line that fits wins, so the order matters: "Rechnungsdatum" is a date before it is a number. */
 const ROLES: [Role, RegExp][] = [
-  ['side', w('s h|soll haben(?: kennzeichen| kz)?|sh ?kz|sh kennzeichen|debit credit|dr cr|d c')],
-  ['plan', w('plan|planwert|budget|soll|forecast|fc|target|ziel|prognose|hochrechnung|vorschau')],
+  // "Umsatz (ohne Soll/Haben-Kz)" and "WKZ Umsatz" are what accountants' exports call the amount and its currency.
+  ['amount', /^umsatz ohne soll haben/], ['currency', /^wkz\b/],
+  ['side', /^(?:s h|soll haben(?: kennzeichen| kz)?|sh ?kz|sh kennzeichen|debit credit|dr cr|d c)$/],
+  ['plan', w('plan|planwert|budget|soll|forecast|fc|target|ziel|prognose|hochrechnung|vorschau|(?:plan|ziel|soll|budget)(?:umsatz|umsaetze|kosten|wert|werte|zahl|zahlen|betrag)')],
   ['before', w('vormonat|vm|prior month|previous month|last month|vorperiode|prev')],
   ['rate', w('(?:wechsel|umrechnungs|devisen|tages|eur|usd|chf|gbp)? ?kurs|exchange rate|fx rate|fx')],
   // What is left after fees is not what was sold.
@@ -30,9 +32,10 @@ const ROLES: [Role, RegExp][] = [
   ['tax', w('mwst|ust|umsatzsteuer|mehrwertsteuer|vat|tax|steuer|steuerbetrag')],
   ['ignore', w('abw|abweichung|diff|differenz|delta|var|variance|veraenderung|change|prozent|percent|anteil|share|quote|marge|margin|db|deckungsbeitrag|rohertrag|kumuliert|kum|ytd|cumulative|cum|aufgelaufen|lfd|lfd nr|vorjahr|vj|py|last year|prior year|previous year|vorjahresmonat|gewicht|weight')],
   ['delivery', w('liefer ?datum|lieferdat|liefertag|leistungs ?datum|leistungsmonat|leistungszeitraum|delivery date|delivered|service date|service period|ship date|shipped|versanddatum|period')],
-  ['date', /datum|\b(?:date|dat|\w+dat|tag|day|posted|gebucht am|buchungstag|monat|buchungsmonat|month)\b/],
+  ['date', /datum|\b(?:date|dat|\w+dat|tag|day|posted|gebucht am|buchungstag)\b|^(?:monat|buchungsmonat|abrechnungsmonat|month)$/],
   ['amount', new RegExp(`(?:betrag|betraege|summe|wert|amount|amt|value|total|umsatz)${TAIL}`)],
-  ['currency', w('waehrung|waehrg|whrg|whg|wkz|currency|curr|cur|ccy')],
+  // SAP lists carry the technical names of their columns.
+  ['currency', w('waehrung|waehrg|whrg|whg|wkz|currency|curr|cur|ccy|waerk|waers')], ['amount', w('netwr|wrbtr|dmbtr')], ['id', w('vbeln|belnr')], ['account', w('kunnr|lifnr')], ['article', w('matnr')], ['party', w('name ?1')], ['unit', w('kostl|vkbur|prctr')], ['quantity', w('fkimg')],
   ['party', w('(?:kunden?|customer|client|debitor|debitoren|lieferanten?|supplier|vendor|kreditor) ?name|name (?:des )?(?:kunden|lieferanten)')],
   ['account', w(`(?:kd|kunden?|debitoren|debitor|customer|client|lieferanten|kreditoren|kreditor|supplier|vendor|account) ?${NUMBER}`)],
   ['ref', w(`(?:lieferanten?|supplier|vendor|externe?r?|external|ext|fremd|ihre|your) ?(?:re|rg|rechnungs?|beleg|inv|invoice|doc|document|ref|referenz|reference) ?${NUMBER}?|(?:bestell|auftrags?|order|po|purchase order) ?${NUMBER}|po`)],
@@ -63,6 +66,9 @@ const TOTAL = /^(?:zwischen|gesamt|end|teil|monats|netto)?summen?\b|^gesamt(?:um
 /** A label such as "Summe Nord" or "Total". "Gesamtschule" is a customer. */
 export const isTotalLabel = (text: string) => TOTAL.test(fold(text).replace(/^[\d ]+/, '')) || /^\s*[Σ∑]/.test(text)
 
+/** A sheet called "Ziele" or "Budget 2026" says what should have been. */
+export const isPlan = (title: string) => /^(?:ziele?|plan|planung|plan(?:zahlen|werte|umsatz|umsaetze|kosten)|budgets?|soll|forecast|targets?|prognose|vorschau)\b/.test(fold(title)) && !/\b(?:ist|actuals?)\b/.test(fold(title))
+
 /** What was on the account before and after. That is no booking. */
 export const isBalance = (text: string) => /^(?:opening|closing|starting|ending) balance\b|^balance (?:brought|carried) forward\b|^(?:anfangs|end|konto|schluss)(?:saldo|bestand|stand)\b|^saldovortrag\b|^(?:alter|neuer) (?:saldo|kontostand)\b/.test(fold(text))
 
@@ -88,7 +94,7 @@ export function taxIn(text: string): number | undefined {
 
 /** Words in file names and titles that say nothing about who sent the file. */
 const FILLER = w(
-  'umsatz|umsaetze|umsatzmeldung|umsatzliste|umsatzjournal|umsatzstatistik|artikelstatistik|statistik|statistics|journal|orders?|fakturen|fakturaliste|actuals?|kontobewegungen|movements|transactions|verkaufsgebiet|verkaufsbuero|zweigstelle|verkauf|verkaeufe|sales|revenue|turnover|summen?|zwischensumme|gesamt|total|subtotal|kosten|kostenuebersicht|costs?|expenses?|ausgaben|aufwand|spend|bericht|report|reporting|monatsbericht|monatsmeldung|monatsabschluss|monthly|monat|month|meldung|liste|list|export|daten|data|datei|file|tabelle|table|sheet|blatt|csv|auswertung|uebersicht|overview|summary|zusammenfassung|abrechnung|statement|abschluss|closing|final|finale|endgueltig|neu|neue|new|alt|old|kopie|copy|korrigiert|korrektur|corrected|correction|korr|rev|version|v ?\\d+|entwurf|draft|stand|as of|von|vom|der|die|das|den|des|fuer|for|of|and|und|in|im|the|per|by|je|nach|regionen|region|vertriebsregion|gebiete?|filialen?|shops?|stores?|abteilung(?:en)?|departments?|dept|abt|kostenstellen?|cost cent(?:er|re)s?|kst|teams?|standorte?|niederlassung(?:en)?|branch(?:es)?|v|eur|chf|usd|gbp|pln|netto|net|brutto|gross|teur|tsd|t|k|mwst|vat|alle|all|betraege|amounts?|values?|werte|angaben|rechnungen|invoices|rechnungsausgang|buchungen|bookings|kunden?|customers?|lieferanten|suppliers|gmbh|ag|kg|ltd|inc|kw|cw|wk|week|woche|kalenderwoche|seite|page|teil|part|fortsetzung|continued|gutschriften?|credit notes?|retouren|returns|\\d+',
+  'umsatz|umsaetze|umsatzmeldung|pivot|ist|actual|plan|q|hj|quartal|quarter|halbjahr|jahr|year|umsatzliste|umsatzjournal|umsatzstatistik|artikelstatistik|statistik|statistics|journal|orders?|fakturen|fakturaliste|actuals?|kontobewegungen|movements|transactions|verkaufsgebiet|verkaufsbuero|zweigstelle|verkauf|verkaeufe|sales|revenue|turnover|summen?|zwischensumme|gesamt|total|subtotal|kosten|kostenuebersicht|costs?|expenses?|ausgaben|aufwand|spend|bericht|report|reporting|monatsbericht|monatsmeldung|monatsabschluss|monthly|monat|month|meldung|liste|list|export|daten|data|datei|file|tabelle|table|sheet|blatt|csv|auswertung|uebersicht|overview|summary|zusammenfassung|abrechnung|statement|abschluss|closing|final|finale|endgueltig|neu|neue|new|alt|old|kopie|copy|korrigiert|korrektur|corrected|correction|korr|rev|version|v ?\\d+|entwurf|draft|stand|as of|von|vom|der|die|das|den|des|fuer|for|of|and|und|in|im|the|per|by|je|nach|regionen|region|vertriebsregion|gebiete?|filialen?|shops?|stores?|abteilung(?:en)?|departments?|dept|abt|kostenstellen?|cost cent(?:er|re)s?|kst|teams?|standorte?|niederlassung(?:en)?|branch(?:es)?|v|eur|chf|usd|gbp|pln|netto|net|brutto|gross|teur|tsd|t|k|mwst|vat|alle|all|betraege|amounts?|values?|werte|angaben|rechnungen|invoices|rechnungsausgang|buchungen|bookings|kunden?|customers?|lieferanten|suppliers|gmbh|ag|kg|ltd|inc|kw|cw|wk|week|woche|kalenderwoche|seite|page|teil|part|fortsetzung|continued|gutschriften?|credit notes?|retouren|returns|\\d+',
 )
 
 const SAME_UNIT = [

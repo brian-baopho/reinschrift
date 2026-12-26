@@ -44,10 +44,11 @@ export function numberOf(cell: Cell | undefined, style?: NumberStyle): number | 
 export function dateOf(cell: Cell | undefined, order: DateOrder = 'dm', month?: string): string | undefined {
   if (!cell || cell.value === '') return undefined
   if (cell.kind === 'date' || (cell.kind === 'number' && Number(cell.value) > 36526 && Number(cell.value) < 73050)) return serialToDate(Math.floor(Number(cell.value)))
-  if (cell.kind !== 'text') return undefined
+  if (cell.kind === 'error') return undefined
   const full = parseDate(text(cell), order)
   if (full || !month || text(cell).length > 20) return full
-  const day = /^(\d{1,2})\.\s?(\d{1,2})\.?$/.exec(text(cell))
+  // Accountants' exports write the 15th of November as 1511.
+  const day = /^(\d{1,2})\.\s?(\d{1,2})\.?$/.exec(text(cell)) ?? /^(\d{1,2})(\d\d)$/.exec(text(cell))
   const named = day ? `-${day[2].padStart(2, '0')}` : monthsIn(text(cell))[0]
   return named && parseDate(`${nearest(named, month)}-${day?.[1] ?? '01'}`)
 }

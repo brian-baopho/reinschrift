@@ -5,7 +5,7 @@ import { amountColumns, isAmount, type Table } from './columns.ts'
 import { entriesOf } from './table.ts'
 import type { Column, Entry, Note } from './types.ts'
 import { fold, monthsIn, nearest, shiftMonth } from './values.ts'
-import { isUnitName, nameIn, unitKey } from './words.ts'
+import { isPlan, isUnitName, nameIn, unitKey } from './words.ts'
 
 /** A table that says something about this month or the one before. */
 export interface Part {
@@ -57,6 +57,13 @@ export function castParts(tables: Table[], month: string, notes: Note[]): { now:
   const result = { now: [] as Part[], before: [] as Part[] }
   for (const table of tables) {
     const { wide, named, dated } = monthsOf(table, month.slice(0, 4))
+    // Next to sheets for October and November, a sheet without a month adds them up. And a plan is no result.
+    const siblings = new Set(tables.filter((t) => t.book === table.book && t.sheet !== table.sheet).flatMap((t) => monthsIn(t.sheet.name)))
+    const adds = siblings.size > 1 && !wide.length && !named.length && !dated
+    if (adds || (tables.length > 1 && [table.sheet.name, ...table.title.split('\n')].some(isPlan))) {
+      notes.push({ kind: 'other_sheet', file: table.book.file, entries: [], why: { sheet: table.sheet.name, how: adds ? 'months' : 'plan' } })
+      continue
+    }
     const own = named.includes(month) ? month : named.includes(previous) ? previous : dated === month || dated === previous ? dated : (named[0] ?? dated ?? month)
     const add = (m: string, columns: Column[], rows = (list: Entry[]) => list) => {
       const parts = columns.map((column): Part => {
