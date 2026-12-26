@@ -4,6 +4,7 @@
 import type { Report, Share } from '../engine/close.ts'
 import { blocks, type Leaf, leavesOf } from '../engine/leaves.ts'
 import { MEMORY_SHEET, pack } from '../engine/memory.ts'
+import { groupNames } from '../engine/names.ts'
 import { address, columnLetter } from '../engine/read.ts'
 import { moversOf, tell } from '../engine/story.ts'
 import { type Entry, type Role, worth } from '../engine/types.ts'
@@ -21,7 +22,13 @@ const LINK: Style = { color: INK }
 const AMOUNT = '#,##0.00'
 const DAY = 'yyyy-mm-dd'
 
-export function excelOf(r: Report, w: Words): Uint8Array {
+/** The comment of the language model as plain text, and a line that says so. */
+export interface Worded {
+  text: string
+  by: string
+}
+
+export function excelOf(r: Report, w: Words, comment?: Worded): Uint8Array {
   const t = w.excel
   const { unit } = w
   const names = Object.values(t.sheets)
@@ -51,6 +58,7 @@ export function excelOf(r: Report, w: Words): Uint8Array {
   const WRITTEN = columns.indexOf(t.written)
   const earlier = new Set([...r.units, ...r.absent].flatMap((u) => u.earlier))
   const clean = [...r.entries, ...earlier].filter(worth)
+  const group = groupNames(clean.map((e) => e.group).filter(Boolean))
   const data: OutSheet['rows'] = [columns.map((value) => ({ value, style: HEAD }))]
   for (const e of clean) {
     const copy = home(e)
@@ -59,7 +67,7 @@ export function excelOf(r: Report, w: Words): Uint8Array {
     const party = e.party || e.group || e.section
     data.push([
       { value: earlier.has(e) ? before : now, style: { format: MONTH, align: 'left' } },
-      { value: unit(e.unit) }, { value: shares.get(party) ?? party }, { value: e.group }, { value: e.id },
+      { value: unit(e.unit) }, { value: shares.get(party) ?? party }, { value: group(e.group) }, { value: e.id },
       e.date ? { value: dateToSerial(e.date), style: { format: DAY } } : undefined,
       source ? { formula: source, value: cell.value, style: { align: 'right', format: typeof cell.value === 'number' ? '#,##0.00##' : undefined } } : undefined,
       { ...amountOf(e, address(data.length, WRITTEN), copy?.leaf, copy?.name, rates), style: { format: AMOUNT } },
@@ -130,10 +138,13 @@ export function excelOf(r: Report, w: Words): Uint8Array {
     values[1] === undefined ? { style } : { formula: `B${n}-C${n}`, value: (values[0] - values[1]) / 100, style: { format: AMOUNT, ...style } },
     values[1] ? { formula: `D${n}/ABS(C${n})`, value: (values[0] - values[1]) / Math.abs(values[1]), style: { format: '+0.0%;-0.0%;0.0%', ...style } } : { style },
   ]
+  const open = r.questions.filter((q) => !q.answer).length
   const page: OutSheet['rows'] = [
     [{ value: w.report.title(r.month), style: { size: 12, color: LEAD } }],
     [{ value: w.report.headline(r), style: TITLE, ...(story.change && { formula: t.headline(r, `E${6 + r.units.length}`) }) }],
-    [{ value: r.questions.some((q) => !q.answer) ? t.draft(r.questions.filter((q) => !q.answer).length) : w.report.lead(r), style: SOFT }], [],
+    ...(open ? [[{ value: t.draft(open), style: SOFT }], []]
+      : comment ? [[{ formula: whileTrue(comment.text, `B${6 + r.units.length}`, r.total, t.stale), value: comment.text, style: { color: '#4D5679', wrap: true } }], [{ value: comment.by, style: { ...SOFT, size: 9, vertical: 'top' as const } }]]
+      : [[{ value: w.report.lead(r), style: SOFT }], []]),
     [{ value: t.unit, style: HEAD }, { value: now, style: { ...HEAD, format: MONTH, align: 'right' } }, { value: before, style: { ...HEAD, format: MONTH, align: 'right' } }, { value: t.change, style: { ...HEAD, align: 'right' } }, { value: t.share, style: { ...HEAD, align: 'right' } }],
   ]
   const top = page.length + 1
@@ -192,7 +203,7 @@ export function excelOf(r: Report, w: Words): Uint8Array {
   return writeBook({
     title: w.report.title(r.month), author: 'Reinschrift', names: defined,
     sheets: [
-      { name: t.sheets.report, rows: page, widths: [34, 17, 17, 16, 14, 3], charts, grid: false, tab: '1F39CF', wide: true, single: true, height: 18, heights: { 1: 32 } },
+      { name: t.sheets.report, rows: page, widths: [34, 17, 17, 16, 14, 3], charts, grid: false, tab: '1F39CF', wide: true, single: true, height: 18, ...(comment && !open ? { heights: { 1: 32, 2: 15.5 * Math.ceil(comment.text.length / 104), 3: 26 }, merges: ['A3:E3'] } : { heights: { 1: 32 } }) },
       { name: t.sheets.corrections, rows: corrections, widths: [5, 19, 90], grid: false, tab: '1F39CF', height: 20, heights: { 0: 32, [last + 1]: 26 }, wide: true },
       { name: t.sheets.data, rows: data, widths: [16, 14, 28, 14, 14, 12, 15, 15, 26, 12, 30, 30, 18, 8], frozen: 1, table: { name: t.tables.data, from: 0, to: data.length - 1, columns: columns.length }, tab: '1F39CF', wide: true },
       ...(changes.length > 1 ? [{ name: t.sheets.changes, rows: changes, widths: [7, 32, 14, 28, 15, 15, 15, 26, 30, 18, 8], frozen: 1, table: { name: t.tables.changes, from: 0, to: changes.length - 1, columns: 11 }, tab: '1F39CF', wide: true }] : []),
@@ -202,6 +213,13 @@ export function excelOf(r: Report, w: Words): Uint8Array {
       { name: MEMORY_SHEET, rows: pack(r.memory).map((value) => [{ value }]), hidden: 'veryHidden' as const },
     ],
   })
+}
+
+/** A text that is only shown as long as the total is the one it was written for. */
+function whileTrue(text: string, cell: string, total: number, otherwise: string): string {
+  // Excel allows 255 characters between two quotation marks.
+  const quoted = (text.match(/[^]{1,250}/g) ?? []).map((part) => `"${part.replace(/"/g, '""')}"`).join('&')
+  return `IF(ROUND(${cell},2)=${total / 100},${quoted},"${otherwise}")`
 }
 
 /** A formula that turns the cell as written into the amount that counts. */

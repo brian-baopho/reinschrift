@@ -14,6 +14,7 @@ export interface Style {
   align?: string
   indent?: number
   wrap?: boolean
+  vertical?: 'top' | 'center'
   /** Lines above and below, as in a sum: "thin", "medium" or "double". */
   top?: string
   bottom?: string
@@ -172,14 +173,14 @@ class Styles {
     const key = JSON.stringify(style)
     const old = this.known.get(key)
     if (old !== undefined) return old
-    const { bold, strike, size = 11, color = '#161A2B', fill, format, align, indent, wrap, top, bottom } = style
+    const { bold, strike, size = 11, color = '#161A2B', fill, format, align, indent, wrap, vertical, top, bottom } = style
     const rgb = (hex: string) => `FF${hex.replace('#', '').toUpperCase().padStart(6, '0').slice(-6)}`
     const line = (side: string, kind?: string) => (kind ? `<${side} style="${kind}"><color rgb="FF1F39CF"/></${side}>` : `<${side}/>`)
     const font = once(this.fonts, `<font>${bold ? '<b/>' : ''}${strike ? '<strike/>' : ''}<sz val="${size}"/><color rgb="${rgb(color)}"/><name val="Calibri"/><family val="2"/></font>`)
     const paint = fill ? once(this.fills, `<fill><patternFill patternType="solid"><fgColor rgb="${rgb(fill)}"/><bgColor indexed="64"/></patternFill></fill>`) : 0
     const border = once(this.borders, `<border><left/><right/>${line('top', top)}${line('bottom', bottom)}<diagonal/></border>`)
     if (format && !this.formats.has(format)) this.formats.set(format, 164 + this.formats.size)
-    const place = align || wrap || indent ? `<alignment${align || indent ? ` horizontal="${align ?? 'left'}"` : ''} vertical="${wrap ? 'top' : 'center'}"${wrap ? ' wrapText="1"' : ''}${indent ? ` indent="${indent}"` : ''}/>` : ''
+    const place = align || wrap || indent || vertical ? `<alignment${align || indent ? ` horizontal="${align ?? 'left'}"` : ''} vertical="${vertical ?? (wrap ? 'top' : 'center')}"${wrap ? ' wrapText="1"' : ''}${indent ? ` indent="${indent}"` : ''}/>` : ''
     const id = this.cells.push(`<xf numFmtId="${format ? this.formats.get(format) : 0}" fontId="${font}" fillId="${paint}" borderId="${border}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"${place ? ` applyAlignment="1">${place}</xf>` : '/>'}`) - 1
     this.known.set(key, id)
     return id

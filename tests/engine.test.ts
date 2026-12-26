@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { groupNames } from '../src/engine/names.ts'
 import { asked, book, broken, causes, close, day, euros, formula, francs, parties, sheet, struck, units } from './desk.ts'
 
 const HEAD = ['Rechnung', 'Datum', 'Kunde', 'Menge', 'Preis', 'Betrag']
@@ -283,5 +284,12 @@ describe('notes', () => {
     const report = close(files, {}, { hints: { notes: { 'der laster steht wieder bei uns': { signal: 'returned' } } } })
     expect(report.questions.map((q) => [q.kind, q.from, q.by])).toEqual([['returned', 'model', undefined]])
     expect(report.outcomes.sort()).toEqual([40000, 60000])
+  })
+})
+
+describe('product groups', () => {
+  it('are one group with and without the number in front', () => {
+    const name = groupNames(['20 STIFTE', 'Stifte', '10 HEFTE', 'Hefte', '6310 Miete'])
+    expect(['20 STIFTE', 'Stifte', '10 HEFTE', '6310 Miete'].map(name)).toEqual(['Stifte', 'Stifte', 'Hefte', '6310 Miete'])
   })
 })

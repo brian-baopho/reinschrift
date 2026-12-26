@@ -26,11 +26,14 @@ export interface Story {
   part: 'whole' | 'most' | 'spread' | 'against'
   /** Did all units move the same way? */
   units: 'fell' | 'grew' | 'mixed'
-  /** The unit that moved the most. */
+  /** The unit that moved the most, in per cent as the reader sees it. Of two with the same figure, the one with more money. */
   far?: Share
 }
 
 export const share = (now: Cents, before: Cents) => (before ? (now - before) / Math.abs(before) : 0)
+
+/** The change in per mille: what is left of it after rounding to one decimal place. */
+const shown = (u: Share) => Math.round(Math.abs(share(u.now, u.before!)) * 1000)
 
 /** Customers by how much they moved the month. Those of a unit that has not reported did not stop
  *  buying, so they are left out of both months. */
@@ -58,7 +61,7 @@ export function tell(r: Report): Story {
     again: !!known && !!mover.party.moved && Math.sign(mover.party.moved) === Math.sign(mover.change),
     part: Math.sign(mover?.change ?? 0) !== Math.sign(all) ? 'against' : Math.abs(mover.change) >= Math.abs(all) ? 'whole' : Math.abs(mover.change) >= Math.abs(all) / 2 ? 'most' : 'spread',
     units: both.every((u) => u.now < u.before!) ? 'fell' : both.every((u) => u.now > u.before!) ? 'grew' : 'mixed',
-    far: [...both].sort((a, b) => Math.abs(share(b.now, b.before!)) - Math.abs(share(a.now, a.before!)))[0],
+    far: [...both].sort((a, b) => shown(b) - shown(a) || Math.abs(b.now - b.before!) - Math.abs(a.now - a.before!))[0],
   }
 }
 

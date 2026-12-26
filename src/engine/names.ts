@@ -76,3 +76,14 @@ export function bestSpelling(names: string[]): string {
   // Old systems shout. "HEFTEREI KOLBENZ" is easier to read as "Hefterei Kolbenz"; short words may be initials.
   return /\p{Ll}/u.test(name) ? name : name.replace(/\p{Lu}{4,}/gu, (w) => w[0] + w.slice(1).toLowerCase())
 }
+
+/** "20 STIFTE" in one file and "Stifte" in another are one group. A number in front only goes if the name also comes without it. */
+export function groupNames(names: string[]): (name: string) => string {
+  const bare = (name: string) => name.replace(/^\d{1,6}[\s.:–-]+(?=\p{L})/u, '')
+  const all = Map.groupBy([...new Set(names)], (name) => nameKey(bare(name)))
+  return (name) => {
+    const same = all.get(nameKey(bare(name))) ?? [name]
+    const without = same.filter((n) => bare(n) === n)
+    return without.length ? bestSpelling(without) : name
+  }
+}

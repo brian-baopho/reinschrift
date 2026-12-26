@@ -10,13 +10,14 @@ import { moversOf, openOnes, tell } from '../engine/story.ts'
 import type { Cents, Entry } from '../engine/types.ts'
 import type { Words } from '../words/en.ts'
 import { bars, type Chart, type Series } from './chart.ts'
+import type { Worded } from './excel.ts'
 import { writeBook } from './xlsx.ts'
 
 const [INK, NAVY, LEAD, SQUARE, MARKER] = ['1F39CF', '141D4B', '565B6C', 'DCE2F6', 'ECFB4E']
 const [LEFT, WIDTH] = [0.75, 11.83]
 const SIGNED = '+#,##0;\u2212#,##0'
 
-export async function slidesOf(r: Report, w: Words): Promise<Uint8Array> {
+export async function slidesOf(r: Report, w: Words, comment?: Worded): Promise<Uint8Array> {
   const { default: Pptx } = await import('pptxgenjs')
   const { f } = w
   const t = w.deck
@@ -58,7 +59,7 @@ export async function slidesOf(r: Report, w: Words): Promise<Uint8Array> {
   const right = { align: 'right' as const }
 
   // ---- 1: what happened
-  const cover = slide(w.report.headline(r), [w.report.lead(r), t.sources, ...r.units.map((u) => `${w.unit(u.name)}: ${places(u.entries, w)}`)], 'Cover')
+  const cover = slide(w.report.headline(r), [comment ? `${comment.text}\n${comment.by}\n` : w.report.lead(r), t.sources, ...r.units.map((u) => `${w.unit(u.name)}: ${places(u.entries, w)}`)], 'Cover')
   const rows = Math.ceil(w.report.headline(r).length / 18.5)
   cover.addText(w.report.lead(r), { ...text, x: LEFT, y: 1.35 + rows * 0.77, w: 5.7, h: 1.9, fontSize: 18, color: 'FFFFFF', valign: 'top', lineSpacingMultiple: 1.1 })
   if (open.length) cover.addText(w.excel.draft(open.length), { ...text, x: LEFT, y: 5.96, w: 6.2, h: 0.54, fontSize: 13, bold: true, fill: { color: MARKER }, margin: 9, valign: 'middle' })
