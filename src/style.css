@@ -104,7 +104,7 @@ a { color: inherit }
 .source span { margin-left: 8px }
 .source button { opacity: .92 }
 .source button:hover { background: #fff }
-.frozen { position: absolute; left: 0; box-shadow: 0 3px 6px rgb(8 16 80 / .16); animation: show .25s .45s both }
+.frozen { position: absolute; left: 0; background: var(--leaf); box-shadow: 0 3px 6px rgb(8 16 80 / .16); animation: show .25s .45s both }
 .frozen .paper { position: static }
 
 /* ---- the squared pad ---- */
@@ -161,6 +161,25 @@ a { color: inherit }
 .report h3 { font-size: 25px; line-height: 30px; font-weight: 700; margin-bottom: 18px }
 .report section > p { max-width: 36em }
 
+/* words of the language model, numbers of the app */
+.comment button { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px }
+.comment button:hover { background: var(--lit); color: #141d4b }
+.report header .by { margin-top: 9px; font-size: 16px; color: var(--soft) }
+.how { margin-top: 18px; padding: 18px 24px; border-left: 3px solid var(--lead); font-size: 17px; line-height: 24px; display: grid; gap: 18px; max-width: 42em }
+.how h4, .offer h4 { margin: 0 0 6px; font-size: 17px; line-height: 24px; font-weight: 700 }
+.how li { margin-top: 6px }
+.how small { color: var(--soft); font-size: 16px }
+.report header .how p { margin: 0 }
+.gap { border: 1.5px dashed var(--lead); padding: 0 6px; font-size: 15px; white-space: nowrap; color: var(--lead) }
+.readings { display: grid; gap: 12px; margin-top: 18px }
+.readings li, .clue { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px }
+.snippets + span { max-width: 32em }
+summary { cursor: pointer; margin-top: 18px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px }
+.offer > ul { margin: 18px 0; padding: 12px 24px; border-left: 3px solid var(--lead); display: grid; gap: 8px; font-size: 17px; max-width: 42em }
+.offer li { display: flex; align-items: baseline; gap: 12px }
+.offer input { width: 18px; height: 18px; accent-color: var(--ink) }
+.ask .read { margin-top: 6px; color: var(--lead); font-weight: 600 }
+
 /* two files to take along */
 .files { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; margin-top: 30px }
 .files button { display: grid; grid-template-columns: 78px 1fr; column-gap: 16px; align-content: start; border: 2px solid var(--ink); padding: 14px 14px 16px }
@@ -191,7 +210,8 @@ button.bar:hover .figure { text-decoration: underline; text-underline-offset: 4p
 .outline { fill: none; stroke: var(--lead); stroke-width: 1.3; stroke-linejoin: round }
 .squares small { display: block; background: var(--clean); font-size: 16px; line-height: 24px; color: var(--soft); padding-top: 11px }
 
-.snippets { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 12px }
+.snippets { display: flex; flex-wrap: wrap; gap: 12px 24px }
+ul.snippets { margin-top: 12px }
 .snippets button { display: flex; border: 1px solid #c9d0e4; background: #fff; color: #161a2b; font: 400 15px/26px Calibri, Carlito, sans-serif }
 .snippets button span { padding: 0 8px }
 .snippets button span + span { border-left: 1px solid #c9d0e4 }

@@ -2,6 +2,9 @@
 // it; pointing at an answer already changes the number on the pad.
 
 import { useEffect, useRef, useState } from 'react'
+import { MODEL } from '../ai/model.ts'
+import { meaningOf } from '../ai/notes.ts'
+import { readingOf } from '../engine/check.ts'
 import type { Report } from '../engine/close.ts'
 import { openOnes } from '../engine/story.ts'
 import type { Question } from '../engine/types.ts'
@@ -34,6 +37,8 @@ export function Questions({ report, w, turn, onTurn, onAnswer, onTry }: Props) {
   if (!q) return null
   const all = report.questions.filter((x) => !x.answer || x.by === 'you')
   const text = w.ask(q, report)
+  const note = q.entries[0]?.remark ?? ''
+  const says = meaningOf(note, readingOf(report.hints, note), w.f.lang)
   return (
     <section key={q.id} ref={box} className="ask" tabIndex={-1} aria-label={text.title}>
       <p className="count">
@@ -42,6 +47,7 @@ export function Questions({ report, w, turn, onTurn, onAnswer, onTry }: Props) {
       </p>
       <h3>{text.title}</h3>
       <p>{text.evidence}</p>
+      {q.from === 'model' && <p className="read">{w.model.question(MODEL.name, says ? w.quote(says) : '')}</p>}
       <div className="answers">
         {q.options.filter((o) => text.options[o]).map((o) => (
           <button key={o} type="button" onClick={() => onAnswer(q, o)} onPointerEnter={(e) => e.pointerType === 'mouse' && onTry(q, o)} onPointerLeave={() => onTry(q, undefined)} onFocus={(e) => e.target.matches(':focus-visible') && onTry(q, o)} onBlur={() => onTry(q, undefined)}>

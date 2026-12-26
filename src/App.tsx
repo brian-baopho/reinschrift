@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { type Answers, kept } from './ai/ask.ts'
 import { type Area, Desk, type Spot, type View } from './desk/Desk.tsx'
 import { closeMonth, type Memory, type Report as Data } from './engine/close.ts'
 import { leavesOf } from './engine/leaves.ts'
@@ -39,6 +40,8 @@ export function App({ lang: first, books: sample }: Start) {
   const [lang, setLang] = useState(first)
   const [job, setJob] = useState<Job>({ kind: 'first', books: sample })
   const [answers, setAnswers] = useState<Record<string, string>>({})
+  /** What the language model said since the page was opened. */
+  const [heard, setHeard] = useState<Answers>()
   /** An answer somebody only points at. */
   const [guess, setGuess] = useState<Record<string, string>>()
   const [turn, setTurn] = useState(0)
@@ -50,8 +53,10 @@ export function App({ lang: first, books: sample }: Start) {
     const sampleWords = job.kind === 'own' ? {} : lang === 'de' ? { regions: true } : wording
     return lang === 'de' ? de(formats('de'), sampleWords) : en(formats('en'), sampleWords)
   }, [lang, job.kind])
-  const close = (more = {}) => closeMonth({ books: job.books, memory: job.memory, answers: { ...answers, ...more } })!
-  const report = useMemo(() => close(), [job, answers])
+  const saved = job.kind === 'own' ? undefined : kept
+  const read = (saved ?? heard)?.notes
+  const close = (more = {}) => closeMonth({ books: job.books, memory: job.memory, hints: { notes: read }, answers: { ...answers, ...more } })!
+  const report = useMemo(() => close(), [job, answers, read])
   const preview = useMemo(() => (guess ? close(guess) : report), [report, guess])
   const leaves = useMemo(() => leavesOf(report.parts.now, report.parts.before), [job])
   const files = new Set(report.parts.now.map((p) => p.table.book.file)).size
@@ -78,6 +83,7 @@ export function App({ lang: first, books: sample }: Start) {
     if (next) {
       setJob(next)
       setAnswers({})
+      setHeard(undefined)
     }
     setTurn(0)
     setGuess(undefined)
@@ -98,7 +104,7 @@ export function App({ lang: first, books: sample }: Start) {
 
   // ---- what the desk shows
   const question = running || open ? undefined : asked(report, turn)
-  const area = useArea(open, !!question)
+  const area = useArea(open, `${question?.id} ${lang}`)
   const shown = useMemo<View>(() => view ?? { spots: running ? lines[at].entries : question ? spotsOf(question, leaves) : [] }, [view, running, at, question, leaves])
   const marked = useMemo(() => {
     if (open) return []
@@ -183,7 +189,7 @@ export function App({ lang: first, books: sample }: Start) {
               {job.kind === 'own' && <Notes report={report} memory={job.memory} refused={job.refused} w={w} />}
             </div>
             <Questions report={report} w={w} turn={turn} onTurn={() => { setTurn(turn + 1); setView(undefined) }} onAnswer={answer} onTry={(q, a) => setGuess(a ? { [q.id]: a } : undefined)} />
-            <Report report={report} w={w} onShow={point} onAnswer={answer}><Files key={`${report.month} ${lang} ${JSON.stringify(answers)}`} report={report} w={w} /></Report>
+            <Report report={report} w={w} onShow={point} onAnswer={answer} model={{ saved, heard, onHeard: (more) => setHeard((all) => ({ notes: { ...all?.notes, ...more.notes }, comments: { ...all?.comments, ...more.comments } })) }}><Files key={`${report.month} ${lang} ${JSON.stringify(answers)}`} report={report} w={w} /></Report>
             {job.kind === 'first' && <Next report={report} w={w} onGo={(books) => begin({ kind: 'second', books, memory: report.memory })} />}
             <section className="own">
               <h2>{w.own.title}</h2>
@@ -228,12 +234,15 @@ function spotsOf(q: Question, leaves: ReturnType<typeof leavesOf>): Spot[] {
 }
 
 /** The part of the window that is desk. A question lies on its lower half. */
-function useArea(open: boolean, question: boolean): Area {
+function useArea(open: boolean, question: string): Area {
   const [area, setArea] = useState<Area>({ width: 0, height: 0, top: 0 })
   useLayoutEffect(() => {
-    const measure = () => setArea(innerWidth < 900
-      ? { width: innerWidth, height: innerHeight * 0.38 - 40, top: 40 }
-      : { width: innerWidth * 0.4, height: innerHeight - 132 - (question ? 296 : 0), top: 132 })
+    const measure = () => {
+      const card = document.querySelector<HTMLElement>('.ask')
+      setArea(innerWidth < 900
+        ? { width: innerWidth, height: innerHeight * 0.38 - 40, top: 40 }
+        : { width: innerWidth * 0.4, height: innerHeight - 132 - (card ? card.offsetHeight + 36 : 0), top: 132 })
+    }
     measure()
     addEventListener('resize', measure)
     return () => removeEventListener('resize', measure)

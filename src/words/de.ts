@@ -21,6 +21,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
   return {
     f,
     unit,
+    senders: sample.regions ? 'region' : 'area',
     few,
     quote,
     language: 'English',
@@ -242,6 +243,29 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       open: (n) => (n === 1 ? 'Eine Frage ist noch offen' : `${big(few(n))} Fragen sind noch offen`),
       closed: 'Es ist nichts mehr offen',
       waiting: (name, before, month) => `${name} hatte im ${f.monthName(month)} ${before} gemeldet und fehlt in beiden Monaten.`,
+    },
+
+    model: {
+      worded: (name, date) => (date ? `Formuliert von ${name}, gespeichert am ${f.date(date)}.` : `Gerade eben von ${name} formuliert.`),
+      how: 'Wie das geht',
+      given: 'Was das Modell bekommen hat',
+      wrote: 'Was es geschrieben hat',
+      law: 'Beträge und Namen sieht es nie, nur Lücken. Es kann sich also bei keiner Zahl irren. Die App füllt die Lücken, und sie zeigt einen Satz nur, wenn jede Richtung stimmt und nichts über diese Fakten hinausgeht.',
+      fault: { gap: 'Diese Lücke gibt es nicht.', number: 'Der Satz enthält eine eigene Zahl.', claim: 'Der Satz behauptet mehr als die Fakten.', direction: 'Die Richtung fehlt oder ist falsch.', owner: 'Der Satz vertauscht, wer sich um wie viel verändert hat.' },
+      again: 'Das Modell jetzt noch einmal fragen',
+      asking: 'Das Modell wird gefragt',
+      trouble: { spent: 'Das kostenlose Kontingent des Modells ist für heute aufgebraucht. Alles andere geht auch ohne.', down: 'Das Modell antwortet gerade nicht. Alles andere geht auch ohne.', refused: 'Die neue Antwort hat die Prüfung nicht bestanden, die alte bleibt stehen.' },
+      question: (name, says) => `Diese Formulierung kennt keine Regel.${says ? ` ${name} liest sie als ${says}.` : ` ${name} hat sie verstanden.`}`,
+      notes: (some) => (some ? `${some === 1 ? 'Eine Notiz' : `${big(few(some))} Notizen`} in den Dateien ${some === 1 ? 'ist' : 'sind'} wichtig` : 'Die Notizen in den Dateien ändern nichts'),
+      notesText: (all, name, date) => `${all === 1 ? 'Eine Notiz' : `${big(few(all))} Notizen`} in den Dateien versteht keine Regel. ${name} hat sie gelesen${date ? ` (gespeichert am ${f.date(date)})` : ', gerade eben'}. Das Modell darf nur auf etwas hinweisen. Entscheiden müssen Sie.`,
+      effect: (x) => (x.signal !== 'none' ? 'Zu dieser Buchung fragt die App nach.' : x.clue === 'less' ? 'Das könnte ein Grund für weniger Bestellungen sein.' : 'Das könnte ein Grund für mehr Bestellungen sein.'),
+      harmless: (n) => (n === 1 ? 'Die andere ändert nichts' : `Die anderen ${few(n)} ändern nichts`),
+      hint: (n) => (n === 1 ? 'Eine Notiz könnte ein Hinweis sein:' : `${big(few(n))} Notizen könnten ein Hinweis sein:`),
+      offer: 'Soll das Sprachmodell helfen?',
+      offerText: (name, notes) => `${name} kann den Kommentar formulieren${notes ? ' und die Notizen lesen, die keine Regel versteht' : ''}. Das Modell läuft bei Cloudflare. Nur diese Zeilen würden dorthin geschickt:`,
+      send: 'Diese Zeilen senden',
+      unread: (n) => (n === 1 ? 'Eine Notiz sollten Sie selbst lesen' : `${big(few(n))} Notizen sollten Sie selbst lesen`),
+      offline: 'Keine Regel versteht sie, und hier ist kein Sprachmodell angeschlossen. Alles andere geht auch ohne.',
     },
 
     cells: {

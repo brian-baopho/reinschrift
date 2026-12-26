@@ -1,5 +1,6 @@
 // Everything the app says in English. German has the same shape, so nothing can be missing.
 
+import type { Reading } from '../engine/check.ts'
 import type { Line, Report } from '../engine/close.ts'
 import { bestSpelling } from '../engine/names.ts'
 import { tell } from '../engine/story.ts'
@@ -43,6 +44,8 @@ export const en = (f: Formats, sample: Sample = {}) => {
   return {
     f,
     unit,
+    /** What the senders of the files are: regions, or just parts of a company. */
+    senders: (sample.regions ? 'region' : 'area') as 'region' | 'area',
     few,
     quote,
     language: 'Deutsch',
@@ -261,6 +264,29 @@ export const en = (f: Formats, sample: Sample = {}) => {
       open: (n: number) => (n === 1 ? 'One question is still open' : `${Few(n)} questions are still open`),
       closed: 'Nothing is open any more',
       waiting: (name: string, before: string, month: string) => `${name} reported ${before} in ${f.monthName(month)} and is left out of both months.`,
+    },
+
+    model: {
+      worded: (name: string, date?: string) => (date ? `Worded by ${name}, saved on ${f.date(date)}.` : `Worded by ${name} just now.`),
+      how: 'See how',
+      given: 'What the model was given',
+      wrote: 'What it wrote',
+      law: 'It never sees an amount or a name, only gaps, so it cannot get a number wrong. The app fills the gaps, and it shows a sentence only if every direction is right and nothing goes beyond these facts.',
+      fault: { gap: 'It uses a gap that does not exist.', number: 'It contains a number of its own.', claim: 'It says more than the facts.', direction: 'The direction is wrong or missing.', owner: 'It mixes up who changed by how much.' },
+      again: 'Ask the model again now',
+      asking: 'Asking the model',
+      trouble: { spent: 'The free allowance of the model is used up for today. Everything else works without it.', down: 'The model does not answer at the moment. Everything else works without it.', refused: 'The new answer did not pass the check, so the old one stays.' },
+      question: (name: string, says: string) => `No rule knows this wording.${says ? ` ${name} reads it as ${says}.` : ` ${name} understood it.`}`,
+      notes: (some: number) => (some ? `${Few(some)} ${some === 1 ? 'note' : 'notes'} in the files ${some === 1 ? 'matters' : 'matter'}` : 'The notes in the files change nothing'),
+      notesText: (all: number, name: string, date?: string) => `No rule understands ${all === 1 ? 'one note' : `${few(all)} notes`} in the files, so ${name} read ${all === 1 ? 'it' : 'them'} ${date ? `(saved on ${f.date(date)})` : 'just now'}. It may only point at something. You decide.`,
+      effect: (x: Reading): string => (x.signal !== 'none' ? 'The app asks you about this booking.' : x.clue === 'less' ? 'It could be a reason for fewer orders.' : 'It could be a reason for more orders.'),
+      harmless: (n: number) => (n === 1 ? 'The other one changes nothing' : `The other ${few(n)} change nothing`),
+      hint: (n: number) => (n === 1 ? 'One note could be a hint:' : `${Few(n)} notes could be a hint:`),
+      offer: 'Should the language model help?',
+      offerText: (name: string, notes: number) => `${name} can word the comment${notes ? ' and read the notes that no rule understands' : ''}. It runs at Cloudflare. Only these lines would be sent there:`,
+      send: 'Send these lines',
+      unread: (n: number) => (n === 1 ? 'One note needs your eyes' : `${Few(n)} notes need your eyes`),
+      offline: 'No rule understands them, and no language model is connected here. Everything else works without it.',
     },
 
     cells: {

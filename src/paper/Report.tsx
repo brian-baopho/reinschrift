@@ -1,11 +1,15 @@
 // The finished report. Every number is a button: the desk then shows the cells it is made of.
 
 import { useState } from 'react'
+import { cluesFor } from '../ai/notes.ts'
+import type { Model } from '../ai/ask.ts'
 import type { Spot } from '../desk/Desk.tsx'
 import type { Report as Data, Share } from '../engine/close.ts'
 import { openOnes, share, tell, unsettled } from '../engine/story.ts'
 import { type Question, worth } from '../engine/types.ts'
 import { signed, type Words } from '../words/en.ts'
+import { Comment } from './Comment.tsx'
+import { meaning, Read, Snippet } from './Read.tsx'
 import { type Bar, Squares } from './Squares.tsx'
 
 interface Props {
@@ -13,10 +17,11 @@ interface Props {
   w: Words
   onShow: (spots: Spot[], from?: Element) => void
   onAnswer: (q: Question, answer: string | undefined) => void
+  model: Model
   children?: React.ReactNode
 }
 
-export function Report({ report: r, w, onShow, onAnswer, children }: Props) {
+export function Report({ report: r, w, onShow, onAnswer, model, children }: Props) {
   const { f } = w
   const story = tell(r)
   const units: Bar[] = [
@@ -30,7 +35,7 @@ export function Report({ report: r, w, onShow, onAnswer, children }: Props) {
     <article className={openOnes(r).length ? 'report draft' : 'report'}>
       <header>
         <h2>{w.report.headline(r)}</h2>
-        <p>{w.report.lead(r)}</p>
+        <Comment {...{ report: r, w, model, onShow }} />
         {children}
       </header>
       <section>
@@ -39,6 +44,7 @@ export function Report({ report: r, w, onShow, onAnswer, children }: Props) {
       </section>
       {story.mover && <Mover {...{ r, w, onShow }} />}
       {r.absent.map((u) => <Missing key={u.name} u={u} r={r} w={w} />)}
+      <Read {...{ report: r, w, model, onShow }} />
       <Decisions {...{ r, w, onAnswer }} />
     </article>
   )
@@ -50,6 +56,7 @@ function Mover({ r, w, onShow }: { r: Data; w: Words; onShow: Props['onShow'] })
   const { mover, others } = tell(r)
   const { party, now, change } = mover!
   const spots = [...party.entries, ...party.earlier.filter((e) => !r.missing.includes(e.unit))]
+  const clues = cluesFor(r, party, change)
   const bars: Bar[] = [
     { key: 'mover', name: party.name, figure: f.change(change, r.currency), note: signed(f, share(now, mover!.before)), now: change / 100, soft: unsettled(r, { party }), onShow: () => onShow(spots), title: w.report.source(spots.length) },
     { key: 'others', name: w.report.parties.others(others.count, r), figure: f.change(others.change, r.currency), note: signed(f, share(others.now, others.before)), now: others.change / 100, soft: unsettled(r) },
@@ -75,7 +82,8 @@ function Mover({ r, w, onShow }: { r: Data; w: Words; onShow: Props['onShow'] })
           </ul>
         </>
       )}
-      <p className="pencilled">{w.report.why(party.name, r)}</p>
+      <p className="pencilled">{w.report.why(party.name, r)}{clues.length > 0 && ` ${w.model.hint(clues.length)}`}</p>
+      {clues.map((n) => <p key={n.note} className="clue"><Snippet {...{ n, w, onShow }} /> <span className="pencilled">{meaning(n, w)}</span></p>)}
     </section>
   )
 }
