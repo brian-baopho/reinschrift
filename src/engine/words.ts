@@ -3,7 +3,7 @@
 // (quantity x price = amount), by the language model, or by a question.
 
 import type { Role } from './types.ts'
-import { fold } from './values.ts'
+import { fold, monthsIn } from './values.ts'
 
 const w = (words: string) => new RegExp(`\\b(?:${words})\\b`)
 
@@ -15,10 +15,12 @@ const NUMBER = '(?:nr|no|nummer|number|id|num|code)'
 
 /** The first line that fits wins, so the order matters: "Rechnungsdatum" is a date before it is a number. */
 const ROLES: [Role, RegExp][] = [
+  ['side', w('s h|soll haben(?: kennzeichen| kz)?|sh ?kz|sh kennzeichen|debit credit|dr cr|d c')],
   ['plan', w('plan|planwert|budget|soll|forecast|fc|target|ziel|prognose|hochrechnung|vorschau')],
   ['before', w('vormonat|vm|prior month|previous month|last month|vorperiode|prev')],
-  // What is left after fees is not what was sold, and an exchange rate is no price.
-  ['ignore', w('(?:wechsel|umrechnungs|devisen|tages|eur|usd|chf|gbp)? ?kurs|exchange rate|fx rate|fees?|gebuehr(?:en)?|provision|commission|proceeds|payout|auszahlung(?:sbetrag)?|skonto|rabatt|discount|balance|kontostand')],
+  ['rate', w('(?:wechsel|umrechnungs|devisen|tages|eur|usd|chf|gbp)? ?kurs|exchange rate|fx rate|fx')],
+  // What is left after fees is not what was sold.
+  ['ignore', w('fees?|gebuehr(?:en)?|provision|commission|proceeds|payout|auszahlung(?:sbetrag)?|skonto|rabatt|discount|balance|saldo|kontostand|ergebnis|gewinn|profit|result|verlust|loss')],
   ['article', w(`(?:art|artikel|article|item|product|produkt|material|mat|part|teile) ?${NUMBER}|sku|ean|gtin|asin|isbn`)],
   ['line', w(`(?:pos|position|positions|zeilen?|line) ?${NUMBER}`)], ['line', /^(?:pos|zeile|line|line item|order line|belegzeile)$/],
   ['price', w('(?:einzel|stueck|unit|item|listen|list|verkaufs|e) ?(?:preis|price|cost|kosten)|(?:je|pro|per) (?:stueck|stk|unit|einheit|stunde|hour|piece)|preis je .*|stundensatz|tagessatz|hourly rate|day rate')],
@@ -28,7 +30,7 @@ const ROLES: [Role, RegExp][] = [
   ['tax', w('mwst|ust|umsatzsteuer|mehrwertsteuer|vat|tax|steuer|steuerbetrag')],
   ['ignore', w('abw|abweichung|diff|differenz|delta|var|variance|veraenderung|change|prozent|percent|anteil|share|quote|marge|margin|db|deckungsbeitrag|rohertrag|kumuliert|kum|ytd|cumulative|cum|aufgelaufen|lfd|lfd nr|vorjahr|vj|py|last year|prior year|previous year|vorjahresmonat|gewicht|weight')],
   ['delivery', w('liefer ?datum|lieferdat|liefertag|leistungs ?datum|leistungsmonat|leistungszeitraum|delivery date|delivered|service date|service period|ship date|shipped|versanddatum|period')],
-  ['date', /datum|\b(?:date|dat|\w+dat|tag|day|posted|gebucht am|buchungstag)\b/],
+  ['date', /datum|\b(?:date|dat|\w+dat|tag|day|posted|gebucht am|buchungstag|monat|buchungsmonat|month)\b/],
   ['amount', new RegExp(`(?:betrag|betraege|summe|wert|amount|amt|value|total|umsatz)${TAIL}`)],
   ['currency', w('waehrung|waehrg|whrg|whg|wkz|currency|curr|cur|ccy')],
   ['party', w('(?:kunden?|customer|client|debitor|debitoren|lieferanten?|supplier|vendor|kreditor) ?name|name (?:des )?(?:kunden|lieferanten)')],
@@ -51,6 +53,11 @@ export function roleOf(title: string): Role | undefined {
 }
 
 export const isNet = (title: string) => NET.test(fold(title))
+export const isFee = (title: string) => /\b(?:fees?|gebuehr(?:en)?|provision|commission)\b/.test(fold(title))
+/** Parts of an invoice, not regions or groups. */
+export const COMPONENT = w('ware|waren(?:wert)?|goods|fracht\\w*|freight|versand\\w*|shipping|porto|postage|verpackung\\w*|packaging|zuschlag\\w*|surcharge|nebenkosten|netto|net|brutto|gross|steuer|tax|mwst|ust|vat')
+/** "KW 45" or "2. Woche". */
+export const WEEK = /^(?:kw|cw|wk|week|woche|kalenderwoche|calendar week) ?\d{1,2}\b|^\d{1,2} (?:woche|week|kw)\b/
 
 const TOTAL = /^(?:zwischen|gesamt|end|teil|monats|netto)?summen?\b|^gesamt(?:umsatz|kosten|betrag|ergebnis)?\b|^(?:sub ?|grand )?totals?\b|^uebertrag\b|^insgesamt\b|^saldo\b|^sum\b|^alle (?:kunden|regionen|filialen|abteilungen)\b/
 /** A label such as "Summe Nord" or "Total". "Gesamtschule" is a customer. */
@@ -80,8 +87,8 @@ export function taxIn(text: string): number | undefined {
 // ---- regions, shops, departments ------------------------------------------------------------------
 
 /** Words in file names and titles that say nothing about who sent the file. */
-export const FILLER = w(
-  'umsatz|umsaetze|umsatzmeldung|umsatzliste|umsatzjournal|umsatzstatistik|artikelstatistik|statistik|statistics|journal|orders?|fakturen|fakturaliste|actuals?|kontobewegungen|movements|transactions|verkaufsgebiet|verkaufsbuero|zweigstelle|verkauf|verkaeufe|sales|revenue|turnover|kosten|kostenuebersicht|costs?|expenses?|ausgaben|aufwand|spend|bericht|report|reporting|monatsbericht|monatsmeldung|monatsabschluss|monthly|monat|month|meldung|liste|list|export|daten|data|datei|file|tabelle|table|sheet|blatt|csv|auswertung|uebersicht|overview|summary|zusammenfassung|abrechnung|statement|abschluss|closing|final|finale|endgueltig|neu|neue|new|alt|old|kopie|copy|korrigiert|korrektur|corrected|correction|korr|rev|version|v ?\\d+|entwurf|draft|stand|as of|von|vom|der|die|das|den|des|fuer|for|of|and|und|in|im|the|per|by|je|nach|regionen|region|vertriebsregion|gebiete?|filialen?|shops?|stores?|abteilung(?:en)?|departments?|dept|abt|kostenstellen?|cost cent(?:er|re)s?|kst|teams?|standorte?|niederlassung(?:en)?|branch(?:es)?|v|eur|chf|usd|gbp|pln|netto|net|brutto|gross|teur|tsd|t|k|mwst|vat|alle|all|betraege|amounts?|values?|werte|angaben|rechnungen|invoices|rechnungsausgang|buchungen|bookings|kunden?|customers?|lieferanten|suppliers|gmbh|ag|kg|ltd|inc|\\d+',
+const FILLER = w(
+  'umsatz|umsaetze|umsatzmeldung|umsatzliste|umsatzjournal|umsatzstatistik|artikelstatistik|statistik|statistics|journal|orders?|fakturen|fakturaliste|actuals?|kontobewegungen|movements|transactions|verkaufsgebiet|verkaufsbuero|zweigstelle|verkauf|verkaeufe|sales|revenue|turnover|summen?|zwischensumme|gesamt|total|subtotal|kosten|kostenuebersicht|costs?|expenses?|ausgaben|aufwand|spend|bericht|report|reporting|monatsbericht|monatsmeldung|monatsabschluss|monthly|monat|month|meldung|liste|list|export|daten|data|datei|file|tabelle|table|sheet|blatt|csv|auswertung|uebersicht|overview|summary|zusammenfassung|abrechnung|statement|abschluss|closing|final|finale|endgueltig|neu|neue|new|alt|old|kopie|copy|korrigiert|korrektur|corrected|correction|korr|rev|version|v ?\\d+|entwurf|draft|stand|as of|von|vom|der|die|das|den|des|fuer|for|of|and|und|in|im|the|per|by|je|nach|regionen|region|vertriebsregion|gebiete?|filialen?|shops?|stores?|abteilung(?:en)?|departments?|dept|abt|kostenstellen?|cost cent(?:er|re)s?|kst|teams?|standorte?|niederlassung(?:en)?|branch(?:es)?|v|eur|chf|usd|gbp|pln|netto|net|brutto|gross|teur|tsd|t|k|mwst|vat|alle|all|betraege|amounts?|values?|werte|angaben|rechnungen|invoices|rechnungsausgang|buchungen|bookings|kunden?|customers?|lieferanten|suppliers|gmbh|ag|kg|ltd|inc|kw|cw|wk|week|woche|kalenderwoche|seite|page|teil|part|fortsetzung|continued|gutschriften?|credit notes?|retouren|returns|\\d+',
 )
 
 const SAME_UNIT = [
@@ -108,4 +115,20 @@ export function unitKey(name: string): string {
   key = countries.get(key) ?? key
   for (const [word, others] of SAME_UNIT) key = key.replace(others, word)
   return key.toLowerCase()
+}
+
+/** Names that are always a place, a country or a department. */
+const PLACES = new Set([...SAME_UNIT.map(([word]) => word), 'marketing', 'controlling', 'support', 'service', 'treasury', 'compliance'])
+export const isUnitName = (name: string) => PLACES.has(unitKey(name)) || countries.has(fold(name))
+
+/** What is left of "Umsatz Nord November 2026.xlsx" without everything that is not a name: "Nord". */
+export function nameIn(text: string, common = new Set<string>(), costs = false): string {
+  const words = text.replace(/\.(xlsx|csv|tsv|txt)$/i, '').replace(/(\p{L})(\d)/gu, '$1 $2').replace(/(\d)(\p{L})/gu, '$1 $2').split(/[^\p{L}\d&-]+|(?<!\p{L})-|-(?!\p{L})/u).filter(Boolean)
+  const kept = words.filter((word) => {
+    const f = fold(word)
+    if (!f || common.has(f) || monthsIn(word).length || /^\d+$/.test(f)) return false
+    if (costs && /^(sales|verkauf|einkauf)$/.test(f)) return true
+    return !f.split(' ').every((piece) => FILLER.test(piece) && piece.replace(FILLER, '') === '')
+  })
+  return kept.length && kept.length <= 4 ? kept.join(' ') : ''
 }

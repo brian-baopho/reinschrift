@@ -3,10 +3,10 @@
 
 import { ask, correct, type Desk, drop, everything, follow, isSettled, leaveOut, open, readingOf, sumOf, turn, who } from './desk.ts'
 import { nameKey } from './names.ts'
-import { distance, isReturn, isShare, monthNamed, saidBy, signalIn, statusIn, type Signal } from './remarks.ts'
+import { isReturn, isShare, monthNamed, saidBy, signalIn, statusIn, type Signal } from './remarks.ts'
 import type { Part } from './sort.ts'
 import { type Entry, type Question, type Why, worth } from './types.ts'
-import { fold, shiftMonth } from './values.ts'
+import { distance, fold, shiftMonth } from './values.ts'
 import { unitKey } from './words.ts'
 
 const bare = (id: string) => fold(id).replace(/ /g, '')
@@ -38,7 +38,7 @@ function sameNumber(desk: Desk, parts: Part[], asks: boolean) {
   for (const e of everything(parts)) {
     if (!e.written) continue
     const numbers = [...new Set([bare(e.id), bare(e.ref)])].filter((n) => n.length > 2 && /\d/.test(n))
-    const first = numbers.flatMap((n) => seen.get(n) ?? []).find((o) => !isSettled(o) && Math.abs(worth(o) - worth(e)) <= 1 && !(o.file === e.file && o.sheet === e.sheet && !alikeIn(o, e, ['line', 'group', 'item', 'article'])))
+    const first = numbers.flatMap((n) => seen.get(n) ?? []).find((o) => !isSettled(o) && Math.abs(worth(o) - worth(e)) <= 1 && !(o.file === e.file && o.sheet === e.sheet && (o.row === e.row || !alikeIn(o, e, ['line', 'group', 'item', 'article']))))
     if (!first) {
       for (const n of numbers) seen.set(n, [...(seen.get(n) ?? []), e])
       continue
@@ -207,13 +207,14 @@ export function statusAndRemarks(desk: Desk) {
 
 /** Credit notes need a minus. If others in the same file have one, this one has lost it. */
 function credits(desk: Desk, part: Part) {
-  const list = open(part.entries).filter((e) => statusIn(e.status, desk.month) === 'credit' || (e.quantity ?? 0) < 0 || isReturn(e.item) || isReturn(e.group))
+  const titled = [part.table.sheet.name, ...part.table.title.split('\n')].some(isReturn)
+  const list = open(part.entries).filter((e) => titled || statusIn(e.status, desk.month) === 'credit' || (e.quantity ?? 0) < 0 || isReturn(e.item) || isReturn(e.group) || isReturn(e.section))
   const habit = list.some((e) => worth(e) < 0)
   for (const e of list) if (worth(e) > 0 && ((e.quantity ?? 0) < 0 || habit)) correct(e, 'sign', -worth(e), { status: e.status || e.item })
   const unsure = list.filter((e) => worth(e) > 0)
   if (!unsure.length) return
   const id = `sign:${unitKey(part.unit || part.table.book.file)}`
-  if (part.month === desk.month) ask(desk, { id, kind: 'sign', entries: unsure, options: ['minus', 'plus'], suggest: 'minus', why: { count: unsure.length, amount: sumOf(unsure), unit: part.unit, status: unsure[0].status || unsure[0].item || unsure[0].group }, apply: turn })
+  if (part.month === desk.month) ask(desk, { id, kind: 'sign', entries: unsure, options: ['minus', 'plus'], suggest: 'minus', why: { count: unsure.length, amount: sumOf(unsure), unit: part.unit, status: unsure[0].status || (titled ? part.table.sheet.name : unsure[0].item || unsure[0].group || unsure[0].section) }, apply: turn })
   else follow(desk, id, unsure)
 }
 

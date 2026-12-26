@@ -5,9 +5,9 @@ import { checkAmounts, currencies, inFile, shorter, written } from './amounts.ts
 import { duplicates, otherMonths, statusAndRemarks } from './bookings.ts'
 import { ask, type Desk, drop, isSettled, leaveOut, open, sumOf } from './desk.ts'
 import { newer, overlap, type Part } from './sort.ts'
-import { near, RATES } from './table.ts'
+import { RATES } from './columns.ts'
 import { type Entry, type Note, type Why, worth } from './types.ts'
-import { cents, fold } from './values.ts'
+import { cents, fold, near } from './values.ts'
 import { unitKey } from './words.ts'
 
 export function check(desk: Desk) {
@@ -28,7 +28,7 @@ export function check(desk: Desk) {
 
 function olderCopies(desk: Desk) {
   desk.now.forEach((a, i) => desk.now.slice(i + 1).forEach((b) => {
-    if (!a.unit || a.unit !== b.unit || overlap(a, b) < 0.5) return
+    if (!a.unit || a.unit !== b.unit || a.table === b.table || overlap(a, b) < 0.5) return
     const age = newer(a, b)
     const [fresh, old] = age >= 0 ? [a, b] : [b, a]
     const name = (p: Part) => (a.table.book === b.table.book ? p.table.sheet.name : p.table.book.file)
@@ -48,6 +48,12 @@ function olderCopies(desk: Desk) {
 /** A sheet or file that only repeats what the others add up to. */
 function summaries(desk: Desk) {
   const alive = desk.now.map((part) => ({ part, entries: open(part.entries) })).filter((p) => p.entries.length)
+  // The same region with the same total in two places: the one with fewer details is the summary.
+  const details = (list: Entry[]) => list.length + list.filter((e) => e.id || e.date).length
+  for (const { part, entries } of alive) {
+    const sum = sumOf(entries)
+    if (sum && alive.some((o) => o.part.table !== part.table && o.part.unit === part.unit && sumOf(open(o.entries)) === sum && details(o.entries) > details(entries))) for (const e of entries) drop(e, 'summary')
+  }
   for (const { part, entries } of alive) {
     const others = alive.filter((o) => o.part !== part && o.entries.length > 1)
     if (others.length < 2 || entries.length < 2) continue

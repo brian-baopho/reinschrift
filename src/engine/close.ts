@@ -3,6 +3,7 @@
 
 import { currencyOf } from './amounts.ts'
 import { check } from './check.ts'
+import { guessAmounts, isAmount } from './columns.ts'
 import type { Desk, Hints } from './desk.ts'
 import { holds, lastMonth, remember, renames, settleLeftovers, usualAmounts } from './last.ts'
 import { groupParties, groupUnits, nameRows, partnerOf, sameGroups } from './shares.ts'
@@ -95,8 +96,11 @@ const ORDER: Cause[] = ['text', 'broken', 'total', 'summary', 'version', 'scale'
 export const sum = (entries: Entry[], value: (e: Entry) => Cents = worth): Cents => entries.reduce((s, e) => s + value(e), 0)
 
 export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): Report | undefined {
-  const tables = books.flatMap((book) => book.sheets.flatMap((sheet) => tablesIn(book, sheet)))
-  const usable = tables.filter((t) => t.columns.some((c) => c.role === 'amount' || c.role === 'gross'))
+  const usable = books.flatMap((book) => {
+    const tables = book.sheets.flatMap((sheet) => tablesIn(book, sheet))
+    const clear = tables.filter((t) => t.columns.some(isAmount))
+    return clear.length ? clear : tables.filter(guessAmounts)
+  })
   const month = reportMonth(usable, memory && shiftMonth(memory.month, 1))
   if (!month) return undefined
   const previous = shiftMonth(month, -1)

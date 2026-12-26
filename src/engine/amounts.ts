@@ -5,9 +5,9 @@ import { ask, correct, type Desk, follow, open, sumOf, who } from './desk.ts'
 import { nameKey } from './names.ts'
 import { signalIn } from './remarks.ts'
 import type { Part } from './sort.ts'
-import { near, numberOf, RATES } from './table.ts'
+import { numberOf, RATES } from './columns.ts'
 import { type Cents, type Entry, type Question, type Why, worth } from './types.ts'
-import { cents, currencyIn, rateIn } from './values.ts'
+import { cents, currencyIn, near, rateIn, turned } from './values.ts'
 import { isNet, scaleIn, taxIn, unitKey } from './words.ts'
 
 export function checkAmounts(desk: Desk) {
@@ -16,6 +16,7 @@ export function checkAmounts(desk: Desk) {
     missing(desk, part)
     if (part.month === desk.month) slips(desk, part)
     scales(desk, part)
+    sides(desk, part)
     turnAround(part)
     taxes(desk, part)
   }
@@ -160,6 +161,15 @@ function scales(desk: Desk, part: Part) {
   }
 }
 
+/** In the books, costs are posted to debit and revenue to credit. The other side takes something back, and has no minus. */
+function sides(desk: Desk, part: Part) {
+  const all = [...desk.now, ...desk.before].filter((p) => p.table === part.table && p.month === part.month).flatMap((p) => p.entries).filter((e) => e.side && e.written && !e.covers)
+  const debit = all.filter((e) => e.side === 'debit').length
+  const usual = debit > all.length * 0.7 ? 'debit' : debit < all.length * 0.3 ? 'credit' : desk.measure === 'cost' ? 'debit' : 'credit'
+  const back = open(part.entries).filter((e) => e.side && e.side !== usual && e.written)
+  if (back.every((e) => e.written! > 0)) for (const e of back) correct(e, 'sign', -worth(e), { side: e.side! })
+}
+
 /** Bank statements and ledgers often write everything with a minus. Then the whole table is turned around. */
 function turnAround(part: Part) {
   const list = open(part.entries).filter((e) => e.written)
@@ -200,21 +210,26 @@ function taxes(desk: Desk, part: Part) {
   else follow(desk, id, unnamed)
 }
 
-/** The currency of a table: said by its header, by the format of its cells, or by its title. */
+/** The currency of a table: said by its header, by most of its rows, by its title, or by the name of the file. */
 export function currencyOf({ table, column, entries }: Part): string | undefined {
-  const formats = [...new Set(entries.map((e) => table.book.looks[table.sheet.rows[e.row][e.column]?.look ?? 0]?.format ?? ''))].join(' ')
   const rows = entries.filter((e) => !e.covers).map((e) => e.currency)
-  return currencyIn(column.title) ?? currencyIn(formats) ?? (rows[0] && rows.every((c) => c === rows[0]) ? rows[0] : undefined) ?? currencyIn(table.title.split('\n').filter((l) => !/=|kurs|rate/i.test(l)).join('\n'))
+  const said = new Set(rows.filter(Boolean))
+  const [only] = said.size === 1 && rows.filter(Boolean).length * 2 >= rows.length ? said : []
+  return currencyIn(column.title) ?? only ?? currencyIn(table.title.split('\n').filter((l) => !/=|kurs|rate/i.test(l)).join('\n')) ?? currencyIn(`${table.sheet.name} ${table.book.file}`)
 }
 
 export function currencies(desk: Desk) {
   const current = new Set(desk.now.map((p) => p.table.book.file))
   for (const part of [...desk.now, ...desk.before]) {
-    const { table, column } = part
+    const { table } = part
     const own = currencyOf(part) ?? desk.currency
-    const foreign = Map.groupBy(open(part.entries), (e) => currencyIn(column.title) ?? (e.currency || own))
-    for (const [currency, list] of foreign) {
+    const foreign = Map.groupBy(open(part.entries), (e) => e.currency || own)
+    for (const [currency, all] of foreign) {
       if (currency === desk.currency) continue
+      const rated = all.filter((e) => e.rate)
+      for (const e of rated) correct(e, 'currency', cents((worth(e) / 100) * turned(e.rate!, currency, desk.currency)), { currency, rate: turned(e.rate!, currency, desk.currency) })
+      const list = all.filter((e) => !e.rate)
+      if (!list.length) continue
       // The file itself knows best, then the others about the same month. Last month's rate is not this month's.
       const isNow = part.month === desk.month
       const texts = [table.around, ...desk.texts.filter((t) => t.file === table.book.file).map((t) => t.text), ...desk.texts.filter((t) => isNow === current.has(t.file)).map((t) => t.text)]

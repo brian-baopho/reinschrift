@@ -47,7 +47,7 @@ export interface Book {
 
 export type Role =
   | 'id' | 'ref' | 'line' | 'date' | 'delivery' | 'party' | 'account' | 'group' | 'item' | 'article' | 'unit' | 'quantity' | 'price'
-  | 'amount' | 'gross' | 'tax' | 'plan' | 'before' | 'currency' | 'remark' | 'status' | 'ignore'
+  | 'amount' | 'gross' | 'tax' | 'plan' | 'before' | 'currency' | 'rate' | 'side' | 'remark' | 'status' | 'ignore'
 
 export interface Column {
   index: number
@@ -59,7 +59,13 @@ export interface Column {
   by?: 'numbers'
   /** For amounts with tax: the rate, if quantity times price gives it away. */
   rate?: number
+  /** One of several columns that only make the amount together: the region or group it is for, or '' for a week or a tax rate. */
+  part?: string
+  /** Books with one column for debit and one for credit. */
+  side?: Side
 }
+
+export type Side = 'debit' | 'credit'
 
 /** Why an amount does not count, or not as it is written. Also the lines of the calculation. */
 export type Cause =
@@ -108,6 +114,9 @@ export interface Entry {
   delivery?: string
   quantity?: number
   price?: number
+  /** The exchange rate in the same row, and the side of the books it was posted to. */
+  rate?: number
+  side?: Side
   remark: string
   status: string
   /** Heading above a block of rows, such as "Personalkosten". */

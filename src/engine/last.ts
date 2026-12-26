@@ -3,10 +3,9 @@
 import type { Memory, Report } from './close.ts'
 import { ask, type Desk, sumOf } from './desk.ts'
 import { alike, nameKey } from './names.ts'
-import { distance } from './remarks.ts'
 import type { Part } from './sort.ts'
 import { type Cents, type Entry, worth } from './types.ts'
-import { cents, fold } from './values.ts'
+import { cents, distance, fold } from './values.ts'
 import { scaleIn, unitKey } from './words.ts'
 import { moversOf } from './story.ts'
 

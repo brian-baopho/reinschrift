@@ -7,6 +7,9 @@ import type { Cents } from './types.ts'
 /** To whole cents, half a cent always away from zero, exactly like ROUND in Excel. */
 export const cents = (euros: number): Cents => Math.sign(euros) * Math.round(Number((Math.abs(euros) * 100).toPrecision(13)))
 
+/** Equal up to a rounding difference. In a table in thousands, two cents are twenty euros, so small numbers get less room. */
+export const near = (a: number, b: number, room = 0.02) => Math.abs(a - b) <= Math.min(room, Math.max(1e-6, Math.abs(b) * 5e-4))
+
 // ---- numbers -------------------------------------------------------------------------------------
 
 /** 'de' writes 1.234,56 and 'en' writes 1,234.56. */
@@ -135,6 +138,15 @@ export function shiftMonth(month: string, by: number): string {
   return new Date(Date.UTC(y, m - 1 + by, 1)).toISOString().slice(0, 7)
 }
 
+/** How many months lie between two. */
+export function distance(a: string, b: string): number {
+  const n = (m: string) => Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7))
+  return Math.abs(n(a) - n(b))
+}
+
+/** "-04" next to the report of March 2026 is April 2026. */
+export const nearest = (named: string, month: string) => (named.startsWith('-') ? [0, -1, 1].map((by) => `${Number(month.slice(0, 4)) + by}${named}`).sort((a, b) => distance(a, month) - distance(b, month))[0] : named)
+
 // ---- currencies ----------------------------------------------------------------------------------
 
 /**
@@ -163,10 +175,14 @@ export function rateIn(text: string, from: string, to: string): number | undefin
   const pair = new RegExp(`(${from}|${to})\\s*(?:/|-|zu|to|in|:|→|->)?\\s*(${from}|${to})\\D{0,24}?${number}`, 'i').exec(text)
   const single = /(?:kurs|rate|fx)[^\d\n]{0,40}?(\d+[.,]\d+)/i.exec(text) ?? new RegExp(`${from}\\D{0,12}?(\\d+[.,]\\d{3,})`).exec(text)
   const value = pair ? read(pair[3]) : single ? read(single[1]) : undefined
-  if (!value) return undefined
+  return value ? turned(value, from, to, pair?.[1].toUpperCase()) : undefined
+}
+
+/** A rate says how much one unit of either currency is worth. Only one way round makes sense. */
+export function turned(value: number, from: string, to: string, first?: string): number {
   const about = (ROUGHLY[from] ?? 1) / (ROUGHLY[to] ?? 1)
-  const [straight, turned] = [value, 1 / value].map((v) => Math.abs(Math.log(v / about)))
+  const [straight, other] = [value, 1 / value].map((v) => Math.abs(Math.log(v / about)))
   // Close to one another, as with Swiss francs, only the order of the two codes tells: EUR/CHF 0.94 is one euro in francs.
-  if (Math.abs(straight - turned) < 0.15 && pair && pair[1].toUpperCase() === to) return 1 / value
-  return straight <= turned || (Math.abs(straight - turned) < 0.15 && !!pair) ? value : 1 / value
+  if (Math.abs(straight - other) < 0.15 && first) return first === to ? 1 / value : value
+  return straight <= other ? value : 1 / value
 }

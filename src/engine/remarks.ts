@@ -1,7 +1,7 @@
 // What people write next to a booking, as far as a rule can tell. Notes no rule knows are read by the
 // language model, if the reader wants that. A note is a reason to look or to ask, never to guess.
 
-import { fold, MONTH_WORD, monthsIn, parseDate, shiftMonth } from './values.ts'
+import { distance, fold, MONTH_WORD, monthsIn, nearest, parseDate, shiftMonth } from './values.ts'
 
 const w = (words: string) => new RegExp(`\\b(?:${words})\\b`)
 
@@ -70,7 +70,7 @@ export function signalIn(note: string, month: string): Said | undefined {
 }
 
 /** A row about goods that came back, or a credit note, judged by the text of the article. */
-export const isReturn = (item: string) => /^(?:retouren?|ruecksendung|ruecknahme|rueckgabe|gutschrift|returned|return|refund|credit note)\b/.test(fold(item))
+export const isReturn = (item: string) => /^(?:retouren?|ruecksendung(?:en)?|ruecknahmen?|rueckgaben?|gutschrift(?:en)?|returned|returns?|refunds?|credit notes?)\b/.test(fold(item))
 
 /** What the status or the kind of document says. Systems like short codes. */
 export function statusIn(status: string, month: string): Signal | undefined {
@@ -109,14 +109,6 @@ export function monthNamed(remark: string, month: string): string | undefined {
   const full = named && nearest(named, month)
   return full && full !== month && distance(full, month) <= 6 ? full : undefined
 }
-
-export function distance(a: string, b: string): number {
-  const n = (m: string) => Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7))
-  return Math.abs(n(a) - n(b))
-}
-
-/** "-04" next to the report of March 2026 is April 2026. */
-const nearest = (named: string, month: string) => (named.startsWith('-') ? [-1, 0, 1].map((by) => `${Number(month.slice(0, 4)) + by}${named}`).sort((a, b) => distance(a, month) - distance(b, month))[0] : named)
 
 const ROMAN = ['i', 'ii', 'iii', 'iv']
 const SPAN = new RegExp(`\\b(?:\\d{1,2} )?(${MONTH_WORD})(?: (20\\d\\d))? (?:bis |to |until |till )?(?:\\d{1,2} )?(${MONTH_WORD})(?: (20\\d\\d))?\\b`)

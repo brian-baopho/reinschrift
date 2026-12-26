@@ -50,7 +50,7 @@ function readXlsx(file: string, bytes: Uint8Array): Book {
   const target = new Map(all(at(part('xl/_rels/workbook.xml.rels'), 'Relationships'), 'Relationship').map((r) => [r.attr.Id, r.attr.Target]))
   const strings = all(at(part('xl/sharedStrings.xml'), 'sst'), 'si').map(plainText)
   const looks = readLooks(at(part('xl/styles.xml'), 'styleSheet'), at(part('xl/theme/theme1.xml'), 'theme', 'themeElements', 'clrScheme'))
-  const shift = at(workbook, 'workbookPr')?.attr.date1904 === '1' ? 1462 : 0
+  const shift = isOn(at(workbook, 'workbookPr')?.attr.date1904) ? 1462 : 0
   const sheets: Sheet[] = []
   for (const s of all(at(workbook, 'sheets'), 'sheet')) {
     const path = (target.get(s.attr.id) ?? '').replace(/^\/?(xl\/)?/, 'xl/')
@@ -63,6 +63,9 @@ function readXlsx(file: string, bytes: Uint8Array): Book {
   const core = at(part('docProps/core.xml'), 'coreProperties')
   return { file, sheets, looks, author: at(core, 'lastModifiedBy')?.text || at(core, 'creator')?.text || undefined, modified: at(core, 'modified')?.text || undefined }
 }
+
+/** Excel writes 1, other programs write true. */
+const isOn = (value: string | undefined) => value === '1' || value === 'true'
 
 const plainText = (node: Node): string => (node.name === 't' ? node.text.replace(/_x000D_/g, '') : node.name === 'rPh' ? '' : node.children.map(plainText).join(''))
 
@@ -82,7 +85,7 @@ export const address = (row: number, column: number) => columnLetter(column) + (
 function readSheet(sheet: Node, name: string, hidden: boolean, strings: string[], looks: Look[], shift: number): Sheet {
   const result: Sheet = { name, hidden, rows: [], hiddenRows: [], widths: [], merges: [] }
   for (const col of all(at(sheet, 'cols'), 'col')) {
-    for (let c = Number(col.attr.min) - 1; c < Math.min(Number(col.attr.max), MAX_COLUMNS); c++) result.widths[c] = col.attr.hidden === '1' ? 0 : Number(col.attr.width)
+    for (let c = Number(col.attr.min) - 1; c < Math.min(Number(col.attr.max), MAX_COLUMNS); c++) result.widths[c] = isOn(col.attr.hidden) ? 0 : Number(col.attr.width)
   }
   let next = 0
   for (const row of all(at(sheet, 'sheetData'), 'row')) {
@@ -99,7 +102,7 @@ function readSheet(sheet: Node, name: string, hidden: boolean, strings: string[]
       if (cell) cells[column] = cell
     }
     result.rows[r] = cells
-    if (row.attr.hidden === '1') result.hiddenRows.push(r)
+    if (isOn(row.attr.hidden)) result.hiddenRows.push(r)
   }
   for (let r = 0; r < result.rows.length; r++) result.rows[r] ??= []
   for (const m of all(at(sheet, 'mergeCells'), 'mergeCell')) {
