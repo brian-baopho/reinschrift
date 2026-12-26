@@ -1,0 +1,7 @@
+{
+ "duplicate:dayton_gl_detail_feb2027.csv|CSV|F45": "in",
+ "duplicate:dayton_gl_detail_feb2027.csv|CSV|F52": "out",
+ "cutoff": "invoice",
+ "remark:Linz_Kostenbuchungen_2027-02.xlsx|Buchungen|G49": "in",
+ "cancelled:dayton_gl_detail_feb2027.csv|CSV|F23": "out"
+}

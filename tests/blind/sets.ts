@@ -12,7 +12,9 @@ const here = fileURLToPath(new URL('.', import.meta.url))
 const json = <T>(path: string, otherwise: T): T => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : otherwise)
 
 /** The months the rules were improved with, and those nobody has looked into yet. */
-export const setNames = ['set-1', 'set-2', 'set-3']
+export const practised = ['set-1', 'set-2', 'set-3']
+export const unseen = ['set-4', 'set-5', 'set-6']
+export const setNames = [...practised, ...unseen]
 
 export interface Planted {
   id: string

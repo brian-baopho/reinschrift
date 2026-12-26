@@ -1,0 +1,51 @@
+{
+ "bestellung ueber onlineshop": {
+  "signal": "none"
+ },
+ "bitte ohne rechnung im paket": {
+  "signal": "none"
+ },
+ "erstausstattung 3 haeuser": {
+  "signal": "none"
+ },
+ "geschenkverpackung": {
+  "signal": "none"
+ },
+ "haendler rechnung kommt ueber fachhandel 2511 061": {
+  "signal": "duplicate",
+  "says": {
+   "en": "invoice via specialist dealer",
+   "de": "Rechnung kommt über Fachhandel"
+  }
+ },
+ "kleine macke am rand": {
+  "signal": "returned",
+  "says": {
+   "en": "small chip on the edge",
+   "de": "kleine Macke am Rand"
+  }
+ },
+ "kommission abrechnung erst nach verkauf": {
+  "signal": "cutoff",
+  "says": {
+   "en": "billing only after sale",
+   "de": "Abrechnung erst nach Verkauf"
+  }
+ },
+ "kratzer an der glasur": {
+  "signal": "returned",
+  "says": {
+   "en": "scratch on the glaze",
+   "de": "Kratzer an der Glasur"
+  }
+ },
+ "lieferung an nachbarn moeglich": {
+  "signal": "none"
+ },
+ "muster kostenlos": {
+  "signal": "none"
+ },
+ "weihnachtsgeschenke belegschaft": {
+  "signal": "none"
+ }
+}

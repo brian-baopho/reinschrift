@@ -1,0 +1,8 @@
+{
+ "cutoff": "invoice",
+ "remark:onlineshop_2025-11_teil2.csv|CSV|G39": "out",
+ "counts:laden freiburg|voucher": "out",
+ "rate:CHF": "1.0713",
+ "renamed:tochter basel|basel": "yes",
+ "renamed:marktplatz|marktplatz payout": "yes"
+}

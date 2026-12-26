@@ -1,0 +1,61 @@
+{
+ "1 trockner keller": {
+  "signal": "none"
+ },
+ "2 trockner dachgeschoss": {
+  "signal": "none"
+ },
+ "5 geraete je 22 tage neubau logistikhalle": {
+  "signal": "none"
+ },
+ "abholung freitagnachmittag": {
+  "signal": "none"
+ },
+ "abzgl 10 % rahmenvertrag": {
+  "signal": "none"
+ },
+ "anlieferung 7 00 uhr": {
+  "signal": "none"
+ },
+ "ansprechpartner hr wiemann": {
+  "signal": "none"
+ },
+ "auftrag der nl erfurt hier nur fakturiert bitte erfurt zurechnen": {
+  "signal": "cutoff",
+  "says": {
+   "en": "invoiced here, but belongs to Erfurt branch",
+   "de": "hier fakturiert, gehört aber zur Niederlassung Erfurt"
+  }
+ },
+ "auslieferung ueber kassel": {
+  "signal": "none"
+ },
+ "baustelle nordring": {
+  "signal": "none"
+ },
+ "bestell nr 7731": {
+  "signal": "none"
+ },
+ "dauerkunde": {
+  "signal": "none"
+ },
+ "kunde wollte erst stornieren hat dann doch gemietet": {
+  "signal": "none"
+ },
+ "mietzeit 16 30 09 rechnung erst am 01 10 geschrieben": {
+  "signal": "cutoff",
+  "says": {
+   "en": "invoice written in October",
+   "de": "Rechnung erst im Oktober geschrieben"
+  }
+ },
+ "mit einweisung": {
+  "signal": "none"
+ },
+ "schluessel beim pfoertner": {
+  "signal": "none"
+ },
+ "selbstabholer": {
+  "signal": "none"
+ }
+}

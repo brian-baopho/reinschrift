@@ -1,0 +1,7 @@
+{
+ "gross:ef erloesjournal": "0.19",
+ "broken:umsatz_md_092026.csv|CSV|J69": "out",
+ "cutoff": "invoice",
+ "sign:Umsatz_Kassel_2026-09.xlsx|September 2026|H39": "minus",
+ "counts:braunschweig|deposit": "out"
+}
