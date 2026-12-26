@@ -2,7 +2,7 @@
 
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
-import { drop, filesOf, RIGHT, total } from './hands.ts'
+import { drop, filesOf, RIGHT, run, total } from './hands.ts'
 
 const faults = async (page: Page) => (await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 4).join(', ')}`)
 
@@ -66,3 +66,22 @@ test('nothing sticks out at the side', async ({ page, isMobile }) => {
     }
   }
 })
+
+/** The window of a laptop is much lower than its screen: the browser needs a part of it too. */
+for (const [width, height] of [[1280, 640], [1366, 641], [1536, 730], [1920, 940], [390, 760], [412, 840]]) {
+  test(`the first minute needs no scrolling at ${width} × ${height}`, async ({ page, isMobile }) => {
+    test.skip(isMobile !== width < 900, 'the other device')
+    const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!
+    const end = async (selector: string) => { const b = await box(selector); return b.y + b.height }
+    await page.setViewportSize({ width, height })
+    for (const address of ['/?lang=en', '/de/']) {
+      await page.goto(address)
+      expect(await end('.claim p'), `the paper covers no text, ${address}`).toBeLessThanOrEqual((await box('.pad')).y)
+      expect(await end('.sketch .go'), `the button is in sight, ${address}`).toBeLessThanOrEqual(height)
+      await run(page, address)
+      await expect.poll(() => end('.ask'), `the question is in sight, ${address}`).toBeLessThanOrEqual(height + 1)
+      await expect.poll(() => end('.result'), `the result is in sight, ${address}`).toBeLessThanOrEqual(height)
+      expect((await box('.total')).y, `the total is in sight, ${address}`).toBeGreaterThanOrEqual(isMobile ? await end('.desk') : 0)
+    }
+  })
+}

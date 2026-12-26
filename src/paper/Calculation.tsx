@@ -44,7 +44,7 @@ export function Calculation({ report, files, shown, live, w, onShow }: Props) {
             <span className="sign">{write(line.change < 0 ? '−' : '+', draft, delay)}</span>
             <span className="figure">{write(amount(line.change), draft, delay)}</span>
             <button type="button" className={`say ${draft ? 'draft' : ''}`} onClick={() => onShow(line)}>
-              <b>{w.f.list(facts(line).units.map(w.unit))}:</b> {w.line(line, report)}
+              <span><b>{w.f.list(facts(line).units.map(w.unit))}:</b> {w.line(line, report)}</span>
             </button>
           </li>
         )

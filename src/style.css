@@ -63,10 +63,11 @@ a { color: inherit }
 .work .desk header { right: 0; height: 132px; padding-left: 28px; background: var(--desk) }
 .desk header { position: absolute; z-index: 40; top: 0; left: 0; display: flex; align-items: baseline; gap: 32px; padding: 40px 56px }
 .mark { font: 400 29px/40px 'Playwrite DE LA', cursive; font-feature-settings: 'ss19'; text-decoration: none; color: #fff }
-.claim { position: absolute; z-index: 30; left: 56px; top: calc(40px + 18svh); width: min(560px, 42vw) }
-.claim h1 { font-size: clamp(34px, 3.75vw, 62px); line-height: 1.08; font-weight: 650; letter-spacing: -.012em; text-wrap: balance }
+.claim { position: relative; z-index: 30; margin: auto 0; padding: 20px 0 28px 56px; width: min(616px, 46vw) }
+.claim h1 { font-size: clamp(30px, min(3.75vw, 7.4svh), 62px); line-height: 1.08; font-weight: 650; letter-spacing: -.012em; text-wrap: balance }
 .claim h1 span { display: block }
-.claim p { margin-top: 24px; max-width: 30em; color: #dfe5ff }
+:lang(de) .claim h1 { font-size: clamp(30px, min(3.35vw, 6.5svh), 56px) }
+.claim p { margin-top: min(24px, 2.8svh); max-width: 30em; color: #dfe5ff }
 
 .sheet { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: translate(var(--x), var(--y)) rotate(var(--turn)) scale(var(--scale)); transition: transform .62s cubic-bezier(.3,.75,.2,1), opacity .4s; filter: drop-shadow(0 10px 18px rgb(8 16 80 / .34)) }
 .sheet.away { opacity: 0; transform: translate(-20vw, 110vh) rotate(-12deg) scale(.9); visibility: hidden; transition: transform .6s, opacity .4s, visibility 0s .6s }
@@ -114,26 +115,29 @@ a { color: inherit }
 /* ---- the squared pad ---- */
 .pad { position: relative; z-index: 50; background: var(--paper); color: var(--text) }
 .pad::before { content: ''; position: absolute; z-index: -1; inset: 0 -100vw 0 0; background: var(--paper); background-image: linear-gradient(var(--square) 1px, transparent 1px), linear-gradient(90deg, var(--square) 1px, transparent 1px); background-size: var(--u) var(--u); background-position: -1px -1px; box-shadow: 0 0 40px rgb(8 16 80 / .35) }
-.app.open { min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end }
-.open .pad { padding: 24px 56px 36px }
+.app.open { min-height: 100svh; display: grid; grid-template-rows: 1fr auto }
+.open .desk { position: relative; display: flex; flex-direction: column }
+.open .desk header { position: relative; padding: min(40px, 4.5svh) 56px 0 }
+.open .pad { padding: min(24px, 3svh) 56px min(36px, 3.6svh) }
 .work .pad { margin-left: var(--side); min-height: 100vh; padding: 48px var(--margin) 0 }
 .top h1 { font-size: 36px; line-height: 48px; font-weight: 700; letter-spacing: -.01em; color: var(--ink) }
+.top span { font-weight: 400 }
 
 .sketch { position: relative }
 .sketch > p { color: var(--soft); font-size: 20px }
 .written { position: relative; display: inline-block; vertical-align: top }
 .written canvas { position: absolute }
-.huge { font-size: min(6.9vw, 118px, 12.6svh); margin: 30px 0 0 -.12em }
+.huge { font-size: min(6.9vw, 118px, 12.6svh); margin: min(30px, 3.4svh) 0 0 -.12em }
 .act { position: absolute; right: 0; top: 78px; display: grid; justify-items: end; gap: 14px }
 .go { background: var(--ink); color: var(--paper); font-weight: 650; font-size: 23px; line-height: 72px; padding: 0 32px }
 .go:hover { background: color-mix(in srgb, var(--ink), #000 22%) }
-.sketch small { display: block; font-size: 16px; color: var(--soft); margin-top: 24px }
+.sketch small { display: block; font-size: 16px; color: var(--soft); margin-top: min(24px, 2.6svh) }
 
 .sum { margin-top: 24px; --w: calc(var(--digits) * var(--u)) }
 .sum li { display: grid; grid-template-columns: 24px var(--w) 1fr; column-gap: 36px; min-height: 48px; scroll-margin-bottom: 96px }
 .sum .sign, .sum .figure { font-size: var(--u); padding-top: 12px }
 .sum .figure { text-align: right }
-.sum .say { padding: 12px 0; line-height: 24px }
+.sum .say { display: grid; align-content: center; min-height: 48px; line-height: 24px }
 .sum .say.draft { color: var(--lead) }
 .sum button.say:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px }
 .result { margin-top: 12px; border-top: 7px double var(--ink); padding-top: 18px; scroll-margin-bottom: 48px }
@@ -306,20 +310,35 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
 .back .small p:last-child { display: flex; flex-wrap: wrap; gap: 6px 24px }
 .back :focus-visible { outline-color: #fff }
 
+/* ---- laptops: the whole calculation fits into a low window ---- */
+@media (min-width: 900px) and (max-width: 1400px), (min-width: 900px) and (max-height: 800px) {
+  :root { --u: 20px; --margin: 44px }
+  .work .pad { padding-top: 40px }
+  .top h1 { font-size: 30px; line-height: 40px }
+  .top p, .sum .say { font-size: 17.5px; line-height: 20px }
+  .sum { margin-top: 20px }
+  .sum li { grid-template-columns: 20px var(--w) 1fr; column-gap: 28px; min-height: 40px }
+  .sum .sign, .sum .figure { padding-top: 10px }
+  .sum .say { min-height: 40px }
+  .total { font-size: min(56px, 8.6svh, calc((60vw - 2 * var(--margin)) / 11)) }
+  .result { scroll-margin-bottom: 16px }
+  .result p { margin-top: 12px; line-height: 22px }
+  .work .label { top: 18px }
+}
+
 /* ---- phone ---- */
 @media (max-width: 899px) {
   :root { --u: 16px; --side: 0px; --margin: 20px }
   body { font-size: 17.5px }
   .desk header { padding: 14px 20px; flex-direction: column; gap: 0 }
   .mark { font-size: min(24px, 5.7vw); line-height: 34px }
-  .open .desk { position: relative }
-  .open .desk header, .claim { position: static; width: auto }
-  .claim { padding: 14px 20px 0 }
-  .claim h1 { font-size: clamp(27px, 7.9vw, 40px); line-height: 1.1 }
+  .open .desk header { position: static; padding: 14px 20px 0 }
+  .claim { position: static; width: auto; margin: 0; padding: 14px 20px 0 }
+  .claim h1, :lang(de) .claim h1 { font-size: clamp(27px, 7.9vw, 40px); line-height: 1.1 }
   .claim p { margin-top: 12px; line-height: 22px }
   .claim p span { display: none }
-  .app.open { justify-content: flex-start }
-  .open .pad { flex: 1; padding: 16px 20px 24px }
+  .app.open { grid-template-rows: auto 1fr }
+  .open .pad { padding: 16px 20px 24px }
   .open .sheets { position: relative; height: clamp(142px, 100svh - 700px, 250px) }
   .open .sheet { --scale: .42 !important }
   .open .sheet:nth-child(1) { --x: 6vw; --y: 22px; --turn: 5deg }
@@ -334,21 +353,25 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
   .go { font-size: 20px; line-height: 58px; text-align: center }
   .sketch small { margin-top: 14px }
 
-  .work .desk { height: 38svh; bottom: auto; z-index: 70; box-shadow: 0 6px 20px rgb(8 16 80 / .35); transition: transform .4s cubic-bezier(.3,.75,.2,1) }
+  .work .desk { height: 34svh; bottom: auto; z-index: 70; box-shadow: 0 6px 20px rgb(8 16 80 / .35); transition: transform .4s cubic-bezier(.3,.75,.2,1) }
   .reading .desk { transform: translateY(-102%) }
   .work .desk header { height: 40px; padding: 0 }
   .work .desk header > * { display: none }
   .source { top: 6px; left: 14px; right: 14px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none }
   .source > * { flex: none }
-  .work .pad { margin-top: 38svh; min-height: 62svh; padding-top: 20px }
-  .top h1 { font-size: 27px; line-height: 34px }
-  .top p { font-size: 16px; max-width: 60% }
+  .work .pad { margin-top: 34svh; min-height: 66svh; padding-top: 20px }
+  .top h1 { font-size: 27px; line-height: 32px }
+  .top h1 span { display: block }
+  .top p { font-size: 16px; line-height: 22px }
   .sum { margin-top: 12px }
-  .sum li { grid-template-columns: 14px var(--w) 1fr; column-gap: 9px; min-height: 32px; scroll-margin-top: 40svh; scroll-margin-bottom: 64px }
+  .sum li { grid-template-columns: 14px var(--w) 1fr; column-gap: 9px; min-height: 32px; scroll-margin-top: 36svh; scroll-margin-bottom: 64px }
   .sum .sign, .sum .figure { padding-top: 8px }
-  .sum .say { padding: 7px 0; font-size: 16px; line-height: 20px }
+  .sum .say { min-height: 32px; padding: 6px 0; font-size: 16px; line-height: 20px }
   .total { font-size: min(8.6vw, 46px) }
-  .ask { position: static; width: auto; margin: 24px -8px 0; padding: 14px 16px 18px; box-shadow: 0 4px 18px rgb(8 16 80 / .22); animation: none }
+  .result p { margin-top: 12px; font-size: 16.5px; line-height: 22px }
+  .answers > button { padding: 9px 10px 11px }
+  .answers b { font-size: 16.5px }
+  .ask { position: static; width: auto; margin: 16px -8px 0; scroll-margin-bottom: 8px; padding: 12px 14px 16px; box-shadow: 0 4px 18px rgb(8 16 80 / .22); animation: none }
   .report { margin: 36px -20px 0; padding: 30px 20px 48px }
   .report section { margin-top: 44px }
   .files { grid-template-columns: 1fr }

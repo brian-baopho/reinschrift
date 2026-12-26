@@ -15,7 +15,8 @@
     "start": "node server/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "film": "node scripts/film.ts"
   },
   "dependencies": {
     "fflate": "^0.8.4",

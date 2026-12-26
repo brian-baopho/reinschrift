@@ -81,6 +81,13 @@ export function App({ lang: first, books: sample }: Start) {
     const timer = setTimeout(() => setBeat(beat + 1 < end ? beat + 1 : WRITTEN), BEATS[beat % BEATS.length] * haste)
     return () => clearTimeout(timer)
   }, [beat, running])
+  // When the last line is written, the result comes into view, and on a phone the first question with it.
+  const watched = useRef(false)
+  useEffect(() => {
+    const show = watched.current && !running && !open
+    watched.current = running
+    if (show) (innerWidth < 900 && document.querySelector('.ask') || document.querySelector('.result'))!.scrollIntoView({ block: innerWidth < 900 ? 'end' : 'nearest', behavior: 'smooth' })
+  }, [running, open])
 
   const pad = useRef<HTMLElement>(null)
   const desk = useRef<HTMLDivElement>(null)
@@ -196,7 +203,7 @@ export function App({ lang: first, books: sample }: Start) {
           </div>
         ) : (
           <>
-            <div className="top"><h1>{w.run.title}</h1><p>{w.f.month(report.month)}. {w.run.hint}</p></div>
+            <div className="top"><h1>{w.run.title} <span>{w.f.month(report.month)}</span></h1><p>{w.run.hint}</p></div>
             <Calculation report={report} files={files} shown={running ? Math.floor((beat + 1) / 3) : lines.length} live={running} w={w} onShow={(l) => point(l.entries)} />
             {running && <button type="button" className="link skip" onClick={() => setBeat(WRITTEN)}>{w.run.skip}</button>}
           </>
@@ -265,7 +272,7 @@ function useArea(open: boolean, question: string): Area {
     const measure = () => {
       const card = document.querySelector<HTMLElement>('.ask')
       setArea(innerWidth < 900
-        ? { width: innerWidth, height: innerHeight * 0.38 - 40, top: 40 }
+        ? { width: innerWidth, height: innerHeight * 0.34 - 40, top: 40 }
         : { width: innerWidth * 0.4, height: innerHeight - 132 - (card ? card.offsetHeight + 36 : 0), top: 132 })
     }
     measure()
