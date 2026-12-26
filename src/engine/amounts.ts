@@ -3,12 +3,12 @@
 
 import { ask, correct, type Desk, follow, open, sumOf, who } from './desk.ts'
 import { nameKey } from './names.ts'
-import { signalIn } from './remarks.ts'
+import { isReturn, signalIn } from './remarks.ts'
 import type { Part } from './sort.ts'
 import { numberOf, RATES } from './columns.ts'
 import { type Cents, type Entry, type Question, type Why, worth } from './types.ts'
 import { cents, currencyIn, near, rateIn, turned } from './values.ts'
-import { isNet, scaleIn, taxIn, unitKey } from './words.ts'
+import { isNet, scaleIn, scaleOf, taxIn, unitKey } from './words.ts'
 
 export function checkAmounts(desk: Desk) {
   for (const part of [...desk.now, ...desk.before]) {
@@ -92,6 +92,9 @@ function slips(desk: Desk, part: Part) {
   if (table) {
     for (const e of list) {
       const value = table.product(e)
+      // Quantity and price say it is a sale. A minus without any reason has slipped in.
+      const flipped = value && table.fits(e) && value > 0 && e.written! < 0 && list.filter((o) => o.written! < 0).length === 1 && !e.remark && !e.status && !isReturn(e.item)
+      if (flipped) question(e, -e.written!, { quantity: e.quantity!, price: e.price! }, 'other')
       if (!value || table.fits(e) || explained(part, e, Math.abs(value))) continue
       const right = Math.sign(e.written!) * Math.abs(value)
       const why = { quantity: e.quantity!, price: e.price!, written: e.written! }
@@ -148,16 +151,18 @@ function explained(part: Part, e: Entry, value: number): boolean {
 // ---- thousands, signs, tax, currency --------------------------------------------------------------------
 
 function scales(desk: Desk, part: Part) {
-  const notes = part.table.notes.split('\n').find((line) => /^\W*(?:angaben|alle|betr|werte|amounts?|values|figures|all|in)\b/i.test(line) && scaleIn(line) > 1) ?? ''
-  const factor = Math.max(scaleIn(part.column.title), scaleIn(part.table.title), scaleIn(notes))
+  const notes = part.table.notes.split('\n').find((line) => /^\W*(?:angaben|alle|betr|werte|amounts?|values|figures|all|in)\b/i.test(line) && scaleIn(line) !== 1) ?? ''
+  const factor = scaleOf(part.column.title, part.table.title, notes)
   const list = open(part.entries).filter((e) => e.written !== undefined)
   const sum = Math.abs(cents(list.reduce((s, e) => s + inFile(e), 0)))
   const usual = desk.usual.get(unitKey(part.unit))
   const far = (value: number) => !!usual && Math.abs(Math.log10(value / usual)) > 1.7
+  // Next to last month it could be in thousands, or somebody lost the decimal point on the way.
+  const likely = factor !== 1 ? factor : [1000, 0.01].find((f) => usual && Math.abs(Math.log10((sum * f) / usual)) < 0.7) ?? 1000
   const apply = (answer: string, e: Entry, now: Cents) => (answer === '1' ? undefined : { cause: 'scale' as const, change: cents(inFile(e) * Number(answer)) - now })
-  if (factor > 1 && !(far(sum * factor) && !far(sum))) for (const e of list) correct(e, 'scale', cents(inFile(e) * factor), { factor })
-  else if (sum && part.month === desk.month && (factor > 1 || (far(sum) && !far(sum * 1000)))) {
-    ask(desk, { id: `scale:${unitKey(part.unit || part.table.book.file)}`, kind: 'scale', entries: list, options: ['1000', '1'], suggest: factor > 1 ? '1' : '1000', why: { unit: part.unit, sum, usual: usual ?? 0 }, apply })
+  if (factor !== 1 && !(far(sum * factor) && !far(sum))) for (const e of list) correct(e, 'scale', cents(inFile(e) * factor), { factor })
+  else if (sum && part.month === desk.month && (factor !== 1 || (far(sum) && !far(sum * likely)))) {
+    ask(desk, { id: `scale:${unitKey(part.unit || part.table.book.file)}`, kind: 'scale', entries: list, options: [String(likely), '1'], suggest: factor !== 1 ? '1' : String(likely), why: { unit: part.unit, sum, usual: usual ?? 0, factor: likely }, apply })
   }
 }
 
@@ -189,6 +194,7 @@ function taxes(desk: Desk, part: Part) {
   const said = taxIn(column.title) ?? (column.role === 'gross' ? 0 : small)
   const nearby = taxIn(`brutto ${table.around}`)
   const product = column.role === 'gross' && column.by && column.rate === undefined ? multiplies(part)?.product : undefined
+  const rates = said === 0 ? taxPerRow(part, list) : undefined
   for (const e of list) {
     const note = signalIn(e.remark, desk.month)?.signal === 'gross'
     const own = note ? taxIn(`brutto ${e.remark}`) : undefined
@@ -197,7 +203,8 @@ function taxes(desk: Desk, part: Part) {
     const pure = product?.(e) && e.quantity! * e.price!
     if (pure) correct(e, 'gross', cents(Math.sign(worth(e)) * Math.abs(pure)), { rate: percent(Math.abs(e.written! / pure) - 1) })
     else {
-      const rate = own || column.rate || said || nearby
+      const rate = own || column.rate || said || rates?.get(e) || nearby
+      if (rates?.get(e) === 0) continue
       if (rate) correct(e, 'gross', net(worth(e), rate), { rate: percent(rate) })
       else unnamed.push(e)
     }
@@ -208,6 +215,21 @@ function taxes(desk: Desk, part: Part) {
   const why: Why = whole ? { unit: part.unit, column: column.title } : { unit: part.unit, remark: unnamed[0].remark, party: who(unnamed[0]), amount: worth(unnamed[0]) }
   if (part.month === desk.month) ask(desk, { id, kind: 'gross', entries: unnamed, options: ['0.19', '0.07', '0'], suggest: '0.19', why, apply: untaxed })
   else follow(desk, id, unnamed)
+}
+
+/** A column beside amounts with tax can hold the rate of every row, or how much of it is tax. */
+function taxPerRow({ table }: Part, list: Entry[]): Map<Entry, number> | undefined {
+  for (const c of table.columns.filter((c) => c.role === 'tax')) {
+    const rates = new Map<Entry, number>()
+    for (const e of list) {
+      const cell = table.sheet.rows[e.row]?.[c.index]
+      const n = Math.abs(numberOf(cell) ?? Number(/^\s*(\d+(?:[.,]\d+)?)\s*%/.exec(String(cell?.value ?? ''))?.[1]?.replace(',', '.') ?? NaN))
+      const rate = [0, ...RATES].find((r) => near(n, r * 100, 1e-6) || near(n, r, 1e-6) || near(n, Math.abs(e.written! - e.written! / (1 + r)), 0.011))
+      if (rate !== undefined) rates.set(e, rate)
+    }
+    if (rates.size === list.length) return rates
+  }
+  return undefined
 }
 
 /** The currency of a table: said by its header, by most of its rows, by its title, or by the name of the file. */

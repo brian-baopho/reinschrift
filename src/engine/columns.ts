@@ -87,7 +87,7 @@ export function readColumns(heads: Row[], all: Row[]): Column[] {
     const month = names.map(monthOfHeader).find(Boolean)
     let role = month && numeric >= 0.4 ? (roleOf(title.replace(/\d/g, '')) ?? 'amount') : known
     // The content has the last word: a "date" without dates is no date.
-    if (role && NUMERIC.includes(role) && numeric < 0.4 && cells.length) role = undefined
+    if (role && NUMERIC.includes(role) && numeric < 0.4 && cells.length && !(role === 'tax' && share((v) => /\d ?%$/.test(text(v))) > 0.6)) role = undefined
     if ((role === 'date' || role === 'delivery') && dated < 0.4) role = undefined
     if (role === 'side' && share((v) => SIDES.test(text(v))) < 0.7) role = undefined
     if (role === 'party' && numeric > 0.8) role = 'account'
@@ -164,7 +164,7 @@ function prove(columns: Draft[]) {
   const amounts = numeric.filter((c) => isAmount(c) || c.role === 'ignore')
   for (const net of amounts) {
     for (const gross of amounts) {
-      if (net === gross) continue
+      if (net === gross || currencyIn(net.title) !== currencyIn(gross.title)) continue
       // Two amount columns where one is always 19 % (or another usual rate) above the other: gross and net.
       if (gross.role !== 'gross' && agree([net, gross], ([n, g]) => (n ? RATES.some((t) => close(n * (1 + t), g)) : undefined))) {
         if (net.role !== 'amount') Object.assign(net, { role: 'amount', by: 'numbers' })

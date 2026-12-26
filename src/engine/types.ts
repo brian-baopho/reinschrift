@@ -69,7 +69,7 @@ export type Side = 'debit' | 'credit'
 
 /** Why an amount does not count, or not as it is written. Also the lines of the calculation. */
 export type Cause =
-  | 'text' | 'broken' | 'total' | 'summary' | 'version' | 'scale' | 'typo' | 'duplicate' | 'month' | 'cancelled' | 'gross' | 'sign'
+  | 'text' | 'broken' | 'total' | 'summary' | 'version' | 'stale' | 'scale' | 'typo' | 'duplicate' | 'month' | 'cancelled' | 'gross' | 'sign'
   | 'currency' | 'hidden' | 'credited' | 'carried' | 'cutoff' | 'period' | 'returned' | 'excluded' | 'remark' | 'moved' | 'sum'
 
 /** Who settled it: evidence in the files, the reader now, or the reader last month. */
@@ -139,7 +139,7 @@ export const worth = (entry: Entry): Cents => entry.steps.reduce((sum, s) => sum
 
 export type Doubt =
   | 'version' | 'duplicate' | 'typo' | 'cutoff' | 'returned' | 'cancelled' | 'sign' | 'month' | 'hidden' | 'remark' | 'broken'
-  | 'rate' | 'scale' | 'gross' | 'sum' | 'same' | 'unit' | 'counts' | 'period' | 'move' | 'renamed'
+  | 'rate' | 'scale' | 'gross' | 'sum' | 'same' | 'unit' | 'counts' | 'period' | 'move' | 'renamed' | 'stale' | 'amounts'
 
 /** Something the files alone cannot settle. */
 export interface Question {
@@ -166,7 +166,7 @@ export interface Question {
 
 /** Something worth knowing that needs no answer. */
 export interface Note {
-  kind: 'sum_right' | 'sum_explained' | 'hidden_counts' | 'other_file' | 'other_sheet' | 'no_table'
+  kind: 'sum_right' | 'sum_explained' | 'hidden_counts' | 'other_file' | 'other_sheet' | 'no_table' | 'gap' | 'unit_typo'
   file: string
   entries: Entry[]
   why: Why

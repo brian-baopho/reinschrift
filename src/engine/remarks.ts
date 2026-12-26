@@ -23,6 +23,12 @@ const EXCLUDED: [string, RegExp][] = [
   ['consignment', w('(?:auf|in) kommission|kommissionsware|konsignation\\w*|consignment|on approval|zur ansicht')],
   ['voucher', w('(?:geschenk)?gutscheine?|gift (?:vouchers?|cards?)|vouchers?')],
   ['prepayment', w('anzahlung\\w*|down payment')],
+  ['internal', w('intercompany|ic (?:umsatz|sales?|lieferung|rechnung)|innenums(?:atz|aetze)|konzernintern\\w*|konzernumsatz|interne (?:lieferung|verrechnung|leistungsverrechnung|leistung|bestellung|rechnung)|innerbetrieblich\\w*|internal (?:sales?|delivery|supply|order|recharge|charge|invoice)')],
+  ['deposit', w('kaution\\w*|mietkaution|security deposit|rental deposit')],
+  ['loan', w('tilgung\\w*|darlehen\\w*|kredit(?:rate|raten|tilgung)|loan|loan repayment')],
+  ['private', w('privat|privatentnahme|privatkauf|privatanteil|private (?:expense|purchase|use)|personal (?:expense|purchase)')],
+  ['asset', w('anlagevermoegen|aktivierungspflichtig|capex|fixed asset|capital expenditure')],
+  ['vat', w('ustva|umsatzsteuer ?(?:voranmeldung|zahllast|vorauszahlung)|ust ?(?:voranmeldung|zahllast|vorauszahlung)|vat payment')],
   ['transfer', w('geldtransit|umbuchung|kontouebertrag|(?:account|internal|cash|bank) (?:transfer|top up)|cash pool\\w*|from head office|von (?:der )?zentrale')],
 ]
 
@@ -34,7 +40,7 @@ const SIGNALS: [Signal, RegExp][] = [
   ['returned', w('retoure?|retourniert|ruecksendung|rueckgabe|(?:kommt|geht|kam|ging|ware|alles) (?:komplett |wieder )?(?:zurueck|retour)|zurueck(?:geschickt|gesendet|gegeben|genommen)|goods (?:returned|coming back)|returned|sent back|will be returned|gutschrift (?:folgt|kommt|im|in|steht aus)|(?:bekommt|erhaelt) (?:eine )?gutschrift|wird gutgeschrieben|credit (?:note )?(?:to follow|follows|pending|will follow|outstanding)|to be credited')],
   ['gross', w('brutto\\w*|gross amount|inkl (?:\\d+ ?% )?(?:mwst|ust)|incl (?:\\d+ ?% )?vat')],
   ['credit', w('gutschrift|credit note|credit memo|rueckerstattung|erstattung|refund|refunded|rebate')],
-  ['wrong', w('falsch|falscher|fehler|tippfehler|wrong|typo|incorrect|muss(?:te)? .* (?:heissen|sein)|should (?:be|read)|richtig (?:ist|waere)|betrag (?:pruefen|stimmt nicht)')],
+  ['wrong', w('falsch|falscher|fehler|tippfehler|wrong|typo|incorrect|muss(?:te)? .* (?:heissen|sein)|should (?:be|read)|richtig (?:ist|waere)|betrag (?:pruefen|stimmt nicht)|strittig|streitig|reklamation|reklamiert|disputed|in klaerung|zu klaeren|ungeklaert|unklar|unclear|under review|bitte (?:pruefen|klaeren)|please (?:check|verify)|to be (?:checked|confirmed)')],
 ]
 
 // "Nicht storniert", "keine Retoure", "Storno zurückgenommen": the word is there, its meaning is not.
@@ -73,12 +79,14 @@ export function signalIn(note: string, month: string): Said | undefined {
 export const isReturn = (item: string) => /^(?:retouren?|ruecksendung(?:en)?|ruecknahmen?|rueckgaben?|gutschrift(?:en)?|returned|returns?|refunds?|credit notes?)\b/.test(fold(item))
 
 /** What the status or the kind of document says. Systems like short codes. */
-export function statusIn(status: string, month: string): Signal | undefined {
+export function statusIn(status: string, month: string): Said | undefined {
   const text = fold(status)
-  if (/^(?:gu|gs|gut|cn|cm|cr|dg|kg)$/.test(text)) return 'credit'
-  if (/^(?:entwurf|draft|angebot|offer|quote|quotation)$/.test(text)) return 'excluded'
-  if (/^(?:failed|fehlgeschlagen|abgebrochen|aborted|expired|abgelehnt|declined|rejected)$/.test(text)) return 'cancelled'
-  return signalIn(status, month)?.signal
+  if (/^(?:gu|gs|gut|cn|cm|cr|dg|kg)$/.test(text)) return { signal: 'credit' }
+  if (/^(?:entwurf|draft|angebot|offer|quote|quotation)$/.test(text)) return { signal: 'excluded', topic: 'draft' }
+  if (/^(?:pending(?: payment)?|on hold|awaiting payment|zahlung ausstehend|wartet auf zahlung)$/.test(text)) return { signal: 'excluded', topic: 'pending' }
+  // An order that was refunded is over. A refund is a booking of its own, with a minus.
+  if (/^(?:failed|fehlgeschlagen|abgebrochen|aborted|expired|abgelehnt|declined|rejected|(?:fully )?refunded|(?:zurueck|rueck)?erstattet|returned|retourniert|charge ?back)$/.test(text)) return { signal: 'cancelled' }
+  return signalIn(status, month)
 }
 
 /** The other amount a note names, as in "richtig sind 1.250,00". Only if there is exactly one. */
@@ -92,8 +100,12 @@ export function amountIn(note: string, written: number): number | undefined {
 /** One invoice, split between two units on purpose. */
 export const isShare = (note: string) => /\b(?:haelfte|half|anteil|anteilig|aufgeteilt|split|share)\b/.test(fold(note))
 
+/** Names people type to try something out. "Test & Mess GmbH" is a company. */
+const TRIAL = /^(?:test\w{0,3}(?: \d+)?|test ?(?:kunde|firma|lieferant|gmbh|ag|customer|supplier|company|buchung|booking|entry|eintrag|rechnung|invoice|data|daten)|dummy(?: \w+)?|demo(?: ?(?:kunde|customer))?|(?:max|erika) mustermann|muster ?(?:kunde|firma|lieferant|mann|gmbh|ag)|(?:john|jane) doe|x{3,}|asdf\w*)$/
+
 /** What a booking says about itself: its note, or what it is for. */
-export function saidBy(e: { remark: string; item: string; group: string; section: string }, month: string): Said | undefined {
+export function saidBy(e: { remark: string; party: string; item: string; group: string; section: string }, month: string): Said | undefined {
+  if (TRIAL.test(fold(e.party)) || (!e.party && TRIAL.test(fold(e.item)))) return { signal: 'excluded', topic: 'trial' }
   const note = signalIn(e.remark, month)
   if (note && note.signal !== 'none') return note
   return [e.item, e.group, e.section].map((text) => signalIn(text, month)).find((s) => s?.signal === 'excluded' || s?.signal === 'period') ?? note

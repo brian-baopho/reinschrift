@@ -26,6 +26,7 @@ const ROLES: [Role, RegExp][] = [
   ['article', w(`(?:art|artikel|article|item|product|produkt|material|mat|part|teile) ?${NUMBER}|sku|ean|gtin|asin|isbn`)],
   ['line', w(`(?:pos|position|positions|zeilen?|line) ?${NUMBER}`)], ['line', /^(?:pos|zeile|line|line item|order line|belegzeile)$/],
   ['price', w('(?:einzel|stueck|unit|item|listen|list|verkaufs|e) ?(?:preis|price|cost|kosten)|(?:je|pro|per) (?:stueck|stk|unit|einheit|stunde|hour|piece)|preis je .*|stundensatz|tagessatz|hourly rate|day rate')],
+  ['tax', w('(?:mwst|ust|mehrwertsteuer|umsatzsteuer|vat|tax) ?(?:satz|rate|code|schluessel|kz)|steuersatz|steuerschluessel')],
   ['price', new RegExp(`\\b(?:ep|vk|preis|price|satz|rate|a(?= (?:netto|brutto|net|gross)))${TAIL}`)],
   ['gross', GROSS],
   ['amount', NET],
@@ -72,15 +73,21 @@ export const isPlan = (title: string) => /^(?:ziele?|plan|planung|plan(?:zahlen|
 /** What was on the account before and after. That is no booking. */
 export const isBalance = (text: string) => /^(?:opening|closing|starting|ending) balance\b|^balance (?:brought|carried) forward\b|^(?:anfangs|end|konto|schluss)(?:saldo|bestand|stand)\b|^saldovortrag\b|^(?:alter|neuer) (?:saldo|kontostand)\b/.test(fold(text))
 
-/** Lines under a total that work with it: "zzgl. 19 % MwSt.", "Summe brutto", "davon Nord". */
-export const isTailLabel = (text: string) => /^(?:zzgl|zuzuegl\w*|plus|abzuegl\w*|abzgl|inkl|incl|davon|of which|thereof|umsatzsteuer|mehrwertsteuer|mwst|ust|vat|rechnungsbetrag|zahlbetrag|(?:gesamt|total|summe)? ?(?:brutto|gross))\b/.test(fold(text))
+/** Lines under a total that work with it: "zzgl. 19 % MwSt.", "davon Nord", "Vormonat", "Abweichung zum Plan". */
+export const isTailLabel = (text: string) => /^(?:zzgl|zuzuegl\w*|plus|abzuegl\w*|abzgl|inkl|incl|davon|of which|thereof|umsatzsteuer|mehrwertsteuer|mwst|ust|vat|rechnungsbetrag|zahlbetrag|(?:gesamt|total|summe)? ?(?:brutto|gross)|plan\w*|soll|ziel\w*|budget|target|forecast|abweichung\w*|differenz|difference|variance|delta|vormonat|vorjahr\w*|(?:previous|last|prior) (?:month|year)|zum vergleich)\b/.test(fold(text))
 
-/** Thousands or millions, as in "Umsatz in T€", "kEUR", "in 1.000 EUR". */
+/** "Durchschnitt" or "Anzahl Rechnungen" beside a number is a figure about the list, wherever it stands. */
+export const isStatistic = (text: string) => /^(?:oe|durchschnitt\w*|mittelwert|im schnitt|average|avg|mean|median|anzahl|count|number|minimum|maximum|min|max)(?: (?:je|pro|per|of|der|aller|umsatz|kosten|wert|betrag|rechnungen|kunden|invoices|customers|sales)\b.*)?$/.test(fold(text)) || /^\s*[Ø⌀]/.test(text)
+
+/** Thousands or millions, as in "Umsatz in T€", "kEUR", "in 1.000 EUR", or cents, as payment services like them. */
 export function scaleIn(text: string): number {
   if (/\bT ?(?:€|EUR|USD|CHF|GBP)|\bk ?(?:€|EUR|USD|CHF|GBP|\$|£)|\bTsd\b|\bin thousands?\b|['’]000|\bin 1[.,]?000\b|\(k\)/i.test(text)) return 1000
   if (/\bMio\b|\bin millions?\b|\bm ?(?:€|EUR)\b/i.test(text)) return 1e6
-  return 1
+  return /\(c(?:en)?ts?\)|\bin (?:euro)?cents?\b/i.test(text) ? 0.01 : 1
 }
+
+/** The first of several titles that says so decides. */
+export const scaleOf = (...titles: string[]) => titles.map(scaleIn).find((factor) => factor !== 1) ?? 1
 
 /** "inkl. 19 % MwSt", "VAT 20%": the share of tax, or 0 if the rate is not given, undefined if it is not about tax. */
 export function taxIn(text: string): number | undefined {
@@ -117,7 +124,7 @@ for (const [name, code] of [['uk', 'GB'], ['great britain', 'GB'], ['grossbritan
 
 /** "Switzerland" and "Schweiz", "Süd" and "South", "F&E" and "R&D" get the same key. */
 export function unitKey(name: string): string {
-  let key = fold(name)
+  let key = fold(name).replace(/^(?:region|gebiet|vertriebsgebiet|verkaufsgebiet|niederlassung|filiale|zweigstelle|standort|abteilung|department|dept|branch|store|shop) (?=\S)/, '')
   key = countries.get(key) ?? key
   for (const [word, others] of SAME_UNIT) key = key.replace(others, word)
   return key.toLowerCase()

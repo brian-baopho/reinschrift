@@ -1,32 +1,10 @@
-// The many ways people write down a month. Every table is drawn as text, next to the total it has to
-// give. "== Name" starts a sheet, "in quotes" is text even if it looks like a number.
+// The many ways people write down a month. Every table is drawn as text, next to the total it has to give.
 
 import { describe, expect, test } from 'vitest'
-import type { Book, Cell } from '../src/engine/types.ts'
-import { asked, close, day, euros, sheet, units, type Value } from './desk.ts'
-
-const looks = [{ format: '' }, { format: 'dd.mm.yyyy' }, { format: '[$$-409]#,##0.00' }, { format: '#,##0.00 €' }]
-
-function cell(text: string): Value {
-  if (!text) return undefined
-  const date = /^(\d\d)\.(\d\d)\.(\d{4})$/.exec(text)
-  if (date) return day(`${date[3]}-${date[2]}-${date[1]}`)
-  if (/^-?\d+(\.\d+)?$/.test(text)) return Number(text)
-  if (/^[$€]\d/.test(text)) return { value: Number(text.slice(1)), kind: 'number', look: text[0] === '$' ? 2 : 3 }
-  if (/^=/.test(text)) return { value: Number(text.split(' ')[1]), kind: 'number', formula: text.split(' ')[0].slice(1), look: 0 }
-  return text.replace(/^"(.*)"$/, '$1')
-}
-
-function file(name: string, drawn: string): Book {
-  const parts = drawn.split(/^\s*== (.+)$/m)
-  const rows = (text: string) => text.replace(/^\n|\n\s*$/g, '').split('\n').map((line) => line.split('|').map((c) => c.trim()))
-  if (/\.(csv|txt)$/.test(name)) return { file: name, looks, sheets: [sheet('CSV', rows(drawn).map((r) => r.map((v): Cell | undefined => (v ? { value: v.replace(/^"(.*)"$/, '$1'), kind: 'text', look: 0 } : undefined))))] }
-  const sheets = parts.length > 1 ? parts.slice(1).flatMap((text, i) => (i % 2 ? [] : [[text, parts[i + 2]]])) : [['Tabelle1', drawn]]
-  return { file: name, looks, sheets: sheets.map(([title, text]) => sheet(title, rows(text).map((r) => r.map(cell)))) }
-}
+import { asked, close, draw, euros, units } from './desk.ts'
 
 /** A second region in the usual form, so that the odd file has company. Its total is 1,500. */
-const SOUTH = file('Süd November 2026.xlsx', `
+const SOUTH = draw('Süd November 2026.xlsx', `
   Kunde  | Rechnungsnr | Datum      | Umsatz
   Cordes | S-201       | 12.11.2026 | 400.50
   Falke  | S-202       | 16.11.2026 | 350.25
@@ -589,7 +567,7 @@ const cells: Layout[] = [
 
 describe.each([['columns that belong together', several], ['tables and sheets', places], ['columns', columns], ['cells', cells]])('%s', (_, layouts) => {
   test.each(layouts)('$name', ({ files, total, answers, asks = [], alone, ...expected }) => {
-    const books = Object.entries(files).map(([name, drawn]) => file(name, drawn))
+    const books = Object.entries(files).map(([name, text]) => draw(name, text))
     const report = close(alone ? books : [...books, SOUTH], answers)
     expect(report.month).toBe('2026-11')
     expect(euros(report.total)).toBe(total)

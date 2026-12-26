@@ -22,6 +22,7 @@ export function check(desk: Desk) {
   }
   currencies(desk)
   summaries(desk)
+  gaps(desk)
 }
 
 // ---- whole tables ------------------------------------------------------------------------------------
@@ -35,7 +36,9 @@ function olderCopies(desk: Desk) {
     const row = (e: Entry) => `${fold(e.id)}|${fold(e.party)}|${e.written}`
     const known = new Set(old.entries.map(row))
     const why = { newer: name(fresh), older: name(old), added: open(fresh.entries).filter((e) => !known.has(row(e))).length }
-    if (Math.abs(age) >= 2) for (const e of open(old.entries)) drop(e, 'version', why)
+    const equal = !why.added && open(fresh.entries).length === open(old.entries).length
+    if (equal) for (const e of open(old.entries)) drop(e, 'version', { ...why, equal: 1 })
+    else if (Math.abs(age) >= 2) for (const e of open(old.entries)) drop(e, 'version', why)
     else {
       ask(desk, {
         id: `version:${unitKey(a.unit)}`, kind: 'version', entries: [...open(a.entries), ...open(b.entries)], options: [name(fresh), name(old)], suggest: name(fresh), why: { ...why, unit: a.unit },
@@ -52,7 +55,7 @@ function summaries(desk: Desk) {
   const details = (list: Entry[]) => list.length + list.filter((e) => e.id || e.date).length
   for (const { part, entries } of alive) {
     const sum = sumOf(entries)
-    if (sum && alive.some((o) => o.part.table !== part.table && (o.part.unit === part.unit || o.part.table.book === part.table.book) && sumOf(open(o.entries)) === sum && details(o.entries) > details(entries))) for (const e of entries) drop(e, 'summary')
+    if (sum && alive.some((o) => o.part.table !== part.table && (o.part.unit === part.unit || o.part.table.book === part.table.book) && sumOf(open(o.entries)) === sum && details(o.entries) > details(entries)) && !entries.some((e) => e.id)) for (const e of entries) drop(e, 'summary')
   }
   for (const { part, entries } of alive) {
     const others = alive.filter((o) => o.part !== part && o.entries.length > 1)
@@ -60,6 +63,24 @@ function summaries(desk: Desk) {
     const sums = others.flatMap((o) => [sumOf(o.entries), cents(written(o.entries))])
     const repeated = entries.filter((e) => worth(e) && sums.some((s) => Math.abs(s - worth(e)) <= 100))
     if (repeated.length >= 2 && repeated.length >= entries.length * 0.5) for (const e of entries) drop(e, 'summary')
+  }
+}
+
+/** Invoice 4418 is missing between 4417 and 4419. Was it cancelled, or has somebody forgotten it? */
+function gaps(desk: Desk) {
+  const known = new Set([...desk.now, ...desk.before].flatMap((p) => p.entries.flatMap((e) => [fold(e.id), fold(e.ref)])))
+  for (const part of desk.now) {
+    const rows = part.entries.filter((e) => !e.covers && /\d{3,}$/.test(e.id))
+    const [[prefix, same] = ['', []]] = [...Map.groupBy(rows, (e) => e.id.replace(/\d+$/, ''))].sort((a, b) => b[1].length - a[1].length)
+    const inOrder = [...new Map(same.map((e) => [Number(/\d+$/.exec(e.id)![0]), e]))].sort(([a], [b]) => a - b)
+    const holes = inOrder.flatMap(([n, e], i) => (i && n - inOrder[i - 1][0] === 2 ? [{ number: n - 1, between: [inOrder[i - 1][1], e] }] : []))
+    const jumps = inOrder.filter(([n], i) => i && n - inOrder[i - 1][0] > 2).length
+    // Only where the numbers run without a gap otherwise.
+    if (jumps || !holes.length || holes.length > inOrder.length * 0.1) continue
+    for (const { number, between } of holes) {
+      const id = prefix + String(number).padStart(/\d+$/.exec(between[0].id)![0].length, '0')
+      if (!known.has(fold(id))) desk.notes.push({ kind: 'gap', file: part.table.book.file, entries: between, why: { id, unit: part.unit } })
+    }
   }
 }
 

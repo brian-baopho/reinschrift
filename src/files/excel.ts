@@ -8,7 +8,7 @@ import { groupNames } from '../engine/names.ts'
 import { address, columnLetter } from '../engine/read.ts'
 import { moversOf, tell } from '../engine/story.ts'
 import { type Entry, type Role, worth } from '../engine/types.ts'
-import { cents, dateToSerial, type NumberStyle, parseNumber, styleIn } from '../engine/values.ts'
+import { cents, dateToSerial, isRegular, type NumberStyle, parseNumber, styleIn } from '../engine/values.ts'
 import type { Words } from '../words/en.ts'
 import { bars } from './chart.ts'
 import { at, type OutCell, type OutSheet, sheetName, type Style, writeBook } from './xlsx.ts'
@@ -242,7 +242,7 @@ function amountOf(e: Entry, written: string, leaf: Leaf | undefined, sheet: stri
   if (raw.kind === 'text') {
     const text = String(raw.value)
     const style = styleIn(text) ?? (['de', 'en'] as const).find((s) => parseNumber(text, s) === e.written)
-    if (style && parseNumber(text, style) === e.written) [formula, value] = [numberIn(text, written, style), e.written!]
+    if (style && isRegular(text) && parseNumber(text, style) === e.written) [formula, value] = [numberIn(text, written, style), e.written!]
   }
   for (const { cause, change, why = {} } of e.steps) {
     const [quantity, price] = [place('quantity'), place('price')]

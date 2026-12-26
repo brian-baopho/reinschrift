@@ -5,10 +5,10 @@ import { currencyOf } from './amounts.ts'
 import { check } from './check.ts'
 import { guessAmounts, isAmount } from './columns.ts'
 import type { Desk, Hints } from './desk.ts'
-import { holds, lastMonth, remember, renames, settleLeftovers, usualAmounts } from './last.ts'
+import { holds, lastMonth, remember, renames, sentAgain, settleLeftovers, usualAmounts } from './last.ts'
 import { groupParties, groupUnits, nameRows, partnerOf, sameGroups } from './shares.ts'
 import { castParts, isCost, nameUnits, type Part, reportMonth } from './sort.ts'
-import { tablesIn } from './table.ts'
+import { figureIn, isStatement, tablesIn } from './table.ts'
 import { type Book, type Cause, type Cents, type Entry, type Note, type Question, worth } from './types.ts'
 import { CURRENCIES, rateIn, shiftMonth } from './values.ts'
 import { unitKey } from './words.ts'
@@ -91,13 +91,16 @@ export interface Input {
 }
 
 /** The calculation always runs in this order: first what is certain, then what somebody decided. */
-const ORDER: Cause[] = ['text', 'broken', 'total', 'summary', 'version', 'scale', 'typo', 'duplicate', 'month', 'cancelled', 'gross', 'sign', 'currency', 'hidden', 'credited', 'carried', 'cutoff', 'period', 'returned', 'excluded', 'remark', 'moved', 'sum']
+const ORDER: Cause[] = ['text', 'broken', 'total', 'summary', 'version', 'stale', 'scale', 'typo', 'duplicate', 'month', 'cancelled', 'gross', 'sign', 'currency', 'hidden', 'credited', 'carried', 'cutoff', 'period', 'returned', 'excluded', 'remark', 'moved', 'sum']
 
 export const sum = (entries: Entry[], value: (e: Entry) => Cents = worth): Cents => entries.reduce((s, e) => s + value(e), 0)
 
 export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): Report | undefined {
+  const notes: Note[] = []
   const usable = books.flatMap((book) => {
-    const tables = book.sheets.flatMap((sheet) => tablesIn(book, sheet))
+    const tables = book.sheets.flatMap((sheet) => tablesIn(book, sheet)).filter((t) => !isStatement(t) || !notes.push({ kind: 'other_sheet', file: book.file, entries: [], why: { sheet: t.sheet.name, how: 'statement' } }))
+    const figure = figureIn(book)
+    if (figure.length) return figure
     const clear = tables.filter((t) => t.columns.some(isAmount))
     return clear.length ? clear : tables.filter(guessAmounts)
   })
@@ -105,15 +108,15 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
   if (!month) return undefined
   const previous = shiftMonth(month, -1)
   const past = memory?.month === previous ? memory : undefined
-  const notes: Note[] = []
-  for (const book of books) if (!usable.some((t) => t.book === book)) notes.push({ kind: 'no_table', file: book.file, entries: [], why: {} })
+  for (const book of books) if (!usable.some((t) => t.book === book) && !notes.some((n) => n.file === book.file)) notes.push({ kind: 'no_table', file: book.file, entries: [], why: {} })
 
   const { now, before } = castParts(usable, month, notes)
-  nameUnits(now, before, past?.units.map((u) => u.name) ?? [])
+  nameUnits(now, before, past?.units.map((u) => u.name) ?? [], notes)
   const measure = isCost([...now, ...before]) ? 'cost' : 'revenue'
 
   const desk: Desk = { month, currency: mainCurrency(now), measure, now, before, texts: textsOf(books), hints, questions: [], notes, usual: usualAmounts(now, before, past) }
   check(desk)
+  sentAgain(desk, past)
   renames(desk, past)
   const entries = now.flatMap((p) => p.entries)
   if (past) entries.push(...settleLeftovers(entries, past, month))

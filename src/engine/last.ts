@@ -1,19 +1,19 @@
 // Last month: what it was, what it left behind for this month, and what this month leaves for the next.
 
 import type { Memory, Report } from './close.ts'
-import { ask, type Desk, sumOf } from './desk.ts'
+import { ask, type Desk, drop, leaveOut, open, sumOf, who } from './desk.ts'
 import { alike, nameKey } from './names.ts'
 import type { Part } from './sort.ts'
 import { type Cents, type Entry, worth } from './types.ts'
 import { cents, distance, fold } from './values.ts'
-import { scaleIn, unitKey } from './words.ts'
+import { scaleOf, unitKey } from './words.ts'
 import { moversOf } from './story.ts'
 
 /** What every unit usually reports, to notice an amount in the wrong size. A table is no witness for itself. */
 export function usualAmounts(now: Part[], before: Part[], past?: Memory): Map<string, Cents> {
   const usual = new Map(past?.units.map((u) => [unitKey(u.name), Math.abs(u.total)]))
   for (const part of past ? [] : before.filter((p) => !now.some((n) => n.table === p.table))) {
-    const factor = Math.max(scaleIn(part.column.title), scaleIn(part.table.title))
+    const factor = scaleOf(part.column.title, part.table.title)
     for (const [unit, list] of Map.groupBy(part.entries.filter((e) => !e.covers), (e) => unitKey(e.unit))) {
       usual.set(unit, Math.max(usual.get(unit) ?? 0, Math.abs(cents(list.reduce((s, e) => s + (e.written ?? 0), 0) * factor))))
     }
@@ -45,6 +45,32 @@ export function lastMonth(now: Part[], before: Part[], past?: Memory): { earlier
     if (!detailed) blind.add(unit)
   }
   return { earlier, blind }
+}
+
+/** Somebody attached last month's file again, or an old invoice is still in the list. */
+export function sentAgain(desk: Desk, past?: Memory) {
+  const bare = (e: Entry) => fold(e.id).replace(/ /g, '')
+  const before = desk.before.flatMap((part) => open(part.entries).filter((e) => e.written).map((e) => ({ part, e })))
+  const numbers = Map.groupBy(before.filter(({ e }) => bare(e).length > 2 && /\d/.test(e.id)), ({ e }) => bare(e))
+
+  for (const [unit, parts] of Map.groupBy(desk.now.filter((p) => p.unit), (p) => unitKey(p.unit))) {
+    const rows = parts.flatMap((p) => open(p.entries).filter((e) => e.written))
+    const old = before.filter(({ e }) => unitKey(e.unit) === unit).map(({ e }) => e)
+    const sums = (list: [string, Cents][]) => [...Map.groupBy(list, ([name]) => name)].map(([name, own]) => `${name}|${own.reduce((s, [, amount]) => s + amount, 0)}`).sort().join('\n')
+    const names = (list: Entry[]) => sums(list.map((e) => [nameKey(who(e)), worth(e)]))
+    const remembered = (past?.parties ?? []).flatMap((p) => Object.entries(p.units).filter(([u]) => unitKey(u) === unit).map(([, amount]): [string, Cents] => [nameKey(p.members[0]), amount]))
+    // Every name with the same amount to the cent. Rent is like that every month, sales are not.
+    const enough = new Set(rows.map((e) => nameKey(who(e)))).size >= (desk.measure === 'cost' ? 6 : 3)
+    const fresh = rows.some((e) => old.some((o) => o.id && e.id && bare(o) !== bare(e) && nameKey(who(o)) === nameKey(who(e)))) || rows.filter((e) => e.date?.startsWith(desk.month)).length > rows.length / 2
+    if (enough && !fresh && [old.length ? names(old) : '', remembered.length ? sums(remembered) : ''].includes(names(rows))) {
+      ask(desk, { id: `stale:${unit}`, kind: 'stale', entries: rows, options: ['out', 'in'], suggest: 'out', why: { unit: parts[0].unit, count: rows.length, amount: sumOf(rows) }, apply: leaveOut('stale') })
+      continue
+    }
+    for (const part of parts) for (const e of open(part.entries)) {
+      const twin = e.written && !e.date?.startsWith(desk.month) && numbers.get(bare(e))?.find((o) => o.part.table !== part.table && worth(o.e) === worth(e) && nameKey(who(o.e)) === nameKey(who(e)))
+      if (twin) drop(e, 'duplicate', { twin: twin.e.key, id: e.id, month: twin.part.month })
+    }
+  }
 }
 
 /** A unit that is new this month could be an old one under another name. */

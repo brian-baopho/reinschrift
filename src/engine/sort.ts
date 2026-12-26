@@ -4,6 +4,7 @@
 import { amountColumns, isAmount, type Table } from './columns.ts'
 import { datesOf, entriesOf } from './table.ts'
 import type { Column, Entry, Note } from './types.ts'
+import { edits } from './names.ts'
 import { fold, monthsIn, nearest, shiftMonth } from './values.ts'
 import { isPlan, isUnitName, nameIn, unitKey } from './words.ts'
 
@@ -102,7 +103,7 @@ const LABELLED = /(?<!\p{L})(?:Filiale|Region|Verkaufsgebiet|Vertriebsgebiet|Geb
 /** Names typed without capitals, as in "facilities_reading.csv", get theirs. */
 const proper = (name: string) => (name === name.toLowerCase() ? name.replace(/(?<!\p{L})(?!(?:und|and|of|am|an|der|im|bei)(?!\p{L}))\p{L}+/gu, (w) => (/^(?:it|hr|rd|qm|pr|edv|uk|usa?)$/.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1))) : name)
 
-export function nameUnits(now: Part[], before: Part[], known: string[]) {
+export function nameUnits(now: Part[], before: Part[], known: string[], notes: Note[]) {
   const all = [...now, ...before]
   const files = [...new Set(all.map((p) => p.table.book.file))]
   // A word in every file name is the company, not the region.
@@ -153,6 +154,19 @@ export function nameUnits(now: Part[], before: Part[], known: string[]) {
       part.unit = spell(known ?? (found || (listed.length === 1 ? listed[0] : others.length ? table.sheet.name : table.book.file.replace(/\.\w+$/, ''))))
       for (const e of part.entries) e.unit = part.unit
     }
+  }
+  for (const part of now) unitTypos(part, notes)
+}
+
+/** One row from "Nrod" in a list full of "Nord". */
+function unitTypos(part: Part, notes: Note[]) {
+  const rows = Map.groupBy(part.entries.filter((e) => !e.covers && e.unit), (e) => unitKey(e.unit))
+  for (const [key, few] of rows) {
+    const [right] = [...rows].find(([other, many]) => key.length > 3 && many.length > few.length && few.length < 3 && key[0] === other[0] && !/\d/.test(key + other) && edits(key, other) === 1) ?? []
+    if (!right) continue
+    const name = rows.get(right)![0].unit
+    notes.push({ kind: 'unit_typo', file: part.table.book.file, entries: few, why: { read: few[0].unit, as: name } })
+    for (const e of few) e.unit = name
   }
 }
 

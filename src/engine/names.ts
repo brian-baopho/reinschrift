@@ -11,7 +11,8 @@ const SMALL = /\b(?:und|and|u|et|e|der|die|das|the)\b(?= )/g
 
 /** The part of a name that counts: "VENNEMANN PAPIERHAUS" and "Papierhaus Vennemann GmbH" agree. */
 export function nameKey(name: string): string {
-  const words = fold(name).replace(LEGAL, ' ').replace(SMALL, ' ').trim().split(/\s+/).filter(Boolean)
+  // "10022 Falke": the number of the customer in front of the name.
+  const words = fold(name).replace(/^\d{4,} (?=[a-z]{2})/, '').replace(LEGAL, ' ').replace(SMALL, ' ').trim().split(/\s+/).filter(Boolean)
   return [...new Set(words)].sort().join(' ') || fold(name)
 }
 

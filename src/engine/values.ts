@@ -27,19 +27,27 @@ export const near = (a: number, b: number, room = 0.02) => Math.abs(a - b) <= Ma
 /** 'de' writes 1.234,56 and 'en' writes 1,234.56. */
 export type NumberStyle = 'de' | 'en'
 
-const NOISE = /[\s\u00a0\u2009\u202f]|EUR|USD|CHF|GBP|PLN|CZK|SEK|DKK|NOK|HUF|Fr\.|[€$£'’´`]/gi
+const NOISE = /[\s\u00a0\u2009\u202f]|EUR|USD|CHF|GBP|PLN|CZK|SEK|DKK|NOK|HUF|Fr\.|netto|\bnet\b|[€$£'’´`*¹²³]/gi
+/** "12,5 T€" and "3k" are thousands. "5 t" are tonnes. */
+const THOUSANDS = /(?<=\d\s?)(?:T(?=\s?(?:€|EUR))|[kK](?=\s?(?:€|EUR|$))|Tsd\.?)/
 
 /** Splits a written number into sign, digits and separators, or returns null if it is not a number. */
 function parts(text: string) {
-  let s = text.replace(NOISE, '').replace(/[−–—]/g, '-')
+  const unit = THOUSANDS.test(text) ? 1000 : 1
+  let s = text.replace(THOUSANDS, '').replace(NOISE, '').replace(/[−–—]/g, '-')
   // 1.234,-- and 1.234,- are whole amounts.
   s = s.replace(/([.,])-{1,2}$/, '')
   let sign = 1
   if (/^\(.*\)$/.test(s)) [sign, s] = [-1, s.slice(1, -1)]
   if (/^[-+]/.test(s)) [sign, s] = [s[0] === '-' ? -sign : sign, s.slice(1)]
   else if (/[-+]$/.test(s)) [sign, s] = [s.endsWith('-') ? -sign : sign, s.slice(0, -1)]
-  return /^\d{1,3}([.,]\d{3})*([.,]\d*)?$|^\d+([.,]\d*)?$|^[.,]\d+$/.test(s) ? { sign, s } : null
+  // 1.200.50: the last of two equal marks cannot be for thousands.
+  const odd = /^\d{1,3}(?:([.,])\d{3})(?:\1\d{3})*\1\d{1,2}$/.exec(s)
+  if (odd) s = s.slice(0, s.lastIndexOf(odd[1])).replaceAll(odd[1], '') + s.slice(s.lastIndexOf(odd[1]))
+  return /^\d{1,3}([.,]\d{3})*([.,]\d*)?$|^\d+([.,]\d*)?$|^[.,]\d+$/.test(s) ? { sign: sign * unit, s, usual: unit === 1 && !odd } : null
 }
+/** Can a spreadsheet read it, too, once currencies, brackets and spaces are gone? */
+export const isRegular = (text: string) => !!parts(text)?.usual
 
 /** What the text alone says about its style. "1.234" alone could be either. */
 function styleOf(s: string): NumberStyle | undefined {
@@ -70,7 +78,7 @@ export function parseNumber(text: string, usual: NumberStyle = 'de'): number | u
   const p = parts(text)
   if (!p) return undefined
   const [thousands, decimal] = (styleOf(p.s) ?? usual) === 'de' ? ['.', ','] : [',', '.']
-  return p.sign * Number(p.s.replaceAll(thousands, '').replace(decimal, '.'))
+  return Number((p.sign * Number(p.s.replaceAll(thousands, '').replace(decimal, '.'))).toPrecision(15))
 }
 
 // ---- dates ---------------------------------------------------------------------------------------
