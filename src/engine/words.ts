@@ -301,6 +301,12 @@ export const isTailLabel = (text: string) =>
     fold(text),
   )
 
+/** Last month and the difference to it, or the tax: these are never rows of this month, even without a total above. */
+export const isCompared = (text: string) =>
+  /^(?:[\d ,.%]*(?:mwst|ust|vat|umsatzsteuer|mehrwertsteuer|sales tax)|abweichung\w*|differenz|difference|variance|delta|vormonat|vorjahr(?:esmonat)?|(?:previous|last|prior) (?:month|year))$/.test(
+    fold(text),
+  )
+
 /** "Total Deutschland GmbH" and "Groß & Söhne" are customers, whatever the first word looks like. */
 export const isCompany = (text: string) =>
   /\b(?:gmbh|mbh|ag|kg|kgaa|ohg|gbr|ug|se|eg|e k|ek|ev|e v|ltd|limited|inc|llc|llp|plc|corp|co|bv|b v|nv|sa|s a|sarl|s r o|sro|spa|srl|ab|as|a s|oy|soehne|sohn|partner|bros|sons)\b/.test(

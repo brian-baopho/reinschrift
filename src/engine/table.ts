@@ -37,6 +37,7 @@ import {
 import {
   isBalance,
   isDeduction,
+  isCompared,
   isPartOf,
   isStatistic,
   isTailLabel,
@@ -759,7 +760,7 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
         number !== undefined &&
         (!!mine ||
           (label && (plainLabel || adds || summed || chained)) ||
-          (tail && !block.rows.length) ||
+          (tail && (!block.rows.length || (isCompared(tail) && (!!idColumn || !!dateColumn)))) ||
           (bare && (adds || summed || chained || r >= lastNumber)) ||
           (adds && (!!idColumn || !!dateColumn)) ||
           // Nobody knows the word, but the last line is the sum of all others.

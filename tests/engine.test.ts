@@ -1323,6 +1323,14 @@ describe('files from elsewhere', () => {
     expect(euros(close([file(...four, ...below)]).total)).toBe(343.85)
   })
 
+  it('does not count last month and the difference to it, with no total in between', () => {
+    const below: Value[][] = [
+      [null, null, 'Vormonat', 300],
+      [null, null, 'Abweichung', 43.85],
+    ]
+    expect(euros(close([file(...four, [], ...below)]).total)).toBe(343.85)
+  })
+
   it('does not take empty weeks for quantity times price', () => {
     const weeks = [100, 107, 114].map((n, i) => [`Kunde ${'ABC'[i]}`, n, 0, 0])
     expect(
