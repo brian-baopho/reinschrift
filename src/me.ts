@@ -6,7 +6,7 @@ export const me = {
   /** For the small label. */
   short: 'M.Sc., FAU',
   seeks: {
-    en: 'Working student position in reporting and data analysis, controlling, operations or process improvement',
+    en: 'Werkstudent position in reporting and data analysis, controlling, operations or process improvement',
     de: 'Werkstudentenstelle im Bereich Reporting und Datenanalyse, Controlling, Operations oder Prozessverbesserung',
   },
   start: '',

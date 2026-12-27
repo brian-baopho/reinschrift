@@ -306,6 +306,7 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
 .next, .own { padding: 72px 0 0; max-width: 40em }
 .own { padding-bottom: 96px }
 .next h2, .own h2 { font-size: 36px; line-height: 48px; font-weight: 700; letter-spacing: -.01em; color: var(--ink) }
+.next h2 + p, .own h2 + p { margin-top: 6px }
 .next .go, .own .go { margin-top: 24px }
 .own .drop + p { margin-top: 24px }
 .drop ul { margin-top: 18px; display: grid; gap: 6px; max-width: 30em }
@@ -374,7 +375,7 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
   .claim p span { display: none }
   .app.open { grid-template-rows: auto 1fr }
   .open .pad { padding: 16px 20px 24px }
-  .open .sheets { position: relative; height: clamp(142px, 100svh - 700px, 250px) }
+  .open .sheets { position: relative; height: clamp(142px, 100svh - 640px, 250px) }
   .open .sheet { --scale: .42 !important }
   .open .sheet:nth-child(1) { --x: 6vw; --y: 22px; --turn: 5deg }
   .open .sheet:nth-child(2) { --x: 62vw; --y: 54px; --turn: 5deg }

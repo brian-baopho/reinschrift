@@ -108,17 +108,17 @@ interface Hands {
 
 /** From five messy files to the finished report, with the three questions answered by hand, and back to the cells. */
 async function scene(page: Page, { wait, click }: Hands) {
-  await wait(1900)
+  await wait(1700)
   await click('.sketch .go')
   while (!(await page.locator('.ask').count())) await wait(100)
   await wait(1200)
   for (let i = 0; i < 3; i++) {
     await click('.answers button:first-child', 560)
-    await wait(i < 2 ? 850 : 3000)
+    await wait(i < 2 ? 700 : 2500)
   }
   // Every number leads to its cells.
   await click('.comment button:has-text("673")')
-  await wait(2200)
+  await wait(1700)
 }
 
 if (share === undefined) {
@@ -131,6 +131,6 @@ if (share === undefined) {
   server.close()
   const pictures = ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', `${frames}/%04d.jpg`]
   execFileSync('ffmpeg', [...pictures, '-c:v', 'libx264', '-crf', '19', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', `${out}/reinschrift-${lang}.mp4`])
-  execFileSync('ffmpeg', [...pictures, '-vf', 'fps=15,scale=960:-1:flags=lanczos', '-c:v', 'libwebp_anim', '-quality', '62', '-compression_level', '6', '-loop', '0', `${out}/reinschrift-${lang}.webp`])
+  execFileSync('ffmpeg', [...pictures, '-vf', 'fps=12,scale=880:-1:flags=lanczos', '-c:v', 'libwebp_anim', '-quality', '60', '-compression_level', '6', '-loop', '0', `${out}/reinschrift-${lang}.webp`])
   console.log(existsSync(`${out}/reinschrift-${lang}.webp`) ? `${out} is ready` : 'no film')
 } else await film(Number(share), process.env.FILM!)

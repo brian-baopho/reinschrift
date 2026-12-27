@@ -12,7 +12,7 @@ const vite = await createVite({ root, appType: 'custom', logLevel: 'error', serv
 const server = createServer((req, res) => vite.middlewares(req, res, async () => {
   const lang = req.url!.includes('de') ? 'de' : 'en'
   res.setHeader('content-type', 'text/html')
-  res.end(await vite.transformIndexHtml(req.url!, `<!doctype html><html lang="${lang}"><meta charset="utf-8"><div id="root"></div><script type="module" src="/scripts/share.tsx"></script></html>`))
+  res.end(await vite.transformIndexHtml(req.url!, `<!doctype html><html lang="${lang}"><meta charset="utf-8"><div id="root"></div><script type="module" src="/scripts/share-page.tsx"></script></html>`))
 })).listen(0)
 await new Promise((ready) => server.once('listening', ready))
 

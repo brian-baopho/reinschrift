@@ -4,7 +4,8 @@
 .share .mark { font-size: 32px }
 .share .claim { margin: 0; padding: 12px 0 0 44px; width: 680px }
 .share .claim h1 { font-size: 56px; line-height: 1.06 }
-:lang(de) .share .claim h1 { font-size: 50px; line-height: 1.12 }
+:lang(de) .share .claim { width: 580px }
+:lang(de) .share .claim h1 { font-size: 50px; line-height: 1.08 }
 .share .sheets { position: absolute; inset: 0; transform: translate(70px, 0) }
 .share .pad { padding: 24px 44px; --u: 20px }
 .share .wrong { position: relative; width: max-content }
