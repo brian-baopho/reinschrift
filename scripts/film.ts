@@ -8,7 +8,8 @@ import { chromium, type Page } from '@playwright/test'
 import { createApp } from '../server/index.ts'
 
 const [out = 'docs/film', lang = 'en', share] = process.argv.slice(2)
-const [FPS, WIDTH, HEIGHT, PARTS] = [30, 1280, 720, 3]
+// Three browsers play the whole film, and each takes the pictures of one stretch of it.
+const [FPS, WIDTH, HEIGHT, PARTS, STRETCH] = [30, 1280, 720, 3, 216]
 const frames = `${out}/frames-${lang}`
 
 /** Runs in the page before the app: its own clock for timers, drawings and transitions. */
@@ -89,7 +90,7 @@ async function film(part: number, address: string) {
       },
       [1000 / FPS, x, y],
     )
-    if (count % PARTS === part)
+    if (Math.min(PARTS - 1, Math.floor(count / STRETCH)) === part)
       await page.screenshot({
         path: `${frames}/${String(count).padStart(4, '0')}.jpg`,
         type: 'jpeg',
@@ -131,7 +132,11 @@ interface Hands {
 async function scene(page: Page, { wait, point, click }: Hands) {
   await wait(1400)
   await click('.sketch .go')
-  while (!(await page.locator('.ask').count())) await wait(100)
+  while (!(await page.locator('.ask').count())) {
+    await wait(100)
+    // Time to draw, so that every browser sees the question in the same picture.
+    await page.waitForTimeout(60)
+  }
   await wait(800)
   // The other answer first, only to see what it would change.
   await point('.answers button:last-child', 560)
