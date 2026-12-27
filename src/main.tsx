@@ -10,7 +10,8 @@ const prepared = document.getElementById('start')
 if (prepared) {
   const start = JSON.parse(prepared.textContent!) as Start
   // JSON has no "undefined": empty cells arrive as null.
-  for (const sheet of start.books.flatMap((b) => b.sheets)) sheet.rows = sheet.rows.map((row) => row.map((cell) => cell ?? undefined))
+  for (const sheet of start.books.flatMap((b) => b.sheets))
+    sheet.rows = sheet.rows.map((row) => row.map((cell) => cell ?? undefined))
   hydrateRoot(root, <App {...start} />)
 } else {
   const lang = location.search.includes('de') ? 'de' : 'en'

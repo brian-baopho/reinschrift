@@ -9,10 +9,30 @@ import { closeMonth, type Report } from '../../src/engine/close.ts'
 import { readFile } from '../../src/engine/read.ts'
 
 const here = fileURLToPath(new URL('.', import.meta.url))
-const json = <T>(path: string, otherwise: T): T => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : otherwise)
+const json = <T>(path: string, otherwise: T): T =>
+  existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : otherwise
 
 /** The months the rules were improved with, and those nobody has looked into yet. */
-export const practised = ['set-1', 'set-2', 'set-3', 'set-4', 'set-5', 'set-6', 'set-7', 'set-8', 'set-9', 'set-10', 'set-11', 'set-12', 'set-13', 'set-14', 'set-15', 'set-16', 'set-17', 'set-18']
+export const practised = [
+  'set-1',
+  'set-2',
+  'set-3',
+  'set-4',
+  'set-5',
+  'set-6',
+  'set-7',
+  'set-8',
+  'set-9',
+  'set-10',
+  'set-11',
+  'set-12',
+  'set-13',
+  'set-14',
+  'set-15',
+  'set-16',
+  'set-17',
+  'set-18',
+]
 export const unseen: string[] = []
 export const setNames = [...practised, ...unseen]
 
@@ -42,15 +62,21 @@ export interface Key {
 
 export function load(name: string) {
   const folder = join(here, name)
-  const books = readdirSync(join(folder, 'files')).sort().map((f) => readFile(f.normalize('NFC'), new Uint8Array(readFileSync(join(folder, 'files', f)))))
+  const books = readdirSync(join(folder, 'files'))
+    .sort()
+    .map((f) => readFile(f.normalize('NFC'), new Uint8Array(readFileSync(join(folder, 'files', f)))))
   return {
     books,
     key: json<Key>(join(folder, 'key.json'), undefined!),
-    /** What the language model read in the notes and how it sorted the names, kept so that nobody needs a key to repeat this. */
+    /**
+     * What the language model read in the notes and how it sorted the names, kept so that nobody needs a key to repeat
+     * this.
+     */
     hints: { notes: json(join(folder, 'readings.json'), {}), names: json(join(folder, 'names.json'), {}) } as Hints,
     /** What the person would answer, taken from human.md. */
     answers: json<Record<string, string>>(join(folder, 'answers.json'), {}),
   }
 }
 
-export const close = (set: ReturnType<typeof load>, model: boolean, answers = {}): Report => closeMonth({ books: set.books, answers, hints: model ? set.hints : {} })!
+export const close = (set: ReturnType<typeof load>, model: boolean, answers = {}): Report =>
+  closeMonth({ books: set.books, answers, hints: model ? set.hints : {} })!

@@ -27,8 +27,14 @@ export function Calculation({ report, files, shown, live, w, onShow }: Props) {
     if (live && !still()) list.current!.lastElementChild!.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [shown, live])
   const amount = (cents: number) => w.f.amount(Math.abs(cents))
-  const digits = Math.max(...[report.naive, report.total, ...report.lines.map((l) => l.change)].map((c) => amount(c).replace(/\D/g, '').length))
-  const write = (text: string, draft: boolean, delay: number | null) => <Written outcomes={[{ text, weight: 1 }]} draft={draft} squares label={text} delay={delay} />
+  const digits = Math.max(
+    ...[report.naive, report.total, ...report.lines.map((l) => l.change)].map(
+      (c) => amount(c).replace(/\D/g, '').length,
+    ),
+  )
+  const write = (text: string, draft: boolean, delay: number | null) => (
+    <Written outcomes={[{ text, weight: 1 }]} draft={draft} squares label={text} delay={delay} />
+  )
   return (
     <ol ref={list} className="sum" style={{ '--digits': digits } as React.CSSProperties}>
       <li>
@@ -44,7 +50,9 @@ export function Calculation({ report, files, shown, live, w, onShow }: Props) {
             <span className="sign">{write(line.change < 0 ? '−' : '+', draft, delay)}</span>
             <span className="figure">{write(amount(line.change), draft, delay)}</span>
             <button type="button" className={`say ${draft ? 'draft' : ''}`} onClick={() => onShow(line)}>
-              <span><b>{w.f.list(facts(line).units.map(w.unit))}:</b> {w.line(line, report)}</span>
+              <span>
+                <b>{w.f.list(facts(line).units.map(w.unit))}:</b> {w.line(line, report)}
+              </span>
             </button>
           </li>
         )

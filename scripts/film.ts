@@ -18,7 +18,10 @@ function slowClock() {
   const moves = new WeakMap<Animation, number>()
   let [now, id] = [0, 1e6]
   performance.now = () => now
-  window.setTimeout = ((run: (...a: unknown[]) => void, ms = 0, ...a: unknown[]) => (timers.set(++id, { at: now + ms, run: () => run(...a) }), id)) as typeof setTimeout
+  window.setTimeout = ((run: (...a: unknown[]) => void, ms = 0, ...a: unknown[]) => (
+    timers.set(++id, { at: now + ms, run: () => run(...a) }),
+    id
+  )) as typeof setTimeout
   window.clearTimeout = (n) => void timers.delete(n as number)
   window.requestAnimationFrame = (run) => (draws.set(++id, run), id)
   window.cancelAnimationFrame = (n) => void draws.delete(n)
@@ -62,8 +65,10 @@ function slowClock() {
   addEventListener('DOMContentLoaded', () => {
     const hand = document.createElement('div')
     hand.id = 'hand'
-    hand.innerHTML = '<svg width="30" height="34" viewBox="0 0 30 34"><path d="M3 2v23l6-5.500 4 9.500 4.500-2-4-9.300h8.200Z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>'
-    hand.style.cssText = 'position:fixed;left:0;top:0;z-index:999;pointer-events:none;filter:drop-shadow(0 2px 4px rgb(0 0 0/.35))'
+    hand.innerHTML =
+      '<svg width="30" height="34" viewBox="0 0 30 34"><path d="M3 2v23l6-5.500 4 9.500 4.500-2-4-9.300h8.200Z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>'
+    hand.style.cssText =
+      'position:fixed;left:0;top:0;z-index:999;pointer-events:none;filter:drop-shadow(0 2px 4px rgb(0 0 0/.35))'
     document.body.append(hand)
   })
 }
@@ -77,14 +82,26 @@ async function film(part: number, address: string) {
   let [count, x, y] = [0, WIDTH * 0.62, HEIGHT * 0.52]
 
   const take = async () => {
-    await page.evaluate(([ms, x, y]) => {
-      document.getElementById('hand')!.style.transform = `translate(${x}px, ${y}px)`
-      return (window as unknown as { step(ms: number): Promise<void> }).step(ms)
-    }, [1000 / FPS, x, y])
-    if (count % PARTS === part) await page.screenshot({ path: `${frames}/${String(count).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 95, animations: 'allow', caret: 'initial' })
+    await page.evaluate(
+      ([ms, x, y]) => {
+        document.getElementById('hand')!.style.transform = `translate(${x}px, ${y}px)`
+        return (window as unknown as { step(ms: number): Promise<void> }).step(ms)
+      },
+      [1000 / FPS, x, y],
+    )
+    if (count % PARTS === part)
+      await page.screenshot({
+        path: `${frames}/${String(count).padStart(4, '0')}.jpg`,
+        type: 'jpeg',
+        quality: 95,
+        animations: 'allow',
+        caret: 'initial',
+      })
     count++
   }
-  const wait = async (ms: number) => { for (let t = 0; t < ms; t += 1000 / FPS) await take() }
+  const wait = async (ms: number) => {
+    for (let t = 0; t < ms; t += 1000 / FPS) await take()
+  }
   /** Moves the hand to a button the way a hand does. */
   const point = async (button: string, ms = 620) => {
     const box = (await page.locator(button).boundingBox())!
@@ -133,11 +150,47 @@ if (share === undefined) {
   const server = createApp('dist').listen(0)
   await new Promise((ready) => server.once('listening', ready))
   const address = `http://localhost:${(server.address() as { port: number }).port}/${lang === 'de' ? 'de/' : '?lang=en'}`
-  await Promise.all(Array.from({ length: PARTS }, (_, i) => new Promise<void>((done, fail) =>
-    spawn(process.execPath, [import.meta.filename, out, lang, String(i)], { stdio: 'inherit', env: { ...process.env, FILM: address } }).on('exit', (code) => (code ? fail(new Error(`part ${i}: ${code}`)) : done())))))
+  await Promise.all(
+    Array.from(
+      { length: PARTS },
+      (_, i) =>
+        new Promise<void>((done, fail) =>
+          spawn(process.execPath, [import.meta.filename, out, lang, String(i)], {
+            stdio: 'inherit',
+            env: { ...process.env, FILM: address },
+          }).on('exit', (code) => (code ? fail(new Error(`part ${i}: ${code}`)) : done())),
+        ),
+    ),
+  )
   server.close()
   const pictures = ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', `${frames}/%04d.jpg`]
-  execFileSync('ffmpeg', [...pictures, '-c:v', 'libx264', '-crf', '19', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', `${out}/reinschrift-${lang}.mp4`])
-  execFileSync('ffmpeg', [...pictures, '-vf', 'fps=12,scale=880:-1:flags=lanczos', '-c:v', 'libwebp_anim', '-quality', '60', '-compression_level', '6', '-loop', '0', `${out}/reinschrift-${lang}.webp`])
+  execFileSync('ffmpeg', [
+    ...pictures,
+    '-c:v',
+    'libx264',
+    '-crf',
+    '19',
+    '-preset',
+    'slow',
+    '-pix_fmt',
+    'yuv420p',
+    '-movflags',
+    '+faststart',
+    `${out}/reinschrift-${lang}.mp4`,
+  ])
+  execFileSync('ffmpeg', [
+    ...pictures,
+    '-vf',
+    'fps=12,scale=880:-1:flags=lanczos',
+    '-c:v',
+    'libwebp_anim',
+    '-quality',
+    '60',
+    '-compression_level',
+    '6',
+    '-loop',
+    '0',
+    `${out}/reinschrift-${lang}.webp`,
+  ])
   console.log(existsSync(`${out}/reinschrift-${lang}.webp`) ? `${out} is ready` : 'no film')
 } else await film(Number(share), process.env.FILM!)

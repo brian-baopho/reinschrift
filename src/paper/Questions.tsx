@@ -51,11 +51,19 @@ export function Questions({ report, w, turn, onTurn, onAnswer, onTry, tried }: P
     <section key={q.id} ref={box} className="ask" tabIndex={-1} aria-label={text.title}>
       <p className="count">
         {all.length > 1 && w.questions.count(all.indexOf(q) + 1, all.length)}
-        {openOnes(report).length > 1 && <button type="button" className="link" onClick={onTurn}>{w.questions.later}</button>}
+        {openOnes(report).length > 1 && (
+          <button type="button" className="link" onClick={onTurn}>
+            {w.questions.later}
+          </button>
+        )}
       </p>
       <h2>{text.title}</h2>
       <p>{text.evidence}</p>
-      {q.from === 'model' && <p className="read">{q.groups ? w.model.sorted(MODEL.name) : w.model.question(MODEL.name, says ? w.quote(says) : '')}</p>}
+      {q.from === 'model' && (
+        <p className="read">
+          {q.groups ? w.model.sorted(MODEL.name) : w.model.question(MODEL.name, says ? w.quote(says) : '')}
+        </p>
+      )}
       {q.groups && (
         <dl className="names" tabIndex={0} aria-label={text.evidence}>
           {q.groups.map((g) => (
@@ -64,11 +72,25 @@ export function Questions({ report, w, turn, onTurn, onAnswer, onTry, tried }: P
               <dd>
                 {g.members.map((m) => (
                   <span key={m.key}>
-                    <button type="button" aria-pressed={!m.apart} onClick={() => onAnswer({ id: `apart:${m.key}` }, m.apart ? undefined : 'yes')}>{m.name}</button>
+                    <button
+                      type="button"
+                      aria-pressed={!m.apart}
+                      onClick={() => onAnswer({ id: `apart:${m.key}` }, m.apart ? undefined : 'yes')}
+                    >
+                      {m.name}
+                    </button>
                     {m.apart && (
-                      <select value="" aria-label={w.model.belongs(m.name)} onChange={(e) => onAnswer({ id: `apart:${m.key}` }, nameKey(e.target.value))}>
+                      <select
+                        value=""
+                        aria-label={w.model.belongs(m.name)}
+                        onChange={(e) => onAnswer({ id: `apart:${m.key}` }, nameKey(e.target.value))}
+                      >
                         <option value="">{w.model.alone}</option>
-                        {q.into?.filter((name) => name !== g.name).map((name) => <option key={name}>{name}</option>)}
+                        {q.into
+                          ?.filter((name) => name !== g.name)
+                          .map((name) => (
+                            <option key={name}>{name}</option>
+                          ))}
                       </select>
                     )}
                   </span>
@@ -81,7 +103,18 @@ export function Questions({ report, w, turn, onTurn, onAnswer, onTry, tried }: P
       <div className="answers">
         {options.map((o) => (
           // The next question may appear under a pointer that rests. Only one that moves is pointing.
-          <button key={o} type="button" className={tried?.[q.id] === o ? 'tried' : undefined} onClick={() => onAnswer(q, o)} onPointerMove={(e) => e.pointerType === 'mouse' && (e.movementX || e.movementY) && tried?.[q.id] !== o && onTry(q, o)} onPointerLeave={() => onTry(q, undefined)} onFocus={(e) => e.target.matches(':focus-visible') && onTry(q, o)} onBlur={() => onTry(q, undefined)}>
+          <button
+            key={o}
+            type="button"
+            className={tried?.[q.id] === o ? 'tried' : undefined}
+            onClick={() => onAnswer(q, o)}
+            onPointerMove={(e) =>
+              e.pointerType === 'mouse' && (e.movementX || e.movementY) && tried?.[q.id] !== o && onTry(q, o)
+            }
+            onPointerLeave={() => onTry(q, undefined)}
+            onFocus={(e) => e.target.matches(':focus-visible') && onTry(q, o)}
+            onBlur={() => onTry(q, undefined)}
+          >
             <b>{text.options[o].label}</b>
             {text.options[o].effect && <span>{text.options[o].effect}</span>}
             {differ && <span>{w.questions.total(w.f.amount(report.totalWith(q, o)))}</span>}
@@ -96,7 +129,14 @@ export function Questions({ report, w, turn, onTurn, onAnswer, onTry, tried }: P
 }
 
 /** An answer that is a number: an exchange rate or a missing amount. */
-function Typed({ q, label, unit, w, onAnswer, onTry }: { q: Question; label: string; unit?: string } & Pick<Props, 'w' | 'onAnswer' | 'onTry'>) {
+function Typed({
+  q,
+  label,
+  unit,
+  w,
+  onAnswer,
+  onTry,
+}: { q: Question; label: string; unit?: string } & Pick<Props, 'w' | 'onAnswer' | 'onTry'>) {
   const [typed, setTyped] = useState('')
   /** Some lists say what a dollar costs in euros, others what a euro costs in dollars. */
   const [turned, setTurned] = useState(false)
@@ -113,12 +153,36 @@ function Typed({ q, label, unit, w, onAnswer, onTry }: { q: Question; label: str
   }
   const answer = value(typed, turned)
   return (
-    <form onSubmit={(e) => { e.preventDefault(); if (answer) onAnswer(q, answer) }}>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (answer) onAnswer(q, answer)
+      }}
+    >
       {rate && <span>1 {one} =</span>}
-      <input value={typed} onChange={(e) => change(e.target.value, turned)} onBlur={() => onTry(q, undefined)} inputMode="decimal" aria-label={label} placeholder={rate ? w.f.number(1.05) : w.f.amount(0)} />
+      <input
+        value={typed}
+        onChange={(e) => change(e.target.value, turned)}
+        onBlur={() => onTry(q, undefined)}
+        inputMode="decimal"
+        aria-label={label}
+        placeholder={rate ? w.f.number(1.05) : w.f.amount(0)}
+      />
       <span>{other}</span>
-      {rate && <button type="button" className="turn" onClick={() => change(typed, !turned)} aria-label={w.questions.turn} title={w.questions.turn}>⇄</button>}
-      <button type="submit" disabled={!answer}>OK</button>
+      {rate && (
+        <button
+          type="button"
+          className="turn"
+          onClick={() => change(typed, !turned)}
+          aria-label={w.questions.turn}
+          title={w.questions.turn}
+        >
+          ⇄
+        </button>
+      )}
+      <button type="submit" disabled={!answer}>
+        OK
+      </button>
     </form>
   )
 }
@@ -127,5 +191,9 @@ function Typed({ q, label, unit, w, onAnswer, onTry }: { q: Question; label: str
 function numberIn(typed: string, amount: boolean): number {
   const last = Math.max(typed.lastIndexOf(','), typed.lastIndexOf('.'))
   const thousands = /[.,]\d{3}$/.test(typed) && amount
-  return Number(last < 0 || thousands ? typed.replace(/[^\d-]/g, '') : `${typed.slice(0, last).replace(/[^\d-]/g, '')}.${typed.slice(last + 1).replace(/\D/g, '')}`)
+  return Number(
+    last < 0 || thousands
+      ? typed.replace(/[^\d-]/g, '')
+      : `${typed.slice(0, last).replace(/[^\d-]/g, '')}.${typed.slice(last + 1).replace(/\D/g, '')}`,
+  )
 }

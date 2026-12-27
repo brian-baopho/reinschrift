@@ -20,19 +20,45 @@ export function Approval({ signed, w, onSign }: { signed?: Signed; w: Words; onS
     setLive(true)
     onSign({ name: name.trim(), on: today() })
   }
-  if (signed) return (
-    <p className="approval" role="status">
-      <span>{t.by}</span>
-      <Hand text={signed.name} live={live} />
-      <span>{w.f.date(signed.on)}</span>
-      <button type="button" className="link" onClick={() => { setLive(false); onSign() }}>{t.back}</button>
-    </p>
-  )
+  if (signed)
+    return (
+      <p className="approval" role="status">
+        <span>{t.by}</span>
+        <Hand text={signed.name} live={live} />
+        <span>{w.f.date(signed.on)}</span>
+        <button
+          type="button"
+          className="link"
+          onClick={() => {
+            setLive(false)
+            onSign()
+          }}
+        >
+          {t.back}
+        </button>
+      </p>
+    )
   return (
-    <form className="approval" onSubmit={(e) => { e.preventDefault(); sign() }}>
+    <form
+      className="approval"
+      onSubmit={(e) => {
+        e.preventDefault()
+        sign()
+      }}
+    >
       <label htmlFor="name">{t.by}</label>
-      <input id="name" value={name} onChange={(e) => setName(e.target.value)} onFocus={load} maxLength={48} autoComplete="name" placeholder={t.name} />
-      <button type="submit" disabled={!name.trim()}>{t.sign}</button>
+      <input
+        id="name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        onFocus={load}
+        maxLength={48}
+        autoComplete="name"
+        placeholder={t.name}
+      />
+      <button type="submit" disabled={!name.trim()}>
+        {t.sign}
+      </button>
       <small>{t.stays}</small>
     </form>
   )

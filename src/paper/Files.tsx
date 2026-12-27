@@ -35,9 +35,15 @@ export function Files({ report, w, model, signed, onSign, sample }: Props) {
     say('making')
     try {
       const found = commentFor(model, report, w)
-      const comment = found && { text: plain(found.comment), by: w.model.worded(MODEL.name, found.date ?? new Date().toISOString().slice(0, 10)) }
+      const comment = found && {
+        text: plain(found.comment),
+        by: w.model.worded(MODEL.name, found.date ?? new Date().toISOString().slice(0, 10)),
+      }
       const about = sample ? w.about.file(me.name) : undefined
-      const bytes = kind === 'xlsx' ? (await import('../files/excel.ts')).excelOf(report, w, comment, signed, about) : await (await import('../files/slides.ts')).slidesOf(report, w, comment, signed, about)
+      const bytes =
+        kind === 'xlsx'
+          ? (await import('../files/excel.ts')).excelOf(report, w, comment, signed, about)
+          : await (await import('../files/slides.ts')).slidesOf(report, w, comment, signed, about)
       download(bytes, `${w.report.title(report.month)}.${kind}`)
       say('done')
     } catch {
@@ -48,8 +54,19 @@ export function Files({ report, w, model, signed, onSign, sample }: Props) {
   return (
     <div className="files">
       {open ? <small>{t.draft(open)}</small> : <Approval {...{ signed, w, onSign }} />}
-      {([['xlsx', t.excel, t.excelWhat], ['pptx', t.slides, t.slidesWhat]] as const).map(([kind, name, what]) => (
-        <button key={kind} type="button" className={kind} disabled={state[kind] === 'making'} onClick={() => save(kind)}>
+      {(
+        [
+          ['xlsx', t.excel, t.excelWhat],
+          ['pptx', t.slides, t.slidesWhat],
+        ] as const
+      ).map(([kind, name, what]) => (
+        <button
+          key={kind}
+          type="button"
+          className={kind}
+          disabled={state[kind] === 'making'}
+          onClick={() => save(kind)}
+        >
           <i aria-hidden="true" />
           <b>{name}</b>
           <span role="status">{state[kind] ? says[state[kind]!] : what}</span>

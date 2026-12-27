@@ -3,8 +3,32 @@
 // to another one, they are its parts.
 
 import type { Book, Cell, Column, Role, Sheet } from './types.ts'
-import { currencyIn, type DateOrder, fold, monthsIn, near, nearest, type NumberStyle, numberStyle, parseDate, parseNumber, serialToDate } from './values.ts'
-import { COMPONENT, DOCUMENT, isCompany, isFee, isNet, isTotalLabel, isUnitName, MEASURE, nameIn, roleOf, WEEK } from './words.ts'
+import {
+  currencyIn,
+  type DateOrder,
+  fold,
+  monthsIn,
+  near,
+  nearest,
+  type NumberStyle,
+  numberStyle,
+  parseDate,
+  parseNumber,
+  serialToDate,
+} from './values.ts'
+import {
+  COMPONENT,
+  DOCUMENT,
+  isCompany,
+  isFee,
+  isNet,
+  isTotalLabel,
+  isUnitName,
+  MEASURE,
+  nameIn,
+  roleOf,
+  WEEK,
+} from './words.ts'
 
 export interface Table {
   book: Book
@@ -28,10 +52,13 @@ type Row = (Cell | undefined)[]
 // ---- single cells --------------------------------------------------------------------------------------
 
 export const text = (cell: Cell | undefined) => (cell ? String(cell.value).trim() : '')
-export const looksNumeric = (cell: Cell | undefined) => !!cell && (cell.kind === 'number' || (cell.kind === 'text' && parseNumber(text(cell)) !== undefined))
+export const looksNumeric = (cell: Cell | undefined) =>
+  !!cell && (cell.kind === 'number' || (cell.kind === 'text' && parseNumber(text(cell)) !== undefined))
 /** 0.42 in the format of a time is ten in the morning, and no day. */
 const isDay = (cell: Cell) => cell.kind === 'date' && Number(cell.value) >= 1
-export const looksDated = (cell: Cell | undefined) => !!cell && (isDay(cell) || (cell.kind === 'text' && (parseDate(text(cell)) ?? parseDate(text(cell), 'md')) !== undefined))
+export const looksDated = (cell: Cell | undefined) =>
+  !!cell &&
+  (isDay(cell) || (cell.kind === 'text' && (parseDate(text(cell)) ?? parseDate(text(cell), 'md')) !== undefined))
 
 export function numberOf(cell: Cell | undefined, style?: NumberStyle): number | undefined {
   if (!cell || cell.value === '') return undefined
@@ -45,7 +72,8 @@ export function numberOf(cell: Cell | undefined, style?: NumberStyle): number | 
  */
 export function dateOf(cell: Cell | undefined, order: DateOrder = 'dm', month?: string): string | undefined {
   if (!cell || cell.value === '') return undefined
-  if (isDay(cell) || (cell.kind === 'number' && Number(cell.value) > 36526 && Number(cell.value) < 73050)) return serialToDate(Math.floor(Number(cell.value)))
+  if (isDay(cell) || (cell.kind === 'number' && Number(cell.value) > 36526 && Number(cell.value) < 73050))
+    return serialToDate(Math.floor(Number(cell.value)))
   if (cell.kind === 'error' || cell.kind === 'date') return undefined
   const full = parseDate(text(cell), order)
   if (full || !month || text(cell).length > 20) return full
@@ -60,7 +88,9 @@ export function dayIn(row: Row, column: Column, order: DateOrder, near: string):
   if (column.year === undefined) return dateOf(row[column.index], order, near)
   const month = numberOf(row[column.index])
   if (!month) return undefined
-  const [year, number] = column.shift ? ['', ((month - 1 + column.shift + 12) % 12) + 1] : [numberOf(row[column.year]) ?? '', month]
+  const [year, number] = column.shift
+    ? ['', ((month - 1 + column.shift + 12) % 12) + 1]
+    : [numberOf(row[column.year]) ?? '', month]
   return `${nearest(`${year}-${String(number).padStart(2, '0')}`, near)}-01`
 }
 
@@ -78,13 +108,17 @@ export function readPeriodColumn(columns: Column[], rows: Row[], named: string |
 export const periods = new WeakMap<Cell, string>()
 
 /** "Jan-Nov" beside the single months is their sum. */
-const isSpan = (cell: Cell | undefined) => cell?.kind === 'text' && text(cell).length < 40 && monthsIn(text(cell)).length > 1
+const isSpan = (cell: Cell | undefined) =>
+  cell?.kind === 'text' && text(cell).length < 40 && monthsIn(text(cell)).length > 1
 
 /** The month a header cell names: "Nov 26", "11/2026" or a real date, which is then the first or the last day. */
 export function monthOfHeader(cell: Cell | undefined): string | undefined {
   if (cell && periods.has(cell)) return periods.get(cell)
   if (isSpan(cell)) return undefined
-  if (cell?.kind === 'date') return [cell.value, Number(cell.value) + 1].some((v) => /-01$/.test(serialToDate(Number(v)))) ? serialToDate(Number(cell.value)).slice(0, 7) : undefined
+  if (cell?.kind === 'date')
+    return [cell.value, Number(cell.value) + 1].some((v) => /-01$/.test(serialToDate(Number(v))))
+      ? serialToDate(Number(cell.value)).slice(0, 7)
+      : undefined
   return cell?.kind === 'text' && text(cell).length < 40 ? monthsIn(text(cell))[0] : undefined
 }
 
@@ -99,7 +133,16 @@ const MONTHS = /^(?:(?:buchungs|abrechnungs|kalender)?monat|(?:calendar |posting
 const YEARS = /^(?:(?:buchungs|kalender|geschaefts)?jahr|(?:calendar |posting |fiscal )?year)$/
 
 /** A column while it is being read: how much of it is numbers or dates, and what its title says on its own. */
-type Draft = Column & { numeric: number; dated: number; monthly: boolean; filled: number; kinds: number; firms: number; known?: Role; values: (number | undefined)[] }
+type Draft = Column & {
+  numeric: number
+  dated: number
+  monthly: boolean
+  filled: number
+  kinds: number
+  firms: number
+  known?: Role
+  values: (number | undefined)[]
+}
 
 /** Enough rows to prove something. More of them only take longer. */
 const ENOUGH = 3000
@@ -111,69 +154,147 @@ export function readColumns(heads: Row[], all: Row[]): Column[] {
   for (let c = 0; c < width; c++) {
     const cells = rows.map((r) => r[c]).filter((v): v is Cell => !!v && v.value !== '')
     const names = heads.map((h) => h[c]).filter((v): v is Cell => !!v && v.value !== '')
-    const title = [...new Set(names.map((n) => (n.kind === 'date' ? serialToDate(Number(n.value)).slice(0, 7) : text(n))))].join(' ').replace(/(\p{L})- (?=\p{Ll})/gu, '$1')
+    const title = [
+      ...new Set(names.map((n) => (n.kind === 'date' ? serialToDate(Number(n.value)).slice(0, 7) : text(n)))),
+    ]
+      .join(' ')
+      .replace(/(\p{L})- (?=\p{Ll})/gu, '$1')
     if (!cells.length && !title) continue
     let known = roleOf(title)
     const share = (test: (cell: Cell) => boolean) => (cells.length ? cells.filter(test).length / cells.length : 0)
-    const [numeric, dated] = [share(looksNumeric), share((v) => (dateOf(v, 'dm', '2020-06') ?? dateOf(v, 'md')) !== undefined && (known === 'date' || looksDated(v)))]
+    const [numeric, dated] = [
+      share(looksNumeric),
+      share(
+        (v) => (dateOf(v, 'dm', '2020-06') ?? dateOf(v, 'md')) !== undefined && (known === 'date' || looksDated(v)),
+      ),
+    ]
     // "Unit" is a plant or a shop if that is what stands below it, and not "pcs" or "hours".
-    if (/^(?:business |org |reporting )?units?$|^einheit(?:en)?$/.test(fold(title)) && share((v) => v.kind === 'text' && /\p{L}{3}/u.test(text(v)) && !MEASURE.test(fold(text(v)))) > 0.7) known = 'unit'
+    if (
+      /^(?:business |org |reporting )?units?$|^einheit(?:en)?$/.test(fold(title)) &&
+      share((v) => v.kind === 'text' && /\p{L}{3}/u.test(text(v)) && !MEASURE.test(fold(text(v)))) > 0.7
+    )
+      known = 'unit'
     // "Type" says invoice or credit note. If it says hardware, travel or rent, it is the kind of cost.
-    if (known === 'status' && /^(?:typ|type|art|kind)$/.test(fold(title)) && new Set(cells.map((v) => fold(text(v)))).size > 2 && !cells.some((v) => !/\p{L}{3}/u.test(text(v)) || DOCUMENT.test(fold(text(v))))) known = 'group'
+    if (
+      known === 'status' &&
+      /^(?:typ|type|art|kind)$/.test(fold(title)) &&
+      new Set(cells.map((v) => fold(text(v)))).size > 2 &&
+      !cells.some((v) => !/\p{L}{3}/u.test(text(v)) || DOCUMENT.test(fold(text(v))))
+    )
+      known = 'group'
     const month = names.map(monthOfHeader).find(Boolean)
     let role = month && numeric >= 0.4 ? (roleOf(title.replace(/\d/g, '')) ?? 'amount') : known
     // The content has the last word: a "date" without dates is no date.
-    if (role && NUMERIC.includes(role) && numeric < 0.4 && cells.length && !(role === 'tax' && share((v) => /\d ?%$/.test(text(v))) > 0.6)) role = undefined
+    if (
+      role &&
+      NUMERIC.includes(role) &&
+      numeric < 0.4 &&
+      cells.length &&
+      !(role === 'tax' && share((v) => /\d ?%$/.test(text(v))) > 0.6)
+    )
+      role = undefined
     if ((role === 'date' || role === 'delivery') && dated < 0.4) role = undefined
     if (role === 'side' && share((v) => SIDES.test(text(v))) < 0.7) role = undefined
     if (role === 'party' && numeric > 0.8) role = 'account'
     if (names.some(isSpan)) role = 'ignore'
-    const numbered = (MONTHS.test(fold(title)) || PERIODS.test(fold(title))) && share((v) => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(numberOf(v)!)) > 0.9
+    const numbered =
+      (MONTHS.test(fold(title)) || PERIODS.test(fold(title))) &&
+      share((v) => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(numberOf(v)!)) > 0.9
     if (numbered) role = 'date'
     if (!role && dated > 0.8) role = 'date'
     const style = numberStyle(cells.filter((v) => v.kind === 'text').map(text))
-    drafts.push({ index: c, title, role: role ?? 'ignore', ...(month && (role === 'amount' || role === 'gross') && { month }), ...(numbered && { year: -1 }), known, numeric, dated, monthly: share(looksDated) < 0.4, filled: cells.length / Math.max(1, rows.length), kinds: new Set(cells.map((v) => fold(text(v)))).size, firms: share((v) => v.kind === 'text' && isCompany(text(v))), values: rows.map((r) => numberOf(r[c], style)) })
+    drafts.push({
+      index: c,
+      title,
+      role: role ?? 'ignore',
+      ...(month && (role === 'amount' || role === 'gross') && { month }),
+      ...(numbered && { year: -1 }),
+      known,
+      numeric,
+      dated,
+      monthly: share(looksDated) < 0.4,
+      filled: cells.length / Math.max(1, rows.length),
+      kinds: new Set(cells.map((v) => fold(text(v)))).size,
+      firms: share((v) => v.kind === 'text' && isCompany(text(v))),
+      values: rows.map((r) => numberOf(r[c], style)),
+    })
   }
   for (const c of drafts) if (c.year) c.year = drafts.find((d) => YEARS.test(fold(d.title)))?.index ?? -1
   // "November" in every row says less than the date beside it.
-  if (drafts.filter((c) => c.role === 'date').length > 1) for (const c of drafts) if (c.role === 'date' && c.monthly) c.role = 'ignore'
+  if (drafts.filter((c) => c.role === 'date').length > 1)
+    for (const c of drafts) if (c.role === 'date' && c.monthly) c.role = 'ignore'
   // When it was ordered is no second date for the month.
-  if (drafts.filter((c) => c.role === 'date').length > 1) for (const c of drafts) if (c.role === 'date' && /\b(?:(?:bestell|auftrags?|angebots?)\w*|order(?:ed)?|po|quote|valuta|wertstellung)\b/.test(fold(c.title))) c.role = 'ignore'
+  if (drafts.filter((c) => c.role === 'date').length > 1)
+    for (const c of drafts)
+      if (
+        c.role === 'date' &&
+        /\b(?:(?:bestell|auftrags?|angebots?)\w*|order(?:ed)?|po|quote|valuta|wertstellung)\b/.test(fold(c.title))
+      )
+        c.role = 'ignore'
   ledger(drafts)
   prove(drafts)
   split(drafts)
   keepOne(drafts, 'date', /rechnung|invoice|inv|beleg|document/, 'delivery')
   // Beside a vendor, "Account" is what the money was for.
   const parties = drafts.filter((c) => c.role === 'party')
-  if (parties.length > 1 && !drafts.some((c) => c.role === 'group')) for (const c of parties.filter((c) => isAccount(c.title)).slice(0, 1)) c.role = 'group'
+  if (parties.length > 1 && !drafts.some((c) => c.role === 'group'))
+    for (const c of parties.filter((c) => isAccount(c.title)).slice(0, 1)) c.role = 'group'
   keepOne(drafts, 'party', /name/)
   keepOne(drafts, 'id', /\b(?:re|rg|rechn\w*|inv\w*|faktur\w*|bel\w*|doc\w*|voucher)\b/, 'ref')
-  if (!drafts.some((c) => c.role === 'id')) for (const c of drafts.filter((c) => c.role === 'ref').slice(0, 1)) c.role = 'id'
+  if (!drafts.some((c) => c.role === 'id'))
+    for (const c of drafts.filter((c) => c.role === 'ref').slice(0, 1)) c.role = 'id'
   // "KST | Bereich": the name says more than its number.
   const units = drafts.filter((c) => c.role === 'unit')
   if (units.some((c) => c.numeric < 0.2)) for (const c of units) if (c.numeric > 0.8) c.role = 'ignore'
   // "6601 | Gebäudereinigung | Fremdleistungen": the kind of cost has a name, and its number is no second one.
   const groups = drafts.filter((c) => c.role === 'group')
   if (groups.some((c) => c.numeric < 0.2)) for (const c of groups) if (c.numeric > 0.5) c.role = 'ignore'
-  // "Strom | Energie": of two names, the one that stands for more rows is the group, and the other one says what the row is about.
+  // "Strom | Energie": of two names, the one that stands for more rows is the group, and the other one says what the
+  // row is about.
   const kinds = groups.filter((c) => c.role === 'group' && c.kinds > 1).sort((a, b) => a.kinds - b.kinds)
   for (const c of kinds.slice(1)) c.role = drafts.some((o) => o.role === 'item') ? 'ignore' : 'item'
   for (const role of ['group', 'item', 'unit', 'line', 'ref', 'rate', 'side'] as Role[]) keepOne(drafts, role, /./)
   // Prices without a quantity are amounts.
-  if (!drafts.some(isAmount)) for (const c of drafts.filter((c) => c.role === 'price').slice(-1)) if (!drafts.some((q) => q.role === 'quantity')) c.role = 'amount'
+  if (!drafts.some(isAmount))
+    for (const c of drafts.filter((c) => c.role === 'price').slice(-1))
+      if (!drafts.some((q) => q.role === 'quantity')) c.role = 'amount'
   // Nobody knows the title "ADRESSAT", but everybody knows GmbH, AG and Ltd in its rows.
-  if (!drafts.some((c) => c.role === 'party')) for (const c of drafts.filter((c) => c.role === 'ignore' && c.known === undefined && c.firms > 0.4).slice(0, 1)) c.role = 'party'
+  if (!drafts.some((c) => c.role === 'party'))
+    for (const c of drafts.filter((c) => c.role === 'ignore' && c.known === undefined && c.firms > 0.4).slice(0, 1))
+      c.role = 'party'
   // A list needs a name. If no header says so, it is the first column full of words.
   if (!drafts.some((c) => c.role === 'party' || c.role === 'group' || c.role === 'item')) {
     const words = drafts.find((c) => c.role === 'ignore' && c.filled > 0.5 && c.numeric < 0.2 && c.dated < 0.2)
     // Beside an article number it is the name of the article.
-    if (words) Object.assign(words, { role: drafts.some((c) => c.role === 'article') ? 'item' : 'party', by: 'numbers' })
+    if (words)
+      Object.assign(words, { role: drafts.some((c) => c.role === 'article') ? 'item' : 'party', by: 'numbers' })
   }
   // Scribbles beside the table have no header but often say what matters.
   for (const c of drafts) if (c.role === 'ignore' && !c.title && c.filled < 0.5 && c.numeric < 0.5) c.role = 'remark'
   // So does a column with a title nobody knows, if only a few rows have words in it.
-  if (!drafts.some((c) => c.role === 'remark')) for (const c of drafts) if (c.role === 'ignore' && c.known === undefined && c.filled > 0 && c.filled < 0.5 && c.numeric < 0.2 && c.dated < 0.2) c.role = 'remark'
-  return drafts.map(({ index, title, role, month, year, by, rate, part, side, sums }) => ({ index, title, role, ...(month && { month }), ...(year !== undefined && { year }), ...(by && { by }), ...(rate && { rate }), ...(part !== undefined && { part }), ...(side && { side }), ...(sums && { sums }) }))
+  if (!drafts.some((c) => c.role === 'remark'))
+    for (const c of drafts)
+      if (
+        c.role === 'ignore' &&
+        c.known === undefined &&
+        c.filled > 0 &&
+        c.filled < 0.5 &&
+        c.numeric < 0.2 &&
+        c.dated < 0.2
+      )
+        c.role = 'remark'
+  return drafts.map(({ index, title, role, month, year, by, rate, part, side, sums }) => ({
+    index,
+    title,
+    role,
+    ...(month && { month }),
+    ...(year !== undefined && { year }),
+    ...(by && { by }),
+    ...(rate && { rate }),
+    ...(part !== undefined && { part }),
+    ...(side && { side }),
+    ...(sums && { sums }),
+  }))
 }
 
 /** "Account" can be a customer. In a list of costs it says what the money was for. */
@@ -196,7 +317,9 @@ const close = (a: number, b: number) => Math.abs(a - b) <= Math.max(0.011, Math.
 
 /** Books with one column for debit and one for credit. "Soll" next to "Ist" is a plan instead. */
 function ledger(columns: Draft[]) {
-  const [debit, credit] = [/^(?:soll|debit|dr)\b/, /^(?:haben|credit|cr)\b/].map((side) => columns.find((c) => side.test(fold(c.title)) && c.numeric > 0.6))
+  const [debit, credit] = [/^(?:soll|debit|dr)\b/, /^(?:haben|credit|cr)\b/].map((side) =>
+    columns.find((c) => side.test(fold(c.title)) && c.numeric > 0.6),
+  )
   if (!debit || !credit || columns.some(isAmount)) return
   Object.assign(debit, { role: 'amount', part: '', side: 'debit' })
   Object.assign(credit, { role: 'amount', part: '', side: 'credit' })
@@ -204,20 +327,35 @@ function ledger(columns: Draft[]) {
 
 /** Lets the numbers prove which column is quantity, price, amount, or amount including tax. */
 function prove(columns: Draft[]) {
-  const numeric = columns.filter((c) => c.numeric > 0.6 && !c.month && !c.side && !['id', 'ref', 'line', 'article', 'date', 'account', 'rate'].includes(c.role))
+  const numeric = columns.filter(
+    (c) =>
+      c.numeric > 0.6 &&
+      !c.month &&
+      !c.side &&
+      !['id', 'ref', 'line', 'article', 'date', 'account', 'rate'].includes(c.role),
+  )
   for (const amount of numeric) {
     for (const a of numeric) {
       for (const b of numeric) {
         if (a.index >= b.index || a === amount || b === amount) continue
-        const makes = (rates: number[]) => agree([a, b, amount], ([q, p, v]) => (q === 1 || p === 1 ? undefined : rates.some((t) => close(q * p * (1 + t), v))))
+        const makes = (rates: number[]) =>
+          agree([a, b, amount], ([q, p, v]) =>
+            q === 1 || p === 1 ? undefined : rates.some((t) => close(q * p * (1 + t), v)),
+          )
         if (makes([0])) {
-          if (!['amount', 'gross', 'plan', 'before', 'tax'].includes(amount.role)) Object.assign(amount, { role: 'amount', by: 'numbers' })
+          if (!['amount', 'gross', 'plan', 'before', 'tax'].includes(amount.role))
+            Object.assign(amount, { role: 'amount', by: 'numbers' })
         } else if (makes(RATES) && !isNet(amount.title) && ['amount', 'gross', 'ignore'].includes(amount.role)) {
           // Quantity times price is always 19 % less than the amount: the amount includes the tax.
           Object.assign(amount, { role: 'gross', by: 'numbers', rate: RATES.find((t) => makes([t])) })
         } else continue
         const whole = (c: Draft) => c.values.filter((n) => n !== undefined && Number.isInteger(n)).length
-        const [quantity, price] = b.role === 'quantity' || a.role === 'price' || (a.role !== 'quantity' && b.role !== 'price' && whole(b) > whole(a)) ? [b, a] : [a, b]
+        const [quantity, price] =
+          b.role === 'quantity' ||
+          a.role === 'price' ||
+          (a.role !== 'quantity' && b.role !== 'price' && whole(b) > whole(a))
+            ? [b, a]
+            : [a, b]
         if (quantity.role !== 'quantity') Object.assign(quantity, { role: 'quantity', by: 'numbers' })
         if (price.role !== 'price') Object.assign(price, { role: 'price', by: 'numbers' })
       }
@@ -228,31 +366,59 @@ function prove(columns: Draft[]) {
     for (const gross of amounts) {
       if (net === gross || currencyIn(net.title) !== currencyIn(gross.title)) continue
       // Two amount columns where one is always 19 % (or another usual rate) above the other: gross and net.
-      if (gross.role !== 'gross' && agree([net, gross], ([n, g]) => (n ? RATES.some((t) => close(n * (1 + t), g)) : undefined))) {
+      if (
+        gross.role !== 'gross' &&
+        agree([net, gross], ([n, g]) => (n ? RATES.some((t) => close(n * (1 + t), g)) : undefined))
+      ) {
         if (net.role !== 'amount') Object.assign(net, { role: 'amount', by: 'numbers' })
         Object.assign(gross, { role: 'gross', by: 'numbers' })
       }
       // What a payment service calls "net" is what it pays out after its fee. That is not what was sold.
       const fee = columns.find((c) => isFee(c.title) && c.numeric > 0.6)
-      if (fee && isAmount(gross) && isAmount(net) && agree([net, gross, fee], ([n, g, f]) => (f ? close(g - Math.abs(f), n) : undefined))) net.role = 'ignore'
+      if (
+        fee &&
+        isAmount(gross) &&
+        isAmount(net) &&
+        agree([net, gross, fee], ([n, g, f]) => (f ? close(g - Math.abs(f), n) : undefined))
+      )
+        net.role = 'ignore'
     }
   }
 }
 
 /** One column per region, per week or per tax rate: only all of them together are the amount. */
 function split(columns: Draft[]) {
-  const isPiece = (c: Draft) => c.numeric > 0.6 && !!c.title && !c.month && c.part === undefined && !isTotalLabel(c.title) && (c.known === undefined ? c.role === 'ignore' : isAmount(c) || (['unit', 'group', 'item', 'party'].includes(c.known) && !!nameIn(c.title)))
+  const isPiece = (c: Draft) =>
+    c.numeric > 0.6 &&
+    !!c.title &&
+    !c.month &&
+    c.part === undefined &&
+    !isTotalLabel(c.title) &&
+    (c.known === undefined
+      ? c.role === 'ignore'
+      : isAmount(c) || (['unit', 'group', 'item', 'party'].includes(c.known) && !!nameIn(c.title)))
   const isNamed = (list: Draft[]) => list.every((c) => nameIn(c.title) && !COMPONENT.test(fold(c.title)))
-  const parts = (list: Draft[], named: boolean) => list.forEach((c) => Object.assign(c, { role: c.role === 'gross' ? 'gross' : 'amount', part: named ? nameIn(c.title) : '' }))
+  const parts = (list: Draft[], named: boolean) =>
+    list.forEach((c) =>
+      Object.assign(c, { role: c.role === 'gross' ? 'gross' : 'amount', part: named ? nameIn(c.title) : '' }),
+    )
 
   // The columns directly before a total, or behind it, that add up to it in every row.
   for (const [at, total] of columns.entries()) {
-    if (total.numeric < 0.6 || total.month || !(total.known === undefined || isAmount(total)) || total.part !== undefined) continue
+    if (
+      total.numeric < 0.6 ||
+      total.month ||
+      !(total.known === undefined || isAmount(total)) ||
+      total.part !== undefined
+    )
+      continue
     const runs = [columns.slice(0, at).reverse(), ...(isTotalLabel(total.title) ? [columns.slice(at + 1)] : [])]
     for (const run of runs) {
       const stop = run.findIndex((c) => !isPiece(c))
       const pieces = stop < 0 ? run : run.slice(0, stop)
-      const sum = pieces.map((_, k) => pieces.slice(0, pieces.length - k)).find((list) => list.length > 1 && addsUp(list, total))
+      const sum = pieces
+        .map((_, k) => pieces.slice(0, pieces.length - k))
+        .find((list) => list.length > 1 && addsUp(list, total))
       if (!sum) continue
       // Goods and freight are parts of an invoice, and its total is the amount. Regions are worth more on their own.
       const named = isNamed(sum) && !columns.some((c) => c.role === 'id')
@@ -268,16 +434,32 @@ function split(columns: Draft[]) {
   const taxed = amounts.filter((c) => /\d ?%/.test(c.title))
   if (taxed.length > 1 && taxed.length === amounts.length) parts(taxed, false)
   else if (amounts.length > 1 && amounts.every((c) => isUnitName(nameIn(c.title)))) parts(amounts, true)
-  else if (!amounts.length && pieces.length > 1 && pieces.every((c) => isUnitName(nameIn(c.title) || c.title))) parts(pieces, true)
+  else if (!amounts.length && pieces.length > 1 && pieces.every((c) => isUnitName(nameIn(c.title) || c.title)))
+    parts(pieces, true)
   // Two regions under each month.
-  for (const own of Map.groupBy(columns.filter((c) => c.month && isAmount(c)), (c) => c.month).values()) {
+  for (const own of Map.groupBy(
+    columns.filter((c) => c.month && isAmount(c)),
+    (c) => c.month,
+  ).values()) {
     if (own.length > 1 && isNamed(own) && new Set(own.map((c) => nameIn(c.title))).size === own.length) parts(own, true)
   }
 }
 
 function addsUp(list: Draft[], total: Draft): boolean {
-  const rows = total.values.map((t, i) => [t, list.map((c) => c.values[i]).filter((n) => n !== undefined)] as const).filter(([t, n]) => t && n.length)
-  return rows.length > 1 && rows.some(([, n]) => n.filter(Boolean).length > 1) && rows.filter(([t, n]) => near(n.reduce((a, b) => a + b, 0), t!)).length >= rows.length * 0.7
+  const rows = total.values
+    .map((t, i) => [t, list.map((c) => c.values[i]).filter((n) => n !== undefined)] as const)
+    .filter(([t, n]) => t && n.length)
+  return (
+    rows.length > 1 &&
+    rows.some(([, n]) => n.filter(Boolean).length > 1) &&
+    rows.filter(([t, n]) =>
+      near(
+        n.reduce((a, b) => a + b, 0),
+        t!,
+      ),
+    ).length >=
+      rows.length * 0.7
+  )
 }
 
 /**
@@ -288,7 +470,12 @@ export function guessAmounts(table: Table): boolean {
   const rows = table.sheet.rows.slice(table.from, table.to + 1)
   const open = table.columns.filter((c) => {
     const cells = rows.map((r) => r[c.index]).filter((v) => v && v.value !== '')
-    return c.role === 'ignore' && roleOf(c.title) === undefined && (cells.length > 1 || (cells.length && WEEK.test(fold(c.title)))) && cells.filter(looksNumeric).length >= cells.length * 0.7
+    return (
+      c.role === 'ignore' &&
+      roleOf(c.title) === undefined &&
+      (cells.length > 1 || (cells.length && WEEK.test(fold(c.title)))) &&
+      cells.filter(looksNumeric).length >= cells.length * 0.7
+    )
   })
   const money = open.filter((c) => rows.some((r) => !Number.isInteger(numberOf(r[c.index]) ?? 0)))
   const names = rows.flatMap((r) => r.filter((v) => v?.kind === 'text').map(text))
@@ -296,7 +483,11 @@ export function guessAmounts(table: Table): boolean {
   if (names.filter((n) => currencyIn(n) && n.length < 12).length >= rows.length / 2) return false
   const list = money.length ? money : open
   if (list.length === 1) Object.assign(list[0], { role: 'amount', by: 'numbers' })
-  else if (list.length > 1 && (list.every((c) => WEEK.test(fold(c.title))) || list.every((c) => /\p{Ll}/u.test(nameIn(c.title))))) for (const c of list) Object.assign(c, { role: 'amount', by: 'numbers', part: nameIn(c.title) })
+  else if (
+    list.length > 1 &&
+    (list.every((c) => WEEK.test(fold(c.title))) || list.every((c) => /\p{Ll}/u.test(nameIn(c.title))))
+  )
+    for (const c of list) Object.assign(c, { role: 'amount', by: 'numbers', part: nameIn(c.title) })
   else return false
   return true
 }
@@ -304,18 +495,25 @@ export function guessAmounts(table: Table): boolean {
 /** Every column that could hold the amounts, if no title says which one does. The likeliest comes first. */
 export function couldBeAmounts(table: Table): { column: Column; sum: number }[] {
   const rows = table.sheet.rows.slice(table.from, table.to + 1)
-  return table.columns.filter((c) => c.role === 'ignore' || c.role === 'price' || c.role === 'quantity').flatMap((column) => {
-    const cells = rows.map((r) => r[column.index]).filter((v) => v && v.value !== '')
-    const numbers = cells.map((cell) => numberOf(cell)).filter((n) => n !== undefined)
-    const plain = numbers.every((n, i) => !i || n === numbers[i - 1] + 1) || numbers.every((n) => n > 1990 && n < 2100)
-    return numbers.length > 1 && numbers.length >= cells.length * 0.6 && !plain ? [{ column, sum: numbers.reduce((a, b) => a + b, 0), money: numbers.some((n) => !Number.isInteger(n)) }] : []
-  }).sort((a, b) => Number(b.money) - Number(a.money) || Math.abs(b.sum) - Math.abs(a.sum))
+  return table.columns
+    .filter((c) => c.role === 'ignore' || c.role === 'price' || c.role === 'quantity')
+    .flatMap((column) => {
+      const cells = rows.map((r) => r[column.index]).filter((v) => v && v.value !== '')
+      const numbers = cells.map((cell) => numberOf(cell)).filter((n) => n !== undefined)
+      const plain =
+        numbers.every((n, i) => !i || n === numbers[i - 1] + 1) || numbers.every((n) => n > 1990 && n < 2100)
+      return numbers.length > 1 && numbers.length >= cells.length * 0.6 && !plain
+        ? [{ column, sum: numbers.reduce((a, b) => a + b, 0), money: numbers.some((n) => !Number.isInteger(n)) }]
+        : []
+    })
+    .sort((a, b) => Number(b.money) - Number(a.money) || Math.abs(b.sum) - Math.abs(a.sum))
 }
 
 /** One column per meaning. The others get a second meaning, or none. */
 function keepOne(columns: Draft[], role: Role, better: RegExp, otherwise: Role = 'ignore') {
   const found = columns.filter((c) => c.role === role)
-  const best = found.find((c) => better.test(fold(c.title)) && c.filled > 0.3) ?? found.find((c) => c.filled > 0.3) ?? found[0]
+  const best =
+    found.find((c) => better.test(fold(c.title)) && c.filled > 0.3) ?? found.find((c) => c.filled > 0.3) ?? found[0]
   for (const c of found) if (c !== best) c.role = otherwise
 }
 
@@ -325,8 +523,15 @@ export function amountColumns(table: Table, month: string, own = month): Column[
   const fits = (c: Column) => (c.month ? month.endsWith(c.month) : month === own && !(wide && isTotalLabel(c.title)))
   const parts = table.columns.filter((c) => c.part !== undefined && fits(c))
   if (parts.length) return parts
-  const [amounts, gross] = (['amount', 'gross'] as Role[]).map((role) => table.columns.filter((c) => c.role === role && fits(c)).sort((a, b) => Number(!!b.month) - Number(!!a.month)))
+  const [amounts, gross] = (['amount', 'gross'] as Role[]).map((role) =>
+    table.columns.filter((c) => c.role === role && fits(c)).sort((a, b) => Number(!!b.month) - Number(!!a.month)),
+  )
   // Net before anything else, then the column that was proven or named first.
-  const best = amounts.find((c) => c.month) ?? amounts.find((c) => isNet(c.title)) ?? amounts.find((c) => currencyIn(c.title) === 'EUR') ?? amounts[0] ?? gross[0]
+  const best =
+    amounts.find((c) => c.month) ??
+    amounts.find((c) => isNet(c.title)) ??
+    amounts.find((c) => currencyIn(c.title) === 'EUR') ??
+    amounts[0] ??
+    gross[0]
   return best ? [best] : []
 }

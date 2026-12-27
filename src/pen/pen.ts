@@ -19,7 +19,18 @@ const NIB = -0.72
  * Draws the part of a stroke between two moments. `scale` turns the box of 100 x 140 into pixels.
  * The dry colour follows the wet one a little later, which is why both have their own call.
  */
-export function ink(ctx: CanvasRenderingContext2D, points: Point[], x: number, y: number, scale: number, from: number, to: number, colour: Ink, layer: keyof Ink, weight = 1) {
+export function ink(
+  ctx: CanvasRenderingContext2D,
+  points: Point[],
+  x: number,
+  y: number,
+  scale: number,
+  from: number,
+  to: number,
+  colour: Ink,
+  layer: keyof Ink,
+  weight = 1,
+) {
   const last = points.length - 1
   const [first, end] = [Math.max(0, Math.floor(from * last)), Math.min(last, Math.floor(to * last))]
   // Small digits need fewer stamps: the next one starts well inside the one before.
@@ -47,7 +58,18 @@ export function dice(seed: number) {
 }
 
 /** Draws a stroke in pencil: a few light lines that do not quite meet, as in a sketch. */
-export function pencil(ctx: CanvasRenderingContext2D, points: Point[], x: number, y: number, scale: number, to: number, graphite: CanvasPattern | string, seed: number, strength: number, lines = 2) {
+export function pencil(
+  ctx: CanvasRenderingContext2D,
+  points: Point[],
+  x: number,
+  y: number,
+  scale: number,
+  to: number,
+  graphite: CanvasPattern | string,
+  seed: number,
+  strength: number,
+  lines = 2,
+) {
   const last = points.length - 1
   const end = Math.min(last, Math.floor(to * last))
   if (end < 1) return
@@ -55,7 +77,12 @@ export function pencil(ctx: CanvasRenderingContext2D, points: Point[], x: number
   ctx.lineCap = ctx.lineJoin = 'round'
   for (let n = 0; n < lines; n++) {
     const roll = dice(seed * 97 + n * 13 + 7)
-    const [dx, dy, stretch, phase] = [(roll() - 0.5) * 4.2, (roll() - 0.5) * 3.4, 1 + (roll() - 0.5) * 0.045, roll() * 6]
+    const [dx, dy, stretch, phase] = [
+      (roll() - 0.5) * 4.2,
+      (roll() - 0.5) * 3.4,
+      1 + (roll() - 0.5) * 0.045,
+      roll() * 6,
+    ]
     ctx.lineWidth = Math.max(0.9, scale * (2.1 + roll() * 1.1))
     ctx.globalAlpha = strength * (0.72 + roll() * 0.28)
     ctx.beginPath()

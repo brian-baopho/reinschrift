@@ -27,7 +27,17 @@ export function leavesOf({ parts: { now, before }, partner }: Pick<Report, 'part
     const key = `${book.file}|${sheet.name}`
     if (list.has(key)) continue
     const at = (role: string) => columns.find((c) => c.role === role)?.index
-    list.set(key, { key, name: book.sheets.length > 1 ? `${book.file}, ${sheet.name}` : book.file, book, sheet, columns, header: header.at(-1) ?? 0, dates: at('date'), names: at(partner === 'group' || partner === 'item' ? partner : 'party'), earlier: !now.includes(part) })
+    list.set(key, {
+      key,
+      name: book.sheets.length > 1 ? `${book.file}, ${sheet.name}` : book.file,
+      book,
+      sheet,
+      columns,
+      header: header.at(-1) ?? 0,
+      dates: at('date'),
+      names: at(partner === 'group' || partner === 'item' ? partner : 'party'),
+      earlier: !now.includes(part),
+    })
   }
   return [...list.values()].sort((a, b) => Number(a.earlier) - Number(b.earlier))
 }

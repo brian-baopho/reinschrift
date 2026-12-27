@@ -56,12 +56,19 @@ test('the model can read the notes of the sample again', async ({ page }) => {
     for await (const part of req) body += part
     const notes = (JSON.parse(body) as { notes: string[] }).notes
     // This time it has nothing to say, so its question goes away.
-    res.setHeader('content-type', 'application/json').end(JSON.stringify({ answers: notes.length ? ['{"notes":[]}'] : [] }))
+    res
+      .setHeader('content-type', 'application/json')
+      .end(JSON.stringify({ answers: notes.length ? ['{"notes":[]}'] : [] }))
   })
   const port = await new Promise((done) => app.listen(0, () => done((app.address() as { port: number }).port)))
   await run(page, `http://localhost:${port}/`)
-  await expect(page.locator('.result')).toContainText('Three questions are open, so the grey digits may still change. It can be anything from −7.0% to −2.5%.')
-  await page.locator('.report section', { hasText: 'saved on' }).getByRole('button', { name: 'Ask the model again now' }).click()
+  await expect(page.locator('.result')).toContainText(
+    'Three questions are open, so the grey digits may still change. It can be anything from −7.0% to −2.5%.',
+  )
+  await page
+    .locator('.report section', { hasText: 'saved on' })
+    .getByRole('button', { name: 'Ask the model again now' })
+    .click()
   await expect(page.locator('.result')).toContainText('Two questions are open, so')
   await expect(page.locator('.report')).toContainText('just now')
   app.close()

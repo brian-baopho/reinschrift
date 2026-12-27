@@ -38,13 +38,18 @@ export function commentFor(model: Model, r: Report, w: Words): { comment: Commen
 }
 
 /** The server writes this into the page if it can reach the model. */
-export const connected = () => typeof document !== 'undefined' && !!document.querySelector('meta[name="language-model"]')
+export const connected = () =>
+  typeof document !== 'undefined' && !!document.querySelector('meta[name="language-model"]')
 
 export type Trouble = 'spent' | 'down'
 
 export async function ask(task: Task): Promise<string[] | Trouble> {
   try {
-    const reply = await fetch('/api/model', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(task) })
+    const reply = await fetch('/api/model', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(task),
+    })
     if (reply.status === 429) return 'spent'
     const { answers } = await reply.json()
     return reply.ok && Array.isArray(answers) ? answers : 'down'

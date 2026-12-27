@@ -51,25 +51,54 @@ export const Paper = memo(function Paper({ book, sheet, f, from, to, tight }: Pr
     <table className="paper" style={{ width: sizeOf(sheet).width }}>
       <colgroup>
         <col style={{ width: SIDE }} />
-        {columns.map((c) => <col key={c} style={{ width: wide(sheet, c) }} />)}
+        {columns.map((c) => (
+          <col key={c} style={{ width: wide(sheet, c) }} />
+        ))}
       </colgroup>
       <thead>
-        <tr><th />{columns.map((c) => <th key={c}>{columnLetter(c)}</th>)}</tr>
+        <tr>
+          <th />
+          {columns.map((c) => (
+            <th key={c}>{columnLetter(c)}</th>
+          ))}
+        </tr>
       </thead>
       <tbody>
-        {from > 0 && !tight && <tr style={{ height: from * ROW }}><th /></tr>}
+        {from > 0 && !tight && (
+          <tr style={{ height: from * ROW }}>
+            <th />
+          </tr>
+        )}
         {sheet.rows.slice(from, last + 1).map((row, i) => (
           <tr key={from + i} className={sheet.hiddenRows.includes(from + i) ? 'hidden-row' : undefined}>
             <th>{from + i + 1}</th>
             {columns.map((c) => {
               const cell = row[c]
               const note = said.get(`${from + i} ${c}`)
-              if (!cell || cell.value === '') return <td key={c} className={note && 'n'} title={note} style={fill(book.looks[cell?.look ?? 0]?.fill)} />
+              if (!cell || cell.value === '')
+                return (
+                  <td key={c} className={note && 'n'} title={note} style={fill(book.looks[cell?.look ?? 0]?.fill)} />
+                )
               const look = book.looks[cell.look]
               const right = look?.align ? look.align === 'right' : cell.kind === 'number' || cell.kind === 'date'
               return (
-                <td key={c} className={`${right ? 'r' : ''}${look?.bold ? ' b' : ''}${look?.strike ? ' s' : ''}${note ? ' n' : ''}` || undefined} title={note} style={{ ...fill(look?.fill), ...(look?.color && { color: look.color }), ...(look?.align === 'center' && { textAlign: 'center' }), ...(look?.size && look.size > 11.5 && { fontSize: Math.min(18, look.size * 1.25) }) }}>
-                  <span style={!right && cell.kind === 'text' ? { maxWidth: room(sheet, row, c) } : undefined}>{shown(cell, look, f)}</span>
+                <td
+                  key={c}
+                  className={
+                    `${right ? 'r' : ''}${look?.bold ? ' b' : ''}${look?.strike ? ' s' : ''}${note ? ' n' : ''}` ||
+                    undefined
+                  }
+                  title={note}
+                  style={{
+                    ...fill(look?.fill),
+                    ...(look?.color && { color: look.color }),
+                    ...(look?.align === 'center' && { textAlign: 'center' }),
+                    ...(look?.size && look.size > 11.5 && { fontSize: Math.min(18, look.size * 1.25) }),
+                  }}
+                >
+                  <span style={!right && cell.kind === 'text' ? { maxWidth: room(sheet, row, c) } : undefined}>
+                    {shown(cell, look, f)}
+                  </span>
                 </td>
               )
             })}

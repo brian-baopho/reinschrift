@@ -36,11 +36,13 @@ export function formats(lang: Lang) {
     /** €1,362,248 */
     whole: (cents: Cents, currency = 'EUR') => money(minus(none.format(cents / 100)), currency),
     /** +€27,513 */
-    change: (cents: Cents, currency = 'EUR') => money((cents > 0 ? '+' : '') + minus(none.format(cents / 100)), currency),
+    change: (cents: Cents, currency = 'EUR') =>
+      money((cents > 0 ? '+' : '') + minus(none.format(cents / 100)), currency),
     /** +27,513.35 */
     plus: (cents: Cents) => (cents > 0 ? '+' : '') + minus(two.format(cents / 100)),
     /** +€27,513.35 */
-    signed: (cents: Cents, currency = 'EUR') => money((cents > 0 ? '+' : '') + minus(two.format(cents / 100)), currency),
+    signed: (cents: Cents, currency = 'EUR') =>
+      money((cents > 0 ? '+' : '') + minus(two.format(cents / 100)), currency),
     /** 4,810 or 1.45 or 1.0694 */
     number: (value: number) => minus(free.format(value)),
     count: (value: number) => none.format(value),

@@ -15,8 +15,17 @@ const OVERTAKE = 6_000
 
 const WAYS = [undefined, -1, 0, 1]
 const CHOICES: Record<keyof Omit<Shape, 'month'>, unknown[]> = {
-  measure: ['revenue', 'cost'], partner: ['customer', 'supplier', 'group', 'item'], senders: ['region', 'area'], change: [-1, 0, 1],
-  units: [undefined, 'fell', 'grew', 'mixed'], two: [undefined, true], far: WAYS, mover: WAYS, again: [undefined, false, true], others: WAYS, missing: [0, 1, 2],
+  measure: ['revenue', 'cost'],
+  partner: ['customer', 'supplier', 'group', 'item'],
+  senders: ['region', 'area'],
+  change: [-1, 0, 1],
+  units: [undefined, 'fell', 'grew', 'mixed'],
+  two: [undefined, true],
+  far: WAYS,
+  mover: WAYS,
+  again: [undefined, false, true],
+  others: WAYS,
+  missing: [0, 1, 2],
 }
 
 /** Only what the app itself sends gets through. A month is described by choices, so it cannot carry a text. */
@@ -28,11 +37,23 @@ export function checkTask(body: unknown): Task {
   }
   const lang = b.lang === 'de' ? 'de' : 'en'
   const lines = (x: unknown, most: number) => {
-    if (!Array.isArray(x) || !x.length || x.length > most || !x.every((n) => typeof n === 'string' && n.trim() && n.length <= MOST.letters)) throw new Error('lines')
+    if (
+      !Array.isArray(x) ||
+      !x.length ||
+      x.length > most ||
+      !x.every((n) => typeof n === 'string' && n.trim() && n.length <= MOST.letters)
+    )
+      throw new Error('lines')
     return x.map((n: string) => n.replace(/\s+/g, ' '))
   }
   if (b.task === 'read') return { task: 'read', month: month(b.month), notes: lines(b.notes, MOST.notes) }
-  if (b.task === 'sort') return { task: 'sort', kind: b.kind === 'item' ? 'item' : 'group', report: lines(b.report, MOST.names), names: lines(b.names, MOST.names) }
+  if (b.task === 'sort')
+    return {
+      task: 'sort',
+      kind: b.kind === 'item' ? 'item' : 'group',
+      report: lines(b.report, MOST.names),
+      names: lines(b.names, MOST.names),
+    }
   if (b.task !== 'write') throw new Error('task')
   const s = (b.shape ?? {}) as Record<string, unknown>
   const picked = Object.entries(CHOICES).map(([name, choices]) => {
@@ -75,19 +96,27 @@ export interface Host {
 export class Spent extends Error {}
 
 /** One request to the model. Most answers take two seconds, but now and then one waits for half a minute. */
-export async function callModel({ account, token, fetch: send = fetch }: Host, body: object, signal = AbortSignal.timeout(PATIENCE)): Promise<string> {
+export async function callModel(
+  { account, token, fetch: send = fetch }: Host,
+  body: object,
+  signal = AbortSignal.timeout(PATIENCE),
+): Promise<string> {
   const losers: AbortController[] = []
   const once = async () => {
     const own = new AbortController()
     losers.push(own)
     const reply = await send(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${MODEL.id}`, {
-      method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.any([signal, own.signal]),
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.any([signal, own.signal]),
     })
     const text = await reply.text()
     // 4006: the free allowance of the day is used up.
     if (reply.status === 429 || /"code":\s*4006/.test(text)) throw new Spent()
     if (!reply.ok) throw new Error(`model answered ${reply.status}`)
-    return (JSON.parse(text) as { result: { choices: { message: { content: string } }[] } }).result.choices[0].message.content
+    return (JSON.parse(text) as { result: { choices: { message: { content: string } }[] } }).result.choices[0].message
+      .content
   }
   let timer: NodeJS.Timeout | undefined
   const first = once()
@@ -110,9 +139,11 @@ export function createModel(host: Host, perDay = PER_DAY) {
       res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' })
       res.end(JSON.stringify(body))
     }
-    if (req.method !== 'POST' || !/^application\/json/.test(req.headers['content-type'] ?? '')) return answer(405, { error: 'post json' })
+    if (req.method !== 'POST' || !/^application\/json/.test(req.headers['content-type'] ?? ''))
+      return answer(405, { error: 'post json' })
     // Cloud Run appends the address it saw; anything before it can be made up by the sender.
-    const visitor = req.headers['x-forwarded-for']?.toString().split(',').pop()?.trim() || req.socket.remoteAddress || ''
+    const visitor =
+      req.headers['x-forwarded-for']?.toString().split(',').pop()?.trim() || req.socket.remoteAddress || ''
     if (!allow.visitor(visitor)) return answer(429, { error: 'spent' })
     let bodies: object[]
     try {

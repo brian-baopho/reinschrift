@@ -25,7 +25,17 @@ export interface Memory {
   /** Customers with their amounts by unit, and how much they had moved against the month before. */
   parties: { name: string; members: string[]; total: Cents; units: Record<string, Cents>; moved?: Cents }[]
   /** Amounts that did not count, because a credit note or another month will take care of them. */
-  left: { reason: 'returned' | 'cutoff' | 'period'; key: string; id: string; party: string; group: string; unit: string; amount: Cents; from?: string; to?: string }[]
+  left: {
+    reason: 'returned' | 'cutoff' | 'period'
+    key: string
+    id: string
+    party: string
+    group: string
+    unit: string
+    amount: Cents
+    from?: string
+    to?: string
+  }[]
 }
 
 /** One line of the calculation from Excel's sum to the right one. */
@@ -95,9 +105,37 @@ export interface Input {
 }
 
 /** The calculation always runs in this order: first what is certain, then what somebody decided. */
-const ORDER: Cause[] = ['text', 'broken', 'total', 'summary', 'version', 'stale', 'scale', 'typo', 'duplicate', 'month', 'cancelled', 'gross', 'sign', 'currency', 'hidden', 'credited', 'carried', 'cutoff', 'period', 'returned', 'excluded', 'remark', 'moved', 'sum', 'odd', 'hand']
+const ORDER: Cause[] = [
+  'text',
+  'broken',
+  'total',
+  'summary',
+  'version',
+  'stale',
+  'scale',
+  'typo',
+  'duplicate',
+  'month',
+  'cancelled',
+  'gross',
+  'sign',
+  'currency',
+  'hidden',
+  'credited',
+  'carried',
+  'cutoff',
+  'period',
+  'returned',
+  'excluded',
+  'remark',
+  'moved',
+  'sum',
+  'odd',
+  'hand',
+]
 
-export const sum = (entries: Entry[], value: (e: Entry) => Cents = worth): Cents => entries.reduce((s, e) => s + value(e), 0)
+export const sum = (entries: Entry[], value: (e: Entry) => Cents = worth): Cents =>
+  entries.reduce((s, e) => s + value(e), 0)
 
 export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): Report | undefined {
   const notes: Note[] = []
@@ -115,20 +153,36 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
     const figure = tables.length < all.length ? [] : figureIn(book)
     if (figure.length) return figure
     const clear = tables.filter((t) => t.columns.some(isAmount))
-    return clear.length ? clear : tables.filter((t) => guessAmounts(t) || columns.has(t) || whichColumn(t, answers, columns))
+    return clear.length
+      ? clear
+      : tables.filter((t) => guessAmounts(t) || columns.has(t) || whichColumn(t, answers, columns))
   })
   const month = reportMonth(usable, memory && shiftMonth(memory.month, 1))
   if (!month) return undefined
   const previous = shiftMonth(month, -1)
   const past = memory?.month === previous ? memory : undefined
-  for (const book of books) if (!usable.some((t) => t.book === book) && !notes.some((n) => n.file === book.file)) notes.push({ kind: 'no_table', file: book.file, entries: [], why: {} })
+  for (const book of books)
+    if (!usable.some((t) => t.book === book) && !notes.some((n) => n.file === book.file))
+      notes.push({ kind: 'no_table', file: book.file, entries: [], why: {} })
 
   const { now, before } = castParts(usable, month, notes)
   const views = nameUnits(now, before, past?.units.map((u) => u.name) ?? [], notes)
   const measure = isCost([...now, ...before]) ? 'cost' : 'revenue'
   if (measure === 'cost') accounts([...now, ...before])
 
-  const desk: Desk = { month, currency: mainCurrency(now), measure, now, before, texts: [...rates, ...textsOf(books)], hints, answers, questions: [], notes, usual: usualAmounts(now, before, past) }
+  const desk: Desk = {
+    month,
+    currency: mainCurrency(now),
+    measure,
+    now,
+    before,
+    texts: [...rates, ...textsOf(books)],
+    hints,
+    answers,
+    questions: [],
+    notes,
+    usual: usualAmounts(now, before, past),
+  }
   for (const part of now) {
     const question = columns.get(part.table)
     if (question && desk.questions.push(question)) question.entries.push(...part.entries.filter((e) => !e.covers))
@@ -138,7 +192,10 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
   check(desk)
   sentAgain(desk, past)
   renames(desk, past)
-  desk.questions = [...without(desk.questions, new Set(hand.filter((q) => answers[q.id] === 'out').flatMap((q) => q.entries))), ...hand]
+  desk.questions = [
+    ...without(desk.questions, new Set(hand.filter((q) => answers[q.id] === 'out').flatMap((q) => q.entries))),
+    ...hand,
+  ]
   if (past) entries.push(...settleLeftovers(entries, past, month))
   answer(desk.questions, answers, memory)
   const old = rename(desk, past)
@@ -148,11 +205,24 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
   nameRows(now, before, partner)
   for (const e of entries) if (e.column < 0) e.name = partner === 'group' ? e.group : e.party
   const { earlier, blind } = lastMonth(now, before, old)
-  const priceless = new Set(desk.questions.filter((q) => q.input === 'rate' && !q.answer).flatMap((q) => q.entries).map((e) => e.unit))
-  const doubts = outOfLine(entries.filter((e) => !priceless.has(e.unit)), earlier, old)
+  const priceless = new Set(
+    desk.questions
+      .filter((q) => q.input === 'rate' && !q.answer)
+      .flatMap((q) => q.entries)
+      .map((e) => e.unit),
+  )
+  const doubts = outOfLine(
+    entries.filter((e) => !priceless.has(e.unit)),
+    earlier,
+    old,
+  )
   answer(doubts, answers, memory)
   desk.questions.push(...doubts)
-  const { parties, questions } = groupParties(entries, earlier.filter((e) => !blind.has(unitKey(e.unit))), { partner, past: old, hints, answers, memory, same: partner === 'group' ? same : [] })
+  const { parties, questions } = groupParties(
+    entries,
+    earlier.filter((e) => !blind.has(unitKey(e.unit))),
+    { partner, past: old, hints, answers, memory, same: partner === 'group' ? same : [] },
+  )
   const units = groupUnits(entries, earlier, old)
   const present = units.filter((u) => counted(u.entries).length)
   const absent = units.filter((u) => u.before !== undefined && !present.includes(u) && !isClosed(u, desk))
@@ -166,26 +236,54 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
   const [twisted, known] = [twistedIn(now, desk), new Map<string, Cents>()]
   const totalWith = (q: Question, option: string): Cents => {
     if (option === (q.answer ?? q.suggest)) return total
-    if (aboutNames(q) || (!q.input && q.kind !== 'column' && !q.entries.some((e) => twisted.has(e)))) return total + effect(q, option) - effect(q, q.answer ?? q.suggest)
+    if (aboutNames(q) || (!q.input && q.kind !== 'column' && !q.entries.some((e) => twisted.has(e))))
+      return total + effect(q, option) - effect(q, q.answer ?? q.suggest)
     const key = `${q.id} ${option}`
-    if (!known.has(key)) known.set(key, closeMonth({ books, answers: { ...answers, [q.id]: option }, memory, hints })!.total)
+    if (!known.has(key))
+      known.set(key, closeMonth({ books, answers: { ...answers, [q.id]: option }, memory, hints })!.total)
     return known.get(key)!
   }
   let possible: Cents[] | undefined
   const report: Report = {
-    month, previous, measure, partner, currency: desk.currency, parts: { now, before },
-    entries, naive: sum(entries, (e) => e.naive), lines: calculation(entries, asked), total,
-    get outcomes() { return (possible ??= outcomes(total, asked, totalWith)) }, totalWith, unknown: desk.questions.some((q) => !q.answer && q.input === 'rate'),
-    questions: asked, asides: all.filter((q) => q.kind === 'same' && !asked.includes(q)), notes, units: present, parties, absent, missing: absent.map((u) => u.name),
-    comparable: both.length ? { now: both.reduce((s, u) => s + u.now, 0), before: both.reduce((s, u) => s + u.before!, 0) } : undefined,
-    detailed: both.every((u) => !blind.has(unitKey(u.name))) && (partner === 'customer' || partner === 'supplier' || sameWords(parties)),
-    hints, memory: { month, answers: {}, total, units: [], parties: [], left: [] },
+    month,
+    previous,
+    measure,
+    partner,
+    currency: desk.currency,
+    parts: { now, before },
+    entries,
+    naive: sum(entries, (e) => e.naive),
+    lines: calculation(entries, asked),
+    total,
+    get outcomes() {
+      return (possible ??= outcomes(total, asked, totalWith))
+    },
+    totalWith,
+    unknown: desk.questions.some((q) => !q.answer && q.input === 'rate'),
+    questions: asked,
+    asides: all.filter((q) => q.kind === 'same' && !asked.includes(q)),
+    notes,
+    units: present,
+    parties,
+    absent,
+    missing: absent.map((u) => u.name),
+    comparable: both.length
+      ? { now: both.reduce((s, u) => s + u.now, 0), before: both.reduce((s, u) => s + u.before!, 0) }
+      : undefined,
+    detailed:
+      both.every((u) => !blind.has(unitKey(u.name))) &&
+      (partner === 'customer' || partner === 'supplier' || sameWords(parties)),
+    hints,
+    memory: { month, answers: {}, total, units: [], parties: [], left: [] },
   }
   report.memory = remember(report, memory)
   return report
 }
 
-/** Kinds of cost that every office calls something else cannot be compared: "Wages" did not fall to nothing, it is "Löhne" now. */
+/**
+ * Kinds of cost that every office calls something else cannot be compared: "Wages" did not fall to nothing, it is
+ * "Löhne" now.
+ */
 export function sameWords(parties: Share[]): boolean {
   const last = (list: Share[]) => list.reduce((s, p) => s + Math.abs(p.before ?? 0), 0)
   return last(parties.filter((p) => p.now)) >= last(parties) / 2
@@ -193,25 +291,60 @@ export function sameWords(parties: Share[]): boolean {
 
 /** "The pop-up store closed on 31 December", below last month's report: nobody waits for its file. */
 function isClosed(unit: Share, desk: Desk): boolean {
-  const words = unitKey(unit.name).split(' ').filter((word) => word.length > 2)
-  const [said] = desk.texts.flatMap((t) => t.text.split('\n').filter((line) => line.length < 400 && CLOSED.test(fold(line)) && words.every((word) => ` ${unitKey(line)} `.includes(` ${word} `))).map((line) => ({ file: t.file, line })))
+  const words = unitKey(unit.name)
+    .split(' ')
+    .filter((word) => word.length > 2)
+  const [said] = desk.texts.flatMap((t) =>
+    t.text
+      .split('\n')
+      .filter(
+        (line) =>
+          line.length < 400 &&
+          CLOSED.test(fold(line)) &&
+          words.every((word) => ` ${unitKey(line)} `.includes(` ${word} `)),
+      )
+      .map((line) => ({ file: t.file, line })),
+  )
   // It closes next month, or in the middle of this one: then its file is still to come.
   const when = said && monthNamed(said.line, desk.month)
   if (said && (when ? when > desk.month : namesDay(said.line))) return false
   if (said) desk.notes.push({ kind: 'closed', file: said.file, entries: [], why: { unit: unit.name, said: said.line } })
   return !!said
 }
-const CLOSED = /\b(?:(?:miet|pacht)?vertrag (?:endet|endete|laeuft aus|lief aus|gekuendigt|ausgelaufen)|gekuendigt zum|letzte[rn]? (?:\w*monat|\w*tag)|(?:lease|rent|contract) (?:ends?|ended|expires?|expired|terminated)|last (?:month|day)|closing down|geschlossen|schliesst|schloss|aufgeloest|aufgegeben|eingestellt|verkauft an|closed|closes|shut down|discontinued|dissolved|sold to)\b/
+const CLOSED = new RegExp(
+  '\\b(?:(?:miet|pacht)?vertrag (?:endet|endete|laeuft aus|lief aus|gekuendigt|ausgelaufen)|gekuendigt zum|' +
+    'letzte[rn]? (?:\\w*monat|\\w*tag)|(?:lease|rent|contract) (?:ends?|ended|expires?|expired|terminated)|' +
+    'last (?:month|day)|closing down|geschlossen|schliesst|schloss|aufgeloest|aufgegeben|eingestellt|' +
+    'verkauft an|closed|closes|shut down|discontinued|dissolved|sold to)\\b',
+)
 
 /** No title and no arithmetic says which column holds the amounts. The likeliest is taken, and the reader is asked. */
 function whichColumn(table: Table, answers: Record<string, string>, asked: Map<Table, Question>): boolean {
   const list = couldBeAmounts(table).slice(0, 4)
   if (!list.length) return false
-  const [id, options] = [`column:${table.book.file}|${table.sheet.name}`, list.map(({ column }) => String(column.index))]
+  const [id, options] = [
+    `column:${table.book.file}|${table.sheet.name}`,
+    list.map(({ column }) => String(column.index)),
+  ]
   const chosen = list.find(({ column }) => String(column.index) === answers[id]) ?? list[0]
   chosen.column.role = 'amount'
-  const why = Object.fromEntries(list.flatMap(({ column, sum }) => [[`title ${column.index}`, column.title], [`sum ${column.index}`, Math.round(sum * 100)]]))
-  asked.set(table, { id, kind: 'column', entries: [], options, suggest: options[0], why: { file: table.book.file, sheet: table.sheet.name, ...why }, from: 'rule', matters: true, apply: () => undefined })
+  const why = Object.fromEntries(
+    list.flatMap(({ column, sum }) => [
+      [`title ${column.index}`, column.title],
+      [`sum ${column.index}`, Math.round(sum * 100)],
+    ]),
+  )
+  asked.set(table, {
+    id,
+    kind: 'column',
+    entries: [],
+    options,
+    suggest: options[0],
+    why: { file: table.book.file, sheet: table.sheet.name, ...why },
+    from: 'rule',
+    matters: true,
+    apply: () => undefined,
+  })
   return true
 }
 
@@ -223,7 +356,19 @@ function outOfLine(entries: Entry[], earlier: Entry[], past?: Memory): Question[
   return [...Map.groupBy(counted(entries), (e) => unitKey(e.unit))].flatMap(([unit, list]) => {
     const [now, then] = [sum(list), last.get(unit) ?? 0]
     if (then <= 0 || (now < then * 4 && now > then / 4) || Math.abs(now - then) < all * 0.02) return []
-    return [{ id: `odd:${unit}`, kind: 'odd', entries: list, options: ['in', 'out'], suggest: 'in', why: { unit: list[0].unit, now, before: then }, from: 'rule', matters: true, apply: leaveOut('odd') }]
+    return [
+      {
+        id: `odd:${unit}`,
+        kind: 'odd',
+        entries: list,
+        options: ['in', 'out'],
+        suggest: 'in',
+        why: { unit: list[0].unit, now, before: then },
+        from: 'rule',
+        matters: true,
+        apply: leaveOut('odd'),
+      },
+    ]
   })
 }
 
@@ -242,7 +387,19 @@ function mainCurrency(parts: Part[]): string {
 }
 
 const textsOf = (books: Book[]) =>
-  books.flatMap((b) => b.sheets.map((s) => ({ file: b.file, text: s.rows.map((r) => r.filter((c) => c && c.value !== '').map((c) => c!.value).join(' ')).join('\n') })))
+  books.flatMap((b) =>
+    b.sheets.map((s) => ({
+      file: b.file,
+      text: s.rows
+        .map((r) =>
+          r
+            .filter((c) => c && c.value !== '')
+            .map((c) => c!.value)
+            .join(' '),
+        )
+        .join('\n'),
+    })),
+  )
 
 // ---- answers -------------------------------------------------------------------------------------------
 
@@ -252,7 +409,12 @@ function answer(questions: Question[], answers: Record<string, string>, memory?:
     q.answer = answers[q.id] ?? remembered
     q.by = answers[q.id] ? 'you' : remembered ? 'memory' : undefined
     const does = (o: string, e: Entry) => stepOf(q, o, e)
-    q.matters = !!q.input || q.kind === 'renamed' || q.kind === 'sender' || q.kind === 'column' || q.options.some((o) => q.entries.some((e) => does(o, e)?.change || does(o, e)?.unit))
+    q.matters =
+      !!q.input ||
+      q.kind === 'renamed' ||
+      q.kind === 'sender' ||
+      q.kind === 'column' ||
+      q.options.some((o) => q.entries.some((e) => does(o, e)?.change || does(o, e)?.unit))
     for (const e of [...q.entries, ...(q.also ?? [])]) {
       const { unit, ...step } = does(q.answer ?? q.suggest, e) ?? { change: 0, cause: 'remark' as const }
       if (step.change || unit) e.steps.push({ ...step, by: q.by ?? 'files', question: q.id })
@@ -263,15 +425,26 @@ function answer(questions: Question[], answers: Record<string, string>, memory?:
 
 /** If a unit has got a new name, last month takes it over. A file without a name gets the one of its sender. */
 function rename(desk: Desk, past?: Memory): Memory | undefined {
-  for (const q of desk.questions.filter((q) => q.kind === 'sender' && (q.answer ?? q.suggest) !== 'new')) for (const e of q.entries) e.unit = q.answer ?? q.suggest
-  const renamed = new Map(desk.questions.filter((q) => q.kind === 'renamed' && (q.answer ?? q.suggest) === 'yes').map((q) => [unitKey(String(q.why.a)), String(q.why.b)]))
+  for (const q of desk.questions.filter((q) => q.kind === 'sender' && (q.answer ?? q.suggest) !== 'new'))
+    for (const e of q.entries) e.unit = q.answer ?? q.suggest
+  const renamed = new Map(
+    desk.questions
+      .filter((q) => q.kind === 'renamed' && (q.answer ?? q.suggest) === 'yes')
+      .map((q) => [unitKey(String(q.why.a)), String(q.why.b)]),
+  )
   if (!renamed.size) return past
   const to = (name: string) => renamed.get(unitKey(name)) ?? name
   for (const e of desk.before.flatMap((p) => p.entries)) e.unit = to(e.unit)
-  return past && {
-    ...past, units: past.units.map((u) => ({ ...u, name: to(u.name) })),
-    parties: past.parties.map((p) => ({ ...p, units: Object.fromEntries(Object.entries(p.units).map(([unit, amount]) => [to(unit), amount])) })),
-  }
+  return (
+    past && {
+      ...past,
+      units: past.units.map((u) => ({ ...u, name: to(u.name) })),
+      parties: past.parties.map((p) => ({
+        ...p,
+        units: Object.fromEntries(Object.entries(p.units).map(([unit, amount]) => [to(unit), amount])),
+      })),
+    }
+  )
 }
 
 /** What an answer does to one amount. It cannot take out what a person has decided to count. */
@@ -282,13 +455,24 @@ function stepOf(q: Question, answer: string, e: Entry) {
 }
 
 /** What an answer does to the total. */
-const effect = (q: Question, answer: string): Cents => q.entries.reduce((s, e) => s + (stepOf(q, answer, e)?.change ?? 0), 0)
+const effect = (q: Question, answer: string): Cents =>
+  q.entries.reduce((s, e) => s + (stepOf(q, answer, e)?.change ?? 0), 0)
 
 /** Amounts that more than one thing happens to: another currency, tax, thousands, or two questions. */
 function twistedIn(parts: Part[], { currency, questions }: Desk): Set<Entry> {
-  const changed = (e: Entry) => (!!e.currency && e.currency !== currency) || e.steps.some((s) => s.cause === 'currency' || s.cause === 'gross' || s.cause === 'scale')
-  const twice = Map.groupBy(questions.filter((q) => !aboutNames(q)).flatMap((q) => [...new Set(q.entries)]), (e) => e)
-  return new Set([...parts.filter((p) => (currencyOf(p) ?? currency) !== currency || p.entries.some(changed)).flatMap((p) => p.entries), ...[...twice].filter(([, times]) => times.length > 1).map(([e]) => e)])
+  const changed = (e: Entry) =>
+    (!!e.currency && e.currency !== currency) ||
+    e.steps.some((s) => s.cause === 'currency' || s.cause === 'gross' || s.cause === 'scale')
+  const twice = Map.groupBy(
+    questions.filter((q) => !aboutNames(q)).flatMap((q) => [...new Set(q.entries)]),
+    (e) => e,
+  )
+  return new Set([
+    ...parts
+      .filter((p) => (currencyOf(p) ?? currency) !== currency || p.entries.some(changed))
+      .flatMap((p) => p.entries),
+    ...[...twice].filter(([, times]) => times.length > 1).map(([e]) => e),
+  ])
 }
 
 /** The question that can move the most money comes first, before all of them one without which there is no total. */
@@ -301,7 +485,10 @@ function weight(q: Question): number {
 
 /** Every total that is possible as long as questions are open. The app's own assumption comes first. */
 function outcomes(total: Cents, questions: Question[], totalWith: Report['totalWith']): Cents[] {
-  const moves = questions.filter((q) => !q.answer && !aboutNames(q)).map((q) => [0, ...q.options.map((o) => totalWith(q, o) - total)]).filter((by) => new Set(by).size > 1)
+  const moves = questions
+    .filter((q) => !q.answer && !aboutNames(q))
+    .map((q) => [0, ...q.options.map((o) => totalWith(q, o) - total)])
+    .filter((by) => new Set(by).size > 1)
   let list = [total]
   for (const by of moves.slice(0, 7)) list = list.flatMap((t) => [...new Set(by)].map((b) => t + b))
   // With more questions than that not every total is worked out, but the lowest and the highest always are.
@@ -311,7 +498,10 @@ function outcomes(total: Cents, questions: Question[], totalWith: Report['totalW
 
 // ---- the last word -------------------------------------------------------------------------------------
 
-/** A person can take out any cell and any file, or count it whatever the rules say. The answer to "cell:…" or "file:…" is "in" or "out". */
+/**
+ * A person can take out any cell and any file, or count it whatever the rules say. The answer to "cell:…" or "file:…"
+ * is "in" or "out".
+ */
 function byHand(entries: Entry[], answers: Record<string, string>): Question[] {
   return Object.keys(answers).flatMap((id): Question[] => {
     const [, kind, key] = /^(cell|file):(.+)$/.exec(id) ?? []
@@ -321,18 +511,33 @@ function byHand(entries: Entry[], answers: Record<string, string>): Question[] {
       keep(e, kind as 'cell' | 'file')
       if (kind === 'cell' && e.covers) [e.covers, e.steps] = [undefined, []]
     }
-    return [{ id, kind: 'hand', entries: own, options: ['in', 'out'], suggest: 'in', why: { file: own[0].file, sheet: own[0].sheet, ...(kind === 'cell' && { cell: key.split('|').at(-1)! }) }, from: 'rule', matters: true, apply: leaveOut('hand') }]
+    return [
+      {
+        id,
+        kind: 'hand',
+        entries: own,
+        options: ['in', 'out'],
+        suggest: 'in',
+        why: { file: own[0].file, sheet: own[0].sheet, ...(kind === 'cell' && { cell: key.split('|').at(-1)! }) },
+        from: 'rule',
+        matters: true,
+        apply: leaveOut('hand'),
+      },
+    ]
   })
 }
 
-/** Nobody has to answer a question about an amount that is out anyway, or to choose between two if one of them is out. */
-const without = (questions: Question[], struck: Set<Entry>) => questions.filter((q) => {
-  const left = q.entries.filter((e) => !struck.has(e))
-  if (left.length === q.entries.length) return true
-  q.entries = left
-  const decided = EITHER.includes(q.kind) && q.options.some((o) => left.every((e) => q.apply(o, e, worth(e))))
-  return left.length > 0 && !decided
-})
+/**
+ * Nobody has to answer a question about an amount that is out anyway, or to choose between two if one of them is out.
+ */
+const without = (questions: Question[], struck: Set<Entry>) =>
+  questions.filter((q) => {
+    const left = q.entries.filter((e) => !struck.has(e))
+    if (left.length === q.entries.length) return true
+    q.entries = left
+    const decided = EITHER.includes(q.kind) && q.options.some((o) => left.every((e) => q.apply(o, e, worth(e))))
+    return left.length > 0 && !decided
+  })
 const EITHER: Question['kind'][] = ['unit', 'amounts', 'version']
 
 function calculation(entries: Entry[], questions: Question[]): Line[] {
@@ -342,7 +547,12 @@ function calculation(entries: Entry[], questions: Question[]): Line[] {
       if (!s.change) continue
       const hand = s.cause === 'hand'
       const key = `${s.cause}|${hand ? '' : (s.question ?? '')}|${s.why?.currency ?? ''}`
-      const line = lines.get(key) ?? { cause: s.cause, change: 0, entries: [], question: hand ? undefined : questions.find((q) => q.id === s.question) }
+      const line = lines.get(key) ?? {
+        cause: s.cause,
+        change: 0,
+        entries: [],
+        question: hand ? undefined : questions.find((q) => q.id === s.question),
+      }
       line.change += s.change
       line.entries.push(e)
       lines.set(key, line)

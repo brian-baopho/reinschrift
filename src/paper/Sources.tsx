@@ -22,20 +22,39 @@ export function Sources({ report: r, w, originals = {}, onShow, onAnswer }: Prop
   const t = w.sources
   const { f } = w
   const list = sourcesOf(r).filter((s) => s.rows.length)
-  const open = new Set(openOnes(r).filter((q) => !aboutNames(q)).flatMap((q) => q.entries))
+  const open = new Set(
+    openOnes(r)
+      .filter((q) => !aboutNames(q))
+      .flatMap((q) => q.entries),
+  )
   /** Amounts in a currency without a rate. */
-  const priceless = new Set(openOnes(r).filter((q) => q.input === 'rate').flatMap((q) => q.entries))
-  const before = [...new Set(r.parts.before.map((p) => p.table.book.file))].filter((file) => !r.parts.now.some((p) => p.table.book.file === file))
-  const words = (s: Source) => [
-    t.rows(s.rows.length, s.units, s.column),
-    !s.counts && s.causes.some((c) => REPEATS.includes(c)) ? t.out(s.causes.find((c) => REPEATS.includes(c))!) : t.fixed(s.causes, s.slips),
-    ...s.notes.filter((n) => told(n, s)).map(t.note),
-  ].join(' ')
+  const priceless = new Set(
+    openOnes(r)
+      .filter((q) => q.input === 'rate')
+      .flatMap((q) => q.entries),
+  )
+  const before = [...new Set(r.parts.before.map((p) => p.table.book.file))].filter(
+    (file) => !r.parts.now.some((p) => p.table.book.file === file),
+  )
+  const words = (s: Source) =>
+    [
+      t.rows(s.rows.length, s.units, s.column),
+      !s.counts && s.causes.some((c) => REPEATS.includes(c))
+        ? t.out(s.causes.find((c) => REPEATS.includes(c))!)
+        : t.fixed(s.causes, s.slips),
+      ...s.notes.filter((n) => told(n, s)).map(t.note),
+    ].join(' ')
   return (
     <section className="sources">
       <h3>{t.title}</h3>
       <table>
-        <thead><tr><th scope="col">{t.file}</th><th scope="col">{t.naive}</th><th scope="col">{t.counts}</th></tr></thead>
+        <thead>
+          <tr>
+            <th scope="col">{t.file}</th>
+            <th scope="col">{t.naive}</th>
+            <th scope="col">{t.counts}</th>
+          </tr>
+        </thead>
         <tbody>
           {list.map((s) => {
             const { file, sheets } = s.table?.book ?? { file: '', sheets: [] }
@@ -46,24 +65,80 @@ export function Sources({ report: r, w, originals = {}, onShow, onAnswer }: Prop
             return (
               <tr key={`${file}|${s.table?.sheet.name}|${s.table?.header}`}>
                 <th scope="row">
-                  <button type="button" onClick={() => onShow(s.rows)} title={w.report.source(s.rows.length)}>{file ? (sheets.length > 1 ? `${file}, ${s.table!.sheet.name}` : file) : t.moved(r.previous)}</button>
-                  <small>{words(s)} {originals[file] && <a href={originals[file]} download={file} aria-label={`${t.original}: ${file}`}>{t.original}</a>} {file && turn && <button type="button" className="link" aria-label={`${turn}: ${file}`} onClick={() => onAnswer({ id }, said ? undefined : s.counts ? 'out' : 'in')}>{turn}</button>}</small>
+                  <button type="button" onClick={() => onShow(s.rows)} title={w.report.source(s.rows.length)}>
+                    {file ? (sheets.length > 1 ? `${file}, ${s.table!.sheet.name}` : file) : t.moved(r.previous)}
+                  </button>
+                  <small>
+                    {words(s)}{' '}
+                    {originals[file] && (
+                      <a href={originals[file]} download={file} aria-label={`${t.original}: ${file}`}>
+                        {t.original}
+                      </a>
+                    )}{' '}
+                    {file && turn && (
+                      <button
+                        type="button"
+                        className="link"
+                        aria-label={`${turn}: ${file}`}
+                        onClick={() => onAnswer({ id }, said ? undefined : s.counts ? 'out' : 'in')}
+                      >
+                        {turn}
+                      </button>
+                    )}
+                  </small>
                 </th>
-                <td data-label={t.naive}><button type="button" onClick={() => onShow(s.rows)}>{f.amount(s.naive)}</button></td>
-                <td data-label={t.counts} className={s.rows.some((e) => open.has(e)) ? 'soft' : undefined}><button type="button" onClick={() => onShow(s.rows)}>{s.rows.some((e) => priceless.has(e)) ? '?' : f.amount(s.counts)}</button></td>
+                <td data-label={t.naive}>
+                  <button type="button" onClick={() => onShow(s.rows)}>
+                    {f.amount(s.naive)}
+                  </button>
+                </td>
+                <td data-label={t.counts} className={s.rows.some((e) => open.has(e)) ? 'soft' : undefined}>
+                  <button type="button" onClick={() => onShow(s.rows)}>
+                    {s.rows.some((e) => priceless.has(e)) ? '?' : f.amount(s.counts)}
+                  </button>
+                </td>
               </tr>
             )
           })}
         </tbody>
-        <tfoot><tr><th scope="row">{t.total}</th><td data-label={t.naive}>{f.amount(r.naive)}</td><td data-label={t.counts} className={open.size ? 'soft' : undefined}>{r.unknown ? '?' : f.amount(r.total)}</td></tr></tfoot>
+        <tfoot>
+          <tr>
+            <th scope="row">{t.total}</th>
+            <td data-label={t.naive}>{f.amount(r.naive)}</td>
+            <td data-label={t.counts} className={open.size ? 'soft' : undefined}>
+              {r.unknown ? '?' : f.amount(r.total)}
+            </td>
+          </tr>
+        </tfoot>
       </table>
-      {before.map((file) => <p key={file}>{t.before(file, r.previous)} {originals[file] && <a href={originals[file]} download={file} aria-label={`${t.original}: ${file}`}>{t.original}</a>}</p>)}
+      {before.map((file) => (
+        <p key={file}>
+          {t.before(file, r.previous)}{' '}
+          {originals[file] && (
+            <a href={originals[file]} download={file} aria-label={`${t.original}: ${file}`}>
+              {t.original}
+            </a>
+          )}
+        </p>
+      ))}
     </section>
   )
 }
 
 /** The total a file brings along is worth a word if it proves the amount, or if it is wrong itself. */
 function told(n: Note, s: Source): boolean {
-  if (n.kind === 'sum_right') return Number(n.why.total) === s.counts && n === s.notes.findLast((o) => o.kind === 'sum_right' && Number(o.why.total) === s.counts)
-  return n.kind === 'sum_explained' || n.kind === 'hidden_counts' || n.kind === 'gap' || n.kind === 'twin' || n.kind === 'small' || n.kind === 'unit_as' || n.kind === 'old_figure'
+  if (n.kind === 'sum_right')
+    return (
+      Number(n.why.total) === s.counts &&
+      n === s.notes.findLast((o) => o.kind === 'sum_right' && Number(o.why.total) === s.counts)
+    )
+  return (
+    n.kind === 'sum_explained' ||
+    n.kind === 'hidden_counts' ||
+    n.kind === 'gap' ||
+    n.kind === 'twin' ||
+    n.kind === 'small' ||
+    n.kind === 'unit_as' ||
+    n.kind === 'old_figure'
+  )
 }

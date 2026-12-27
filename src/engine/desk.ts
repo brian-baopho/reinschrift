@@ -30,9 +30,20 @@ export interface Hints {
 /** Upper case or umlauts make no difference, and the end of a very long note does not either. */
 export const noteKey = (note: string) => fold(note.slice(0, 160))
 
-/** These readings need a word in the note that supports them. Otherwise the model sees tax in a cash discount, and a later month in a sale after Christmas. */
-const NEEDS: Partial<Record<Signal, RegExp>> = { credit: /gutschr|gutgeschr|erstatt|storn|korrektur|zurueck|rueck|retour|credit|refund|return|revers|\bback\b/, gross: /\b(?:mwst|ust|vat|tax|steuer|brutto|gross)/, wrong: /betrag|preis|summe|wert|amount|price|total|value|\bzu (?:hoch|viel|niedrig|wenig)|too (?:high|low|much)|\d/,
-  returned: /^(?!.*\b(?:geht nicht|nicht moeglich|ausgeschlossen|not possible|(?:kein|no) (?:umtausch|exchange))\b)/, cutoff: new RegExp(`liefer|leistung|ware|versand|abhol|abnahme|rechnung|kommt|geht|vorab|voraus|spaeter|naechst|folge|monat|\\bkw\\b|goods|deliver|ship|leave|arriv|invoice|billed|later|next|month|advance|\\b${MONTH_WORD}\\b`) }
+/**
+ * These readings need a word in the note that supports them. Otherwise the model sees tax in a cash discount, and a
+ * later month in a sale after Christmas.
+ */
+const NEEDS: Partial<Record<Signal, RegExp>> = {
+  credit: /gutschr|gutgeschr|erstatt|storn|korrektur|zurueck|rueck|retour|credit|refund|return|revers|\bback\b/,
+  gross: /\b(?:mwst|ust|vat|tax|steuer|brutto|gross)/,
+  wrong: /betrag|preis|summe|wert|amount|price|total|value|\bzu (?:hoch|viel|niedrig|wenig)|too (?:high|low|much)|\d/,
+  returned: /^(?!.*\b(?:geht nicht|nicht moeglich|ausgeschlossen|not possible|(?:kein|no) (?:umtausch|exchange))\b)/,
+  cutoff: new RegExp(
+    `liefer|leistung|ware|versand|abhol|abnahme|rechnung|kommt|geht|vorab|voraus|spaeter|naechst|folge|monat|` +
+      `\\bkw\\b|goods|deliver|ship|leave|arriv|invoice|billed|later|next|month|advance|\\b${MONTH_WORD}\\b`,
+  ),
+}
 
 export function readingOf(hints: Hints, note: string): Reading | undefined {
   const key = noteKey(note)
@@ -64,11 +75,14 @@ export const isSettled = (entry: Entry) => settled.has(entry)
 export const open = (entries: Entry[]) => entries.filter((e) => !e.covers && !settled.has(e))
 export const everything = (parts: Part[]) => open(parts.flatMap((p) => p.entries))
 
-/** Amounts a person has decided to count: a single cell whatever the reason, or a whole file that would repeat another. */
+/**
+ * Amounts a person has decided to count: a single cell whatever the reason, or a whole file that would repeat another.
+ */
 const kept = new WeakMap<Entry, 'cell' | 'file'>()
 const REPEATS: Cause[] = ['version', 'summary', 'stale', 'duplicate']
 export const keep = (entry: Entry, as: 'cell' | 'file') => void kept.set(entry, as)
-export const isKept = (entry: Entry, cause: Cause) => kept.get(entry) === 'cell' || (kept.has(entry) && REPEATS.includes(cause))
+export const isKept = (entry: Entry, cause: Cause) =>
+  kept.get(entry) === 'cell' || (kept.has(entry) && REPEATS.includes(cause))
 /** The amounts a rule may doubt or compare with others. What somebody has decided to count is not among them. */
 export const doubtful = (entries: Entry[], cause: Cause) => open(entries).filter((e) => !isKept(e, cause))
 
@@ -86,7 +100,8 @@ export function correct(entry: Entry, cause: Cause, value: Cents, why?: Why) {
 }
 
 type Asked = Omit<Question, 'matters' | 'from'> & { from?: Question['from'] }
-export const ask = (desk: Desk, question: Asked) => void desk.questions.push({ from: 'rule', matters: true, ...question })
+export const ask = (desk: Desk, question: Asked) =>
+  void desk.questions.push({ from: 'rule', matters: true, ...question })
 
 /** Nobody is asked about last month. If this month raises the same question, its answer holds for both. */
 export function follow(desk: Desk, id: string, entries: Entry[]): boolean {
@@ -96,10 +111,12 @@ export function follow(desk: Desk, id: string, entries: Entry[]): boolean {
 }
 
 /** The usual pair of answers: the amount counts, or it does not. */
-export const leaveOut = (cause: Cause) => (answer: string, _: Entry, now: Cents) => (answer === 'out' ? { cause, change: -now } : undefined)
+export const leaveOut = (cause: Cause) => (answer: string, _: Entry, now: Cents) =>
+  answer === 'out' ? { cause, change: -now } : undefined
 
 /** The other usual pair: a credit note is subtracted, or it is not. */
-export const turn = (answer: string, _: Entry, now: Cents) => (answer === 'minus' ? { cause: 'sign' as const, change: -2 * now } : undefined)
+export const turn = (answer: string, _: Entry, now: Cents) =>
+  answer === 'minus' ? { cause: 'sign' as const, change: -2 * now } : undefined
 
 export const who = (e: Entry) => e.party || e.item || e.group
 export const sumOf = (entries: Entry[]) => entries.reduce((s, e) => s + worth(e), 0)

@@ -10,17 +10,26 @@ import { readFile } from '../src/engine/read.ts'
 import { gapsOf, otherwise, reach, shifted, sourcesOf } from '../src/engine/story.ts'
 import key from './sample-key.json' with { type: 'json' }
 
-const load = (month: string) => readdirSync(`samples/${month}`).filter((f) => f.endsWith('.xlsx')).sort().map((f) => readFile(f, new Uint8Array(readFileSync(`samples/${month}/${f}`))))
+const load = (month: string) =>
+  readdirSync(`samples/${month}`)
+    .filter((f) => f.endsWith('.xlsx'))
+    .sort()
+    .map((f) => readFile(f, new Uint8Array(readFileSync(`samples/${month}/${f}`))))
 const cents = (euros: number) => Math.round(euros * 100)
 
 const hints = { notes: kept.notes }
 const autumn = [...load('2026-10'), ...load('2026-11')]
 const open = closeMonth({ books: autumn, hints })!
-const answers = Object.fromEntries(open.questions.map((q) => [q.id, q.kind === 'same' ? 'yes' : q.kind === 'cutoff' ? 'delivery' : 'out']))
+const answers = Object.fromEntries(
+  open.questions.map((q) => [q.id, q.kind === 'same' ? 'yes' : q.kind === 'cutoff' ? 'delivery' : 'out']),
+)
 const november = closeMonth({ books: autumn, hints, answers })!
 const december = closeMonth({ books: load('2026-12'), hints, memory: november.memory })!
 
-describe.each([['November', november, key['2026-11']], ['December', december, key['2026-12']]] as const)('%s', (_, report: Report, truth) => {
+describe.each([
+  ['November', november, key['2026-11']],
+  ['December', december, key['2026-12']],
+] as const)('%s', (_, report: Report, truth) => {
   it('adds up what Excel would add up, and what is right', () => {
     expect(report.naive).toBe(cents(truth.naive))
     expect(report.total).toBe(cents(truth.total))
@@ -28,15 +37,21 @@ describe.each([['November', november, key['2026-11']], ['December', december, ke
   })
   it('reaches both numbers file by file as well', () => {
     const files = sourcesOf(report)
-    expect([files.reduce((s, f) => s + f.naive, 0), files.reduce((s, f) => s + f.counts, 0)]).toEqual([report.naive, report.total])
+    expect([files.reduce((s, f) => s + f.naive, 0), files.reduce((s, f) => s + f.counts, 0)]).toEqual([
+      report.naive,
+      report.total,
+    ])
     // In the file from Ost every amount is text, so Excel's SUM is nothing at all.
     const east = files.find((f) => f.units[0] === 'Ost')!
     expect([east.naive, east.counts, east.causes[0]]).toEqual([0, cents(truth.units.Ost), 'text'])
   })
   it('knows every region and every customer', () => {
-    for (const [name, amount] of Object.entries(truth.units)) expect([name, report.units.find((u) => u.name === name)?.now]).toEqual([name, cents(amount as number)])
+    for (const [name, amount] of Object.entries(truth.units))
+      expect([name, report.units.find((u) => u.name === name)?.now]).toEqual([name, cents(amount as number)])
     for (const [name, amount] of Object.entries(truth.parties)) {
-      const party = report.parties.find((p) => p.members.some((m) => nameKey(m) === nameKey(name)) || nameKey(p.name) === nameKey(name))
+      const party = report.parties.find(
+        (p) => p.members.some((m) => nameKey(m) === nameKey(name)) || nameKey(p.name) === nameKey(name),
+      )
       expect([name, party?.now]).toEqual([name, cents(amount as number)])
     }
   })
@@ -64,24 +79,45 @@ it('would miss the returned truck without the language model', () => {
 
 it('lets the language model point at notes, but never decide', () => {
   expect(open.questions.find((q) => q.kind === 'returned')).toMatchObject({ from: 'model', by: undefined })
-  expect(unknownNotes(open).filter(matters).map((n) => n.note)).toEqual(['NICHT ABGELADEN, LKW WIEDER HIER', 'neuer Einkäufer, holt Vergleichsangebote'])
-  expect(unknownNotes(december).filter(matters).map((n) => n.note)).toEqual(['Rahmenvertrag nicht verlängert'])
+  expect(
+    unknownNotes(open)
+      .filter(matters)
+      .map((n) => n.note),
+  ).toEqual(['NICHT ABGELADEN, LKW WIEDER HIER', 'neuer Einkäufer, holt Vergleichsangebote'])
+  expect(
+    unknownNotes(december)
+      .filter(matters)
+      .map((n) => n.note),
+  ).toEqual(['Rahmenvertrag nicht verlängert'])
 })
 
 it('says what the files cannot prove', () => {
-  const told = (r: Report) => gapsOf(r).map((g) => [g.kind, g.kind === 'totals' ? g.areas.join() : g.entries.map((e) => e.id).join()])
-  expect(told(november)).toEqual([['totals', 'Ost,Schweiz,Süd'], ['past', 'S-1185,S-1186'], ['paper', '90021843,S-1193']])
+  const told = (r: Report) =>
+    gapsOf(r).map((g) => [g.kind, g.kind === 'totals' ? g.areas.join() : g.entries.map((e) => e.id).join()])
+  expect(told(november)).toEqual([
+    ['totals', 'Ost,Schweiz,Süd'],
+    ['past', 'S-1185,S-1186'],
+    ['paper', '90021843,S-1193'],
+  ])
   expect(told(december).map(([kind]) => kind)).toEqual(['totals', 'paper'])
 })
 
 it('knows what the other answers would make of it', () => {
   expect(reach(open)!.shares!.map((s) => Math.round(s * 1000) / 10)).toEqual([-7, -2.5])
   expect(reach(november)).toBeUndefined()
-  expect(november.questions.map((q) => [q.kind, (otherwise(november, q) ?? november.total) - november.total])).toEqual([['cutoff', cents(38_640)], ['returned', cents(26_180)], ['same', 0]])
+  expect(november.questions.map((q) => [q.kind, (otherwise(november, q) ?? november.total) - november.total])).toEqual([
+    ['cutoff', cents(38_640)],
+    ['returned', cents(26_180)],
+    ['same', 0],
+  ])
   // Kanzleibedarf Obermoser did not order less: one invoice counts in December, where it is no growth either.
-  expect([november, december].map((r) => shifted(r).map((s) => [s.name, s.amount, s.month]))).toEqual([[['Kanzleibedarf Obermoser', -cents(38_640), '2026-12']], [['Kanzleibedarf Obermoser', cents(38_640), '2026-11']]])
+  expect([november, december].map((r) => shifted(r).map((s) => [s.name, s.amount, s.month]))).toEqual([
+    [['Kanzleibedarf Obermoser', -cents(38_640), '2026-12']],
+    [['Kanzleibedarf Obermoser', cents(38_640), '2026-11']],
+  ])
 })
 
 it('keeps the cells behind every number', () => {
-  for (const share of [...november.units, ...november.parties]) expect(share.entries.reduce((s, e) => s + e.steps.reduce((t, x) => t + x.change, e.naive), 0)).toBe(share.now)
+  for (const share of [...november.units, ...november.parties])
+    expect(share.entries.reduce((s, e) => s + e.steps.reduce((t, x) => t + x.change, e.naive), 0)).toBe(share.now)
 })

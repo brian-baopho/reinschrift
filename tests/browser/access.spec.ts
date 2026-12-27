@@ -4,7 +4,14 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
 import { drop, filesOf, RIGHT, run, total } from './hands.ts'
 
-const faults = async (page: Page) => (await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 4).join(', ')}`)
+const faults = async (page: Page) =>
+  (await new AxeBuilder({ page }).analyze()).violations.map(
+    (v) =>
+      `${v.id}: ${v.nodes
+        .map((n) => n.target.join(' '))
+        .slice(0, 4)
+        .join(', ')}`,
+  )
 
 /** Every screen has a test of its own: they run side by side, and a fault says at once where it is. */
 const SCREENS: Record<string, (page: Page) => Promise<void>> = {
@@ -21,7 +28,12 @@ const SCREENS: Record<string, (page: Page) => Promise<void>> = {
     await expect(page.locator('.source')).toBeVisible()
   },
 }
-for (const [address, scheme] of [['/', 'light'], ['/', 'dark'], ['/de/', 'light'], ['/de/', 'dark']] as const) {
+for (const [address, scheme] of [
+  ['/', 'light'],
+  ['/', 'dark'],
+  ['/de/', 'light'],
+  ['/de/', 'dark'],
+] as const) {
   for (const [screen, open] of Object.entries(SCREENS)) {
     test(`no barrier: ${screen}, ${address} ${scheme}`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
@@ -38,7 +50,9 @@ test('the keyboard is enough', async ({ page, isMobile }) => {
   const press = async (name: RegExp) => {
     for (let i = 0; i < 80; i++) {
       await page.keyboard.press('Tab')
-      const at = await page.evaluate(() => (document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent ?? '').trim())
+      const at = await page.evaluate(() =>
+        (document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent ?? '').trim(),
+      )
       if (name.test(at)) return page.keyboard.press('Enter')
     }
     throw new Error(`no way to ${name}`)
@@ -74,11 +88,21 @@ test('nothing sticks out at the side', async ({ page, isMobile }) => {
 })
 
 /** The window of a laptop is much lower than its screen: the browser needs a part of it too. */
-for (const [width, height] of [[1280, 640], [1366, 641], [1536, 730], [1920, 940], [390, 760], [412, 840]]) {
+for (const [width, height] of [
+  [1280, 640],
+  [1366, 641],
+  [1536, 730],
+  [1920, 940],
+  [390, 760],
+  [412, 840],
+]) {
   test(`the first minute needs no scrolling at ${width} × ${height}`, async ({ page, isMobile }) => {
     test.skip(isMobile !== width < 900, 'the other device')
     const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!
-    const end = async (selector: string) => { const b = await box(selector); return b.y + b.height }
+    const end = async (selector: string) => {
+      const b = await box(selector)
+      return b.y + b.height
+    }
     await page.setViewportSize({ width, height })
     for (const address of ['/?lang=en', '/de/']) {
       await page.goto(address)
@@ -87,7 +111,9 @@ for (const [width, height] of [[1280, 640], [1366, 641], [1536, 730], [1920, 940
       await run(page, address)
       await expect.poll(() => end('.ask'), `the question is in sight, ${address}`).toBeLessThanOrEqual(height + 1)
       await expect.poll(() => end('.result'), `the result is in sight, ${address}`).toBeLessThanOrEqual(height)
-      expect((await box('.total')).y, `the total is in sight, ${address}`).toBeGreaterThanOrEqual(isMobile ? await end('.desk') : 0)
+      expect((await box('.total')).y, `the total is in sight, ${address}`).toBeGreaterThanOrEqual(
+        isMobile ? await end('.desk') : 0,
+      )
     }
   })
 }

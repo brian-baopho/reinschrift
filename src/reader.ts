@@ -12,7 +12,9 @@ const LONGEST = 25_000
 
 /** Runs in the page: hands the files over and waits. */
 export async function readFiles(files: File[]): Promise<Read> {
-  const list = await Promise.all(files.map(async (f) => ({ name: f.name.normalize('NFC'), bytes: new Uint8Array(await f.arrayBuffer()) })))
+  const list = await Promise.all(
+    files.map(async (f) => ({ name: f.name.normalize('NFC'), bytes: new Uint8Array(await f.arrayBuffer()) })),
+  )
   const worker = new Worker(new URL('./reader.ts', import.meta.url), { type: 'module' })
   return new Promise<Read>((resolve) => {
     const finish = (read: Read) => {
@@ -20,7 +22,10 @@ export async function readFiles(files: File[]): Promise<Read> {
       worker.terminate()
       resolve(read)
     }
-    const timer = setTimeout(() => finish({ books: [], refused: list.map((f) => ({ file: f.name, why: 'too_big' })) }), LONGEST)
+    const timer = setTimeout(
+      () => finish({ books: [], refused: list.map((f) => ({ file: f.name, why: 'too_big' })) }),
+      LONGEST,
+    )
     worker.onmessage = (e) => finish(e.data)
     worker.onerror = () => finish({ books: [], refused: list.map((f) => ({ file: f.name, why: 'not_a_table' })) })
     worker.postMessage(list)
@@ -40,4 +45,5 @@ export function readAll(list: { name: string; bytes: Uint8Array }[]): Read {
   return read
 }
 
-if (typeof document === 'undefined' && typeof self !== 'undefined' && 'postMessage' in self) self.onmessage = (e) => self.postMessage(readAll(e.data))
+if (typeof document === 'undefined' && typeof self !== 'undefined' && 'postMessage' in self)
+  self.onmessage = (e) => self.postMessage(readAll(e.data))

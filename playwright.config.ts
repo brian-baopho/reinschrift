@@ -10,7 +10,11 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
-  webServer: { command: 'node server/index.ts', url: `http://localhost:${port}/healthz`, env: { PORT: String(port), CLOUDFLARE_API_TOKEN: '' } },
+  webServer: {
+    command: 'node server/index.ts',
+    url: `http://localhost:${port}/healthz`,
+    env: { PORT: String(port), CLOUDFLARE_API_TOKEN: '' },
+  },
   projects: [
     { name: 'computer', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'phone', use: devices['Pixel 7'] },

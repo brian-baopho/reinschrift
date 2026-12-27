@@ -18,9 +18,20 @@ export type Task =
 export const MOST = { notes: 60, names: 120, letters: 160, batch: 12 }
 
 /** What the model may say about a note, and the word the rules use for it. */
-const EFFECTS: Record<string, Reading['signal']> = { none: 'none', cancelled: 'cancelled', returned: 'returned', credit: 'credit', other_month: 'cutoff', with_tax: 'gross', duplicate: 'duplicate', wrong: 'wrong' }
+const EFFECTS: Record<string, Reading['signal']> = {
+  none: 'none',
+  cancelled: 'cancelled',
+  returned: 'returned',
+  credit: 'credit',
+  other_month: 'cutoff',
+  with_tax: 'gross',
+  duplicate: 'duplicate',
+  wrong: 'wrong',
+}
 
-const READ = (month: string) => `You read short notes that people typed next to bookings in Excel lists of sales or costs. The notes are German or English. The report is about ${month}.
+const READ = (
+  month: string,
+) => `You read short notes that people typed next to bookings in Excel lists of sales or costs. The notes are German or English. The report is about ${month}.
 
 For every note decide two things.
 
@@ -44,16 +55,40 @@ List only the notes that matter. The list may be empty.`
 
 const READ_SHAPE = {
   type: 'object',
-  properties: { notes: { type: 'array', items: { type: 'object', properties: { n: { type: 'integer' }, effect: { type: 'string', enum: Object.keys(EFFECTS) }, clue: { type: 'string', enum: ['none', 'less', 'more'] }, en: { type: 'string' }, de: { type: 'string' } }, required: ['n', 'effect', 'clue', 'en', 'de'] } } },
+  properties: {
+    notes: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          n: { type: 'integer' },
+          effect: { type: 'string', enum: Object.keys(EFFECTS) },
+          clue: { type: 'string', enum: ['none', 'less', 'more'] },
+          en: { type: 'string' },
+          de: { type: 'string' },
+        },
+        required: ['n', 'effect', 'clue', 'en', 'de'],
+      },
+    },
+  },
   required: ['notes'],
 }
 
 const SORT = {
-  group: ['kinds of cost or product groups', 'The names of the report are broad. A name from a file belongs to the one that covers it: "Electricity" belongs to "Energy", "Software licences" to "IT".'],
-  item: ['products', 'A name from a file belongs to a product of the report only if it is exactly the same article: the same thing, the same design, the same size. Sizes can be written in another unit: 0.5 l is 500 ml.'],
+  group: [
+    'kinds of cost or product groups',
+    'The names of the report are broad. A name from a file belongs to the one that covers it: "Electricity" belongs to "Energy", "Software licences" to "IT".',
+  ],
+  item: [
+    'products',
+    'A name from a file belongs to a product of the report only if it is exactly the same article: the same thing, the same design, the same size. Sizes can be written in another unit: 0.5 l is 500 ml.',
+  ],
 }
 
-const sortPrompt = ([things, rule]: string[]) => `You sort names. A company puts Excel lists from several offices together. Each office has its own words for the same ${things}: another language, another spelling, a short form.
+const sortPrompt = ([
+  things,
+  rule,
+]: string[]) => `You sort names. A company puts Excel lists from several offices together. Each office has its own words for the same ${things}: another language, another spelling, a short form.
 
 You get the names in the report, and a numbered list of names from the files. For every number, give the name in the report that means the same.
 
@@ -96,24 +131,62 @@ Regeln:
 export function requests(job: Task): object[] {
   const plain = { chat_template_kwargs: { enable_thinking: false } }
   if (job.task === 'write') {
-    return [{ ...plain, messages: [{ role: 'system', content: WRITE[job.lang] }, { role: 'user', content: factLines(job.shape, job.lang).join('\n') }], max_tokens: 400, temperature: 0.4 }]
+    return [
+      {
+        ...plain,
+        messages: [
+          { role: 'system', content: WRITE[job.lang] },
+          { role: 'user', content: factLines(job.shape, job.lang).join('\n') },
+        ],
+        max_tokens: 400,
+        temperature: 0.4,
+      },
+    ]
   }
   if (job.task === 'sort') {
     // The answer can only be a name that is in the report, one for every number.
     const one = { type: 'string', enum: [...job.report, 'none'] }
     return batches(job.names).map((names) => ({
-      ...plain, messages: [{ role: 'system', content: sortPrompt(SORT[job.kind]) }, { role: 'user', content: `In the report:\n${job.report.map((name) => `- ${name}`).join('\n')}\n\nFrom the files:\n${names.map((name, i) => `${i + 1}. ${name}`).join('\n')}` }], max_tokens: 900, temperature: 0,
-      response_format: { type: 'json_schema', json_schema: { name: 'names', schema: { type: 'object', properties: Object.fromEntries(names.map((_, i) => [i + 1, one])), required: names.map((_, i) => String(i + 1)) } } },
+      ...plain,
+      messages: [
+        { role: 'system', content: sortPrompt(SORT[job.kind]) },
+        {
+          role: 'user',
+          content: `In the report:\n${job.report.map((name) => `- ${name}`).join('\n')}\n\nFrom the files:\n${names.map((name, i) => `${i + 1}. ${name}`).join('\n')}`,
+        },
+      ],
+      max_tokens: 900,
+      temperature: 0,
+      response_format: {
+        type: 'json_schema',
+        json_schema: {
+          name: 'names',
+          schema: {
+            type: 'object',
+            properties: Object.fromEntries(names.map((_, i) => [i + 1, one])),
+            required: names.map((_, i) => String(i + 1)),
+          },
+        },
+      },
     }))
   }
   const system = READ(formats('en').month(job.month))
   return batches(job.notes).map((notes) => ({
-    ...plain, messages: [{ role: 'system', content: system }, { role: 'user', content: notes.map((n, i) => `${i + 1}. ${n}`).join('\n') }], max_tokens: 900, temperature: 0,
+    ...plain,
+    messages: [
+      { role: 'system', content: system },
+      { role: 'user', content: notes.map((n, i) => `${i + 1}. ${n}`).join('\n') },
+    ],
+    max_tokens: 900,
+    temperature: 0,
     response_format: { type: 'json_schema', json_schema: { name: 'notes', schema: READ_SHAPE } },
   }))
 }
 
-export const batches = (notes: string[]) => Array.from({ length: Math.ceil(notes.length / MOST.batch) }, (_, i) => notes.slice(i * MOST.batch, (i + 1) * MOST.batch))
+export const batches = (notes: string[]) =>
+  Array.from({ length: Math.ceil(notes.length / MOST.batch) }, (_, i) =>
+    notes.slice(i * MOST.batch, (i + 1) * MOST.batch),
+  )
 
 /** Whatever does not have the expected form is ignored. */
 function parsed(answer: string): Record<string, unknown> {
@@ -126,23 +199,33 @@ function parsed(answer: string): Record<string, unknown> {
 
 /** By the key of a name: the name in the report that means the same. Names the model leaves out stay as they are. */
 export const sorted = (names: string[], report: string[], answers: string[]): Record<string, string> =>
-  Object.fromEntries(batches(names).flatMap((batch, i) => {
-    const found = parsed(answers[i])
-    return batch.flatMap((name, j) => (report.includes(String(found[j + 1])) ? [[nameKey(name), String(found[j + 1])]] : []))
-  }))
+  Object.fromEntries(
+    batches(names).flatMap((batch, i) => {
+      const found = parsed(answers[i])
+      return batch.flatMap((name, j) =>
+        report.includes(String(found[j + 1])) ? [[nameKey(name), String(found[j + 1])]] : [],
+      )
+    }),
+  )
 
 /** Turns the answers back into readings. */
 export function readings(notes: string[], answers: string[]): Record<string, Reading> {
   const result: Record<string, Reading> = Object.fromEntries(notes.map((n) => [noteKey(n), { signal: 'none' }]))
   const found = batches(notes).flatMap((batch, i) => {
     const list = parsed(answers[i]).notes
-    return Array.isArray(list) ? list.flatMap((item): [string, Record<string, unknown>][] => (batch[item?.n - 1] ? [[batch[item.n - 1], item]] : [])) : []
+    return Array.isArray(list)
+      ? list.flatMap((item): [string, Record<string, unknown>][] =>
+          batch[item?.n - 1] ? [[batch[item.n - 1], item]] : [],
+        )
+      : []
   })
   for (const [note, item] of found) {
     const signal = Object.hasOwn(EFFECTS, String(item.effect)) ? EFFECTS[String(item.effect)] : 'none'
     const clue = item.clue === 'less' || item.clue === 'more' ? item.clue : undefined
     if (signal === 'none' && !clue) continue
-    const [en, de] = [item.en, item.de].map((x) => (typeof x === 'string' ? x.trim().replace(/\.$/, '').slice(0, 120) : ''))
+    const [en, de] = [item.en, item.de].map((x) =>
+      typeof x === 'string' ? x.trim().replace(/\.$/, '').slice(0, 120) : '',
+    )
     // A number in the meaning has to be a number of the note.
     const own = (`${en} ${de}`.match(/\d+/g) ?? []).some((d) => !note.includes(d))
     result[noteKey(note)] = { signal, ...(clue && { clue }), ...(en && de && !own && { says: { en, de } }) }

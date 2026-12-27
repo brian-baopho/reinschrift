@@ -33,19 +33,59 @@ export function Drop({ w, small, onPile }: { w: Words; small?: boolean; onPile: 
   }
   useEffect(() => {
     const files = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files')
-    const enter = (e: DragEvent) => { if (files(e)) { e.preventDefault(); setOver(true) } }
-    const leave = (e: DragEvent) => { if (!e.relatedTarget) setOver(false) }
-    const drop = (e: DragEvent) => { if (files(e)) { e.preventDefault(); take(e.dataTransfer!.files) } }
-    const all = [['dragover', enter], ['dragleave', leave], ['drop', drop]] as const
+    const enter = (e: DragEvent) => {
+      if (files(e)) {
+        e.preventDefault()
+        setOver(true)
+      }
+    }
+    const leave = (e: DragEvent) => {
+      if (!e.relatedTarget) setOver(false)
+    }
+    const drop = (e: DragEvent) => {
+      if (files(e)) {
+        e.preventDefault()
+        take(e.dataTransfer!.files)
+      }
+    }
+    const all = [
+      ['dragover', enter],
+      ['dragleave', leave],
+      ['drop', drop],
+    ] as const
     for (const [name, f] of all) addEventListener(name, f)
-    return () => { for (const [name, f] of all) removeEventListener(name, f) }
+    return () => {
+      for (const [name, f] of all) removeEventListener(name, f)
+    }
   }, [w])
   return (
     <div className="drop">
-      <button type="button" className={small ? 'link' : 'go'} disabled={busy} onClick={() => input.current!.click()}>{busy ? w.own.reading : small ? w.opening.own : w.own.choose}</button>
-      <input ref={input} type="file" multiple accept=".xlsx,.xlsm,.csv,.txt" hidden onChange={(e) => { take(e.target.files); e.target.value = '' }} />
-      {trouble.length > 0 && <ul role="alert">{trouble.map((t) => <li key={t}>{t}</li>)}</ul>}
-      {over && <div className="over-all"><p>{w.own.drop}</p></div>}
+      <button type="button" className={small ? 'link' : 'go'} disabled={busy} onClick={() => input.current!.click()}>
+        {busy ? w.own.reading : small ? w.opening.own : w.own.choose}
+      </button>
+      <input
+        ref={input}
+        type="file"
+        multiple
+        accept=".xlsx,.xlsm,.csv,.txt"
+        hidden
+        onChange={(e) => {
+          take(e.target.files)
+          e.target.value = ''
+        }}
+      />
+      {trouble.length > 0 && (
+        <ul role="alert">
+          {trouble.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      )}
+      {over && (
+        <div className="over-all">
+          <p>{w.own.drop}</p>
+        </div>
+      )}
     </div>
   )
 }

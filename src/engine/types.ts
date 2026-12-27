@@ -46,8 +46,30 @@ export interface Book {
 // ---- what the engine makes of it -----------------------------------------------------------------
 
 export type Role =
-  | 'id' | 'ref' | 'line' | 'date' | 'delivery' | 'party' | 'account' | 'group' | 'item' | 'article' | 'unit' | 'quantity' | 'price'
-  | 'amount' | 'gross' | 'tax' | 'plan' | 'before' | 'currency' | 'rate' | 'side' | 'remark' | 'status' | 'ignore'
+  | 'id'
+  | 'ref'
+  | 'line'
+  | 'date'
+  | 'delivery'
+  | 'party'
+  | 'account'
+  | 'group'
+  | 'item'
+  | 'article'
+  | 'unit'
+  | 'quantity'
+  | 'price'
+  | 'amount'
+  | 'gross'
+  | 'tax'
+  | 'plan'
+  | 'before'
+  | 'currency'
+  | 'rate'
+  | 'side'
+  | 'remark'
+  | 'status'
+  | 'ignore'
 
 export interface Column {
   index: number
@@ -63,7 +85,10 @@ export interface Column {
   by?: 'numbers'
   /** For amounts with tax: the rate, if quantity times price gives it away. */
   rate?: number
-  /** One of several columns that only make the amount together: the region or group it is for, or '' for a week or a tax rate. */
+  /**
+   * One of several columns that only make the amount together: the region or group it is for, or '' for a week or a tax
+   * rate.
+   */
   part?: string
   /** Books with one column for debit and one for credit. */
   side?: Side
@@ -75,8 +100,32 @@ export type Side = 'debit' | 'credit'
 
 /** Why an amount does not count, or not as it is written. Also the lines of the calculation. */
 export type Cause =
-  | 'text' | 'broken' | 'total' | 'summary' | 'version' | 'stale' | 'scale' | 'typo' | 'duplicate' | 'month' | 'cancelled' | 'gross' | 'sign'
-  | 'currency' | 'hidden' | 'credited' | 'carried' | 'cutoff' | 'period' | 'returned' | 'excluded' | 'remark' | 'moved' | 'sum' | 'odd' | 'hand'
+  | 'text'
+  | 'broken'
+  | 'total'
+  | 'summary'
+  | 'version'
+  | 'stale'
+  | 'scale'
+  | 'typo'
+  | 'duplicate'
+  | 'month'
+  | 'cancelled'
+  | 'gross'
+  | 'sign'
+  | 'currency'
+  | 'hidden'
+  | 'credited'
+  | 'carried'
+  | 'cutoff'
+  | 'period'
+  | 'returned'
+  | 'excluded'
+  | 'remark'
+  | 'moved'
+  | 'sum'
+  | 'odd'
+  | 'hand'
 
 /** Who settled it: evidence in the files, the reader now, or the reader last month. */
 export type Judge = 'files' | 'you' | 'memory'
@@ -146,8 +195,34 @@ export interface Entry {
 export const worth = (entry: Entry): Cents => entry.steps.reduce((sum, s) => sum + s.change, entry.naive)
 
 export type Doubt =
-  | 'version' | 'duplicate' | 'typo' | 'cutoff' | 'returned' | 'cancelled' | 'sign' | 'month' | 'hidden' | 'remark' | 'broken'
-  | 'rate' | 'scale' | 'gross' | 'sum' | 'same' | 'names' | 'unit' | 'counts' | 'period' | 'move' | 'renamed' | 'sender' | 'stale' | 'amounts' | 'odd' | 'column' | 'hand'
+  | 'version'
+  | 'duplicate'
+  | 'typo'
+  | 'cutoff'
+  | 'returned'
+  | 'cancelled'
+  | 'sign'
+  | 'month'
+  | 'hidden'
+  | 'remark'
+  | 'broken'
+  | 'rate'
+  | 'scale'
+  | 'gross'
+  | 'sum'
+  | 'same'
+  | 'names'
+  | 'unit'
+  | 'counts'
+  | 'period'
+  | 'move'
+  | 'renamed'
+  | 'sender'
+  | 'stale'
+  | 'amounts'
+  | 'odd'
+  | 'column'
+  | 'hand'
 
 /** Something the files alone cannot settle. */
 export interface Question {
@@ -162,7 +237,11 @@ export interface Question {
   /** What the app would assume. The report uses it until somebody answers. */
   suggest: string
   /** What an answer does to an entry that is worth `now`. */
-  apply: (answer: string, entry: Entry, now: Cents) => { cause: Cause; change: Cents; why?: Why; unit?: string } | undefined
+  apply: (
+    answer: string,
+    entry: Entry,
+    now: Cents,
+  ) => { cause: Cause; change: Cents; why?: Why; unit?: string } | undefined
   why: Why
   /** A rule saw it, or the language model did. */
   from: 'rule' | 'model'
@@ -170,7 +249,10 @@ export interface Question {
   by?: Judge
   /** False if no answer changes anything the report shows. Then it is only noted. */
   matters: boolean
-  /** For a whole list of names at once: what the report calls it, and the words of the files. Single ones can stay apart. */
+  /**
+   * For a whole list of names at once: what the report calls it, and the words of the files. Single ones can stay
+   * apart.
+   */
   groups?: { name: string; members: { key: string; name: string; apart: boolean }[] }[]
   /** All names of the report a single one could belong to instead. */
   into?: string[]
@@ -178,7 +260,19 @@ export interface Question {
 
 /** Something worth knowing that needs no answer. */
 export interface Note {
-  kind: 'sum_right' | 'sum_explained' | 'hidden_counts' | 'other_file' | 'other_sheet' | 'no_table' | 'gap' | 'twin' | 'small' | 'unit_as' | 'closed' | 'old_figure'
+  kind:
+    | 'sum_right'
+    | 'sum_explained'
+    | 'hidden_counts'
+    | 'other_file'
+    | 'other_sheet'
+    | 'no_table'
+    | 'gap'
+    | 'twin'
+    | 'small'
+    | 'unit_as'
+    | 'closed'
+    | 'old_figure'
   file: string
   entries: Entry[]
   why: Why

@@ -31,7 +31,19 @@ export function round(least: number): number {
   return [1, 2, 5, 10].map((k) => k * ten).find((v) => v >= least)!
 }
 
-export function Squares({ heads, bars, w, currency, caption }: { heads: string[]; bars: Bar[]; w: Words; currency: string; caption: (square: string) => string }) {
+export function Squares({
+  heads,
+  bars,
+  w,
+  currency,
+  caption,
+}: {
+  heads: string[]
+  bars: Bar[]
+  w: Words
+  currency: string
+  caption: (square: string) => string
+}) {
   const box = useRef<HTMLDivElement>(null)
   const [columns, setColumns] = useState(60)
   useEffect(() => {
@@ -46,18 +58,45 @@ export function Squares({ heads, bars, w, currency, caption }: { heads: string[]
   const zero = low < 0 ? Math.ceil(-low / per) + 1 : 0
   return (
     <div ref={box} className={heads.length > 1 ? 'squares' : 'squares one'}>
-      <div className="bar heads" aria-hidden="true"><b />{heads.map((h) => <span key={h}>{h}</span>)}</div>
+      <div className="bar heads" aria-hidden="true">
+        <b />
+        {heads.map((h) => (
+          <span key={h}>{h}</span>
+        ))}
+      </div>
       {bars.map((b, i) => {
         const Row = b.onShow ? 'button' : 'div'
         return (
-          <Row key={b.key} {...(b.onShow && { type: 'button' as const, onClick: (e: MouseEvent) => b.onShow!(!!(e.target as Element).closest('.before')), title: b.title })} className={['bar', b.soft && 'soft', b.total && 'total-row'].filter(Boolean).join(' ')}>
-            <b>{b.name}{b.note && <i>{b.note}</i>}</b>
-            {heads.map((h, k) => <span key={h} className={k === 1 ? 'before' : undefined}>{b.cells[k] && <><i className="unseen">{h} </i>{b.cells[k]}</>}</span>)}
+          <Row
+            key={b.key}
+            {...(b.onShow && {
+              type: 'button' as const,
+              onClick: (e: MouseEvent) => b.onShow!(!!(e.target as Element).closest('.before')),
+              title: b.title,
+            })}
+            className={['bar', b.soft && 'soft', b.total && 'total-row'].filter(Boolean).join(' ')}
+          >
+            <b>
+              {b.name}
+              {b.note && <i>{b.note}</i>}
+            </b>
+            {heads.map((h, k) => (
+              <span key={h} className={k === 1 ? 'before' : undefined}>
+                {b.cells[k] && (
+                  <>
+                    <i className="unseen">{h} </i>
+                    {b.cells[k]}
+                  </>
+                )}
+              </span>
+            ))}
             {(b.now !== undefined || b.before !== undefined) && (
               <svg height={SQUARE * 3 + 1} aria-hidden="true">
                 {zero > 0 && <path className="axis" d={`M${zero * SQUARE} 0V${SQUARE * 3}`} />}
                 <Hatch from={zero * SQUARE} to={(zero + (b.now ?? 0) / per) * SQUARE} seed={i + 3} />
-                {b.before !== undefined && <path className="outline" d={outline(zero * SQUARE, (zero + b.before / per) * SQUARE, i)} />}
+                {b.before !== undefined && (
+                  <path className="outline" d={outline(zero * SQUARE, (zero + b.before / per) * SQUARE, i)} />
+                )}
               </svg>
             )}
           </Row>
@@ -88,7 +127,10 @@ function Hatch({ from, to, seed }: { from: number; to: number; seed: number }) {
   return (
     <>
       <path className="hatch" d={strokes} />
-      <path className="frame" d={`M${n(a)} ${n(TOP + slip(1))}L${n(b + slip(1))} ${n(TOP)}L${n(b)} ${n(BOTTOM + slip(1))}L${n(a + slip(1))} ${n(BOTTOM)}Z`} />
+      <path
+        className="frame"
+        d={`M${n(a)} ${n(TOP + slip(1))}L${n(b + slip(1))} ${n(TOP)}L${n(b)} ${n(BOTTOM + slip(1))}L${n(a + slip(1))} ${n(BOTTOM)}Z`}
+      />
     </>
   )
 }

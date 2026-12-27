@@ -25,7 +25,11 @@ export function shapeOf(r: Report, w: Words): Shape | undefined {
   const { change, mover, again, others, units, far, both, fresh } = tell(r)
   if (!change || fresh.length) return undefined
   return {
-    month: r.month, measure: r.measure, partner: r.partner, senders: w.senders, change: way(change.cents),
+    month: r.month,
+    measure: r.measure,
+    partner: r.partner,
+    senders: w.senders,
+    change: way(change.cents),
     ...(both.length > 1 && far && { units, far: way(far.now - far.before!), ...(both.length === 2 && { two: true }) }),
     ...(mover && { mover: way(mover.change), again, ...(others.count > 1 && { others: way(others.change) }) }),
     missing: Math.min(2, r.missing.length) as Shape['missing'],
@@ -33,14 +37,32 @@ export function shapeOf(r: Report, w: Words): Shape | undefined {
 }
 
 /** The same month always gets the same key, so that an answer can be kept for it. */
-export const shapeKey = (s: Shape, lang: Lang) => [lang, s.month, s.measure, s.partner, s.senders, s.change, s.units, s.far, s.mover, s.again, s.others, s.missing, s.two && 'two'].join(' ').trim()
+export const shapeKey = (s: Shape, lang: Lang) =>
+  [
+    lang,
+    s.month,
+    s.measure,
+    s.partner,
+    s.senders,
+    s.change,
+    s.units,
+    s.far,
+    s.mover,
+    s.again,
+    s.others,
+    s.missing,
+    s.two && 'two',
+  ]
+    .join(' ')
+    .trim()
 
 /** The real numbers and names, and the cells they come from. */
 export function slotsOf(r: Report, w: Words): Record<string, Slot> {
   const { f } = w
   const { change, mover, others, units, far, both } = tell(r)
   if (!change) return {}
-  const cells = (list: Share[]) => list.flatMap((s) => [...s.entries, ...s.earlier.filter((e) => !r.missing.includes(e.unit))])
+  const cells = (list: Share[]) =>
+    list.flatMap((s) => [...s.entries, ...s.earlier.filter((e) => !r.missing.includes(e.unit))])
   const all = way(change.cents)
   const slots: Record<string, Slot> = {
     TOTAL: { text: f.money(r.total, r.currency), way: all, spots: r.units.flatMap((u) => u.entries) },
@@ -48,18 +70,31 @@ export function slotsOf(r: Report, w: Words): Record<string, Slot> {
   }
   if (far) {
     const by = far.now - far.before!
-    slots.COUNT = { text: w.few(both.length), way: units === 'mixed' ? undefined : units === 'fell' ? -1 : 1, spots: cells(r.units) }
+    slots.COUNT = {
+      text: w.few(both.length),
+      way: units === 'mixed' ? undefined : units === 'fell' ? -1 : 1,
+      spots: cells(r.units),
+    }
     slots.AREA = { text: w.unit(far.name), way: way(by), spots: cells([far]) }
     slots.AREA_CHANGE = { text: f.money(Math.abs(by), r.currency), way: way(by), spots: cells([far]) }
   }
   if (mover) {
     const rest = r.parties.filter((p) => p !== mover.party)
     slots.NAME = { text: mover.party.name, way: way(mover.change), spots: cells([mover.party]) }
-    slots.NAME_CHANGE = { text: f.money(Math.abs(mover.change), r.currency), way: way(mover.change), spots: cells([mover.party]) }
+    slots.NAME_CHANGE = {
+      text: f.money(Math.abs(mover.change), r.currency),
+      way: way(mover.change),
+      spots: cells([mover.party]),
+    }
     slots.OTHERS = { text: f.count(others.count), way: way(others.change), spots: cells(rest) }
-    slots.OTHERS_CHANGE = { text: f.money(Math.abs(others.change), r.currency), way: way(others.change), spots: cells(rest) }
+    slots.OTHERS_CHANGE = {
+      text: f.money(Math.abs(others.change), r.currency),
+      way: way(others.change),
+      spots: cells(rest),
+    }
   }
-  if (r.missing.length) slots.MISSING = { text: f.list(r.missing.map(w.unit)), spots: r.absent.flatMap((u) => u.earlier) }
+  if (r.missing.length)
+    slots.MISSING = { text: f.list(r.missing.map(w.unit)), spots: r.absent.flatMap((u) => u.earlier) }
   return slots
 }
 
@@ -67,22 +102,59 @@ export function slotsOf(r: Report, w: Words): Record<string, Slot> {
 
 const words = (list: string) => new RegExp(`\\b(?:${list})\\b`, 'g')
 
-const DOWN = words('fell|fall|falls|fallen|falling|drop|drops|dropped|dropping|decline|declines|declined|declining|decrease|decreases|decreased|down|below|less|lower|lost|loss|losses|losing|shrank|shrunk|reduced|reduction|fewer|under|gefallen|fiel|fielen|faellt|fallen|gesunken|sank|sanken|sinkt|zurueckgegangen|ging zurueck|gingen zurueck|zurueck|rueckgang|rueckgaenge|rueckgangs|weniger|unter|niedriger|geringer|minus|verlor|verloren|verlust|verluste|verliert|verringert|reduziert|abgenommen|geschrumpft|rueckstand')
-const UP = words('grew|grow|grows|grown|growing|growth|rose|rise|rises|risen|rising|increase|increases|increased|increasing|up|above|more|higher|gain|gains|gained|exceeded|exceeds|over|additional|gestiegen|stieg|stiegen|steigt|gewachsen|wuchs|wuchsen|waechst|wachstum|zugelegt|legte|legten|mehr|ueber|hoeher|plus|zuwachs|zuwaechse|anstieg|erhoeht|zugenommen|zunahme|gesteigert|steigerung|zusaetzlich')
-/** Words that claim more than a comparison: numbers, how many, why, and how good or bad. The facts may use them, nobody else. */
-const CLAIMS = words([
-  'one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|hundred|thousand|million|half|double|doubled|twice|third|quarter|dozen|second|zwei|drei|vier|fuenf|sechs|sieben|acht|neun|zehn|elf|zwoelf|hundert|tausend|million|millionen|halb|haelfte|doppelt|verdoppelt|drittel|viertel|dutzend|zweiten',
-  'all|both|every|each|only|alone|most|many|some|several|majority|entire|entirely|completely|solely|alle|allen|beide|beiden|jede|jeder|jedes|nur|allein|alleine|einzige|ausschliesslich|meisten|mehrheit|viele|vielen|manche|mehrere|saemtliche|komplett|vollstaendig',
-  'because|due|owing|thanks|caused|cause|causes|causing|therefore|hence|driven|explains?|explained|reasons?|attributed|attributable|impact|impacted|impacts|affected|influenced|since|offset|compensated?|weil|wegen|aufgrund|dank|daher|deshalb|darum|infolge|verursacht|ursache|grund|durch|gefuehrt|fuehrte|ausgeloest|bedingt|folge|ausgeglichen|ausgleichen|kompensiert|kompensieren|verantwortlich|responsible|beeinflusst|getrieben|belastet',
-  'good|bad|best|worst|strong|strongly|weak|weaker|sharp|sharply|slight|slightly|significant|significantly|substantial|dramatic|dramatically|massive|record|solid|disappointing|positive|negative|successful|largest|biggest|highest|greatest|lowest|smallest|main|major|key|important|gut|schlecht|stark|starke|starker|schwach|schwache|deutlich|deutlicher|deutliche|leicht|leichter|erheblich|erhebliche|massiv|kraeftig|spuerbar|positiv|positive|negativ|negative|erfreulich|enttaeuschend|groesste|groessten|groesster|wichtigste|wichtigster|hauptsaechlich',
-  'january|february|march|april|may|june|july|august|september|october|november|december|januar|februar|maerz|mai|juni|juli|oktober|dezember|year|jahr|vorjahr|quarter|quartal|week|woche|expected|expect|plan|planned|budget|forecast|erwartet|erwartungen|geplant|prognose',
-].join('|'))
+const DOWN = words(
+  'fell|fall|falls|fallen|falling|drop|drops|dropped|dropping|decline|declines|declined|declining|decrease|' +
+    'decreases|decreased|down|below|less|lower|lost|loss|losses|losing|shrank|shrunk|reduced|reduction|fewer|' +
+    'under|gefallen|fiel|fielen|faellt|fallen|gesunken|sank|sanken|sinkt|zurueckgegangen|ging zurueck|' +
+    'gingen zurueck|zurueck|rueckgang|rueckgaenge|rueckgangs|weniger|unter|niedriger|geringer|minus|verlor|' +
+    'verloren|verlust|verluste|verliert|verringert|reduziert|abgenommen|geschrumpft|rueckstand',
+)
+const UP = words(
+  'grew|grow|grows|grown|growing|growth|rose|rise|rises|risen|rising|increase|increases|increased|' +
+    'increasing|up|above|more|higher|gain|gains|gained|exceeded|exceeds|over|additional|gestiegen|stieg|' +
+    'stiegen|steigt|gewachsen|wuchs|wuchsen|waechst|wachstum|zugelegt|legte|legten|mehr|ueber|hoeher|plus|' +
+    'zuwachs|zuwaechse|anstieg|erhoeht|zugenommen|zunahme|gesteigert|steigerung|zusaetzlich',
+)
+/**
+ * Words that claim more than a comparison: numbers, how many, why, and how good or bad. The facts may use them, nobody
+ * else.
+ */
+const CLAIMS = words(
+  [
+    'one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|hundred|thousand|million|half|double|' +
+      'doubled|twice|third|quarter|dozen|second|zwei|drei|vier|fuenf|sechs|sieben|acht|neun|zehn|elf|zwoelf|' +
+      'hundert|tausend|million|millionen|halb|haelfte|doppelt|verdoppelt|drittel|viertel|dutzend|zweiten',
+    'all|both|every|each|only|alone|most|many|some|several|majority|entire|entirely|completely|solely|alle|' +
+      'allen|beide|beiden|jede|jeder|jedes|nur|allein|alleine|einzige|ausschliesslich|meisten|mehrheit|viele|' +
+      'vielen|manche|mehrere|saemtliche|komplett|vollstaendig',
+    'because|due|owing|thanks|caused|cause|causes|causing|therefore|hence|driven|explains?|explained|' +
+      'reasons?|attributed|attributable|impact|impacted|impacts|affected|influenced|since|offset|compensated?|' +
+      'weil|wegen|aufgrund|dank|daher|deshalb|darum|infolge|verursacht|ursache|grund|durch|gefuehrt|fuehrte|' +
+      'ausgeloest|bedingt|folge|ausgeglichen|ausgleichen|kompensiert|kompensieren|verantwortlich|responsible|' +
+      'beeinflusst|getrieben|belastet',
+    'good|bad|best|worst|strong|strongly|weak|weaker|sharp|sharply|slight|slightly|significant|significantly|' +
+      'substantial|dramatic|dramatically|massive|record|solid|disappointing|positive|negative|successful|' +
+      'largest|biggest|highest|greatest|lowest|smallest|main|major|key|important|gut|schlecht|stark|starke|' +
+      'starker|schwach|schwache|deutlich|deutlicher|deutliche|leicht|leichter|erheblich|erhebliche|massiv|' +
+      'kraeftig|spuerbar|positiv|positive|negativ|negative|erfreulich|enttaeuschend|groesste|groessten|' +
+      'groesster|wichtigste|wichtigster|hauptsaechlich',
+    'january|february|march|april|may|june|july|august|september|october|november|december|januar|februar|' +
+      'maerz|mai|juni|juli|oktober|dezember|year|jahr|vorjahr|quarter|quartal|week|woche|expected|expect|plan|' +
+      'planned|budget|forecast|erwartet|erwartungen|geplant|prognose',
+  ].join('|'),
+)
 
 /** Clauses of a sentence. What fell in one may have grown in the next. */
-const CLAUSE = /[,;:.–—]\s|\s(?:and|but|while|whereas|although|though|und|aber|während|wobei|obwohl|sondern|doch|hingegen)\s/i
+const CLAUSE =
+  /[,;:.–—]\s|\s(?:and|but|while|whereas|although|though|und|aber|während|wobei|obwohl|sondern|doch|hingegen)\s/i
 const GAP = /\{([A-Z_]+)\}/g
 /** True, but nobody would write it like that: sales rise, a region does not, and one buys "für 100 € mehr". */
-const CLUMSY = /\b(?:die region|der bereich) \{AREA\}[^,;.]*\b(?:gestiegen|gesunken|gefallen)|\bum \{(?:NAME|OTHERS)_CHANGE\} (?:mehr|weniger)|\b(?:growth|drop|rise|decrease|increase|decline)\b[^,;.]* by \{AREA_CHANGE\}/i
+const CLUMSY = new RegExp(
+  '\\b(?:die region|der bereich) \\{AREA\\}[^,;.]*\\b(?:gestiegen|gesunken|gefallen)|' +
+    '\\bum \\{(?:NAME|OTHERS)_CHANGE\\} (?:mehr|weniger)|\\b(?:growth|drop|rise|decrease|increase|' +
+    'decline)\\b[^,;.]* by \\{AREA_CHANGE\\}',
+  'i',
+)
 
 export type Fault = 'gap' | 'number' | 'claim' | 'direction' | 'owner' | 'wording'
 
@@ -142,15 +214,28 @@ export function commentOf(text: string, r: Report, w: Words): Comment | undefine
   if (!shape) return undefined
   const slots = slotsOf(r, w)
   const facts = factLines(shape, w.f.lang)
-  const lines = text.split('\n').map((l) => l.replace(/^[-*•\s]+/, '').trim()).filter(Boolean).slice(0, 6).map((l) => ({
-    fault: faultIn(l, slots, facts),
-    sentence: l.split(/(\{[A-Z_]+\})/).filter(Boolean).map((part) => (/^\{[A-Z_]+\}$/.test(part) ? { gap: part.slice(1, -1), slot: slots[part.slice(1, -1)] } : part)),
-  }))
+  const lines = text
+    .split('\n')
+    .map((l) => l.replace(/^[-*•\s]+/, '').trim())
+    .filter(Boolean)
+    .slice(0, 6)
+    .map((l) => ({
+      fault: faultIn(l, slots, facts),
+      sentence: l
+        .split(/(\{[A-Z_]+\})/)
+        .filter(Boolean)
+        .map((part) =>
+          /^\{[A-Z_]+\}$/.test(part) ? { gap: part.slice(1, -1), slot: slots[part.slice(1, -1)] } : part,
+        ),
+    }))
   const sentences = lines.filter((l) => !l.fault).map((l) => l.sentence)
   const says = (gap: string) => sentences.some((s) => s.some((p) => typeof p !== 'string' && p.gap === gap))
   const twice = !shape.again || /second month in a row|zum zweiten Mal in Folge/.test(text)
-  return (says('CHANGE') || says('TOTAL')) && (!shape.missing || says('MISSING')) && twice ? { sentences, lines } : undefined
+  return (says('CHANGE') || says('TOTAL')) && (!shape.missing || says('MISSING')) && twice
+    ? { sentences, lines }
+    : undefined
 }
 
 /** The comment as plain text, one sentence after the other. */
-export const plain = (c: Comment) => c.sentences.map((s) => s.map((p) => (typeof p === 'string' ? p : p.slot!.text)).join('')).join(' ')
+export const plain = (c: Comment) =>
+  c.sentences.map((s) => s.map((p) => (typeof p === 'string' ? p : p.slot!.text)).join('')).join(' ')

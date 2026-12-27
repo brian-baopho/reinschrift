@@ -14,6 +14,8 @@
     "build": "tsc --noEmit && vite build && node scripts/pages.ts",
     "start": "node server/index.ts",
     "typecheck": "tsc --noEmit",
+    "format": "prettier --write \"*.ts\" \"{src,server,scripts,tests}/**/*.{ts,tsx}\"",
+    "format:check": "prettier --check \"*.ts\" \"{src,server,scripts,tests}/**/*.{ts,tsx}\"",
     "test": "vitest run",
     "e2e": "playwright test",
     "film": "node scripts/film.ts",
@@ -32,6 +34,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "prettier": "3.10.3",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
@@ -39,5 +42,10 @@
   "overrides": {
     "image-size": "^2.4.0",
     "playwright-core": "1.63.0"
+  },
+  "prettier": {
+    "semi": false,
+    "singleQuote": true,
+    "printWidth": 120
   }
 }

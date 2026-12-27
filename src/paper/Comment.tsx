@@ -38,26 +38,87 @@ export function Comment({ report: r, w, model, onShow }: Props) {
     model.onHeard({ comments: { [shapeKey(shape, w.f.lang)]: got[0] } })
     setState(undefined)
   }
-  const gaps = (s: Sentence) => s.map((p, i) => (typeof p === 'string' ? p : <span key={i} className="gap">{t.gaps[p.gap] ?? p.gap}</span>))
+  const gaps = (s: Sentence) =>
+    s.map((p, i) =>
+      typeof p === 'string' ? (
+        p
+      ) : (
+        <span key={i} className="gap">
+          {t.gaps[p.gap] ?? p.gap}
+        </span>
+      ),
+    )
   return (
     <>
-      {!comment ? <p>{w.report.lead(r)}</p> : <p className="comment">
-        {comment.sentences.map((s, i) => (
-          <span key={i}>
-            {s.map((p, j) => typeof p === 'string' ? p : <button key={j} type="button" onClick={() => onShow(p.slot!.spots)} title={w.report.source(p.slot!.spots.length)}>{p.slot!.text}</button>)}{' '}
-          </span>
-        ))}
-      </p>}
-      <p className="by">{comment && `${t.worded(MODEL.name, date)} `}<button type="button" className="link" aria-expanded={open} onClick={() => setOpen(!open)}>{comment ? t.how : t.word(MODEL.name)}</button></p>
+      {!comment ? (
+        <p>{w.report.lead(r)}</p>
+      ) : (
+        <p className="comment">
+          {comment.sentences.map((s, i) => (
+            <span key={i}>
+              {s.map((p, j) =>
+                typeof p === 'string' ? (
+                  p
+                ) : (
+                  <button
+                    key={j}
+                    type="button"
+                    onClick={() => onShow(p.slot!.spots)}
+                    title={w.report.source(p.slot!.spots.length)}
+                  >
+                    {p.slot!.text}
+                  </button>
+                ),
+              )}{' '}
+            </span>
+          ))}
+        </p>
+      )}
+      <p className="by">
+        {comment && `${t.worded(MODEL.name, date)} `}
+        <button type="button" className="link" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {comment ? t.how : t.word(MODEL.name)}
+        </button>
+      </p>
       {open && (
         <div className="how">
-          <div><h4>{comment ? t.given : t.gives}</h4><ul>{factLines(shape, w.f.lang).map((l) => <li key={l}>{gaps(l.split(/(\{[A-Z_]+\})/).map((x) => (x[0] === '{' ? { gap: x.slice(1, -1) } : x)))}</li>)}</ul></div>
-          {comment && <div>
-            <h4>{t.wrote}</h4>
-            <ul>{comment.lines.map((l, i) => <li key={i}>{l.fault ? <><s>{gaps(l.sentence)}</s> <small>{t.fault[l.fault]}</small></> : gaps(l.sentence)}</li>)}</ul>
-          </div>}
+          <div>
+            <h4>{comment ? t.given : t.gives}</h4>
+            <ul>
+              {factLines(shape, w.f.lang).map((l) => (
+                <li key={l}>
+                  {gaps(l.split(/(\{[A-Z_]+\})/).map((x) => (x[0] === '{' ? { gap: x.slice(1, -1) } : x)))}
+                </li>
+              ))}
+            </ul>
+          </div>
+          {comment && (
+            <div>
+              <h4>{t.wrote}</h4>
+              <ul>
+                {comment.lines.map((l, i) => (
+                  <li key={i}>
+                    {l.fault ? (
+                      <>
+                        <s>{gaps(l.sentence)}</s> <small>{t.fault[l.fault]}</small>
+                      </>
+                    ) : (
+                      gaps(l.sentence)
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <p>{t.law}</p>
-          {connected() && <p><button type="button" className="link" disabled={state === 'asking'} onClick={again}>{state === 'asking' ? t.asking : comment ? t.again : t.write}</button> <span role="status">{state && state !== 'asking' && t.trouble[state]}</span></p>}
+          {connected() && (
+            <p>
+              <button type="button" className="link" disabled={state === 'asking'} onClick={again}>
+                {state === 'asking' ? t.asking : comment ? t.again : t.write}
+              </button>{' '}
+              <span role="status">{state && state !== 'asking' && t.trouble[state]}</span>
+            </p>
+          )}
         </div>
       )}
     </>

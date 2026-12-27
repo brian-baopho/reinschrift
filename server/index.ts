@@ -14,19 +14,33 @@ import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
 import { createModel } from './model.ts'
 
 const TYPES: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2',
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.txt': 'text/plain; charset=utf-8',
+  '.woff2': 'font/woff2',
   '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 }
 
 const HEADERS = {
-  'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=()',
   // The page may only talk to this server, so a visitor's file cannot go anywhere else.
-  'content-security-policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
+  'content-security-policy':
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'",
 }
 
 /** Files are read once and stay in memory; all of them together are about one megabyte. */
 function library(root: string) {
-  const files = new Map((readdirSync(root, { recursive: true }) as string[]).filter((f) => statSync(join(root, f)).isFile()).map((f) => [f.split(sep).join('/').normalize('NFC'), readFileSync(join(root, f))]))
+  const files = new Map(
+    (readdirSync(root, { recursive: true }) as string[])
+      .filter((f) => statSync(join(root, f)).isFile())
+      .map((f) => [f.split(sep).join('/').normalize('NFC'), readFileSync(join(root, f))]),
+  )
   return (name: string) => {
     const body = /\.(br|gz)$/.test(name) ? undefined : files.get(name)
     return body && { body, br: files.get(`${name}.br`), gzip: files.get(`${name}.gz`) }
@@ -38,8 +52,10 @@ export function createApp(root: string, model?: (req: IncomingMessage, res: Serv
   const file = library(root)
   return createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://app')
-    const say = (status: number, text: string, more: Record<string, string> = {}) => void res.writeHead(status, { ...HEADERS, 'content-type': TYPES['.txt'], ...more }).end(text)
-    if (url.pathname === '/api/model') return model ? void model(req, res) : say(404, 'There is no language model here.')
+    const say = (status: number, text: string, more: Record<string, string> = {}) =>
+      void res.writeHead(status, { ...HEADERS, 'content-type': TYPES['.txt'], ...more }).end(text)
+    if (url.pathname === '/api/model')
+      return model ? void model(req, res) : say(404, 'There is no language model here.')
     if (url.pathname === '/healthz') return say(200, 'ok')
     if (req.method !== 'GET' && req.method !== 'HEAD') return say(405, 'GET only')
 
@@ -48,19 +64,38 @@ export function createApp(root: string, model?: (req: IncomingMessage, res: Serv
       const all = { ...HEADERS, etag: tag, vary: 'Accept-Encoding', ...headers }
       if (req.headers['if-none-match'] === tag) return void res.writeHead(304, all).end()
       const takes = String(req.headers['accept-encoding'] ?? '')
-      const [encoding, body] = /\bbr\b/.test(takes) && entry.br ? ['br', entry.br] : /\bgzip\b/.test(takes) && entry.gzip ? ['gzip', entry.gzip] : ['', entry.body]
-      res.writeHead(200, { ...all, ...(encoding && { 'content-encoding': encoding as string }), 'content-length': String(body.length) }).end(req.method === 'HEAD' ? undefined : body)
+      const [encoding, body] =
+        /\bbr\b/.test(takes) && entry.br
+          ? ['br', entry.br]
+          : /\bgzip\b/.test(takes) && entry.gzip
+            ? ['gzip', entry.gzip]
+            : ['', entry.body]
+      res
+        .writeHead(200, {
+          ...all,
+          ...(encoding && { 'content-encoding': encoding as string }),
+          'content-length': String(body.length),
+        })
+        .end(req.method === 'HEAD' ? undefined : body)
     }
 
     if (url.pathname === '/' || url.pathname === '/de/') {
       // Whoever reads German gets German, unless they chose English.
-      if (url.pathname === '/' && !url.searchParams.has('lang') && /^de\b/i.test(String(req.headers['accept-language'] ?? ''))) return say(302, '', { location: '/de/', vary: 'Accept-Language' })
+      if (
+        url.pathname === '/' &&
+        !url.searchParams.has('lang') &&
+        /^de\b/i.test(String(req.headers['accept-language'] ?? ''))
+      )
+        return say(302, '', { location: '/de/', vary: 'Accept-Language' })
       const entry = file(url.pathname === '/' ? 'index.html' : 'de/index.html')!
       // Only a real name goes into the page, never whatever else a request may call its host.
       const host = /^[\w-]+(\.[\w-]+)+$/.exec(String(req.headers.host))?.[0]
       if (!model && !host) return give(entry, { 'content-type': TYPES['.html'], 'cache-control': 'no-cache' })
       // The page says itself whether there is a model, and link previews need full addresses.
-      const html = entry.body.toString('utf8').replace('<head>', model ? '<head>\n    <meta name="language-model" content="on" />' : '<head>').replaceAll('content="/', host ? `content="https://${host}/` : 'content="/')
+      const html = entry.body
+        .toString('utf8')
+        .replace('<head>', model ? '<head>\n    <meta name="language-model" content="on" />' : '<head>')
+        .replaceAll('content="/', host ? `content="https://${host}/` : 'content="/')
       return give(pack(html), { 'content-type': TYPES['.html'], 'cache-control': 'no-cache' })
     }
     let name = ''
@@ -71,7 +106,11 @@ export function createApp(root: string, model?: (req: IncomingMessage, res: Serv
     }
     const entry = extname(name) === '.html' ? undefined : file(name)
     // Names in assets/ carry a fingerprint of the content, so they never go stale.
-    if (entry) return give(entry, { 'content-type': TYPES[extname(name)] ?? 'application/octet-stream', 'cache-control': name.startsWith('assets/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600' })
+    if (entry)
+      return give(entry, {
+        'content-type': TYPES[extname(name)] ?? 'application/octet-stream',
+        'cache-control': name.startsWith('assets/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600',
+      })
     return extname(name) ? say(404, 'Not found') : say(302, '', { location: name.startsWith('de') ? '/de/' : '/' })
   })
 }
@@ -82,7 +121,11 @@ function pack(html: string): Entry {
   const known = pages.get(html)
   if (known) return known
   const body = Buffer.from(html)
-  const entry = { body, br: brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }), gzip: gzipSync(body) }
+  const entry = {
+    body,
+    br: brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }),
+    gzip: gzipSync(body),
+  }
   if (pages.size < 20) pages.set(html, entry)
   return entry
 }
@@ -93,5 +136,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!existsSync(join(root, 'index.html'))) throw new Error('Build the app first: npm run build')
   const perDay = MODEL_DAILY_LIMIT ? Number(MODEL_DAILY_LIMIT) : undefined
   const model = account && token && perDay !== 0 ? createModel({ account, token }, perDay) : undefined
-  createApp(root, model).listen(Number(PORT), () => console.log(`Reinschrift on port ${PORT}, language model ${model ? 'on' : 'off'}`))
+  createApp(root, model).listen(Number(PORT), () =>
+    console.log(`Reinschrift on port ${PORT}, language model ${model ? 'on' : 'off'}`),
+  )
 }
