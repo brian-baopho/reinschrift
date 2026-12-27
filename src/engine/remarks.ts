@@ -48,7 +48,7 @@ const SIGNALS: [Signal, RegExp][] = [
 
 // "Nicht storniert", "keine Retoure", "Storno zurückgenommen": the word is there, its meaning is not.
 const DENIED = /\b(?:nicht|kein|keine|keinen|keiner|weder|ohne|statt|not|no|never|without|instead of|(?:retoure|ruecksendung|gutschrift|return|credit note)(?: wurde| ist| was| is)?) (?:(?:mehr|wirklich|komplett|ganz|weitere|als|eine|die|yet|been|be|any|a) )?$/
-const UNDONE = /^ (?:(?!(?:rechnung|rg|re|invoice|auftrag|bestellung|order) )[a-z]+ ){0,2}(?:zurueckgenommen|zurueckgezogen|aufgehoben|rueckgaengig|widerrufen|withdrawn|reversed|revoked|undone|eingeloest|redeemed)\b/
+const UNDONE = /^ (?:(?!(?:rechnung|rg|re|invoice|auftrag|bestellung|order) )[a-z]+ ){0,2}(?:zurueckgenommen|zurueckgezogen|aufgehoben|rueckgaengig|widerrufen|withdrawn|reversed|revoked|undone|eingeloest|redeemed)\b|^ (?:[a-z0-9]+ ){0,4}(?:war|was|ist|is) (?:ein |an? |nur |only )*(?:versehen|irrtum|irrtuemlich|fehler|mistake|error|in error|by mistake)\b/
 /** "Zürich and back": it was a passenger who returned. */
 const TRAVEL = w('\\w*(?:billett?|ticket)e?s?|fahrkarten?|(?:bahn|zug|taxi|rueck)?fahrt|(?:rueck)?flug|bahn|zug|train|flight|trip|journey|hin (?:und|u)')
 /** Something else was cancelled or came back: the insurance, the pallets, an appointment, a reminder to pay. */

@@ -176,7 +176,7 @@ export interface Question {
 
 /** Something worth knowing that needs no answer. */
 export interface Note {
-  kind: 'sum_right' | 'sum_explained' | 'hidden_counts' | 'other_file' | 'other_sheet' | 'no_table' | 'gap' | 'twin' | 'small' | 'unit_as' | 'closed'
+  kind: 'sum_right' | 'sum_explained' | 'hidden_counts' | 'other_file' | 'other_sheet' | 'no_table' | 'gap' | 'twin' | 'small' | 'unit_as' | 'closed' | 'old_figure'
   file: string
   entries: Entry[]
   why: Why

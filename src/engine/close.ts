@@ -126,7 +126,7 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
   const measure = isCost([...now, ...before]) ? 'cost' : 'revenue'
   if (measure === 'cost') accounts([...now, ...before])
 
-  const desk: Desk = { month, currency: mainCurrency(now), measure, now, before, texts: [...rates, ...textsOf(books)], hints, questions: [], notes, usual: usualAmounts(now, before, past) }
+  const desk: Desk = { month, currency: mainCurrency(now), measure, now, before, texts: [...rates, ...textsOf(books)], hints, answers, questions: [], notes, usual: usualAmounts(now, before, past) }
   for (const part of now) {
     const question = columns.get(part.table)
     if (question && desk.questions.push(question)) question.entries.push(...part.entries.filter((e) => !e.covers))

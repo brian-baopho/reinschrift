@@ -4,7 +4,7 @@
 
 import type { Book, Cell, Column, Role, Sheet } from './types.ts'
 import { currencyIn, type DateOrder, fold, monthsIn, near, nearest, type NumberStyle, numberStyle, parseDate, parseNumber, serialToDate } from './values.ts'
-import { COMPONENT, DOCUMENT, isFee, isNet, isTotalLabel, isUnitName, MEASURE, nameIn, roleOf, WEEK } from './words.ts'
+import { COMPONENT, DOCUMENT, isCompany, isFee, isNet, isTotalLabel, isUnitName, MEASURE, nameIn, roleOf, WEEK } from './words.ts'
 
 export interface Table {
   book: Book
@@ -99,7 +99,7 @@ const MONTHS = /^(?:(?:buchungs|abrechnungs|kalender)?monat|(?:calendar |posting
 const YEARS = /^(?:(?:buchungs|kalender|geschaefts)?jahr|(?:calendar |posting |fiscal )?year)$/
 
 /** A column while it is being read: how much of it is numbers or dates, and what its title says on its own. */
-type Draft = Column & { numeric: number; dated: number; monthly: boolean; filled: number; kinds: number; known?: Role; values: (number | undefined)[] }
+type Draft = Column & { numeric: number; dated: number; monthly: boolean; filled: number; kinds: number; firms: number; known?: Role; values: (number | undefined)[] }
 
 /** Enough rows to prove something. More of them only take longer. */
 const ENOUGH = 3000
@@ -132,7 +132,7 @@ export function readColumns(heads: Row[], all: Row[]): Column[] {
     if (numbered) role = 'date'
     if (!role && dated > 0.8) role = 'date'
     const style = numberStyle(cells.filter((v) => v.kind === 'text').map(text))
-    drafts.push({ index: c, title, role: role ?? 'ignore', ...(month && (role === 'amount' || role === 'gross') && { month }), ...(numbered && { year: -1 }), known, numeric, dated, monthly: share(looksDated) < 0.4, filled: cells.length / Math.max(1, rows.length), kinds: new Set(cells.map((v) => fold(text(v)))).size, values: rows.map((r) => numberOf(r[c], style)) })
+    drafts.push({ index: c, title, role: role ?? 'ignore', ...(month && (role === 'amount' || role === 'gross') && { month }), ...(numbered && { year: -1 }), known, numeric, dated, monthly: share(looksDated) < 0.4, filled: cells.length / Math.max(1, rows.length), kinds: new Set(cells.map((v) => fold(text(v)))).size, firms: share((v) => v.kind === 'text' && isCompany(text(v))), values: rows.map((r) => numberOf(r[c], style)) })
   }
   for (const c of drafts) if (c.year) c.year = drafts.find((d) => YEARS.test(fold(d.title)))?.index ?? -1
   // "November" in every row says less than the date beside it.
@@ -161,6 +161,8 @@ export function readColumns(heads: Row[], all: Row[]): Column[] {
   for (const role of ['group', 'item', 'unit', 'line', 'ref', 'rate', 'side'] as Role[]) keepOne(drafts, role, /./)
   // Prices without a quantity are amounts.
   if (!drafts.some(isAmount)) for (const c of drafts.filter((c) => c.role === 'price').slice(-1)) if (!drafts.some((q) => q.role === 'quantity')) c.role = 'amount'
+  // Nobody knows the title "ADRESSAT", but everybody knows GmbH, AG and Ltd in its rows.
+  if (!drafts.some((c) => c.role === 'party')) for (const c of drafts.filter((c) => c.role === 'ignore' && c.known === undefined && c.firms > 0.4).slice(0, 1)) c.role = 'party'
   // A list needs a name. If no header says so, it is the first column full of words.
   if (!drafts.some((c) => c.role === 'party' || c.role === 'group' || c.role === 'item')) {
     const words = drafts.find((c) => c.role === 'ignore' && c.filled > 0.5 && c.numeric < 0.2 && c.dated < 0.2)

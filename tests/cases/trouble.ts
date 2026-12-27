@@ -937,6 +937,50 @@ export const trouble: Trouble[] = [
     Schale  | 400
     Vase    | 100
     Summe   | 512` }, ['sum']],
+  ['an overview that still has the first figure of one shop', 1012, { 'Nord November 2026.xlsx': `
+    == Übersicht
+    Laden | Stand      | November 2026
+    Kiel  | 01.12.2026 | 500
+    Husum | 27.11.2026 | 430
+    Summe |            | 930
+    == Kiel
+    Artikel | Umsatz
+    Schale  | 300
+    Kanne   | 120
+    Krug    | 80
+    == Husum
+    Artikel | Umsatz
+    Schale  | 400
+    Vase    | 100
+    Krug    | 12` }],
+  ['the tax of every row in a column of its own, for small amounts', 114.94, { 'webshop_2026-11.csv': `
+    Order | Product | Line Total (incl. VAT) | VAT
+    W-101 | Chai    | 9.40                   | 0.61
+    W-102 | Sieve   | 20.70                  | 3.31
+    W-103 | Filter  | 3.90                   | 0.62
+    W-104 | Teapot  | 59.00                  | 9.42
+    W-105 | Set     | 40.00                  | 4.10` }],
+  ['one zero too many, and only two months to compare with', 1240, { 'Kosten IT 2026.xlsx': `
+    Kostenart | September | Oktober | November
+    Lizenzen  | 410       | 430     | 4200
+    Material  | 300       | 290     | 310
+    Reisen    | 500       | 520     | 510` }, ['typo']],
+  ['a cost another department has in its own list already', 1300, {
+    'Kosten IT November 2026.xlsx': `
+    Kostenart | Kosten | Kommentar
+    Lizenzen  | 200    |
+    CAD       | 126.50 | recharged to Marketing, please count there
+    Toner     | 173.50 |`,
+    'Kosten Marketing November 2026.xlsx': `
+    Kostenart | Kosten | Text
+    Messe     | 800    |
+    CAD       | 126.50 | Umlage IT`,
+  }, ['duplicate']],
+  ['a cancellation that was a mistake', 700, nord(`
+    Kunde  | Nr    | Umsatz | Bemerkung
+    Ahorn  | N-101 | 140    |
+    Birke  | N-102 | 210    | Storno vom 13.11. war ein Versehen, Rechnung gilt
+    Distel | N-103 | 350    |`)],
 ]
 
 export function booksOf([, , files]: Trouble): Book[] {

@@ -107,9 +107,14 @@ function missing(desk: Desk, part: Part) {
     else if (rest && rest > 0 && sum.covers!.filter((c) => c.written === undefined).length === 1) correct(e, 'broken', cents(rest), { said, right: rest, proof: 'total', total: cents(sum.written!) })
     else if (part.month === desk.month) {
       const named = amountIn(e.remark, 1)
+      const id = `broken:${e.key}`
+      // What somebody types in counts as if it had been in the cell: thousands, tax and crowns are taken care of like in all other rows.
+      const typed = desk.answers[id] === 'note' ? named : Number(desk.answers[id])
+      if (typed) e.steps.push({ cause: 'broken', change: cents(typed), by: 'you', question: id, why: { said, right: typed } })
       ask(desk, {
-        id: `broken:${e.key}`, kind: 'broken', entries: [e], options: ['out', ...(named ? ['note'] : [])], input: 'amount', suggest: 'out', why: { said, party: who(e), unit: e.unit, ...(named && { right: cents(named), remark: e.remark }) },
-        apply: (answer, _, now) => (answer === 'out' ? undefined : { cause: 'broken', change: cents(answer === 'note' ? named! : Number(answer)) - now }),
+        id, kind: 'broken', entries: [e], options: ['out', ...(named ? ['note'] : [])], input: 'amount', suggest: 'out',
+        why: { said, party: who(e), unit: e.unit, factor: factorOf(part), currency: e.currency || currencyOf(part) || desk.currency, ...(named && { right: cents(named), remark: e.remark }) },
+        apply: (answer, _, now) => (answer === 'out' || answer === desk.answers[id] ? undefined : { cause: 'broken', change: cents(answer === 'note' ? named! : Number(answer)) - now }),
       })
     }
   }
@@ -170,8 +175,9 @@ function slips(desk: Desk, part: Part) {
   for (const sum of part.entries.filter((t) => t.covers?.length && t.written !== undefined)) {
     for (const rows of [sum.covers!, ...shorter(sum.covers!)]) {
       const should = (e: Entry) => e.written! + sideOf(e) * (sum.written! - written(rows))
-      if (near(written(rows), sum.written!)) break
-      const guilty = open(rows).filter((e) => e.written && isSlip(should(e), e.written))
+      // Nothing slipped if the total is right, or if its formula has only skipped the amounts stored as text.
+      if (near(written(rows), sum.written!) || near(rows.reduce((s, e) => s + e.naive, 0) / 100, sum.written!)) break
+      const guilty = open(rows).filter((e) => e.written && isSlip(should(e), e.written) && (rows === sum.covers || should(e) * e.written > 0))
       if (guilty.length !== 1) continue
       const [e] = guilty
       correct(e, 'typo', sideOf(e) * cents(should(e)), { proof: 'total', total: cents(sum.written!), written: e.written!, right: should(e) })
@@ -198,7 +204,7 @@ function slips(desk: Desk, part: Part) {
   for (const e of list) {
     const past = e.history ?? []
     const [least, most] = [Math.min(...past), Math.max(...past)]
-    if (past.length < 3 || least <= 0 || most > least * 1.3 || e.steps.some((s) => s.cause === 'typo')) continue
+    if (past.length < 2 || least <= 0 || most > least * (past.length > 2 ? 1.3 : 1.1) || e.steps.some((s) => s.cause === 'typo')) continue
     const other = [e.written! / 10, e.written! / 100, e.written! / 1000, e.written! * 10].find((v) => v >= least * 0.85 && v <= most * 1.15)
     if (other) question(e, other, { unit: part.unit, months: past.length }, 'other')
   }
@@ -286,9 +292,14 @@ function explained(part: Part, e: Entry, value: number): boolean {
 
 // ---- thousands, signs, tax, currency --------------------------------------------------------------------
 
+/** 1,000 for a list in thousands, if its title, a header or a line below it says so. */
+function factorOf({ table, column }: Part): number {
+  const notes = table.notes.split('\n').find((line) => /^\W*(?:angaben|alle|betr|werte|amounts?|values|figures|all|in)\b/i.test(line) && scaleIn(line) !== 1) ?? ''
+  return scaleOf(column.title, table.title, table.sheet.name, notes)
+}
+
 function scales(desk: Desk, part: Part) {
-  const notes = part.table.notes.split('\n').find((line) => /^\W*(?:angaben|alle|betr|werte|amounts?|values|figures|all|in)\b/i.test(line) && scaleIn(line) !== 1) ?? ''
-  const factor = scaleOf(part.column.title, part.table.title, part.table.sheet.name, notes)
+  const factor = factorOf(part)
   const list = numbered(part.entries)
   const sum = Math.abs(cents(doubtful(list, 'scale').reduce((s, e) => s + inFile(e), 0)))
   const usual = desk.usual.get(unitKey(part.unit))
@@ -385,15 +396,19 @@ const taxedWords = (text: string) => [...text.matchAll(/(\p{L}{3,})\s+(\d{1,2})\
 
 /** A column beside amounts with tax can hold the rate of every row, or how much of it is tax. */
 function taxPerRow({ table }: Part, list: Entry[]): Map<Entry, number> | undefined {
+  const known = [0, ...RATES]
   for (const c of table.columns.filter((c) => c.role === 'tax')) {
-    const rates = new Map<Entry, number>()
-    for (const e of list) {
+    const inCell = (e: Entry) => {
       const cell = table.sheet.rows[e.row]?.[c.index]
-      const n = Math.abs(numberOf(cell) ?? Number(/^\s*(\d+(?:[.,]\d+)?)\s*%/.exec(String(cell?.value ?? ''))?.[1]?.replace(',', '.') ?? NaN))
-      const rate = [0, ...RATES].find((r) => near(n, r * 100, 1e-6) || near(n, r, 1e-6) || near(n, Math.abs(inFile(e) - inFile(e) / (1 + r)), 0.011))
-      if (rate !== undefined) rates.set(e, rate)
+      return Math.abs(numberOf(cell) ?? Number(/^\s*(\d+(?:[.,]\d+)?)\s*%/.exec(String(cell?.value ?? ''))?.[1]?.replace(',', '.') ?? NaN))
     }
-    if (rates.size === list.length) return rates
+    const asRate = (e: Entry) => known.find((r) => near(inCell(e), r * 100, 1e-6) || near(inCell(e), r, 1e-6))
+    const asMoney = (e: Entry) => known.find((r) => Math.abs(inCell(e) - Math.abs(inFile(e) - inFile(e) / (1 + r))) < 0.0101)
+    // An order with books and lamps has a bit of both rates. Then the money says how much it was.
+    const mixed = (e: Entry) => (inCell(e) < Math.abs(inFile(e)) * 0.21 ? inCell(e) / (Math.abs(inFile(e)) - inCell(e)) : undefined)
+    if (list.every((e) => asRate(e) !== undefined)) return new Map(list.map((e) => [e, asRate(e)!]))
+    const rates = list.map((e) => [e, asMoney(e) ?? mixed(e)] as const)
+    if (rates.every(([, rate]) => rate !== undefined) && list.filter((e) => asMoney(e) !== undefined).length >= list.length * 0.7) return new Map(rates as [Entry, number][])
   }
   return undefined
 }

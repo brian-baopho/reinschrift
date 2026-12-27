@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { bestSpelling, groupNames } from '../src/engine/names.ts'
 import { tell } from '../src/engine/story.ts'
+import { en } from '../src/words/en.ts'
+import { formats } from '../src/words/format.ts'
 import { asked, book, broken, causes, close, day, euros, formula, francs, parties, sheet, struck, units, type Value } from './desk.ts'
 
 const HEAD = ['Rechnung', 'Datum', 'Kunde', 'Menge', 'Preis', 'Betrag']
@@ -22,6 +24,24 @@ describe('finding tables', () => {
     const rows = plain().map((r) => [r[0], r[1], r[2], 12.5, r[3], r[4], r[5]])
     const r = close([book('Nord Mai 2026.xlsx', [['Vorgang', 'Tag', 'Wer', 'Faktor X', 'Q', 'P', 'Pos.-Netz'], ...rows]), other])
     expect(units(r)).toEqual({ Nord: 800, Ost: 800 })
+  })
+
+  it('finds the customers by GmbH and AG if no title says where they are', () => {
+    const rows = [['7001', 'Ahorn GmbH', 'Wartung', 200], ['7002', 'Birke AG', 'Reparatur', 300], ['7003', 'Ahorn GmbH', 'Wartung', 100], ['7004', 'Stadtwerke Distel', 'Wartung', 50], ['7005', 'Eibe & Co. KG', 'Umbau', 150]]
+    const r = close([book('Nord Mai 2026.xlsx', [['BELEGNR', 'ADRESSAT', 'LEISTUNG', 'BETRAG_NETTO'], ...rows]), other])
+    expect(parties(r)).toMatchObject({ Ahorn: 300, Birke: 300, 'Stadtwerke Distel': 50, Eibe: 150 })
+  })
+
+  it('asks once what a short name stands for', () => {
+    const books = [
+      book('Nord Mai 2026.xlsx', [['Kunde', 'Umsatz'], ['KL Perschau', 900], ['GB Winter', 700], ['Ahorn', 50]]),
+      book('Süd Mai 2026.xlsx', [['Kunde', 'Umsatz'], ['Kühllogistik Perschau GmbH', 800], ['Kühlhaus Lunedeich GmbH', 600], ['Garten Becker', 500], ['Grundschule Birkenau', 400]]),
+    ]
+    const same = (answers = {}) => close(books, answers).questions.filter((q) => q.kind === 'same' && !q.answer).map((q) => q.id).sort()
+    // One of the two has Perschau in its name, too.
+    expect(same()).toEqual(['same:becker garten|gb winter', 'same:birkenau grundschule|gb winter', 'same:kl perschau|kuehllogistik perschau'])
+    expect(same({ 'same:becker garten|gb winter': 'yes' })).toEqual(['same:kl perschau|kuehllogistik perschau'])
+    expect(same({ 'same:becker garten|gb winter': 'no' })).toHaveLength(2)
   })
 
   it('takes net, not gross, and proves it by the usual tax rates', () => {
@@ -182,6 +202,24 @@ describe('amounts', () => {
     const open = close([book('Nord Mai 2026.xlsx', [['Kunde', 'Umsatz'], ...list]), other])
     expect(asked(open)).toEqual(['broken'])
     expect(units(close([book('Nord Mai 2026.xlsx', [['Kunde', 'Umsatz'], ...list]), other], { [open.questions[0].id]: '250' })).Nord).toBe(650)
+  })
+
+  it('takes a missing amount the way the list is written: in thousands, with tax, in crowns', () => {
+    const lists = [
+      [['Umsatz in T€'], ['Kunde', 'Umsatz'], ['A', 1.2], ['B', 'folgt'], ['C', 0.35]],
+      [['Kunde', 'Umsatz inkl. 19 % MwSt'], ['A', 119], ['B', 'folgt'], ['C', 238]],
+      [['1 CZK = 0,04 EUR'], ['Kunde', 'Umsatz CZK'], ['A', 1000], ['B', 'folgt'], ['C', 2000]],
+    ]
+    const results = lists.map((rows) => {
+      const books = [book('Nord Mai 2026.xlsx', rows), book('Süd Mai 2026.xlsx', [HEAD, ...plain(301, 'Firma')]), other]
+      const [q] = close(books).questions
+      return { asks: q.kind, unit: en(formats('en')).ask(q, close(books)).unit, total: units(close(books, { [q.id]: '9.5' })).Nord }
+    })
+    expect(results).toEqual([
+      { asks: 'broken', unit: 'thousand EUR', total: 11050 },
+      { asks: 'broken', unit: 'EUR', total: 307.98 },
+      { asks: 'broken', unit: 'CZK', total: 120.38 },
+    ])
   })
 
   it('understands thousands, tax and foreign money', () => {

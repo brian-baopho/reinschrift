@@ -173,6 +173,8 @@ export function nameUnits(now: Part[], before: Part[], known: string[], notes: N
     const found = name(LABELLED.exec(table.title)?.[1] ?? '') || (sources.map(name).find(Boolean) ?? '')
     const known = sources.map(isKnown).find(Boolean)
     const match = listed.filter((u) => spelled.has(unitKey(u))).length
+    // "Shared Services", and in its rows Finance, HR and IT, who have sent nothing themselves: teams of one department.
+    const teams = listed.length > 1 && isUnitName(found) && now.some((p) => p.table === table) && !listed.some((u) => all.some((p) => p.table.book !== table.book && ` ${unitKey(place(p.table))} `.includes(` ${unitKey(u)} `)))
     if (column.part && !listed.length) {
       // "Nord | Süd" are regions. "Paper | Pens" in the file of one region are product groups.
       const names = table.columns.flatMap((c) => c.part || [])
@@ -183,7 +185,7 @@ export function nameUnits(now: Part[], before: Part[], known: string[], notes: N
       }
     }
     if (column.part) for (const e of part.entries) e.group ||= column.part
-    if (listed.length > 1 && (before.includes(part) || !(known ?? found) || match >= listed.length / 2 || alone)) {
+    if (listed.length > 1 && !teams && (before.includes(part) || !(known ?? found) || match >= listed.length / 2 || alone)) {
       for (const e of part.entries) e.unit = e.unit && !e.covers ? spell(e.unit) : ''
     } else {
       const named = known ?? (found || (listed.length === 1 ? listed[0] : others.length ? table.sheet.name : ''))

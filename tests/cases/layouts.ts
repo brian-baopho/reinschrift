@@ -24,6 +24,46 @@ export interface Layout {
 
 const several: Layout[] = [
   {
+    name: 'totals of blocks whose formulas have skipped the amounts stored as text', alone: true, total: 1500 + 2100, asks: [],
+    files: { 'Leeds cost report 2026.xlsx': `
+      Area              | Cost type | November
+      Machining         | Energy    | 400
+      Machining         | Tools     | "300,00"
+      Machining         | Waste     | 200
+      Total Machining   |           | 600
+      Assembly          | Energy    | 100
+      Assembly          | Packaging | "700,00"
+      Assembly          | Freight   | 400
+      Total Assembly    |           | 500
+      Total plant       |           | 1100`, 'Kosten Personal November 2026.xlsx': `
+      Lieferant | Datum      | Kosten
+      Ahorn     | 10.11.2026 | 1000
+      Birke     | 12.11.2026 | 500` },
+  },
+  {
+    name: 'teams of one department are no units of the report', alone: true, total: 1500 + 2100, units: { SSC: 2100, Personal: 1500 },
+    files: { 'SSC cost overview 2026.xlsx': `
+      Shared Services – cost overview 2026
+      Team    | Cost type | October | November
+      Finance | Audit     | 380     | 400
+      Finance | Travel    | 310     | 300
+      Payroll | Software  | 1190    | 1200
+      Payroll | Training  | 210     | 200`, 'Kosten Personal November 2026.xlsx': `
+      Lieferant | Datum      | Kosten
+      Ahorn     | 10.11.2026 | 1000
+      Birke     | 12.11.2026 | 500` },
+  },
+  {
+    name: 'AP stands for accounts payable, and not for a place', alone: true, total: 1500 + 700, units: { Dayton: 700, Personal: 1500 },
+    files: { 'dayton_ap_detail_2026-11.csv': `
+      Post Date  | Vendor  | Amount
+      11/02/2026 | Redfern | 300
+      11/13/2026 | Corbin  | 400`, 'Kosten Personal November 2026.xlsx': `
+      Lieferant | Datum      | Kosten
+      Ahorn     | 10.11.2026 | 1000
+      Birke     | 12.11.2026 | 500` },
+  },
+  {
     name: 'one column per region, with a total column and a total row', alone: true, total: 6600, units: { Nord: 1000, Süd: 2600, West: 3000 },
     files: { 'Umsatz November 2026.xlsx': `
       Kunde   | Nord | Süd  | West | Gesamt

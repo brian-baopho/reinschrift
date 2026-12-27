@@ -352,7 +352,14 @@ export function statusAndRemarks(desk: Desk) {
         if (twin) drop(e, 'duplicate', { ...why, twin: twin.key })
         else single('remark', ['out', 'in'], leaveOut('remark'))
       } else if (signal === 'move' || target) {
-        if (target) single('move', [target, e.unit], (answer, entry) => (answer === entry.unit ? undefined : { cause: 'moved', change: 0, unit: answer }), { target, remark: note.split(' · ').find((part) => signalIn(part, desk.month)?.signal === 'move') ?? why.remark })
+        // "Recharged to R&D, please count there", and R&D has it in its list already.
+        const inside = (parts: Part[], amount: number) => !!target && !!amount && everything(parts).find((o) => o !== e && unitKey(o.unit) === unitKey(target) && worth(o) === amount)
+        const there = inside(desk.now, worth(e))
+        if (there) {
+          single('duplicate', ['out', 'in'], leaveOut('duplicate'), { how: 'elsewhere', twin: there.key, other: there.id, b: there.unit })
+          const last = everything(desk.before).find((o) => o.file === e.file && o.sheet === e.sheet && o.row === e.row)
+          if (last && inside(desk.before, worth(last))) follow(desk, `duplicate:${e.key}`, [last])
+        } else if (target) single('move', [target, e.unit], (answer, entry) => (answer === entry.unit ? undefined : { cause: 'moved', change: 0, unit: answer }), { target, remark: note.split(' · ').find((part) => signalIn(part, desk.month)?.signal === 'move') ?? why.remark })
         else single('remark', ['in', 'out'], leaveOut('remark'))
       } else if (signal === 'wrong') {
         const right = amountIn(e.remark, e.written)

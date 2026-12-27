@@ -107,6 +107,8 @@ export function groupUnits(entries: Entry[], earlier: Entry[], past?: Memory): S
   return [...units.values()].filter((u) => u.name)
 }
 
+const idOf = ({ a, b }: { a: string; b: string }) => `same:${[a, b].sort().join('|')}`
+
 // ---- customers, suppliers, product groups -----------------------------------------------------------------------
 
 interface Known {
@@ -241,12 +243,17 @@ export function groupParties(entries: Entry[], earlier: Entry[], { partner, past
   /** What the report shows about customers: the largest ones, and who moved the result most. */
   const headline = (list: Share[]) => JSON.stringify([list.slice(0, 5).map((s) => [s.members.length, s.now]), [...list].sort((x, y) => Math.abs(y.now - (y.before ?? y.now)) - Math.abs(x.now - (x.before ?? x.now)))[0]?.now])
 
-  for (const { how, ...pair } of pairs) {
+  // "KL Perschau" is Kühllogistik Perschau. Nobody has to say that it is not Kühlhaus Lunedeich, too.
+  const answerTo = (id: string) => answers[id] ?? memory?.answers[id]
+  const shareWord = (p: { a: string; b: string }) => p.a.split(' ').some((word) => word.length > 3 && p.b.split(' ').includes(word))
+  const short = pairs.filter((p) => p.how === 'initials')
+  const better = (p: (typeof pairs)[0]) => short.some((o) => o !== p && [o.a, o.b].some((key) => [p.a, p.b].includes(key)) && ((shareWord(o) && !shareWord(p)) || answerTo(idOf(o)) === 'yes'))
+  for (const { how, ...pair } of pairs.filter((p) => p.how !== 'initials' || answerTo(idOf(p)) || !better(p))) {
     // The short form comes second, whichever file was read first.
     const [a, b] = (how === 'initials' || how === 'cut') && pair.a.length < pair.b.length ? [pair.b, pair.a] : [pair.a, pair.b]
-    const id = `same:${[a, b].sort().join('|')}`
+    const id = idOf(pair)
     const [x, y] = [best(spelled(a)), best(spelled(b))]
-    const answer = answers[id] ?? memory?.answers[id]
+    const answer = answerTo(id)
     const plain = headline(shares())
     const saved = new Map(parent)
     join(a, b)

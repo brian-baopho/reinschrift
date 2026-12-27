@@ -13,6 +13,7 @@ import { unitKey } from './words.ts'
 export function check(desk: Desk) {
   olderCopies(desk)
   checkAmounts(desk)
+  overviews(desk)
   duplicates(desk)
   otherMonths(desk)
   statusAndRemarks(desk)
@@ -49,6 +50,21 @@ function olderCopies(desk: Desk) {
       })
     }
   }))
+}
+
+/** "Kiel 500, Husum 430", and in the same file a sheet for Kiel and one for Husum: an overview, even if one of its figures is from last week. */
+function overviews(desk: Desk) {
+  for (const part of desk.now) {
+    const rows = doubtful(part.entries, 'summary').filter((e) => e.written)
+    const others = desk.now.filter((o) => o.table !== part.table && o.table.book === part.table.book && open(o.entries).length > 1)
+    const sheets = rows.map((e) => others.find((o) => [o.table.sheet.name, o.unit].some((name) => name && [e.unit, e.party, e.item, e.group].some((said) => said && unitKey(said) === unitKey(name)))))
+    if (rows.length < 2 || new Set(sheets).size < rows.length || !sheets.every((s) => !!s)) continue
+    const sums = sheets.map((s) => sumOf(open(s.entries)))
+    const old = rows.filter((e, i) => Math.abs(worth(e) - sums[i]) > 100)
+    if (old.length === rows.length) continue
+    for (const e of old) desk.notes.push({ kind: 'old_figure', file: e.file, entries: [e], why: { name: sheets[rows.indexOf(e)]!.table.sheet.name, stated: worth(e), sum: sums[rows.indexOf(e)] } })
+    for (const e of doubtful(part.entries, 'summary')) drop(e, 'summary')
+  }
 }
 
 /** A sheet or file that only repeats what the others add up to. */

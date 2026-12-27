@@ -360,9 +360,9 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
         continue
       }
       // "pendent" or "offen" where the others have an amount: the row is there, and its amount is not.
-      const spoken = cell?.kind === 'text' && filled.length > 2 && !label && !tail && /\p{L}{2}/u.test(text(cell)) && !roleOf(text(cell)) && cellsOf(amount).filter(looksNumeric).length > 1
+      const spoken = cell?.kind === 'text' && (filled.length > 2 || (columns.length < 3 && r < lastNumber)) && !label && !tail && /\p{L}{2}/u.test(text(cell)) && !roleOf(text(cell)) && cellsOf(amount).filter(looksNumeric).length > 1
       if (keyless && !spoken && (cell?.kind !== 'error' || label || tail)) continue
-      if (cell?.kind !== 'error' && filled.length < 3) continue
+      if (cell?.kind !== 'error' && !spoken && filled.length < 3) continue
       // One column per month or region: an empty cell means that there was nothing.
       if (!text(cell) && (amount.month || amount.part !== undefined)) continue
     }
@@ -390,7 +390,7 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
     entries.push(entry)
     if (isTotal) {
       // A total right after another one adds up everything; otherwise it closes the rows above it.
-      const whole = !block.rows.length || (number !== undefined && fits(everything)) || (closed.rows.length > 0 && /gesamt|grand|total|insgesamt/.test(fold(label ?? '')))
+      const whole = !block.rows.length || (number !== undefined && fits(everything)) || (closed.rows.length > 0 && /gesamt|grand|total|insgesamt/.test(fold(label ?? '')) && !(number !== undefined && fits(block)))
       const name = within || (label ?? tail ?? balance ?? statistic ?? words.filter((word) => /\p{L}/u.test(word)).join(' '))
       entry.covers = !within && (label || called || starred || (!tail && !balance && !statistic)) ? (mine ?? covered(whole && !called ? everything : block)) : []
       entry.steps.push({ cause: 'total', change: -entry.naive, by: 'files', why: { label: name, rows: entry.covers.length } })

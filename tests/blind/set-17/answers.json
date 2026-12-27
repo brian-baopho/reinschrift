@@ -12,5 +12,7 @@
  "broken:SSC Cost Overview Q1.xlsx|Overview|F27": "9.4",
  "move:F&E KST-Bericht März.xlsx|KST-Bericht|E24": "Logistik",
  "move:SSC Cost Overview Q1.xlsx|Overview|F15": "F&E",
- "names": "yes"
+ "names": "yes",
+ "typo:Ostrava cost report 2026.xlsx|Costs 2026|E5": "other",
+ "duplicate:SSC Cost Overview Q1.xlsx|Overview|F15": "out"
 }

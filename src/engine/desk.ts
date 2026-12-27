@@ -49,6 +49,8 @@ export interface Desk {
   /** Every text of every file, to look for exchange rates. */
   texts: { file: string; text: string }[]
   hints: Hints
+  /** What the reader has answered so far. */
+  answers: Record<string, string>
   questions: Question[]
   notes: Note[]
   /** What each region reported last month, for the question whether an amount is plausible. */
