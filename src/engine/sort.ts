@@ -26,6 +26,16 @@ const mode = <T>(list: T[]): T | undefined => {
   return [...count].sort((a, b) => b[1] - a[1])[0]?.[0]
 }
 
+/** An export of two months is about the later one. A few late rows of the next month do not make it one. */
+const latest = (months: string[]): string | undefined => {
+  const often = mode(months)
+  const count = (m: string) => months.filter((o) => o === m).length
+  return [...new Set(months)]
+    .filter((m) => m >= often! && count(m) >= count(often!) / 2)
+    .sort()
+    .at(-1)
+}
+
 const place = (t: Table) => `${t.title}\n${t.sheet.name}\n${t.book.file}`
 
 /** The months a table is about: columns named after months, else its title, else its dates. */
@@ -41,7 +51,7 @@ function monthsOf(
   const dated =
     dates.every((d) => d.endsWith('-01')) && new Set(dates).size === dates.length
       ? dates.sort().at(-1)?.slice(0, 7)
-      : mode(dates.map((d) => d.slice(0, 7)))
+      : latest(dates.map((d) => d.slice(0, 7)))
   const own = /20\d\d/.exec(place(table))?.[0] ?? dated?.slice(0, 4) ?? year
   // "Oktober" above one block of a sheet and "November" above the next: the title decides, whatever the file is called.
   const titled = all

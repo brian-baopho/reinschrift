@@ -86,6 +86,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
     consignment: ['eine Lieferung auf Kommission', 'Lieferungen auf Kommission'],
     voucher: ['ein Gutschein', 'Gutscheine'],
     prepayment: ['eine Anzahlung', 'Anzahlungen'],
+    payment: ['ein Zahlungseingang', 'Zahlungseingänge'],
     transfer: ['eine interne Umbuchung', 'interne Umbuchungen'],
     trial: ['ein Testeintrag', 'Testeinträge'],
     internal: ['eine interne Verrechnung', 'interne Verrechnungen'],
@@ -352,6 +353,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
                 `Zählt Kommissionsware als ${cost ? 'Kosten' : 'Umsatz'}?`,
                 cost ? 'erst wenn sie verbraucht ist' : 'erst wenn sie verkauft ist',
               ],
+              payment: ['Mindert ein Zahlungseingang den Umsatz?', 'er begleicht nur die Rechnung'],
               voucher: ['Zählt ein verkaufter Gutschein als Umsatz?', 'erst wenn ihn jemand einlöst'],
               prepayment: [`Zählt eine Anzahlung als ${cost ? 'Kosten' : 'Umsatz'}?`, 'erst die Schlussrechnung zählt'],
               transfer: [

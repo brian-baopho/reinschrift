@@ -131,6 +131,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
         consignment: ['delivery on consignment', 'deliveries on consignment'],
         voucher: ['gift voucher'],
         prepayment: ['payment in advance', 'payments in advance'],
+        payment: ['payment from a customer', 'payments from customers'],
         transfer: ['transfer within the company', 'transfers within the company'],
         trial: ['test entry', 'test entries'],
         internal: ['booking within the company', 'bookings within the company'],
@@ -391,6 +392,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
                 cost ? 'Do goods on consignment count as a cost?' : 'Do goods on consignment count as sold?',
                 cost ? 'not until they are used' : 'not until the shop sells them',
               ],
+              payment: ['Does a payment lower the sales?', 'the sale is the invoice it pays'],
               voucher: ['Does selling a gift voucher count as a sale?', 'not until somebody redeems it'],
               prepayment: [
                 `Does a payment in advance count as a ${cost ? 'cost' : 'sale'}?`,

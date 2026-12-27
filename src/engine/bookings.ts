@@ -471,6 +471,13 @@ export function statusAndRemarks(desk: Desk) {
 
   /** "Niederlassung Süd" buys from "Nord": the customer is another part of the same company. */
   const inside = new Set([...desk.now, ...desk.before].map((p) => unitKey(p.unit)).filter(Boolean))
+  /** A list of open items has the payments, too, with a minus. The invoice was the sale. */
+  const isPayment = (e: Entry) =>
+    desk.measure === 'revenue' &&
+    worth(e) < 0 &&
+    e.status
+      .split(' · ')
+      .some((s) => /^(?:zahlung(?:seingang)?|einzahlung|payment(?: received)?|receipt)$/.test(fold(s)))
   const isInsider = (e: Entry) =>
     /^(?:region|niederlassung|filiale|zweigstelle|standort|werk|lager|branch|store|warehouse|plant)\b/.test(
       fold(e.party),
@@ -513,7 +520,9 @@ export function statusAndRemarks(desk: Desk) {
       }
       const said = isInsider(e)
         ? { signal: 'excluded' as const, topic: 'internal' }
-        : (saidBy(e, desk.month) ?? (paper(e) ? { signal: 'excluded' as const, topic: paper(e) } : undefined))
+        : isPayment(e)
+          ? { signal: 'excluded' as const, topic: 'payment' }
+          : (saidBy(e, desk.month) ?? (paper(e) ? { signal: 'excluded' as const, topic: paper(e) } : undefined))
       // Of last month only what is certain is corrected. Nobody asks about it any more.
       if (!isNow) {
         if (said?.signal === 'excluded') last.push([`counts:${unitKey(e.unit)}|${said.topic}`, e])

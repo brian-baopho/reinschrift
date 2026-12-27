@@ -1349,6 +1349,23 @@ describe('files from elsewhere', () => {
     expect(close([sold('Preis je 100')]).questions.map((q) => q.kind)).toEqual(['column'])
   })
 
+  it('does not take payments off the sales', () => {
+    const rows = four.map((r) => [...r, 'Rechnung'])
+    const list: Value[][] = [
+      ['Rechnung', 'Datum', 'Kunde', 'Betrag', 'Art'],
+      ...rows,
+      ['Z-1', day('2026-05-20'), 'Kunde A', -120.5, 'Zahlung'],
+    ]
+    const r = close([book('Umsatz Nord Mai 2026.xlsx', list)])
+    expect([euros(r.total), r.questions.map((q) => q.why.topic)]).toEqual([343.85, ['payment']])
+  })
+
+  it('reports the later month of an export with two', () => {
+    const april = four.map(([id, , name, n], i) => [`Q-${id}`, day(`2026-04-0${i + 4}`), name, Number(n) + 7])
+    const r = close([book('Export Nord.xlsx', [['Rechnung', 'Datum', 'Kunde', 'Betrag'], ...april, ...four])])
+    expect([r.month, euros(r.total)]).toEqual(['2026-05', 343.85])
+  })
+
   it('does not take empty weeks for quantity times price', () => {
     const weeks = [100, 107, 114].map((n, i) => [`Kunde ${'ABC'[i]}`, n, 0, 0])
     expect(
