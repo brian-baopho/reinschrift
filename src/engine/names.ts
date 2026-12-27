@@ -1,7 +1,7 @@
 // One customer, several spellings. Spellings that differ only in case, umlauts, word order or legal
 // form are the same name. Everything less certain is a pair to ask about, never a silent merge.
 
-import { fold } from './values.ts'
+import { fold, once } from './values.ts'
 
 const FORMS = 'gmbh|ggmbh|mbh|ag|kg|kgaa|ohg|gbr|ug|eg|ev|e v|e k|ek|se|co|cie|haftungsbeschraenkt|inc|llc|ltd|limited|plc|corp|corporation|sa|sarl|sas|srl|spa|s a|s r l|bv|b v|nv|n v|ab|oy|as|a s|aps|sp z o o|zoo|s r o|sro|kft'
 const LEGAL = new RegExp(`\\b(?:${FORMS})\\b`, 'g')
@@ -24,11 +24,11 @@ export function otherSize(a: string, b: string): boolean {
 }
 
 /** The part of a name that counts: "VENNEMANN PAPIERHAUS" and "Papierhaus Vennemann GmbH" agree. */
-export function nameKey(name: string): string {
+export const nameKey = once((name: string): string => {
   // "10022 Falke" has the customer's number in front, "Rabatt Falke" what the row is about.
   const words = fold(name.replace(SIZE, (_, amount, unit) => smallest(amount, unit))).replace(/^\d{4,} (?=[a-z]{2})/, '').replace(/^(?:fa|firma) (?=\S)/, '').replace(/^(?:rabatt|nachlass|skonto|bonus|gutschrift|storno|korrektur|discount|rebate|refund|credit(?: note)?) (?:(?:fuer|an|for|to) )?(?=[a-z]{3})/, '').replace(LEGAL, ' ').replace(SMALL, ' ').trim().split(/\s+/).filter(Boolean)
   return [...new Set(words)].sort().join(' ') || fold(name)
-}
+})
 
 /** Edits needed to turn one word into another; two swapped letters count as one. */
 export function edits(a: string, b: string): number {

@@ -3,7 +3,7 @@
 import type { Cents } from './types.ts'
 
 /** In a list of 60,000 rows the same words come again and again. Each is worked out once. */
-function once<T>(work: (text: string) => T): (text: string) => T {
+export function once<T>(work: (text: string) => T): (text: string) => T {
   const known = new Map<string, T>()
   return (text) => {
     if (!known.has(text)) {
@@ -32,7 +32,7 @@ const NOISE = /[\s\u00a0\u2009\u202f]|EUR|USD|CHF|GBP|PLN|CZK|SEK|DKK|NOK|HUF|Fr
 const THOUSANDS = /(?<=\d\s?)(?:T(?=\s?(?:€|EUR))|[kK](?=\s?(?:€|EUR|$))|Tsd\.?)/
 
 /** Splits a written number into sign, digits and separators, or returns null if it is not a number. */
-function parts(text: string) {
+const parts = once((text: string) => {
   const unit = THOUSANDS.test(text) ? 1000 : 1
   let s = text.replace(THOUSANDS, '').replace(NOISE, '').replace(/[−–—]/g, '-')
   // 1.234,-- and 1.234,- are whole amounts, and in "1.234 50" the comma got lost.
@@ -49,7 +49,7 @@ function parts(text: string) {
   const odd = /^\d{1,3}(?:([.,])\d{3})(?:\1\d{3})*\1\d{1,2}$/.exec(s)
   if (odd) s = s.slice(0, s.lastIndexOf(odd[1])).replaceAll(odd[1], '') + s.slice(s.lastIndexOf(odd[1]))
   return /^\d{1,3}([.,]\d{3})*([.,]\d*)?$|^\d+([.,]\d*)?$|^[.,]\d+$/.test(s) ? { sign: sign * unit, s, usual: unit === 1 && !odd && !side } : null
-}
+})
 /** Can a spreadsheet read it, too, once currencies, brackets and spaces are gone? */
 export const isRegular = (text: string) => !!parts(text)?.usual
 

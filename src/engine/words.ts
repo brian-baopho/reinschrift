@@ -3,7 +3,7 @@
 // (quantity x price = amount), by the language model, or by a question.
 
 import type { Role } from './types.ts'
-import { fold, monthsIn } from './values.ts'
+import { fold, monthsIn, once } from './values.ts'
 
 const w = (words: string) => new RegExp(`\\b(?:${words})\\b`)
 
@@ -70,10 +70,10 @@ export const MEASURE = /^(?:st(?:ueck|k|ck)?|pcs?|pieces?|ea|each|h|hrs?|hours?|
 /** What a list can call its rows in a column "Type": kinds of documents and steps of an order, not kinds of cost. */
 export const DOCUMENT = /rechnung|gutschrift|storn|bestell|auftrag|beleg|buchung|zahlung|erstatt|lieferung|korrektur|verkauf|angebot|vertrag|retour|einnahme|ausgabe|\b(?:invoices?|credits?|debits?|orders?|refunds?|sales?|payments?|transfers?|payouts?|adjustments?|fees?|returns?|bookings?|corrections?|accruals?|receipts?|income|expenses?|cancel\w*|new|open|paid|closed|normal|standard|neu|offen|bezahlt|erledigt|fertig|aktiv|inaktiv|active|inactive)\b/
 
-export function roleOf(title: string): Role | undefined {
+export const roleOf = once((title: string): Role | undefined => {
   const t = fold(title)
   return t ? ROLES.find(([, words]) => words.test(t))?.[0] : undefined
-}
+})
 
 export const isNet = (title: string) => NET.test(fold(title))
 export const isFee = (title: string) => /\b(?:fees?|gebuehr(?:en)?|provision|commission)\b/.test(fold(title))
@@ -154,12 +154,12 @@ for (const lang of ['en', 'de']) {
 for (const [name, code] of [['uk', 'GB'], ['great britain', 'GB'], ['grossbritannien', 'GB'], ['england', 'GB'], ['usa', 'US'], ['swiss', 'CH'], ['holland', 'NL'], ['tschechien', 'CZ'], ['czech republic', 'CZ']]) countries.set(name, code)
 
 /** "Switzerland" and "Schweiz", "Süd" and "South", "F&E" and "R&D" get the same key. */
-export function unitKey(name: string): string {
+export const unitKey = once((name: string): string => {
   let key = fold(name).replace(/^(?:region|gebiet|vertriebsgebiet|verkaufsgebiet|niederlassung|filiale|zweigstelle|standort|abteilung|department|dept|branch|store|shop) (?=\S)/, '')
   key = countries.get(key) ?? key
   for (const [word, others] of SAME_UNIT) key = key.replace(others, word)
   return key.toLowerCase()
-}
+})
 
 /** Names that are always a place, a country or a department. */
 const PLACES = new Set([...SAME_UNIT.map(([word]) => word), 'marketing', 'controlling', 'support', 'service', 'treasury', 'compliance'])
