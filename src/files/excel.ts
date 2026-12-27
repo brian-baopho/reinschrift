@@ -20,6 +20,7 @@ const HEAD: Style = { bold: true, color: INK, bottom: 'medium', wrap: true }
 const SOFT: Style = { color: LEAD }
 const LINK: Style = { color: INK }
 const AMOUNT = '#,##0.00'
+const CHANGE = '+#,##0.00;-#,##0.00;0.00'
 
 /** Who approved the report, and on which day: "2026-12-26". */
 export interface Signed {
@@ -98,7 +99,7 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed, 
       changes.push([
         { value: i + 1 }, { value: t.causes[line.cause] }, { value: unit(e.unit) }, { value: e.name || e.party },
         { value: old / 100, style: { format: AMOUNT } }, { value: (old + change) / 100, style: { format: AMOUNT } },
-        { formula: `${address(row, 5)}-${address(row, 4)}`, value: change / 100, style: { format: AMOUNT } },
+        { formula: `${address(row, 5)}-${address(row, 4)}`, value: change / 100, style: { format: CHANGE } },
         { value: line.question && !line.question.answer ? t.open : by === 'files' ? w.by.files : by === 'you' ? w.by.you : w.by.memory(r.previous) },
         { value: e.file }, { value: e.sheet }, { value: e.column >= 0 ? address(e.row, e.column) : '', link: copy && at(copy.name, e.row, e.column), style: LINK },
       ])
@@ -120,7 +121,7 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed, 
     [undefined, { formula: sums.length > 200 ? undefined : `ROUND(SUM(${sums.join(',')}),2)${cent ? `${cent < 0 ? '' : '+'}${cent / 100}` : ''}`, value: r.naive / 100, style: { ...figure, color: LEAD } }, { value: w.run.naive(files), style: { ...SOFT, indent: 1 } }],
     ...r.lines.map((line, i): OutCell[] => [
       { value: i + 1, style: { ...SOFT, align: 'center' } },
-      { formula: `SUMIFS(${t.tables.changes}[${t.fix}],${t.tables.changes}[${t.line}],A${first + i + 2})`, value: line.change / 100, style: figure },
+      { formula: `SUMIFS(${t.tables.changes}[${t.fix}],${t.tables.changes}[${t.line}],A${first + i + 2})`, value: line.change / 100, style: { ...figure, format: CHANGE } },
       { value: `${w.f.list([...new Set(line.entries.map((e) => unit(e.unit)))])}: ${w.line(line, r)}`, style: { indent: 1 } },
     ]),
     [undefined, { formula: `SUM(B${first + 1}:B${last + 1})`, value: r.total / 100, style: { ...figure, bold: true, size: 14, color: INK, top: 'double' } }, { value: t.total, style: { bold: true, color: INK, top: 'double', indent: 1 } }],
@@ -146,7 +147,7 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed, 
     { value: name, style: { bold: true, ...style } },
     { formula: formulas[0], value: values[0] / 100, style: { format: AMOUNT, ...style } },
     values[1] === undefined ? { style } : { formula: formulas[1], value: values[1] / 100, style: { format: AMOUNT, ...style } },
-    values[1] === undefined ? { style } : { formula: `B${n}-C${n}`, value: (values[0] - values[1]) / 100, style: { format: AMOUNT, ...style } },
+    values[1] === undefined ? { style } : { formula: `B${n}-C${n}`, value: (values[0] - values[1]) / 100, style: { format: CHANGE, ...style } },
     values[1] ? { formula: `D${n}/ABS(C${n})`, value: (values[0] - values[1]) / Math.abs(values[1]), style: { format: '+0.0%;-0.0%;0.0%', ...style } }
       : { value: r.comparable && values[0] ? w.report.units.fresh : undefined, style: { align: 'right', ...style } },
   ]
@@ -202,7 +203,7 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed, 
   }]
   if (movers.length) charts.push({
     from: [6, Math.max(16, sum + 2) + 1], to: [14, Math.max(16, sum + 2) + 16],
-    xml: bars({ names: movers.map((m) => m.party.name), from: here('A', start + 1, start + movers.length), series: [{ name: t.change, from: here('D', start + 1, start + movers.length), values: movers.map((m) => m.change / 100), look: 'hatched', labels: '#,##0' }] }),
+    xml: bars({ names: movers.map((m) => m.party.name), from: here('A', start + 1, start + movers.length), series: [{ name: t.change, from: here('D', start + 1, start + movers.length), values: movers.map((m) => m.change / 100), look: 'hatched', labels: '+#,##0;-#,##0;0' }] }),
   })
 
   // ---- decisions, rates, and the memory for next month
