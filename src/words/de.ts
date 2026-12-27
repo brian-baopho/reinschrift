@@ -4,7 +4,7 @@ import { type Report, sum } from '../engine/close.ts'
 import type { Cause, Entry, Why } from '../engine/types.ts'
 import { nameKey } from '../engine/names.ts'
 import { openOnes, otherwise, reach, tell } from '../engine/story.ts'
-import { type Asked, type en, facts, foreign, named, type Sample, signed } from './en.ts'
+import { type Asked, type en, facts, foreign, named, type Sample, signed, typed } from './en.ts'
 import type { Formats } from './format.ts'
 
 const FEW = ['keine', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf']
@@ -177,7 +177,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
           case 'total':
             return n > 1
               ? `${few(n)} Zeilen sind Summen der Zeilen darüber.`
-              : `${why.label ? `Zeile ${first.row + 1}, ${quote(why.label)},` : `Zeile ${first.row + 1}`} ist die Summe der ${f.count(Number(why.rows))} Zeilen ${first.covers?.[0] && first.covers[0].row > first.row ? 'darunter' : 'darüber'}.`
+              : `${why.label ? `Zeile ${first.row + 1}, ${quote(why.label)},` : `Zeile ${first.row + 1}`} ist die Summe der ${few(Number(why.rows))} Zeilen ${first.covers?.[0] && first.covers[0].row > first.row ? 'darunter' : 'darüber'}.`
           case 'summary':
             return 'diese Übersicht wiederholt nur die anderen Tabellen.'
           case 'version':
@@ -308,11 +308,10 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
             }[r.partner]
       switch (q.kind) {
         case 'cutoff': {
-          const other = why.posted ? 'Buchung' : 'Lieferung'
           return {
             title: 'Welches Datum bestimmt den Monat?',
             evidence: many
-              ? `Bei ${few(q.entries.length)} Buchungen liegen Rechnung und ${other} in verschiedenen Monaten.`
+              ? `Bei ${few(q.entries.length)} Buchungen liegen ${why.posted ? 'Rechnungsdatum und Buchungsdatum' : 'Rechnung und Lieferung'} in verschiedenen Monaten.`
               : `Die Rechnung ${cost ? 'von' : 'an'} ${who} ist vom ${f.day(String(why.date))}, ${why.other ? `${why.posted ? 'gebucht' : 'geliefert'} wurde aber am ${f.day(String(why.other))}` : `in der Bemerkung steht aber ${quote(why.remark)}`}.${why.posted ? '' : q.suggest === 'invoice' ? ' Der Monat der Lieferung ist schon abgeschlossen.' : cost ? ' In der Buchhaltung gehören Kosten in den Monat der Lieferung.' : ' In der Buchhaltung zählt ein Umsatz mit der Lieferung.'}`,
             options: {
               invoice: {
@@ -688,7 +687,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
             : 'Jeder Name in den Dateien steht für sich.'
         default: {
           const text = de(f, sample).ask(q, r)
-          return `${text.title} ${text.options[answer]?.label ?? (q.input ? `${f.number(Number(answer))} ${text.unit}` : answer)}`
+          return `${text.title} ${text.options[answer]?.label ?? (q.input ? `${typed(f, q, answer)} ${text.unit}` : answer)}`
         }
       }
     },

@@ -220,7 +220,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
         case 'total':
           return n > 1
             ? `${few(n)} rows are totals of the rows above them.`
-            : `${why.label ? `row ${first.row + 1}, ${quote(why.label)},` : `row ${first.row + 1}`} is the total of the ${f.count(Number(why.rows))} rows ${first.covers?.[0] && first.covers[0].row > first.row ? 'below' : 'above'} it.`
+            : `${why.label ? `row ${first.row + 1}, ${quote(why.label)},` : `row ${first.row + 1}`} is the total of the ${few(Number(why.rows))} rows ${first.covers?.[0] && first.covers[0].row > first.row ? 'below' : 'above'} it.`
         case 'summary':
           return 'this overview only repeats the other tables.'
         case 'version':
@@ -740,7 +740,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
             : 'Every name in the files stays on its own.'
         default: {
           const text = en(f, sample).ask(q, r)
-          return `${text.title} ${text.options[answer]?.label ?? (q.input ? `${f.number(Number(answer))} ${text.unit}` : answer)}`
+          return `${text.title} ${text.options[answer]?.label ?? (q.input ? `${typed(f, q, answer)} ${text.unit}` : answer)}`
         }
       }
     },
@@ -1210,6 +1210,10 @@ export function headlineOf(r: Report, w: Words): string {
   if (Math.abs(change.share) < 0.0005) return t.level
   return `${t.change[0]}${w.f.percent(Math.abs(change.share))}${t.change[change.cents < 0 ? 1 : 2]}`
 }
+
+/** A missing amount as somebody typed it: 1,872.50, or 9.4 where the file counts in thousands */
+export const typed = (f: Formats, q: Question, answer: string) =>
+  Number(q.why.factor) > 1 ? f.number(Number(answer)) : f.amount(Math.round(Number(answer) * 100))
 
 /** +8.4% */
 export const signed = (f: Formats, value: number) => `${value > 0 ? '+' : ''}${f.percent(value)}`
