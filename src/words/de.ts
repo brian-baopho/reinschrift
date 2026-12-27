@@ -18,6 +18,9 @@ const CAUSES: Record<Cause, string> = {
 export const de: typeof en = (f: Formats, sample: Sample = {}) => {
   const unit = (name: string) => sample.names?.[name] ?? name
   const [units, ofUnits] = sample.regions ? ['Regionen', 'Regionen'] : ['Bereiche', 'Bereichen']
+  /** „Region West“: außerhalb der Firma weiß niemand, was „West“ allein ist. */
+  const area = (names: string[]) => (!sample.regions ? f.list(names.map(unit)) : `${names.length > 1 ? 'Regionen' : 'Region'} ${f.list(names.map(unit))}`)
+  const theArea = (names: string[]) => `${sample.regions ? 'die ' : ''}${area(names)}`
   /** „aus dem Bereich IT“ */
   const from = (name: string | number) => `aus ${sample.regions ? 'der Region' : 'dem Bereich'} ${unit(String(name))}`
   const few = (n: number) => FEW[n] ?? f.count(n)
@@ -52,7 +55,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
 
     opening: {
       claim: (month, grew) => `Laut Excel ist der Umsatz im ${f.monthName(month)} um ${f.percent(Math.abs(grew))} ${grew > 0 ? 'gestiegen' : 'gesunken'}.`,
-      twist: 'Ist er aber nicht.',
+      twist: 'Er ist gefallen.',
       what: 'Reinschrift liest die unordentlichen Excel-Dateien eines Monats, findet die Fehler und schreibt den fertigen Bericht.',
       asks: 'Gefragt wird nur dort, wo die Dateien etwas offenlassen.',
       sum: (files) => `Excel-Summe der ${few(files)} Dateien in Euro, ungeprüft`,
@@ -61,7 +64,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       fiction: 'Die Dateien gehören der Karo & Linie GmbH, einem erfundenen Großhandel für Schreibwaren.',
     },
 
-    label: { name: 'Gemacht von', study: 'Klasse', studies: 'Studium', seeks: 'Gesucht', job: 'Werkstudentenstelle', short: 'hat diese App gebaut, sucht\neine Werkstudentenstelle (FAU)', more: 'Über mich', close: 'Schließen', github: 'GitHub', email: 'E-Mail', linkedin: 'LinkedIn', cv: 'Lebenslauf', start: 'Ab', hours: 'Stunden pro Woche' },
+    label: { name: 'Gemacht von', study: 'Klasse', studies: 'Studium', seeks: 'Gesucht', job: 'Werkstudentenstelle in', field: 'Reporting, Controlling', by: 'von', short: 'M.Sc. an der FAU, sucht eine\nWerkstudentenstelle: Reporting\noder Controlling', more: 'Über mich', close: 'Schließen', github: 'GitHub', email: 'E-Mail', linkedin: 'LinkedIn', cv: 'Lebenslauf', start: 'Ab', hours: 'Stunden pro Woche' },
 
     run: {
       title: 'Berichtigung',
@@ -111,12 +114,16 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
     },
 
     result: {
-      open: (n, grey) => `${n === 1 ? 'Eine Frage ist' : `${big(few(n))} Fragen sind`} offen.${grey === undefined ? '' : grey ? ` An ${n === 1 ? 'ihr' : 'ihnen'} hängen die grauen Ziffern.` : ` Die Summe hängt nicht ${n === 1 ? 'an ihr' : 'an ihnen'}.`}`,
-      done: (missing) => (missing.length ? `Keine offenen Fragen. Die Zahlen bleiben vorläufig, bis ${f.list(missing.map(unit))} gemeldet ${missing.length === 1 ? 'hat' : 'haben'}.` : 'Keine offenen Fragen.'),
+      open: (n, grey) => `${n === 1 ? 'Eine Frage ist' : `${big(few(n))} Fragen sind`} offen${grey === undefined ? '' : grey ? ', die grauen Ziffern können sich noch ändern' : ', an der Summe ändert sich dadurch nichts'}.`,
+      done: (missing) => (missing.length ? `Keine offenen Fragen. Die Zahlen bleiben vorläufig, bis ${theArea(missing)} gemeldet ${missing.length === 1 ? 'hat' : 'haben'}.` : 'Keine offenen Fragen.'),
       unknown: 'Ohne Wechselkurs gibt es noch keine Summe.',
       range: (low, high) => `Zwischen ${low} und ${high}`,
-      versus: (right, previous, without) => `${signed(f, right)} gegenüber ${f.monthName(previous)}${without.length ? `, beide Monate ohne ${f.list(without.map(unit))}` : ''}.`,
-      naive: (naive, missing) => `Die Excel-Summe hätte ${signed(f, naive)} ergeben${missing.length ? `, obwohl ${f.list(missing.map(unit))} ${missing.length === 1 ? 'fehlt' : 'fehlen'}` : ''}.`,
+      versus: (right, previous) => `${signed(f, right)} gegenüber ${f.monthName(previous)}.`,
+      naive: (naive) => `Die Excel-Summe hätte ${signed(f, naive)} ergeben.`,
+      without: (missing, fresh, previous) => [
+        missing.length && `${big(theArea(missing))} ${missing.length === 1 ? 'fehlt noch und ist' : 'fehlen noch und sind'} aus beiden Monaten herausgerechnet.`,
+        fresh.length && `Für ${theArea(fresh)} gibt es keine Zahlen aus dem ${f.monthName(previous)}, der Vergleich lässt ${fresh.length === 1 && !sample.regions ? 'diesen Bereich' : 'sie'} aus.`,
+      ].filter(Boolean).join(' '),
       single: 'Ohne Fehler zusammengezählt.',
     },
 
@@ -213,7 +220,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
     by: { you: 'Von Hand entschieden', files: 'In den Dateien belegt', memory: (month) => `Wie im ${f.monthName(month)} entschieden` },
     change: 'Ändern',
 
-    questions: { count: (at, all) => `Frage ${at} von ${all}`, later: 'Nächste', assumed: 'vorläufig gewählt', total: (amount) => `Summe ${amount}`, leave: 'Nicht sicher? Die Frage kann offen bleiben. Der Bericht und beide Dateien weisen dann darauf hin.', rate: 'Ohne den Kurs gibt es keine Summe.', turn: 'Andersherum' },
+    questions: { count: (at, all) => `Frage ${at} von ${all}`, later: 'Nächste', assumed: 'vorläufig gewählt', total: (amount) => `Summe ${amount}`, leave: 'Nicht sicher? Die Frage kann offen bleiben. Der Bericht weist dann darauf hin.', rate: 'Ohne den Kurs gibt es keine Summe.', turn: 'Andersherum' },
 
     report: {
       title: (month) => `Monatsbericht ${f.month(month)}`,
@@ -221,7 +228,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       headline: (r) => {
         const now = f.monthName(r.month)
         const what = r.measure === 'cost' ? 'Kosten' : 'Umsatz'
-        const apart = r.missing.length ? `, bisher ohne ${r.missing.length > 2 ? `${few(r.missing.length)} ${units}` : f.list(r.missing.map(unit))}` : ''
+        const apart = r.missing.length ? `, ${r.missing.length > 2 ? `${few(r.missing.length)} ${units}` : area(r.missing)} ${r.missing.length === 1 ? 'fehlt' : 'fehlen'} noch` : ''
         return {
           none: `Für ${f.month(r.month)} gibt es noch keine Summe`,
           total: [`${what} im ${f.month(r.month)}: `, apart],
@@ -335,7 +342,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       excelWhat: 'Jede Zahl ist per Formel mit ihrer Originalzelle verknüpft.',
       slides: 'PowerPoint',
       slidesWhat: 'Jeder Titel ist eine Aussage, jedes Diagramm lässt sich bearbeiten.',
-      draft: (n) => `${n === 1 ? 'Eine Frage ist' : `${big(few(n))} Fragen sind`} noch offen. Das steht auch in beiden Dateien.`,
+      draft: (n) => `${n === 1 ? 'Eine Frage ist' : `${big(few(n))} Fragen sind`} noch offen. Das steht auch in der Excel-Datei und auf den Folien.`,
       making: 'Datei wird geschrieben',
       done: 'Liegt in Ihren Downloads.',
       failed: 'Das hat nicht geklappt. Bitte noch einmal versuchen.',
@@ -361,7 +368,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
 
     deck: {
       sources: 'Woher die Zahlen kommen:',
-      without: (r) => `Beide Monate ohne ${f.list(r.missing.map(unit))}`,
+      without: (r) => `Beide Monate ohne ${theArea(r.missing)}`,
       mover: (name, now, before, month) => `${name}: ${now} nach ${before} im ${f.monthName(month)}.`,
       others: (n, amount, change, r) => `${n === 1 ? `${r.partner === 'group' ? 'Die' : 'Der'} andere ${partner(r)}` : `Die anderen ${f.count(n)} ${partner(r, true)} zusammen`}: ${amount} ${change < 0 ? 'weniger' : 'mehr'}.`,
       naive: (r, share) => `Unberichtigt ${r.measure === 'cost' ? 'lägen die Kosten' : 'läge der Umsatz'} ${Math.abs(share) < 0.0005 ? 'auf Vormonatsniveau' : `${f.percent(Math.abs(share))} ${share > 0 ? 'über' : 'unter'} Vormonat`}`,
@@ -375,7 +382,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
     },
 
     model: {
-      worded: (name, date) => `Formuliert von einer KI (${name})${date ? `, gespeichert am ${f.date(date)}` : ', gerade eben'}. Die Zahlen hat die App eingesetzt.`,
+      worded: (name, date) => `Formuliert von einer KI (${name} von Google)${date ? `, gespeichert am ${f.date(date)}` : ', gerade eben'}. Die Zahlen hat die App eingesetzt.`,
       how: 'Wie das geht',
       gaps: { TOTAL: 'Summe', CHANGE: 'Veränderung', COUNT: 'Anzahl', AREA: sample.regions ? 'Region' : 'Bereich', AREA_CHANGE: sample.regions ? 'Veränderung der Region' : 'Veränderung des Bereichs', NAME: 'Name', NAME_CHANGE: 'Veränderung dazu', OTHERS: 'Zahl der übrigen', OTHERS_CHANGE: 'Veränderung der übrigen', MISSING: 'wer fehlt' },
       given: 'Was die KI bekommen hat',
@@ -468,7 +475,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
     about: {
       file: (name) => `Die Firma und ihre Zahlen sind erfunden. Geschrieben hat diese Datei Reinschrift, eine App von ${name}.`,
       motto: 'Eine Reinschrift macht man, wenn der Entwurf stimmt.',
-      fiction: 'Die Karo & Linie GmbH und ihre Zahlen sind erfunden. Wie viele Fehler die App findet und wie oft sie sich irrt, wurde an Dateien gemessen, die sie nie zuvor gesehen hatte.',
+      fiction: 'Die Karo & Linie GmbH und ihre Zahlen sind erfunden. In drei Monaten mit Dateien, die die App nie zuvor gesehen hatte, fand sie 56 von 60 versteckten Fehlern. Einen Fehler kann sie trotzdem übersehen, ohne es zu merken. Deshalb gibt jeden Bericht ein Mensch frei.',
       stays: 'Ihre eigenen Dateien bleiben in Ihrem Browser. Die KI bekommt nur die Zeilen, die Sie selbst senden.',
       code: 'Code, Tests und Ergebnisse auf GitHub',
     },

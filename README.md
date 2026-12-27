@@ -21,7 +21,7 @@ They are not. They are **down 4.3%**. This is what lies between the two numbers:
 | One invoice stands in two lists | −14,616.00 |
 | Two invoices are from October | −6,164.00 |
 | The Swiss list is in francs | +16,100.86 |
-| A delivery is coming back, says a note | −26,180.00 |
+| The goods were returned, says a note | −26,180.00 |
 | **The right total** | **1,362,247.76** |
 
 One region has not sent anything yet. The app leaves it out of both months instead of reporting a drop.
@@ -51,7 +51,7 @@ In November it asks three questions. In December it asks none, because it rememb
 | Question | How it was measured | Result |
 |---|---|---|
 | Are the sample months right? | Against an answer key that the app never reads | Both months to the cent, every region |
-| Are the Excel formulas right? | LibreOffice calculates every formula of 253 exported workbooks again | 41,395 formulas, none differs |
+| Are the Excel formulas right? | LibreOffice calculates every formula of 253 exported workbooks again | 41,543 formulas, none differs |
 | Do the files hold up? | Microsoft's Open XML SDK checks 301 exported files | No error |
 | Can several mistakes at once confuse it? | 1,000 random months, each with a different mix of known mistakes | All 1,000 right to the cent |
 | **Does it cope with files it has never seen?** | Three months with twenty planted errors each, written without sight of the app and scored before anybody had opened them | 56 of 60 errors found, one false alarm, but only **one of three totals** right to the cent |

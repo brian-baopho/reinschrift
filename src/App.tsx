@@ -37,7 +37,7 @@ interface Job {
 }
 
 /** Three beats for every line of the calculation: find the cells, mark them, write the line. */
-const BEATS = [520, 380, 560]
+const BEATS = [470, 340, 500]
 /** All lines are written, also those that an answer adds later. */
 const WRITTEN = 1e6
 
@@ -221,7 +221,7 @@ export function App({ lang: first, books: sample }: Start) {
         {open ? (
           <div className="sketch">
             <p>{w.opening.sum(files)}</p>
-            <Written className="huge" outcomes={[{ text: w.f.amount(report.naive), weight: 1 }]} draft label={w.f.money(report.naive)} delay={500} />
+            <Written className="huge" outcomes={[{ text: w.f.amount(report.naive), weight: 1 }]} draft label={w.f.money(report.naive)} delay={500} traced />
             <div className="act">
               <button type="button" className="go" onClick={() => begin()}>{w.opening.start}</button>
               <Drop w={w} small onPile={(pile) => begin({ kind: 'own', ...pile })} />
@@ -268,7 +268,7 @@ export function App({ lang: first, books: sample }: Start) {
   function verdict(r: Data, s: ReturnType<typeof tell>) {
     if (r.unknown) return w.result.unknown
     if (!s.change || s.naive === undefined || r.naive === r.total) return ''
-    return <>{w.result.versus(s.change.share, r.previous, [...r.missing, ...s.fresh.map((u) => u.name)])} <span className="more">{w.result.naive(s.naive, r.missing)}</span></>
+    return <>{w.result.versus(s.change.share, r.previous)} <span className="more">{w.result.naive(s.naive)}</span> {w.result.without(r.missing, s.fresh.map((u) => u.name), r.previous)}</>
   }
 }
 

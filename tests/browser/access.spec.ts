@@ -6,24 +6,30 @@ import { drop, filesOf, RIGHT, run, total } from './hands.ts'
 
 const faults = async (page: Page) => (await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 4).join(', ')}`)
 
-for (const [address, scheme] of [['/', 'light'], ['/', 'dark'], ['/de/', 'light'], ['/de/', 'dark']] as const) {
-  test(`no barrier on any screen: ${address} ${scheme}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
-    await page.goto(address)
-    expect(await faults(page)).toEqual([])
-    await page.locator('.label').click()
-    expect(await faults(page)).toEqual([])
-    await page.keyboard.press('Escape')
+/** Every screen has a test of its own: they run side by side, and a fault says at once where it is. */
+const SCREENS: Record<string, (page: Page) => Promise<void>> = {
+  'first screen': async () => {},
+  'about me': (page) => page.locator('.label').click(),
+  'first question': (page) => page.locator('.sketch .go').click(),
+  'finished report': async (page) => {
     await page.locator('.sketch .go').click()
-    expect(await faults(page)).toEqual([])
-    await page.locator('.answers button').first().click()
-    await page.locator('.answers button').first().click()
-    await page.locator('.answers button').first().click()
-    expect(await faults(page)).toEqual([])
+    for (let i = 0; i < 3; i++) await page.locator('.answers button').first().click()
+    await expect(page.locator('.ask')).toHaveCount(0)
+  },
+  'own files': async (page) => {
     await drop(page, filesOf('tests/blind/set-1/files'))
     await expect(page.locator('.source')).toBeVisible()
-    expect(await faults(page)).toEqual([])
-  })
+  },
+}
+for (const [address, scheme] of [['/', 'light'], ['/', 'dark'], ['/de/', 'light'], ['/de/', 'dark']] as const) {
+  for (const [screen, open] of Object.entries(SCREENS)) {
+    test(`no barrier: ${screen}, ${address} ${scheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
+      await page.goto(address)
+      await open(page)
+      expect(await faults(page)).toEqual([])
+    })
+  }
 }
 
 test('the keyboard is enough', async ({ page, isMobile }) => {

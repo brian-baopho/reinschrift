@@ -7,14 +7,14 @@ import { answer, RIGHT, run, saved, settle, total } from './hands.ts'
 
 test('from the wrong sum to a signed report and two files', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Excel says November sales grew 8.4%. They didn’t.')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Excel says November sales grew 8.4%. They fell.')
   await expect(page.locator('.sketch .written')).toHaveAttribute('aria-label', '€1,913,730.60')
   await run(page)
   await expect(total(page)).toHaveAttribute('aria-label', /^Between /)
   await settle(page)
   await expect(total(page)).toHaveAttribute('aria-label', RIGHT.november)
   await expect(page.locator('.result')).toContainText('No open questions.')
-  const headline = 'November sales are 4.3% below October, so far without West'
+  const headline = 'November sales are 4.3% below October, West region still missing'
   await expect(page.locator('.report h2')).toHaveText(headline)
 
   await page.getByLabel('Checked and approved by').fill('Mira Lenz')
@@ -38,7 +38,7 @@ test('from the wrong sum to a signed report and two files', async ({ page }) => 
 
 test('an answer changes the number, and can be taken back', async ({ page }) => {
   await run(page)
-  await answer(page, { 'Which date decides the month?': 'The delivery date', 'Are these the same customer?': 'Two customers', 'Does a sale count if the goods are coming back?': 'Yes' })
+  await answer(page, { 'Which date decides the month?': 'The delivery date', 'Are these the same customer?': 'Two customers', 'Does a sale count if the goods are returned?': 'Yes' })
   await expect(total(page)).not.toHaveAttribute('aria-label', RIGHT.november)
   for (let i = 0; i < 3; i++) await page.locator('.settled button', { hasText: 'Change' }).first().click()
   await settle(page)

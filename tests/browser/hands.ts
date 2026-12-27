@@ -24,7 +24,7 @@ export async function run(page: Page, address = '/') {
 }
 
 /** Every question of the first month, answered as the person in charge would. */
-export const ANSWERS = { 'Which date decides the month?': 'The invoice date', 'Are these the same customer?': 'The same customer', 'Does a sale count if the goods are coming back?': 'No' }
+export const ANSWERS = { 'Which date decides the month?': 'The invoice date', 'Are these the same customer?': 'The same customer', 'Does a sale count if the goods are returned?': 'No' }
 export const settle = (page: Page) => answer(page, ANSWERS)
 
 export const total = (page: Page) => page.locator('.total')

@@ -3,7 +3,7 @@
 // possible ones faintly behind it. Nobody has to be told that such a number is not settled yet.
 
 import { useEffect, useRef, useState } from 'react'
-import { advance, strokes } from './glyphs.ts'
+import { advance, leaning, paths, strokes } from './glyphs.ts'
 import { graphite, ink, pencil } from './pen.ts'
 import { still, touch } from './Tool.tsx'
 
@@ -42,6 +42,8 @@ interface Props {
   label: string
   /** Milliseconds before the pen starts; null shows the finished number at once. */
   delay?: number | null
+  /** Faint digits to trace, as in a first writing book. They are part of the page before any code runs. */
+  traced?: boolean
   className?: string
 }
 
@@ -53,13 +55,14 @@ const DIGIT = 260
 const NEXT = 62
 
 /** One digit is as wide as the font size of the element around it, so style sheets decide how large a number is. */
-export function Written({ outcomes, draft = false, squares = false, label, delay = null, className }: Props) {
+export function Written({ outcomes, draft = false, squares = false, label, delay = null, traced = false, className }: Props) {
   const box = useRef<HTMLSpanElement>(null)
   const inkCanvas = useRef<HTMLCanvasElement>(null)
   const leadCanvas = useRef<HTMLCanvasElement>(null)
   /** What is on the page now, to know what has to change. */
   const shown = useRef<Place[] | null>(null)
   const [cell, setCell] = useState(0)
+  const [written, setWritten] = useState(false)
   const now = places(outcomes)
   const key = JSON.stringify([now, draft, cell, squares])
 
@@ -172,6 +175,7 @@ export function Written({ outcomes, draft = false, squares = false, label, delay
       drawInk(time)
       if (!quick) follow(time)
       if (time < end) frame = requestAnimationFrame(tick)
+      else setWritten(true)
     }
     tick(start)
     return () => cancelAnimationFrame(frame)
@@ -179,11 +183,21 @@ export function Written({ outcomes, draft = false, squares = false, label, delay
     // eslint-disable-next-line
   }, [key])
 
+  const size = [wide + pad.left + pad.right, high + pad.top + pad.bottom]
+  const place = { left: `${-pad.left}em`, top: `${-pad.top}em`, width: `${size[0]}em`, height: `${size[1]}em` }
+  let x = pad.left
   return (
     <span ref={box} className={`written ${className ?? ''}`} role="img" aria-label={label} style={{ width: `${wide}em`, height: `${high}em` }}>
-      {[leadCanvas, inkCanvas].map((ref, i) => (
-        <canvas key={i} ref={ref} aria-hidden style={{ left: `${-pad.left}em`, top: `${-pad.top}em`, width: `${wide + pad.left + pad.right}em`, height: `${high + pad.top + pad.bottom}em` }} />
-      ))}
+      {traced && !written && (
+        <svg aria-hidden viewBox={size.map((s) => (s / unit).toFixed(1)).reduce((all, s) => `${all} ${s}`, '0 0')} style={place}>
+          {now.map(([{ char }], i) => {
+            const at = x
+            x += gap(char, squares)
+            return paths(char).map((d, n) => <path key={`${i} ${n}`} d={d} transform={leaning(at / unit, pad.top / unit)} />)
+          })}
+        </svg>
+      )}
+      {[leadCanvas, inkCanvas].map((ref, i) => <canvas key={i} ref={ref} aria-hidden style={place} />)}
     </span>
   )
 }

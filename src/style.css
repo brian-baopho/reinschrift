@@ -129,7 +129,8 @@ a { color: inherit }
 .sketch { position: relative }
 .sketch > p { color: var(--soft); font-size: 20px }
 .written { position: relative; display: inline-block; vertical-align: top }
-.written canvas { position: absolute }
+.written canvas, .written svg { position: absolute }
+.written svg { fill: none; stroke: rgb(var(--lead-rgb)); stroke-width: 3; stroke-linecap: round; opacity: .34 }
 .huge { font-size: min(6.9vw, 118px, 12.6svh); margin: min(30px, 3.4svh) 0 0 -.12em }
 .act { position: absolute; right: 0; top: 78px; display: grid; justify-items: end; gap: 14px }
 .go { background: var(--ink); color: var(--paper); font-weight: 650; font-size: 23px; line-height: 72px; padding: 0 32px }
@@ -321,11 +322,11 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
 
 /* ---- whose work this is ---- */
 .label { position: fixed; z-index: 60; top: 32px; right: 56px; width: 292px; background: #fff; color: #1f39cf; padding: 8px 16px 10px; border-radius: 6px; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 5px #1f39cf, 0 6px 18px rgb(8 16 80 / .25) }
-.work .label { position: absolute; top: 24px; right: var(--margin); width: 272px }
+.work .label { position: absolute; top: 20px; right: var(--margin) }
 .work .label span:nth-child(2) { display: none }
 .label span { display: grid; grid-template-columns: 84px 1fr; align-items: baseline; border-bottom: 1px solid #c4cff3; line-height: 32px }
-.label span:nth-child(3) { border-bottom: 0 }
-.label small { display: none }
+.label span:nth-child(4) { border-bottom: 0 }
+.label small, .label em { display: none }
 .label i { font-style: normal; font-size: 14px; color: #4d5679 }
 .label b { font: 400 15px/32px 'Playwrite DE LA', cursive; font-feature-settings: 'ss19'; white-space: nowrap }
 .card { border: 0; padding: 0; background: #fff; color: #141d4b; max-width: 520px; width: calc(100vw - 32px); border-radius: 6px }
@@ -358,7 +359,8 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
   .total { font-size: min(56px, 8.6svh, calc((60vw - 2 * var(--margin)) / 11)) }
   .result { scroll-margin-bottom: 16px }
   .result p { margin-top: 12px; line-height: 22px }
-  .work .label { top: 18px }
+  .work .label { top: 10px; padding: 6px 16px 8px }
+  .work .label span, .work .label b { line-height: 28px }
 }
 
 /* ---- phone ---- */
@@ -369,13 +371,13 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
   .desk header { padding: 14px 20px; flex-direction: column; gap: 0 }
   .mark { font-size: min(24px, 5.7vw); line-height: 34px }
   .open .desk header { position: static; padding: 14px 20px 0 }
-  .claim { position: static; width: auto; margin: 0; padding: 28px 20px 0 }
+  .claim { position: static; width: auto; margin: 0; padding: 42px 20px 0 }
   .claim h1, :lang(de) .claim h1 { font-size: clamp(27px, 7.9vw, 40px); line-height: 1.1 }
   .claim p { margin-top: 12px; line-height: 22px }
   .claim p span { display: none }
   .app.open { grid-template-rows: auto 1fr }
   .open .pad { padding: 16px 20px 24px }
-  .open .sheets { position: relative; height: clamp(142px, 100svh - 640px, 250px) }
+  .open .sheets { position: relative; height: clamp(130px, 100svh - 654px, 250px) }
   .open .sheet { --scale: .42 !important }
   .open .sheet:nth-child(1) { --x: 6vw; --y: 22px; --turn: 5deg }
   .open .sheet:nth-child(2) { --x: 62vw; --y: 54px; --turn: 5deg }
@@ -384,6 +386,7 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
   .open .sheet:nth-child(5) { --x: -4vw; --y: 52px; --turn: -5deg }
   .sketch > p { font-size: 17.5px }
   .huge { font-size: 8.4vw; margin: 14px 0 0 }
+  .written svg { stroke-width: 4.4; opacity: .5 }
   .act { position: static; display: grid; justify-items: stretch; margin-top: 22px; gap: 10px }
   .act .drop { text-align: center }
   .go { font-size: 20px; line-height: 58px; text-align: center }
@@ -444,7 +447,9 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
   .label span { display: block; line-height: 28px; border: 0 }
   .label i, .label span:nth-child(n+2) { display: none }
   .label b { font-size: min(13.5px, 3.45vw) }
-  .label small { display: block; white-space: pre-line; font-size: min(14px, 3.58vw); line-height: 17px; color: #4d5679 }
+  .label em { display: inline; font-style: normal; font-size: min(14px, 3.58vw); color: #4d5679; margin-right: 5px }
+  .label u { float: right; color: #1f39cf }
+  .label small { display: block; white-space: pre; font-size: min(14px, 3.58vw); line-height: 17px; color: #4d5679 }
   .work .label { top: 20px }
   .tool { --size: .5 }
 }

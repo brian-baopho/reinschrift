@@ -11,10 +11,11 @@ export function Label({ w }: { w: Words }) {
   return (
     <>
       <button type="button" className="label" onClick={() => card.current?.showModal()} title={t.more}>
-        <span><i>{t.name}</i><b>{me.name}</b></span>
+        <span><i>{t.name}</i><em>{t.by}</em><b>{me.name}</b></span>
         <span><i>{t.study}</i><b>{me.short}</b></span>
         <span><i>{t.seeks}</i><b>{t.job}</b></span>
-        <small>{t.short}</small>
+        <span><i /><b>{t.field}</b></span>
+        <small>{t.short} <u>{t.more}</u></small>
       </button>
       <dialog ref={card} className="card" aria-label={t.more} onClick={(e) => e.target === card.current && card.current?.close()}>
         <div>

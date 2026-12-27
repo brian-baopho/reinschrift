@@ -32,7 +32,7 @@ test('the saved Excel file remembers the answers', async ({ page }) => {
   await page.locator('.skip').click()
   await expect(page.locator('.result')).toContainText('Your answers from November are in use.')
   // December has a return of its own. The credit note for November counts now, because November had counted the sale.
-  await answer(page, { 'Does a sale count if the goods are coming back?': 'No' })
+  await answer(page, { 'Does a sale count if the goods are returned?': 'No' })
   await expect(page.locator('.ask')).toHaveCount(0)
   await expect(total(page)).toHaveAttribute('aria-label', '€1,817,140.92')
 })
@@ -70,7 +70,7 @@ test('the language model gets exactly the lines the visitor ticks', async ({ pag
   await expect(page.locator('.heard')).toContainText('One question came of it.')
   expect(got).toEqual([{ task: 'read', month: '2027-05', notes: ['ging leider wieder an uns zurück'] }])
   await page.getByRole('button', { name: 'See the question' }).click()
-  await answer(page, { 'Does a sale count if the goods are coming back?': 'No' })
+  await answer(page, { 'Does a sale count if the goods are returned?': 'No' })
   await expect(total(page)).toHaveAttribute('aria-label', '€2,500.00')
   app.close()
 })

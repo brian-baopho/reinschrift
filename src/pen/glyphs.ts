@@ -1,10 +1,11 @@
 // The digits of the app, as the strokes a hand makes. They follow the numerals German children
-// learn at school: the 1 has an upstroke, the 7 a bar. Every stroke is one SVG path in a box
-// 100 wide and 140 high; pen.ts walks along it.
+// learn at school: the 1 has an upstroke, the 7 a bar. The upstroke is short, or readers from
+// other countries take the 1 for a 7. Every stroke is one SVG path in a box 100 wide and 140 high;
+// pen.ts walks along it.
 
 const STROKES: Record<string, string[]> = {
   '0': ['M62 8C40 -4 12 22 12 72C12 116 28 140 48 140C74 140 88 104 88 66C88 30 76 6 54 6'],
-  '1': ['M20 62C38 46 56 26 68 3C68 48 67 96 66 140'],
+  '1': ['M36 36C47 28 58 17 66 3C66 48 65 96 64 140'],
   '2': ['M18 36C20 12 40 0 58 2C80 4 88 22 82 44C74 74 40 108 14 137C30 129 46 137 62 139C74 140 85 136 93 127'],
   '3': ['M20 24C28 7 47 0 62 4C83 10 85 36 68 52C60 60 49 64 40 64C62 62 87 74 86 100C86 126 64 141 44 140C28 140 16 131 11 116'],
   '4': ['M56 2C46 36 29 68 9 95C36 93 64 93 93 93', 'M71 52C70 84 68 112 64 141'],
@@ -24,6 +25,10 @@ const STROKES: Record<string, string[]> = {
 
 /** Everything leans to the right, like the school script. */
 const SLANT = 0.22
+
+/** A character as SVG paths, and how to place it upright in its box: "x y" is the upper left corner. */
+export const paths = (char: string) => STROKES[char] ?? []
+export const leaning = (x: number, y: number) => `matrix(1 0 ${-SLANT} 1 ${(x + 140 * SLANT).toFixed(1)} ${y.toFixed(1)})`
 
 export interface Point {
   x: number
@@ -66,11 +71,11 @@ function walk(path: string): Point[] {
       })
     }
   }
-  const leaning = raw.map((p) => ({ x: p.x + (140 - p.y) * SLANT, y: p.y }))
+  const slanted = raw.map((p) => ({ x: p.x + (140 - p.y) * SLANT, y: p.y }))
 
   // Even steps along the path, so that the pen moves at one speed.
   const length = [0]
-  for (let i = 1; i < leaning.length; i++) length.push(length[i - 1] + Math.hypot(leaning[i].x - leaning[i - 1].x, leaning[i].y - leaning[i - 1].y))
+  for (let i = 1; i < slanted.length; i++) length.push(length[i - 1] + Math.hypot(slanted[i].x - slanted[i - 1].x, slanted[i].y - slanted[i - 1].y))
   const total = length[length.length - 1]
   const count = Math.max(4, Math.round(total))
   const points: Point[] = []
@@ -79,7 +84,7 @@ function walk(path: string): Point[] {
     const at = (total * i) / count
     while (k < length.length - 2 && length[k + 1] < at) k++
     const part = (at - length[k]) / (length[k + 1] - length[k] || 1)
-    points.push({ x: leaning[k].x + (leaning[k + 1].x - leaning[k].x) * part, y: leaning[k].y + (leaning[k + 1].y - leaning[k].y) * part, t: i / count, angle: 0 })
+    points.push({ x: slanted[k].x + (slanted[k + 1].x - slanted[k].x) * part, y: slanted[k].y + (slanted[k + 1].y - slanted[k].y) * part, t: i / count, angle: 0 })
   }
   points.forEach((p, i) => {
     const a = points[Math.max(0, i - 1)]
