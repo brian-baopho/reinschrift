@@ -23,15 +23,32 @@ export async function run(page: Page, address = '/') {
   await expect(page.locator('.total')).toBeVisible()
 }
 
+/** Jumps to the end of the calculation. With two small files it can be over before the click. */
+export async function skip(page: Page) {
+  await page.locator('.skip, .result').first().waitFor()
+  await page
+    .locator('.skip')
+    .click({ timeout: 2000 })
+    .catch(() => undefined)
+  await expect(page.locator('.result')).toBeVisible()
+}
+
 /** Every question of the first month, answered as the person in charge would. */
-export const ANSWERS = { 'Which date decides the month?': 'The delivery date', 'Are these the same customer?': 'The same customer', 'Does a sale count if the goods are returned?': 'No' }
+export const ANSWERS = {
+  'Which date decides the month?': 'The delivery date',
+  'Are these the same customer?': 'The same customer',
+  'Does a sale count if the goods are returned?': 'No',
+}
 export const settle = (page: Page) => answer(page, ANSWERS)
 
 export const total = (page: Page) => page.locator('.total')
 
 const type = { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', csv: 'text/csv' }
 
-export const filesOf = (folder: string) => readdirSync(folder).filter((f) => /\.(xlsx|csv|txt)$/.test(f)).map((f) => ({ name: f, mimeType: type.xlsx, buffer: readFileSync(`${folder}/${f}`) }))
+export const filesOf = (folder: string) =>
+  readdirSync(folder)
+    .filter((f) => /\.(xlsx|csv|txt)$/.test(f))
+    .map((f) => ({ name: f, mimeType: type.xlsx, buffer: readFileSync(`${folder}/${f}`) }))
 export const csv = (name: string, text: string) => ({ name, mimeType: type.csv, buffer: Buffer.from(text) })
 
 /** Puts files into the page like a visitor who picked them, and jumps to the end of the calculation. */

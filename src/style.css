@@ -148,7 +148,8 @@ a { color: inherit }
 .result { margin-top: 12px; border-top: 7px double var(--ink); padding-top: 18px; scroll-margin: 20px 0 48px }
 .total { font-size: min(62px, calc((60vw - 2 * var(--margin)) / 11)) }
 .result p { margin-top: 18px; max-width: 36em }
-.skip { margin-top: 24px; color: var(--soft) }
+/* It stays where it is while the lines above it grow, so that a hand can hit it. */
+.skip { position: fixed; z-index: 10; bottom: 20px; margin-left: -12px; padding: 10px 12px; background: var(--paper); color: var(--soft) }
 
 /* ---- a question lies on the desk, below its cell ---- */
 .ask { position: fixed; z-index: 60; left: 28px; bottom: 28px; width: calc(var(--side) - 52px); background: var(--clean); color: var(--text); padding: 18px 24px 24px; border-top: 3px solid var(--lead); box-shadow: 0 12px 30px rgb(8 16 80 / .4); animation: lay .5s cubic-bezier(.3,.75,.2,1) }
