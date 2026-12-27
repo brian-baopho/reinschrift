@@ -243,6 +243,7 @@ const quoted = (text: string) => (text.match(/[^]{1,250}/g) ?? ['']).map((part) 
 /** The headline with its number taken from the page, so that it follows every change. */
 function headlineFormula(r: Report, w: Words, total: string, change: string): string | undefined {
   const [t, story] = [w.report.headline(r), tell(r)]
+  if (r.unknown) return undefined
   if (!story.change || !story.main) {
     const [before, after] = w.f.whole(0, r.currency).split('0')
     return r.total < 0 ? undefined : `${quoted(t.total[0] + before)}&FIXED(${total},0)&${quoted(after + t.total[1])}`

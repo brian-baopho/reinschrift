@@ -1,4 +1,4 @@
-// The two files the app writes. What Excel itself makes of the formulas is checked by office.py.
+// The two files the app writes. What another program makes of the formulas is checked in tests/office.
 
 import { strFromU8, unzipSync } from 'fflate'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -98,5 +98,17 @@ it.each([['en', november], ['de', december], ['en', open]] as const)('writes sli
     const drawn = [...strFromU8(files[path]).matchAll(/<c:numCache>(.*?)<\/c:numCache>/g)].map((m) => [...m[1].matchAll(/<c:v>([^<]*)<\/c:v>/g)].map((v) => Number(v[1])))
     expect(drawn).toEqual(drawn.map((_, i) => data.slice(1).flatMap((r) => r[i + 1]?.value ?? []).map(Number)))
   }
-  expect(strFromU8(files['ppt/slides/slide1.xml'])).toContain(headlineOf(report, words[lang]).replace(/&/g, '&amp;'))
+  const cover = strFromU8(files['ppt/slides/slide1.xml'])
+  expect(cover).toContain(headlineOf(report, words[lang]).replace(/&/g, '&amp;'))
+  // The headline stands on the bottom of its box, above the text, so that it can take as many lines as it likes.
+  const boxes = [...cover.matchAll(/<a:off x="\d+" y="(\d+)"\/><a:ext cx="\d+" cy="(\d+)"\/>/g)].map((m) => [Number(m[1]), Number(m[1]) + Number(m[2])]).slice(1)
+  expect(cover).toContain('anchor="b"')
+  expect(boxes[0][1]).toBeLessThan(boxes[1][0])
+})
+
+it('has no headline with a number while an exchange rate is missing', () => {
+  const month = closeMonth({ books: [book('Zürich November 2026.xlsx', [['Datum', 'Kunde', 'Umsatz CHF'], ['03.11.2026', 'Alpin AG', 1200], ['12.11.2026', 'Bergli GmbH', 800]]), book('Kiel November 2026.xlsx', [['Datum', 'Kunde', 'Umsatz EUR'], ['04.11.2026', 'Ahoi KG', 1000], ['14.11.2026', 'Boje AG', 500], ['20.11.2026', 'Cux GmbH', 700]])] })!
+  expect(month.unknown).toBe(true)
+  const [title] = readFile('r.xlsx', excelOf(month, words.en)).sheets[0].rows[1]
+  expect([title?.value, title?.formula]).toEqual(['November\u00a02026 has no total yet', undefined])
 })

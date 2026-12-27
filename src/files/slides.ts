@@ -33,7 +33,7 @@ export async function slidesOf(r: Report, w: Words, comment?: Worded, signed?: S
   deck.title = w.report.title(r.month)
   deck.author = 'Reinschrift'
   const title = (options: object) => ({ placeholder: { options: { name: 'title', type: 'title' as const, align: 'left' as const, margin: 0, bold: true, fontFace: 'Calibri', ...options }, text: '' } })
-  deck.defineSlideMaster({ title: 'Cover', background: { color: INK }, objects: [title({ x: LEFT, y: 1.05, w: 5.9, h: 2.6, fontSize: 46, color: 'FFFFFF', valign: 'top' })] })
+  deck.defineSlideMaster({ title: 'Cover', background: { color: INK }, objects: [title({ x: LEFT, y: 0.75, w: 5.9, h: 2.65, fontSize: 46, color: 'FFFFFF', valign: 'bottom' })] })
   deck.defineSlideMaster({
     title: 'Paper', background: { color: 'FFFFFF' }, slideNumber: { x: 12.08, y: 6.93, w: 0.5, h: 0.3, fontSize: 11, color: LEAD, align: 'right', fontFace: 'Calibri', margin: 0 },
     objects: [
@@ -46,8 +46,9 @@ export async function slidesOf(r: Report, w: Words, comment?: Worded, signed?: S
   const charts: Chart[] = []
   const slide = (heading: string, notes: string[], master = 'Paper') => {
     const s = deck.addSlide({ masterName: master })
-    // A long conclusion gets smaller letters instead of a second line.
-    s.addText(heading, { placeholder: 'title', ...(master === 'Cover' ? { fontSize: size } : heading.length > 48 && { fontSize: heading.length > 60 ? 24 : 27 }) })
+    // A long conclusion gets smaller letters instead of a second line. Only the text itself can say so: the title box keeps the size of the master.
+    const fontSize = master === 'Cover' ? size : heading.length > 65 ? 24 : heading.length > 58 ? 26 : heading.length > 52 ? 29 : 32
+    s.addText([{ text: heading, options: { fontSize } }], { placeholder: 'title' })
     s.addNotes(notes.join('\n'))
     return s
   }
@@ -61,11 +62,10 @@ export async function slidesOf(r: Report, w: Words, comment?: Worded, signed?: S
 
   // ---- 1: what happened
   const headline = headlineOf(r, w)
-  const size = headline.length > 44 ? 38 : 46
+  const size = headline.length > 70 ? 32 : headline.length > 44 ? 38 : 46
   const cover = slide(headline, [comment ? `${comment.text}\n${comment.by}\n` : w.report.lead(r), t.sources, ...r.units.map((u) => `${w.unit(u.name)}: ${places(u.entries, w)}`)], 'Cover')
-  // PowerPoint breaks the headline itself. This is how many lines it will take.
-  const [rows] = headline.split(' ').reduce(([n, used], word) => (used + word.length > 900 / size ? [n + 1, word.length + 1] : [n, used + word.length + 1]), [1, 0])
-  cover.addText(w.report.lead(r), { ...text, x: LEFT, y: 1.5 + (rows * size) / 60, w: 5.7, h: 1.9, fontSize: 18, color: 'FFFFFF', valign: 'top', lineSpacingMultiple: 1.1 })
+  // PowerPoint breaks the headline itself. It stands on the bottom of its box, so more lines grow upwards.
+  cover.addText(w.report.lead(r), { ...text, x: LEFT, y: 3.62, w: 5.7, h: 1.9, fontSize: 18, color: 'FFFFFF', valign: 'top', lineSpacingMultiple: 1.1 })
   if (open.length) cover.addText(w.excel.draft(open.length), { ...text, x: LEFT, y: 5.96, w: 6.2, h: 0.54, fontSize: 13, bold: true, fill: { color: MARKER }, margin: 9, valign: 'middle' })
   else cover.addText(signed ? w.approval.done(signed.name, signed.on) : w.approval.none, { ...text, x: LEFT, y: 5.96, w: 6.2, h: 0.54, fontSize: 14, bold: !!signed, color: signed ? 'FFFFFF' : SQUARE, valign: 'middle' })
   if (about) cover.addText(about, { ...text, x: LEFT, y: 6.86, w: 11.83, h: 0.3, fontSize: 12, color: SQUARE, valign: 'middle' })

@@ -153,7 +153,7 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
   const { parties, questions } = groupParties(entries, earlier.filter((e) => !blind.has(unitKey(e.unit))), { partner, past: old, hints, answers, memory, same: partner === 'group' ? same : [] })
   const units = groupUnits(entries, earlier, old)
   const present = units.filter((u) => counted(u.entries).length)
-  const absent = units.filter((u) => !present.includes(u) && !isClosed(u, desk))
+  const absent = units.filter((u) => u.before !== undefined && !present.includes(u) && !isClosed(u, desk))
   const both = present.filter((u) => u.before !== undefined)
 
   const all = [...desk.questions, ...questions]
