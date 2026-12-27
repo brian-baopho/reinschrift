@@ -29,7 +29,9 @@ type Row = (Cell | undefined)[]
 
 export const text = (cell: Cell | undefined) => (cell ? String(cell.value).trim() : '')
 export const looksNumeric = (cell: Cell | undefined) => !!cell && (cell.kind === 'number' || (cell.kind === 'text' && parseNumber(text(cell)) !== undefined))
-export const looksDated = (cell: Cell | undefined) => !!cell && (cell.kind === 'date' || (cell.kind === 'text' && (parseDate(text(cell)) ?? parseDate(text(cell), 'md')) !== undefined))
+/** 0.42 in the format of a time is ten in the morning, and no day. */
+const isDay = (cell: Cell) => cell.kind === 'date' && Number(cell.value) >= 1
+export const looksDated = (cell: Cell | undefined) => !!cell && (isDay(cell) || (cell.kind === 'text' && (parseDate(text(cell)) ?? parseDate(text(cell), 'md')) !== undefined))
 
 export function numberOf(cell: Cell | undefined, style?: NumberStyle): number | undefined {
   if (!cell || cell.value === '') return undefined
@@ -43,8 +45,8 @@ export function numberOf(cell: Cell | undefined, style?: NumberStyle): number | 
  */
 export function dateOf(cell: Cell | undefined, order: DateOrder = 'dm', month?: string): string | undefined {
   if (!cell || cell.value === '') return undefined
-  if (cell.kind === 'date' || (cell.kind === 'number' && Number(cell.value) > 36526 && Number(cell.value) < 73050)) return serialToDate(Math.floor(Number(cell.value)))
-  if (cell.kind === 'error') return undefined
+  if (isDay(cell) || (cell.kind === 'number' && Number(cell.value) > 36526 && Number(cell.value) < 73050)) return serialToDate(Math.floor(Number(cell.value)))
+  if (cell.kind === 'error' || cell.kind === 'date') return undefined
   const full = parseDate(text(cell), order)
   if (full || !month || text(cell).length > 20) return full
   // Accountants' exports write the 15th of November as 1511.
@@ -75,9 +77,13 @@ export function readPeriodColumn(columns: Column[], rows: Row[], named: string |
 /** What "P08" means depends on when the financial year starts, and that is written somewhere else. */
 export const periods = new WeakMap<Cell, string>()
 
+/** "Jan-Nov" beside the single months is their sum. */
+const isSpan = (cell: Cell | undefined) => cell?.kind === 'text' && text(cell).length < 40 && monthsIn(text(cell)).length > 1
+
 /** The month a header cell names: "Nov 26", "11/2026" or a real date, which is then the first or the last day. */
 export function monthOfHeader(cell: Cell | undefined): string | undefined {
   if (cell && periods.has(cell)) return periods.get(cell)
+  if (isSpan(cell)) return undefined
   if (cell?.kind === 'date') return [cell.value, Number(cell.value) + 1].some((v) => /-01$/.test(serialToDate(Number(v)))) ? serialToDate(Number(cell.value)).slice(0, 7) : undefined
   return cell?.kind === 'text' && text(cell).length < 40 ? monthsIn(text(cell))[0] : undefined
 }
@@ -109,7 +115,7 @@ export function readColumns(heads: Row[], all: Row[]): Column[] {
     if (!cells.length && !title) continue
     let known = roleOf(title)
     const share = (test: (cell: Cell) => boolean) => (cells.length ? cells.filter(test).length / cells.length : 0)
-    const [numeric, dated] = [share(looksNumeric), share((v) => (dateOf(v, 'dm', '2020-06') ?? dateOf(v, 'md')) !== undefined && (v.kind === 'date' || known === 'date' || looksDated(v)))]
+    const [numeric, dated] = [share(looksNumeric), share((v) => (dateOf(v, 'dm', '2020-06') ?? dateOf(v, 'md')) !== undefined && (known === 'date' || looksDated(v)))]
     // "Unit" is a plant or a shop if that is what stands below it, and not "pcs" or "hours".
     if (/^(?:business |org |reporting )?units?$|^einheit(?:en)?$/.test(fold(title)) && share((v) => v.kind === 'text' && /\p{L}{3}/u.test(text(v)) && !MEASURE.test(fold(text(v)))) > 0.7) known = 'unit'
     // "Type" says invoice or credit note. If it says hardware, travel or rent, it is the kind of cost.
@@ -121,6 +127,7 @@ export function readColumns(heads: Row[], all: Row[]): Column[] {
     if ((role === 'date' || role === 'delivery') && dated < 0.4) role = undefined
     if (role === 'side' && share((v) => SIDES.test(text(v))) < 0.7) role = undefined
     if (role === 'party' && numeric > 0.8) role = 'account'
+    if (names.some(isSpan)) role = 'ignore'
     const numbered = (MONTHS.test(fold(title)) || PERIODS.test(fold(title))) && share((v) => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(numberOf(v)!)) > 0.9
     if (numbered) role = 'date'
     if (!role && dated > 0.8) role = 'date'
@@ -145,6 +152,9 @@ export function readColumns(heads: Row[], all: Row[]): Column[] {
   // "KST | Bereich": the name says more than its number.
   const units = drafts.filter((c) => c.role === 'unit')
   if (units.some((c) => c.numeric < 0.2)) for (const c of units) if (c.numeric > 0.8) c.role = 'ignore'
+  // "6601 | Gebäudereinigung | Fremdleistungen": the kind of cost has a name, and its number is no second one.
+  const groups = drafts.filter((c) => c.role === 'group')
+  if (groups.some((c) => c.numeric < 0.2)) for (const c of groups) if (c.numeric > 0.8) c.role = 'ignore'
   for (const role of ['group', 'item', 'unit', 'line', 'ref', 'rate', 'side'] as Role[]) keepOne(drafts, role, /./)
   // Prices without a quantity are amounts.
   if (!drafts.some(isAmount)) for (const c of drafts.filter((c) => c.role === 'price').slice(-1)) if (!drafts.some((q) => q.role === 'quantity')) c.role = 'amount'
@@ -155,6 +165,8 @@ export function readColumns(heads: Row[], all: Row[]): Column[] {
   }
   // Scribbles beside the table have no header but often say what matters.
   for (const c of drafts) if (c.role === 'ignore' && !c.title && c.filled < 0.5 && c.numeric < 0.5) c.role = 'remark'
+  // So does a column with a title nobody knows, if only a few rows have words in it.
+  if (!drafts.some((c) => c.role === 'remark')) for (const c of drafts) if (c.role === 'ignore' && c.known === undefined && c.filled > 0 && c.filled < 0.5 && c.numeric < 0.2 && c.dated < 0.2) c.role = 'remark'
   return drafts.map(({ index, title, role, month, year, by, rate, part, side, sums }) => ({ index, title, role, ...(month && { month }), ...(year !== undefined && { year }), ...(by && { by }), ...(rate && { rate }), ...(part !== undefined && { part }), ...(side && { side }), ...(sums && { sums }) }))
 }
 

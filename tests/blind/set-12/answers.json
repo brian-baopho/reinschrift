@@ -15,5 +15,8 @@
  "same:180mm pfeffermuehle|pfeffermuehle": "yes",
  "names": "yes",
  "same:4er mueeslischale set steingut|4er mueslischale set steingut": "yes",
- "same:180mm buche pfeffermuehle|pfeffermuehle": "yes"
+ "same:180mm buche pfeffermuehle|pfeffermuehle": "yes",
+ "gross:luebeck": "0.19",
+ "sender:orders export": "Onlineshop",
+ "counts:orders export|trial": "out"
 }

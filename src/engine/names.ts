@@ -26,7 +26,7 @@ export function otherSize(a: string, b: string): boolean {
 /** The part of a name that counts: "VENNEMANN PAPIERHAUS" and "Papierhaus Vennemann GmbH" agree. */
 export function nameKey(name: string): string {
   // "10022 Falke" has the customer's number in front, "Rabatt Falke" what the row is about.
-  const words = fold(name.replace(SIZE, (_, amount, unit) => smallest(amount, unit))).replace(/^\d{4,} (?=[a-z]{2})/, '').replace(/^(?:rabatt|nachlass|skonto|bonus|gutschrift|storno|korrektur|discount|rebate|refund|credit(?: note)?) (?:(?:fuer|an|for|to) )?(?=[a-z]{3})/, '').replace(LEGAL, ' ').replace(SMALL, ' ').trim().split(/\s+/).filter(Boolean)
+  const words = fold(name.replace(SIZE, (_, amount, unit) => smallest(amount, unit))).replace(/^\d{4,} (?=[a-z]{2})/, '').replace(/^(?:fa|firma) (?=\S)/, '').replace(/^(?:rabatt|nachlass|skonto|bonus|gutschrift|storno|korrektur|discount|rebate|refund|credit(?: note)?) (?:(?:fuer|an|for|to) )?(?=[a-z]{3})/, '').replace(LEGAL, ' ').replace(SMALL, ' ').trim().split(/\s+/).filter(Boolean)
   return [...new Set(words)].sort().join(' ') || fold(name)
 }
 
@@ -66,7 +66,21 @@ export function alike(a: string, b: string): Likeness | undefined {
   // "SW Altmühlberg", "Harrowmead Clng": without its vowels, one word is short for the other.
   if (onlyFew.length === 1 && onlyMany.length === 1 && few.length > 1 && [onlyFew, onlyMany].some(([v], i) => shortFor(v, [onlyMany, onlyFew][i][0]))) return 'initials'
   if (few.join('').length >= 5 && few.every((word) => many.includes(word))) return 'part'
-  return initials(a, b) || initials(b, a) ? 'initials' : undefined
+  return initials(a, b) || initials(b, a) || pieces(a, b) || pieces(b, a) ? 'initials' : undefined
+}
+
+/** "GaLaBau Immerath" and "Garten- und Landschaftsbau Immerath": every piece of the word is a piece of the others, in the same order. */
+function pieces(short: string, long: string): boolean {
+  const rest = nameKey(short).split(' ')
+  const words = `${fold(long).replace(LEGAL, ' ')} `.replace(SMALL, ' ').trim().split(/\s+/).filter((word) => !rest.includes(word))
+  const made = short.split(/[^\p{L}]+/u).find((word) => /^(?:\p{Lu}\p{Ll}{1,3}){2,}$/u.test(word))
+  if (!made || words.length < 2 || !rest.some((word) => word !== fold(made) && nameKey(long).split(' ').includes(word))) return false
+  let at = 0
+  return made.match(/\p{Lu}\p{Ll}+/gu)!.every((piece, i) => {
+    const found = words.join('').indexOf(fold(piece), at)
+    at = found + piece.length
+    return i ? found > 0 : found === 0
+  })
 }
 
 /** The consonants of a word in their order: "clng" for "cleaning", but not for "catering". */
@@ -78,7 +92,8 @@ function shortFor(short: string, long: string): boolean {
 /** "PHV Filiale Ulm" and "Papierhaus Vennemann": capitals that start the parts of the other name. */
 function initials(short: string, long: string): boolean {
   const letters = short.split(/[^\p{L}]+/u).filter((word) => /^\p{Lu}{2,5}$/u.test(word) && !ONLY_LEGAL.test(fold(word)))
-  const words = fold(long).replace(LEGAL, ' ').trim().split(/\s+/)
+  // "Hoch- und Tiefbau" is HT and not HUT.
+  const words = `${fold(long).replace(LEGAL, ' ')} `.replace(SMALL, ' ').trim().split(/\s+/)
   if (words.length < 2) return false
   return letters.some((word) => {
     const w = fold(word)

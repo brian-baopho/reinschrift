@@ -9,6 +9,7 @@ import { holds, lastMonth, remember, renames, sentAgain, settleLeftovers, usualA
 import { accounts, groupParties, groupUnits, nameRows, partnerOf, sameGroups } from './shares.ts'
 import { castParts, isCost, nameUnits, type Part, reportMonth } from './sort.ts'
 import { aboutNames } from './story.ts'
+import { monthNamed, namesDay } from './remarks.ts'
 import { figureIn, isPriceList, isStatement, ratesIn, tablesIn } from './table.ts'
 import { type Book, type Cause, type Cents, type Entry, type Note, type Question, worth } from './types.ts'
 import { CURRENCIES, fold, rateIn, shiftMonth } from './values.ts'
@@ -145,8 +146,8 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
   nameRows(now, before, partner)
   for (const e of entries) if (e.column < 0) e.name = partner === 'group' ? e.group : e.party
   const { earlier, blind } = lastMonth(now, before, old)
-  const priceless = new Set(desk.questions.filter((q) => q.input === 'rate' && !q.answer).flatMap((q) => q.entries))
-  const doubts = outOfLine(entries.filter((e) => !priceless.has(e)), earlier, old)
+  const priceless = new Set(desk.questions.filter((q) => q.input === 'rate' && !q.answer).flatMap((q) => q.entries).map((e) => e.unit))
+  const doubts = outOfLine(entries.filter((e) => !priceless.has(e.unit)), earlier, old)
   answer(doubts, answers, memory)
   desk.questions.push(...doubts)
   const { parties, questions } = groupParties(entries, earlier.filter((e) => !blind.has(unitKey(e.unit))), { partner, past: old, hints, answers, memory, same: partner === 'group' ? same : [] })
@@ -181,10 +182,13 @@ export function sameWords(parties: Share[]): boolean {
 function isClosed(unit: Share, desk: Desk): boolean {
   const words = unitKey(unit.name).split(' ').filter((word) => word.length > 2)
   const [said] = desk.texts.flatMap((t) => t.text.split('\n').filter((line) => line.length < 400 && CLOSED.test(fold(line)) && words.every((word) => ` ${unitKey(line)} `.includes(` ${word} `))).map((line) => ({ file: t.file, line })))
+  // It closes next month, or in the middle of this one: then its file is still to come.
+  const when = said && monthNamed(said.line, desk.month)
+  if (said && (when ? when > desk.month : namesDay(said.line))) return false
   if (said) desk.notes.push({ kind: 'closed', file: said.file, entries: [], why: { unit: unit.name, said: said.line } })
   return !!said
 }
-const CLOSED = /\b(?:geschlossen|schliesst|schloss|aufgeloest|aufgegeben|eingestellt|verkauft an|closed|closes|shut down|discontinued|dissolved|sold to)\b/
+const CLOSED = /\b(?:(?:miet|pacht)?vertrag (?:endet|endete|laeuft aus|lief aus|gekuendigt|ausgelaufen)|gekuendigt zum|letzte[rn]? (?:\w*monat|\w*tag)|(?:lease|rent|contract) (?:ends?|ended|expires?|expired|terminated)|last (?:month|day)|closing down|geschlossen|schliesst|schloss|aufgeloest|aufgegeben|eingestellt|verkauft an|closed|closes|shut down|discontinued|dissolved|sold to)\b/
 
 /** No title and no arithmetic says which column holds the amounts. The likeliest is taken, and the reader is asked. */
 function whichColumn(table: Table, answers: Record<string, string>, asked: Map<Table, Question>): boolean {
@@ -235,7 +239,7 @@ function answer(questions: Question[], answers: Record<string, string>, memory?:
     q.answer = answers[q.id] ?? remembered
     q.by = answers[q.id] ? 'you' : remembered ? 'memory' : undefined
     const does = (o: string, e: Entry) => stepOf(q, o, e)
-    q.matters = !!q.input || q.kind === 'renamed' || q.kind === 'column' || q.options.some((o) => q.entries.some((e) => does(o, e)?.change || does(o, e)?.unit))
+    q.matters = !!q.input || q.kind === 'renamed' || q.kind === 'sender' || q.kind === 'column' || q.options.some((o) => q.entries.some((e) => does(o, e)?.change || does(o, e)?.unit))
     for (const e of [...q.entries, ...(q.also ?? [])]) {
       const { unit, ...step } = does(q.answer ?? q.suggest, e) ?? { change: 0, cause: 'remark' as const }
       if (step.change || unit) e.steps.push({ ...step, by: q.by ?? 'files', question: q.id })
@@ -244,8 +248,9 @@ function answer(questions: Question[], answers: Record<string, string>, memory?:
   }
 }
 
-/** If a unit has got a new name, last month takes it over. */
+/** If a unit has got a new name, last month takes it over. A file without a name gets the one of its sender. */
 function rename(desk: Desk, past?: Memory): Memory | undefined {
+  for (const q of desk.questions.filter((q) => q.kind === 'sender' && (q.answer ?? q.suggest) !== 'new')) for (const e of q.entries) e.unit = q.answer ?? q.suggest
   const renamed = new Map(desk.questions.filter((q) => q.kind === 'renamed' && (q.answer ?? q.suggest) === 'yes').map((q) => [unitKey(String(q.why.a)), String(q.why.b)]))
   if (!renamed.size) return past
   const to = (name: string) => renamed.get(unitKey(name)) ?? name
@@ -269,7 +274,7 @@ const effect = (q: Question, answer: string): Cents => q.entries.reduce((s, e) =
 /** The question that can move the most money comes first, before all of them one without which there is no total. */
 function weight(q: Question): number {
   if (q.input === 'rate' || q.kind === 'column') return Number.MAX_SAFE_INTEGER
-  if (aboutNames(q)) return q.kind === 'renamed' ? 0 : -1
+  if (aboutNames(q)) return q.kind === 'renamed' || q.kind === 'sender' ? 0 : -1
   const effects = q.options.map((o) => effect(q, o))
   return Math.max(0, ...effects) - Math.min(0, ...effects)
 }

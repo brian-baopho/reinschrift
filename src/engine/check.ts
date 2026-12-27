@@ -110,7 +110,9 @@ function explain(sum: Entry): { by: 'rows' | 'text' | 'hidden' | 'corrected' | '
 function hiddenRows(desk: Desk, part: Part) {
   const hidden = open(part.entries).filter((e) => e.hidden && e.written)
   if (!hidden.length) return
-  const sum = part.entries.find((t) => t.covers?.includes(hidden[0]) && t.written !== undefined && explain(t))
+  // SUBTOTAL leaves out what a filter hides, whether somebody wanted that or has forgotten the filter.
+  const isBlind = (t: Entry) => /SUBTOTAL|AGGREGATE|TEILERGEBNIS/i.test(part.table.sheet.rows[t.row]?.[t.column]?.formula ?? '')
+  const sum = part.entries.find((t) => t.covers?.includes(hidden[0]) && t.written !== undefined && explain(t) && !(isBlind(t) && !explain(t)!.list.includes(hidden[0])))
   if (sum && !part.table.sheet.hidden) {
     // The person who made the file has counted them, or not.
     if (explain(sum)!.list.includes(hidden[0])) desk.notes.push({ kind: 'hidden_counts', file: sum.file, entries: hidden, why: { total: cents(sum.written!), unit: part.unit } })

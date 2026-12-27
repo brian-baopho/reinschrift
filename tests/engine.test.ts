@@ -124,13 +124,26 @@ describe('amounts', () => {
     expect(euros(r.naive)).toBe(0)
   })
 
-  it('corrects a slipped decimal point and swapped digits when quantity times price proves it', () => {
+  it('suggests quantity times price for a slipped decimal point or swapped digits, because the quantity could be the wrong one', () => {
     const rows = plain()
     rows[1] = [...rows[1].slice(0, 5), 1000]
     rows[4] = ['R-105', day('2026-05-08'), 'Kunde E', 123, 10, 1320]
     const r = close([book('Nord Mai 2026.xlsx', [HEAD, ...rows]), other])
     expect(units(r).Nord).toBe(700 + 1230)
-    expect(asked(r)).toEqual([])
+    expect(asked(r)).toEqual(['typo', 'typo'])
+    expect(r.questions.map((q) => [q.why.written, q.why.other, q.suggest])).toEqual([[100000, 10000, 'other'], [132000, 123000, 'other']])
+  })
+
+  it('corrects a slip without a question where something else in the files proves it', () => {
+    const rows = plain()
+    const total = (rows as Value[][]).reduce((s, r) => s + Number(r[5]), 0)
+    const slip = [...rows[1].slice(0, 5), 1000]
+    // The total needs the right amount.
+    const totalled = close([book('Nord Mai 2026.xlsx', [HEAD, ...rows.with(1, slip), ['Summe', null, null, null, null, total]]), other])
+    expect([units(totalled).Nord, asked(totalled)]).toEqual([total, []])
+    // All others are formulas, and this one was typed over.
+    const typed = close([book('Nord Mai 2026.xlsx', [HEAD, ...rows.map((r, i) => (i === 1 ? slip : [...r.slice(0, 5), { value: Number(r[5]), kind: 'number' as const, look: 0, formula: `D${i + 2}*E${i + 2}` }]))]), other])
+    expect([units(typed).Nord, asked(typed), typed.lines.at(-1)?.entries[0].steps[0].why?.proof]).toEqual([total, [], 'typed'])
   })
 
   it('asks when quantity times price does not fit and nothing proves which one is wrong', () => {
@@ -144,6 +157,13 @@ describe('amounts', () => {
     list[2][1] = 2750
     const r = close([book('Nord Mai 2026.xlsx', [['Kunde', 'Umsatz'], ...list, ['Summe', 3130]]), other])
     expect(units(r).Nord).toBe(3130)
+  })
+
+  it('converts the other amount at the same rate, to the cent', () => {
+    const rows = plain().map((r, i) => [...r.slice(0, 4), i === 2 ? 8.46 : 5, i === 2 ? 16.92 : 100].with(3, 20))
+    const r = close([book('Schweiz Mai 2026.xlsx', [['1 CHF = 0,99 EUR'], [...HEAD.slice(0, 5), 'Betrag CHF'], ...rows]), other])
+    expect(asked(r)).toEqual(['typo'])
+    expect(units(r).Schweiz).toBe(7 * 99 + 167.51)
   })
 
   it('does not mind one really large order', () => {
@@ -224,6 +244,10 @@ describe('what counts', () => {
     expect(asked(close([book('Nord Mai 2026.xlsx', [headed, ...rows]), other]))).toEqual(['cancelled'])
     const hidden = close([book('Nord Mai 2026.xlsx', [sheet('Mai', [headed, ...plain()], { hiddenRows: [3, 4] })]), other])
     expect(asked(hidden)).toEqual(['hidden'])
+    // SUBTOTAL skips what a filter hides, also if somebody has only forgotten the filter.
+    const total = (text: string, sum: number) => close([book('Nord Mai 2026.xlsx', [sheet('Mai', [HEAD, ...plain(), ['Summe', null, null, null, null, formula(text, sum)]], { hiddenRows: [3, 4] })]), other])
+    expect(asked(total('SUBTOTAL(109,F2:F9)', 600))).toEqual(['hidden'])
+    expect(asked(total('SUM(F2:F9)', 800))).toEqual([])
   })
 })
 
@@ -278,6 +302,31 @@ describe('what last month knows', () => {
     const r = close([...now, before('Weimar wurde am 30.04. geschlossen.')])
     expect(r.missing).toEqual([])
     expect(r.notes.filter((n) => n.kind === 'closed').map((n) => n.why.unit)).toEqual(['Weimar'])
+    expect(close([...now, before('Weimar: Mietvertrag endet am 30.04.')]).missing).toEqual([])
+    expect(close([...now, before('Weimar schließt am 30.06.')]).missing).toEqual(['Weimar'])
+  })
+
+  it('asks who has sent a file without a name, if somebody is still missing', () => {
+    const shop = book('orders_export_2026-05.xlsx', [['Order', 'Date', 'Net amount'], ...[31, 29, 28].map((n, i) => [`W-${i + 1}`, day(`2026-05-1${i}`), n])])
+    const last = book('Bericht April 2026.xlsx', [['Region', 'Umsatz'], ['Nord', 700], ['Ost', 750], ['Onlineshop', 90], ['Messe', 4000]])
+    const r = close([...now, shop, last])
+    expect(r.questions.map((q) => [q.id, q.suggest, q.options])).toEqual([['sender:orders export', 'Onlineshop', ['Onlineshop', 'Messe', 'new']]])
+    expect([units(r).Onlineshop, r.missing, euros(r.comparable!.before)]).toEqual([88, ['Messe'], 1540])
+    // Next month the same file comes from the same sender.
+    const june = close([book('Nord Juni 2026.xlsx', [HEAD, ...plain(201).map((x) => [x[0], day('2026-06-08'), ...x.slice(2)])]), book('orders_export_2026-06.xlsx', [['Order', 'Date', 'Net amount'], ...[30, 20, 40].map((n, i) => [`W-${i + 9}`, day(`2026-06-1${i}`), n])])], {}, { memory: close([...now, shop, last], { 'sender:orders export': 'Onlineshop' }).memory })
+    expect([units(june).Onlineshop, june.questions.map((q) => [q.kind, q.by])]).toEqual([90, [['sender', 'memory']]])
+  })
+
+  it('knows the short names of last month', () => {
+    const r = close([...now, book('Bericht April 2026.xlsx', [['Region', 'Umsatz'], ['ND', 700], ['OT', 750], ['WE', 90]])])
+    expect([r.units.map((u) => [u.name, euros(u.before)]), r.missing]).toEqual([[['Nord', 700], ['Ost', 750]], ['WE']])
+  })
+
+  it('asks about a list in thousands that does not say so, even without last month', () => {
+    const list = (unit: string, k: number) => book(`Kosten ${unit} Mai 2026.xlsx`, [['Kostenart', 'Kosten'], ...['Löhne', 'Miete', 'Energie', 'Reisen', 'Material'].map((kind, i) => [kind, k * (90 - 17 * i)])])
+    const r = close([list('Montage', 1000.35), list('Einkauf', 870.15), list('Vertrieb', 0.9)])
+    expect(r.questions.map((q) => [q.id, q.suggest])).toEqual([['scale:vertrieb', '1000']])
+    expect(euros(close([list('Montage', 1000.35), list('Einkauf', 870.15), list('Vertrieb', 0.9)], { 'scale:vertrieb': '1' }).units.find((u) => u.name === 'Vertrieb')!.now)).toBe(252)
   })
 
   it('compares what last month was split by', () => {

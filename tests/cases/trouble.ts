@@ -199,7 +199,7 @@ export const trouble: Trouble[] = [
     Ahorn  | N-101 | 10    | 14    | =C2*D2 140
     Birke  | N-102 | 10    | 21    | =C2*D3 210
     Distel | N-103 | 7     | 50    | 530
-    Farn   | N-104 | 3     | 20    | 60`)],
+    Farn   | N-104 | 3     | 20    | 60`), ['typo']],
   ['same invoice, two amounts', 691, nord(`
     Kunde  | Nr    | Datum      | Umsatz | Bemerkung
     Ahorn  | N-101 | 03.11.2026 | 140    |
@@ -483,7 +483,7 @@ export const trouble: Trouble[] = [
     Ahorn  | N-101 | 10    | 14    | 15        | 155
     Birke  | N-102 | 20    | 10.5  | 15        | 2250
     Distel | N-103 | 7     | 50    | 15        | 365
-    Farn   | N-104 | 5     | 107   | 15        | 550`)],
+    Farn   | N-104 | 5     | 107   | 15        | 550`), ['typo']],
   ['net plus tax is not the gross amount', 900, nord(`
     Kunde  | Nr    | Umsatz netto | MwSt  | Umsatz brutto
     Ahorn  | N-101 | 140          | 26.60 | 166.60
@@ -784,6 +784,60 @@ export const trouble: Trouble[] = [
     Quitte | 2026-109 | 12.11.2026 | 99
     Rotdorn | 2026-110 | 13.11.2026 | 245
     Distel | 2026/103 | 11.11.2026 | 93`), ['duplicate']],
+  ['pieces times a price with tax', 300, nord(`
+    Artikel | Stück | VK inkl. MwSt | Umsatz
+    Schale  | 10    | 11.9          | 119
+    Kanne   | 5     | 23.8          | 119
+    Becher  | 20    | 5.95          | 119`), ['gross']],
+  ['a deposit in a column called TXT', 940, nord(`
+    Kunde  | Nr    | Datum      | Umsatz | TXT
+    Ahorn  | N-101 | 03.11.2026 | 140    |
+    Birke  | N-102 | 04.11.2026 | 500    | KAUTION, GIBT ES ZURÜCK
+    Distel | N-103 | 09.11.2026 | 350    |
+    Erle   | N-104 | 12.11.2026 | 450    |`), ['counts']],
+  ['the note asks for another list', 940, nord(`
+    Kunde  | Nr    | Datum      | Umsatz | BEZ     | TXT
+    Ahorn  | N-101 | 03.11.2026 | 140    | Gerät 4 |
+    Birke  | N-102 | 04.11.2026 | 350    | Gerät 5 | GERÄT AUS SÜD, UMSATZ BITTE DORT
+    Distel | N-103 | 09.11.2026 | 450    | Gerät 7 |`), ['move']],
+  ['the return itself is in the list, without a minus', 740, nord(`
+    Kunde  | Nr    | Datum      | Umsatz | Bemerkung
+    Ahorn  | N-101 | 03.11.2026 | 140    |
+    Birke  | N-102 | 04.11.2026 | 500    |
+    Distel | N-103 | 09.11.2026 | 200    |
+    Birke  | N-104 | 12.11.2026 | 100    | Retoure zu N-102`)],
+  ['a fee for a cancellation is no credit note', 790, nord(`
+    Kunde  | Nr    | Artikel      | Umsatz
+    Ahorn  | N-101 | Schale       | 140
+    Birke  | N-102 | Stornogebühr | 50
+    Distel | N-103 | Kanne        | 600`)],
+  ['the invoice was sent twice and is one invoice', 690, nord(`
+    Kunde  | Nr    | Umsatz | Bemerkung
+    Ahorn  | N-101 | 140    |
+    Birke  | N-102 | 200    | doppelt verschickt, Post und Mail
+    Distel | N-103 | 350    |`)],
+  ['there and back is a journey and no return', 600, costs(`
+    Lieferant | Datum      | Text                     | Kosten
+    Ahorn     | 03.11.2026 | Bahnfahrt hin und zurück | 100
+    Birke     | 05.11.2026 | Papier                   | 200
+    Distel    | 09.11.2026 | Lampen                   | 300`)],
+  ['the tax adviser is a cost, the tax is not', 300, costs(`
+    Lieferant         | Datum      | Text                      | Kosten
+    Kanzlei Ulme      | 03.11.2026 | Umsatzsteuer-Voranmeldung | 100
+    Finanzamt         | 05.11.2026 | Umsatzsteuer Oktober      | 700
+    Distel            | 09.11.2026 | Lampen                    | 200`), ['counts']],
+  ['pieces from a table of their own are in the main one, too', 900, {
+    'Nord November 2026.xlsx': `
+    == Nord
+    Artikel | Stück | Umsatz | Bemerkung
+    Schale  | 10    | 300    |
+    Kanne   | 5     | 200    | inkl. Hausmesse (3 St.)
+    Becher  | 20    | 300    |
+    == Hausmesse
+    Artikel | Stück | Umsatz
+    Kanne   | 3     | 120
+    Teller  | 4     | 100`,
+  }],
 ]
 
 export function booksOf([, , files]: Trouble): Book[] {

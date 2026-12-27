@@ -108,11 +108,11 @@ export function entryAt(r: Report, { file, sheet, row, column }: Pick<Entry, 'fi
 export const openOnes = (r: Report): Question[] => r.questions.filter((q) => !q.answer)
 
 /** Questions about names move money from one line to another. The total does not depend on them. */
-export const aboutNames = (q: Question) => q.kind === 'same' || q.kind === 'names' || q.kind === 'renamed'
+export const aboutNames = (q: Question) => q.kind === 'same' || q.kind === 'names' || q.kind === 'renamed' || q.kind === 'sender'
 
 /** Is a number still in pencil, because an open question could change it? Without a unit or a party: the total. */
 export const unsettled = (r: Report, { unit, party }: { unit?: string; party?: Share } = {}) => openOnes(r).some((q) => {
   if (!aboutNames(q)) return q.entries.some((e) => (!unit || e.unit === unit) && (!party || party.members.includes(e.name)))
-  if (!party || q.kind === 'renamed') return false
+  if (!party || q.kind === 'renamed' || q.kind === 'sender') return false
   return q.kind === 'names' || [q.why.a, q.why.b].some((name) => party.members.some((m) => m.toLowerCase().includes(String(name).toLowerCase())))
 })

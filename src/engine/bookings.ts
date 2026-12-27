@@ -2,9 +2,9 @@
 // status and its note say?
 
 import { ask, correct, type Desk, doubtful, drop, everything, follow, isSettled, leaveOut, open, readingOf, sumOf, turn, who } from './desk.ts'
-import { edits, nameKey } from './names.ts'
-import { amountIn, invoicing, isAbout, isCredit, isReturn, isShare, monthNamed, saidBy, signalIn, statusIn, type Signal } from './remarks.ts'
-import type { Part } from './sort.ts'
+import { alike, edits, nameKey } from './names.ts'
+import { amountIn, invoicing, isAbout, isCredit, isReturn, isReturnOf, isShare, isTransport, monthNamed, namesDay, saidBy, signalIn, statusIn, type Signal } from './remarks.ts'
+import { type Part, unitCodes } from './sort.ts'
 import { type Entry, type Question, type Why, worth } from './types.ts'
 import { cents, distance, fold, shiftMonth } from './values.ts'
 import { unitKey } from './words.ts'
@@ -20,6 +20,7 @@ export function duplicates(desk: Desk) {
   for (const part of desk.now) twoNumbers(desk, part)
   for (const part of desk.now) sameEverything(desk, part)
   sameMention(desk)
+  included(desk)
 }
 
 /** "VOID, reissued" stands beside the payment that counts. Such a row is no twin of anything. */
@@ -165,6 +166,28 @@ function sameMention(desk: Desk) {
   }
 }
 
+/**
+ * "incl. in-house fair (3 pcs)", and the fair has a file of its own: these pieces are in both. If their
+ * number fits, that is proven.
+ */
+function included(desk: Desk) {
+  const words = ({ table }: Part) => fold(`${table.title} ${table.sheet.name} ${table.book.file}`).split(' ').filter((word) => word.length > 4)
+  for (const part of desk.now) {
+    const own = words(part)
+    for (const e of doubtful(part.entries, 'duplicate').filter((e) => e.written && /\b(?:inkl\w*|incl\w*|einschl\w*|enthaelt|enthalten|contains?|mit)\b/.test(fold(e.remark)))) {
+      const said = fold(e.remark).split(' ').filter((word) => !own.includes(word))
+      const count = Number(/(\d+)\s*(?:st|stk|stck|stueck|stück|pcs?|pieces|x)\b/i.exec(e.remark)?.[1])
+      for (const other of desk.now.filter((p) => p.table !== part.table && words(p).some((word) => said.includes(word)))) {
+        const twins = doubtful(other.entries, 'duplicate').filter((o) => o.written && who(o) && (nameKey(who(o)) === nameKey(who(e)) || alike(who(o), who(e))))
+        if (!twins.length) continue
+        const why = { twin: e.key, how: 'included', remark: e.remark, party: who(e), amount: sumOf(twins) }
+        if (count && twins.reduce((s, o) => s + (o.quantity ?? NaN), 0) === count) for (const o of twins) drop(o, 'duplicate', why)
+        else ask(desk, { id: `duplicate:${twins[0].key}`, kind: 'duplicate', entries: twins, options: ['out', 'in'], suggest: 'out', why, apply: leaveOut('duplicate') })
+      }
+    }
+  }
+}
+
 // ---- the right month -------------------------------------------------------------------------------------
 
 export function otherMonths(desk: Desk) {
@@ -179,7 +202,8 @@ export function otherMonths(desk: Desk) {
     list.forEach((e, i) => {
       const booked = e.date ? e.date.slice(0, 7) : desk.month
       const byRule = signalIn(e.remark, booked)
-      const byModel = !byRule && readingOf(desk.hints, e.remark)?.signal === 'cutoff' ? (monthNamed(e.remark, booked) ?? shiftMonth(booked, 1)) : undefined
+      // A day inside this month is no delivery in another one, whatever it is about.
+      const byModel = !byRule && readingOf(desk.hints, e.remark)?.signal === 'cutoff' ? (monthNamed(e.remark, booked) ?? (namesDay(e.remark) ? undefined : shiftMonth(booked, 1))) : undefined
       // "Rent for March, not invoiced until 1 April": the day is just outside, and the words say this month.
       const named = booked !== desk.month && distance(booked, desk.month) === 1 && !byRule?.to && isAbout(`${e.item} · ${e.remark}`, desk.month)
       const done = e.delivery?.slice(0, 7) ?? (byRule?.signal === 'cutoff' ? byRule.month : named ? desk.month : byModel) ?? booked
@@ -248,6 +272,10 @@ export function statusAndRemarks(desk: Desk) {
   const inside = new Set([...desk.now, ...desk.before].map((p) => unitKey(p.unit)).filter(Boolean))
   const isInsider = (e: Entry) => /^(?:region|niederlassung|filiale|zweigstelle|standort|werk|lager|branch|store|warehouse|plant)\b/.test(fold(e.party)) && unitKey(e.party) !== unitKey(e.unit) && inside.has(unitKey(e.party))
 
+  /** Where things are rented out, everything comes back. That is no return of something that was sold. */
+  const rents = desk.measure === 'revenue' && desk.now.some(({ table }) => /miet|verleih|\brent(?:al|als|ed)?\b|\bhire\b/.test(fold([table.title, table.sheet.name, table.book.file, ...table.columns.map((c) => c.title)].join(' '))))
+  const codes = unitCodes([...desk.before, ...desk.now])
+
   for (const part of [...desk.now, ...desk.before]) {
     const isNow = part.month === desk.month
     const paper = desk.measure === 'revenue' ? paperOf(part) : () => undefined
@@ -271,6 +299,8 @@ export function statusAndRemarks(desk: Desk) {
       const single = (kind: Question['kind'], options: string[], apply: Question['apply'], more: Why = {}) => ask(desk, { id: `${kind}:${e.key}`, kind, entries: [e], options, suggest: options[0], from, why: { ...why, ...more }, apply })
       const replaced = replacing.some((o) => o !== e && !!e.id && bare(o.remark).includes(bare(e.id)))
       const other = e.remark ? mentioned(e) : undefined
+      // "Machine from Fulda, please book it there": the note names another unit and asks for something.
+      const target = (signal === 'move' || ((!signal || signal === 'none') && REQUEST.test(fold(e.remark)))) ? unitNamed(desk, e.remark, e.unit, codes) : undefined
 
       if (desk.questions.some((q) => q.kind === 'unit' && q.entries.includes(e))) continue
       const twin = other && !isSettled(other) && other.unit !== e.unit && worth(other) === worth(e) && worth(e) > 0 && desk.now.some((p) => p.entries.includes(other))
@@ -298,8 +328,14 @@ export function statusAndRemarks(desk: Desk) {
       } else if (signal === 'period') {
         spans.set(e, { from: said!.month!, to: said!.to! })
         group('period', 'period', e, from, { ...why, ...spans.get(e) })
+      } else if (signal === 'returned' && isReturnOf(e.remark, e.id)) {
+        // This row is the return itself. If the files have what it takes back, that is proven.
+        const sold = [...numbered].filter(([id]) => id !== bare(e.id) && bare(e.remark).includes(id)).flatMap(([, list]) => list)
+        if (worth(e) < 0) continue
+        if (sold.some((o) => nameKey(o.party) === nameKey(e.party)) && sumOf(sold) >= worth(e)) correct(e, 'sign', -worth(e), { status: e.remark })
+        else single('sign', ['minus', 'plus'], turn)
       } else if (signal === 'returned') {
-        if (worth(e) > 0 && !answered(e)) group('returned', 'returned', e, from, why)
+        if (worth(e) > 0 && !answered(e) && !(rents && !/gutschr|gutgeschr|credit/.test(fold(e.remark)))) group('returned', 'returned', e, from, why)
       } else if (signal === 'credit') {
         // Nobody is asked twice about one row, or a credit note could be turned around and back.
         if (worth(e) > 0 && !byStatus && !asked.includes(e)) single('sign', ['minus', 'plus'], turn)
@@ -308,8 +344,7 @@ export function statusAndRemarks(desk: Desk) {
         const twin = all.find((o) => o !== e && !isSettled(o) && worth(o) === worth(e) && nameKey(o.party) === nameKey(e.party))
         if (twin) drop(e, 'duplicate', { ...why, twin: twin.key })
         else single('remark', ['out', 'in'], leaveOut('remark'))
-      } else if (signal === 'move') {
-        const target = unitNamed(desk, e.remark, e.unit)
+      } else if (signal === 'move' || target) {
         if (target) single('move', [target, e.unit], (answer, entry) => (answer === entry.unit ? undefined : { cause: 'moved', change: 0, unit: answer }), { target })
         else single('remark', ['in', 'out'], leaveOut('remark'))
       } else if (signal === 'wrong') {
@@ -327,7 +362,9 @@ export function statusAndRemarks(desk: Desk) {
 /** Credit notes need a minus. If others in the same file have one, this one has lost it. Returns the rows it had to ask about. */
 function credits(desk: Desk, part: Part): Entry[] {
   const titled = [part.table.sheet.name, ...part.table.title.split('\n')].some(isReturn)
-  const list = open(part.entries).filter((e) => titled || statusIn(e.status, desk.month)?.signal === 'credit' || (e.quantity ?? 0) < 0 || isReturn(e.item) || isReturn(e.group) || isReturn(e.section))
+  // "Return of the dosing unit" from a haulier is a journey, and nobody gives money back.
+  const back = (e: Entry) => [e.item, e.group, e.section].some((text) => isCredit(text) || (isReturn(text) && !isTransport(`${e.group} ${e.party}`)))
+  const list = open(part.entries).filter((e) => titled || statusIn(e.status, desk.month)?.signal === 'credit' || (e.quantity ?? 0) < 0 || back(e))
   const habit = list.some((e) => worth(e) < 0)
   const surely = (e: Entry) => titled || statusIn(e.status, desk.month)?.signal === 'credit' || [e.item, e.group, e.section].some(isCredit)
   for (const e of list) if (worth(e) > 0 && ((e.quantity ?? 0) < 0 || (habit && surely(e)))) correct(e, 'sign', -worth(e), { status: e.status || e.item })
@@ -340,10 +377,16 @@ function credits(desk: Desk, part: Part): Entry[] {
   return unsure
 }
 
+const REQUEST = /\b(?:bitte|please|gehoert|belongs|falsch\w*|wrong|statt|instead|dort|dorthin|there|umbuch\w*|umgebucht|zuordnen|zurechnen|verbuchen|eigentlich|actually|sollte|should)\b/
+
 /** "Please move to 4400 R&D": the unit a note names, by the number of its cost centre or by its name. */
-function unitNamed(desk: Desk, note: string, own: string): string | undefined {
+function unitNamed(desk: Desk, note: string, own: string, codes: Map<string, string>): string | undefined {
   const numbers: string[] = note.match(/\b\d{3,6}\b/g) ?? []
   const words = ` ${unitKey(note)} `
   const titles = (p: Part) => `${p.table.title} ${p.table.sheet.name} ${p.table.book.file}`
-  return desk.now.find((p) => p.unit && p.unit !== own && (numbers.some((n) => titles(p).includes(n)) || words.includes(` ${unitKey(p.unit)} `)))?.unit
+  const coded = numbers.map((n) => codes.get(n) ?? desk.now.find((p) => p.unit && titles(p).includes(n))?.unit).find(Boolean)
+  const units = [...new Set(desk.now.flatMap((p) => p.entries.map((e) => e.unit)))].filter((name) => name && name !== own)
+  // "It" is a word in most sentences, and "IT" is a department.
+  const isNamed = (name: string) => words.includes(` ${unitKey(name)} `) && (name.length > 2 || note.includes(name))
+  return units.find((name) => unitKey(name) === unitKey(coded ?? '')) ?? units.find(isNamed)
 }

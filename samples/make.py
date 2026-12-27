@@ -163,7 +163,7 @@ def header(sheet, row, titles, fill=None, color="000000", font="Calibri"):
 
 
 def write_north(path, rows, month, modified):
-    """Tidy at first sight. The last row is a total without a label."""
+    """Tidy at first sight: amounts worked out by Excel, one typed over. The last row is a total without a label."""
     _, name = MONTHS[month]
     book = Workbook()
     sheet = book.active
@@ -172,21 +172,24 @@ def write_north(path, rows, month, modified):
     sheet["A1"].font = Font(name="Calibri", bold=True, size=14)
     sheet["A2"] = f"Stand {modified:%d.%m.%Y}, alle Beträge netto in EUR"
     header(sheet, 4, ["Re-Nr.", "Datum", "Kunde", "Warengruppe", "Menge", "Einzelpreis", "Betrag netto", "Bemerkung"], "DCE6F5")
+    results = {}
     for i, r in enumerate(rows, 5):
-        for column, value in enumerate([r["number"], r["day"], r["written"], r["group"], r["quantity"], float(r["price"]), float(r.get("typed", r["amount"])), r["remark"] or None], 1):
+        r["cell"] = f"G{i}"
+        if "typed" not in r:
+            results[r["cell"]] = r["amount"]
+        for column, value in enumerate([r["number"], r["day"], r["written"], r["group"], r["quantity"], float(r["price"]), float(r["typed"]) if "typed" in r else f"=E{i}*F{i}", r["remark"] or None], 1):
             sheet.cell(i, column, value).border = THIN
         sheet.cell(i, 2).number_format = "DD.MM.YYYY"
         sheet.cell(i, 5).number_format = "#,##0"
         for column in (6, 7):
             sheet.cell(i, column).number_format = "#,##0.00"
-        r["cell"] = f"G{i}"
     last = len(rows) + 4
     total = sum(cents(r.get("typed", r["amount"])) for r in rows)
     sheet.cell(last + 1, 7, f"=SUM(G5:G{last})").number_format = "#,##0.00"
     sheet.cell(last + 1, 7).font = Font(name="Calibri", bold=True)
     widths(sheet, 12, 11, 28, 13, 8, 11, 13, 34)
     sheet.freeze_panes = "A5"
-    save(book, path, "M. Hinrichs", modified, {f"G{last + 1}": total})
+    save(book, path, "M. Hinrichs", modified, {**results, f"G{last + 1}": total})
     return total, f"G{last + 1}"
 
 

@@ -79,7 +79,10 @@ export function renames(desk: Desk, past?: Memory) {
   const listed = (parts: Part[]) => new Map(parts.flatMap((p) => p.entries.filter((e) => !e.covers && e.unit).map((e) => [unitKey(e.unit), e.unit] as const)))
   const [today, last] = [listed(desk.now), new Map([...listed(desk.before), ...(past?.units ?? []).map((u) => [unitKey(u.name), u.name] as const)])]
   if (!last.size) return
-  const [fresh, gone] = [[...today].filter(([key]) => !last.has(key)), [...last].filter(([key]) => !today.has(key))]
+  const gone = [...last].filter(([key]) => !today.has(key))
+  const nameless = new Set(desk.now.filter((p) => p.nameless).map((p) => unitKey(p.unit)))
+  whoSent(desk, nameless, gone.map(([, name]) => name), past)
+  const fresh = [...today].filter(([key]) => !last.has(key) && !nameless.has(key))
   for (const [key, name] of fresh) {
     const words = key.split(' ').filter((w) => w.length > 1)
     const near = gone.filter(([old, text]) => old.split(' ').some((w) => words.includes(w)) || alike(name, text))
@@ -88,6 +91,22 @@ export function renames(desk: Desk, past?: Memory) {
     ask(desk, {
       id: `renamed:${match[0]}|${key}`, kind: 'renamed', entries: desk.now.flatMap((p) => p.entries).filter((e) => !e.covers && unitKey(e.unit) === key), options: ['yes', 'no'], suggest: near.length ? 'yes' : 'no',
       why: { a: match[1], b: name }, apply: () => undefined,
+    })
+  }
+}
+
+/** "orders_export.csv" does not say who has sent it, and some are still missing. The one with the nearest amount is the first guess. */
+function whoSent(desk: Desk, nameless: Set<string>, gone: string[], past?: Memory) {
+  const before = desk.before.flatMap((p) => open(p.entries))
+  const usual = (name: string) => past?.units.find((u) => unitKey(u.name) === unitKey(name))?.total ?? sumOf(before.filter((e) => unitKey(e.unit) === unitKey(name)))
+  for (const key of gone.length ? nameless : []) {
+    const entries = desk.now.flatMap((p) => p.entries).filter((e) => !e.covers && unitKey(e.unit) === key)
+    if (!entries.length) continue
+    const now = sumOf(entries)
+    const far = (name: string) => Math.abs(Math.log((Math.abs(now) + 1) / (Math.abs(usual(name)) + 1)))
+    const names = [...gone].sort((a, b) => far(a) - far(b)).slice(0, 4)
+    ask(desk, {
+      id: `sender:${key}`, kind: 'sender', entries, options: [...names, 'new'], suggest: names[0], why: { file: entries[0].file, unit: entries[0].unit, amount: now, ...Object.fromEntries(names.map((name) => [`last ${name}`, usual(name)])) }, apply: () => undefined,
     })
   }
 }
@@ -119,7 +138,7 @@ export function settleLeftovers(entries: Entry[], past: Memory, month: string): 
 }
 
 /** Rules hold every month. Answers about a single cell or file do not. */
-export const holds = (id: string) => /^(cutoff|posting|returned|period)$|^(same|renamed|gross|hidden|scale|sign|counts):[^|.]*(\|[^.]*)?$/.test(id) && !/\.(xlsx|csv)/.test(id)
+export const holds = (id: string) => /^(cutoff|posting|returned|period)$|^(same|renamed|sender|gross|hidden|scale|sign|counts):[^|.]*(\|[^.]*)?$/.test(id) && !/\.(xlsx|csv)/.test(id)
 
 export function remember(report: Report, memory?: Memory): Memory {
   const answers = { ...memory?.answers }

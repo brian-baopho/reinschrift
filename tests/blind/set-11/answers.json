@@ -10,5 +10,7 @@
  "counts:verwaltung|vat": "in",
  "returned": "in",
  "broken:Sales & Marketing costs November.xlsx|Costs|G32": "3400",
- "names": "yes"
+ "names": "yes",
+ "typo:Kostenbericht_Werk_Regensburg_2025.xlsx|Kosten 2025|O21": "other",
+ "move:KST_4100_4200_Nov25.csv|CSV|H35": "HR"
 }

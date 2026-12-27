@@ -4,5 +4,11 @@
  "sign:siegen": "minus",
  "remark:Kassel Sept 26.xlsx|Tabelle1|E47": "in",
  "cancelled:Paderborn_Umsatz_09-2026.xlsx|Sept 2026|G29": "out",
- "same:bau thorwesten|brandis hoch tiefbau": "no"
+ "same:bau thorwesten|brandis hoch tiefbau": "no",
+ "late:siegen_export_0926.csv|CSV|H74": "invoice",
+ "counts:kassel|deposit": "out",
+ "move:siegen_export_0926.csv|CSV|H53": "Fulda",
+ "same:kessling|kessling malerbetrieb": "yes",
+ "same:brandis hoch tiefbau|brandis htb": "yes",
+ "same:brandis hoch tiefbau|htb": "yes"
 }

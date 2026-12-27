@@ -45,7 +45,7 @@ function found(p: Planted, r: Report, key: Key): boolean {
   if (p.kind === 'name_variant') return (key.aliases ? Object.keys(key.aliases) : []).length > 0 && namesRight(p, r, key)
   if (p.kind === 'checksum') return r.notes.some((n) => /^sum/.test(n.kind) && n.file === p.file)
   if (['total_row'].includes(p.kind)) return !cells.some(worth)
-  if (['number_format', 'date_format', 'header', 'other', 'hidden', 'broken_cell'].includes(p.kind)) return unitRight(p, r, key)
+  if (['number_format', 'date_format', 'header', 'other', 'hidden', 'broken_cell', 'currency'].includes(p.kind)) return unitRight(p, r, key)
   return false
 }
 

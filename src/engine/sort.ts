@@ -15,6 +15,8 @@ export interface Part {
   month: string
   /** Who sent it. Empty if every row names its own region. */
   unit: string
+  /** Neither the file nor the table says who sent it. What is left of the name of the file has to do. */
+  nameless?: boolean
   entries: Entry[]
 }
 
@@ -93,7 +95,7 @@ export function castParts(tables: Table[], month: string, notes: Note[]): { now:
         return (days.length > 9 && span[0] <= 5 && span[span.length - 1] >= 25) || monthly ? days : []
       })
     }
-    if (!now && !before) notes.push({ kind: 'other_file', file: table.book.file, entries: [], why: { month: wide.at(-1) ?? own } })
+    if (!now && !before) notes.push(siblings.size ? { kind: 'other_sheet', file: table.book.file, entries: [], why: { sheet: table.sheet.name, how: 'month', month: wide.at(-1) ?? own } } : { kind: 'other_file', file: table.book.file, entries: [], why: { month: wide.at(-1) ?? own } })
   }
   return result
 }
@@ -134,9 +136,9 @@ export function nameUnits(now: Part[], before: Part[], known: string[], notes: N
     // Cost centres 100, 110 and 120 in one of several files are no units of the report.
     return alone || names.some((n) => /\p{L}/u.test(n) || spelled.has(unitKey(n))) ? names : []
   }
-  /** "Telford opex.xlsx" is "Plant Telford", if no other plant has Telford in its name. */
+  /** "Telford opex.xlsx" is "Plant Telford" or "Telford (UK)", if no other plant has Telford in its name. */
   const knownIn = (text: string) => {
-    const words = [...spelled.values()].map((name) => ({ name, words: unitKey(name).split(' ') }))
+    const words = [...spelled.values()].map((name) => ({ name, words: unitKey(name.replace(/\(.*?\)/g, ' ').trim() || name).split(' ') }))
     const often = (word: string) => words.filter((o) => o.words.includes(word)).length > 1
     const said = ` ${unitKey(text)} `
     return words.map((o) => ({ ...o, words: o.words.filter((word) => word.length > 1 && !often(word)) }))
@@ -182,7 +184,9 @@ export function nameUnits(now: Part[], before: Part[], known: string[], notes: N
     if (listed.length > 1 && (before.includes(part) || !(known ?? found) || match >= listed.length / 2 || alone)) {
       for (const e of part.entries) e.unit = e.unit && !e.covers ? spell(e.unit) : ''
     } else {
-      part.unit = spell(known ?? (found || (listed.length === 1 ? listed[0] : others.length ? table.sheet.name : table.book.file.replace(/\.\w+$/, ''))))
+      const named = known ?? (found || (listed.length === 1 ? listed[0] : others.length ? table.sheet.name : ''))
+      if (!named) part.nameless = true
+      part.unit = spell(named || leftOf(table.book.file))
       for (const e of part.entries) e.unit = part.unit
     }
   }
@@ -190,8 +194,14 @@ export function nameUnits(now: Part[], before: Part[], known: string[], notes: N
   shortForms(now, before, known, notes)
 }
 
+/** "orders_export_2027-03.csv" without the month: "orders export". */
+const leftOf = (file: string) => {
+  const name = file.replace(/\.\w+$/, '')
+  return name.split(/[\s_]+/).filter((word) => !/^[\d.-]+$/.test(word) && !monthsIn(word).length).join(' ') || name
+}
+
 /** "1100 | Plant Görlitz" in last month's report: numbers that stand for one unit each. */
-function unitCodes(parts: Part[]): Map<string, string> {
+export function unitCodes(parts: Part[]): Map<string, string> {
   const codes = new Map<string, string>()
   for (const { table } of parts) {
     const unit = table.columns.find((c) => c.role === 'unit')
@@ -208,19 +218,22 @@ function unitCodes(parts: Part[]): Map<string, string> {
 const CODE = /^(?!(?:19|20)\d\d$)\d{3,6}$/
 const codeIn = (text: string, codes: Map<string, string>) => text.split(/\D+/).map((n) => codes.get(n)).find(Boolean)
 
-/** "EF_Journal.xlsx", and in last month's report "Erfurt" has no file yet. Only if no other name fits. */
+/** "EF_Journal.xlsx" and "Erfurt" in last month's report, or the other way round. Only if no other name fits. */
 function shortForms(now: Part[], before: Part[], known: string[], notes: Note[]) {
-  const names = (parts: Part[]) => parts.flatMap((p) => p.entries.filter((e) => !e.covers && e.unit).map((e) => e.unit))
-  const today = new Map(names(now).map((n) => [unitKey(n), n]))
-  const last = new Map([...names(before), ...known].map((n) => [unitKey(n), n]))
-  const waiting = [...last].filter(([key]) => !today.has(key))
-  const isShort = (short: string, long: string) => short.length < long.length && short[0] === long[0] && [...short].reduce((at, letter) => (at < 0 ? at : long.indexOf(letter, at) + 1 || -1), 0) >= 0
-  for (const [key, name] of [...today].filter(([k]) => !last.has(k) && /^[a-z]{2,4}$/.test(k))) {
-    const [match, more] = waiting.filter(([long]) => isShort(key, long))
-    if (!match || more) continue
-    for (const part of now) for (const e of part.entries) if (unitKey(e.unit) === key) e.unit = match[1]
-    for (const part of now.filter((p) => unitKey(p.unit) === key)) part.unit = match[1]
-    notes.push({ kind: 'unit_as', file: now.find((p) => p.unit === match[1])?.table.book.file ?? '', entries: [], why: { read: name, as: match[1] } })
+  const names = (parts: Part[]) => new Map(parts.flatMap((p) => p.entries.filter((e) => !e.covers && e.unit).map((e) => [unitKey(e.unit), e.unit] as const)))
+  const [today, report] = [names(now), names(before)]
+  const last = new Map([...known.map((n) => [unitKey(n), n] as const), ...report])
+  const isShort = (short: string, long: string) => /^[a-z]{2,4}$/.test(short) && !isUnitName(short) && short.length < long.length && short[0] === long[0] && [...short].reduce((at, letter) => (at < 0 ? at : long.indexOf(letter, at) + 1 || -1), 0) >= 0
+  const pairs = [...today].filter(([key]) => !last.has(key)).flatMap(([key, name]) => [...last].filter(([old]) => !today.has(old) && (isShort(key, old) || isShort(old, key))).map(([old, was]) => ({ key, name, old, was })))
+  for (const { key, name, old, was } of pairs) {
+    if (pairs.some((p) => (p.key === key) !== (p.old === old))) continue
+    // The long name is the one to read. What the memory calls a unit cannot be changed here.
+    const [read, as, parts] = key.length > old.length && report.has(old) ? [was, name, before] : [name, was, now]
+    for (const part of parts) {
+      if (unitKey(part.unit) === unitKey(read)) part.unit = as
+      for (const e of part.entries) if (unitKey(e.unit) === unitKey(read)) e.unit = as
+    }
+    notes.push({ kind: 'unit_as', file: parts.find((p) => p.unit === as || p.entries.some((e) => e.unit === as))?.table.book.file ?? '', entries: [], why: { read, as } })
   }
 }
 

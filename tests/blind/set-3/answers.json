@@ -3,5 +3,6 @@
  "sign:kassel": "minus",
  "counts:bremen|voucher": "out",
  "counts:grosshandel|consignment": "out",
- "rate:CHF": "1.0712"
+ "rate:CHF": "1.0712",
+ "typo:Filialen_Mai_2026.xlsx|Bremen|F10": "other"
 }

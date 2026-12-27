@@ -9,5 +9,6 @@
  "counts:gebaeude reading|transfer": "out",
  "rate:GBP": "1.148",
  "renamed:gebaeude uk|gebaeude reading": "yes",
- "same:cleaning harrowmead|clng harrowmead": "yes"
+ "same:cleaning harrowmead|clng harrowmead": "yes",
+ "typo:IT costs Oct 2025.xlsx|Oct 2025|H27": "other"
 }

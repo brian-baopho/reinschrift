@@ -116,6 +116,12 @@ function missing(desk: Desk, part: Part) {
 
 // ---- slips --------------------------------------------------------------------------------------------
 
+/** Another number in the cell: a rate, thousands and tax do to it what they have done to the first one. */
+function instead(e: Entry, other: number, now: Cents): Cents {
+  const factor = e.steps.reduce((f, { cause, why }) => (cause === 'currency' ? f * Number(why?.rate) : cause === 'scale' ? f * Number(why?.factor) : cause === 'gross' ? f / (1 + Number(why?.rate) / 100) : f), sideOf(e))
+  return cents(other * (Math.abs(cents(e.written! * factor) - now) < 2 ? factor : now / 100 / e.written!))
+}
+
 /** A decimal point that slipped by one, two or three places. */
 const SHIFTS = [0.1, 0.01, 0.001, 10, 100, 1000]
 function isSlip(right: number, written: number): boolean {
@@ -131,8 +137,8 @@ function slips(desk: Desk, part: Part) {
   const list = doubtful(part.entries, 'typo').filter((e) => e.written)
   const question = (e: Entry, other: number, why: Why, suggest = 'as_is') =>
     ask(desk, {
-      id: `typo:${e.key}`, kind: 'typo', entries: [e], options: ['as_is', 'other'], suggest, why: { written: cents(e.written!), other: cents(other), party: who(e), ...why },
-      apply: (answer, _, now) => (answer === 'as_is' ? undefined : { cause: 'typo', change: cents(((now / 100) * other) / e.written!) - now }),
+      id: `typo:${e.key}`, kind: 'typo', entries: [e], options: ['as_is', 'other'], suggest, why: { party: who(e), ...why, written: cents(e.written!), other: cents(other) },
+      apply: (answer, _, now) => (answer === 'as_is' ? undefined : { cause: 'typo', change: instead(e, other, now) - now }),
     })
 
   usualPrices(list, question)
@@ -148,8 +154,11 @@ function slips(desk: Desk, part: Part) {
       const right = Math.sign(e.written!) * Math.abs(value)
       const extra = byPrice ? Math.round((Math.abs(value) - Math.abs(e.quantity! * e.price!)) * 100) / 100 : 0
       const why: Why = byPrice ? { quantity: e.quantity!, price: e.price!, written: e.written!, ...(extra && { extra }) } : { proof: 'columns', written: e.written! }
-      if (isSlip(right, e.written!)) correct(e, 'typo', sideOf(e) * cents(right), { ...why, right })
-      else question(e, right, why)
+      const slip = isSlip(right, e.written!)
+      // Tax and gross agree with each other. Quantity times price is only another opinion: the quantity could have the slip.
+      const proof = byPrice || part.column.sums ? proofOf(desk, part, e, right) : 'columns'
+      if (slip && proof) correct(e, 'typo', sideOf(e) * cents(right), { ...why, proof, right })
+      else question(e, right, why, slip ? 'other' : 'as_is')
     }
     if (byPrice) return
   }
@@ -208,6 +217,18 @@ function slips(desk: Desk, part: Part) {
   if ((jump && jump > 7 && jump < 14) || (!jump && sizes.length >= 8 && sizes[0] > 10 * sizes[1] && sizes[0] > 25 * middle)) question(first, first.written! / 10, { unit: part.unit })
 }
 
+/**
+ * What else says that the amount is wrong, and not the quantity: everywhere else Excel works it out and
+ * this cell was typed over, the total of the file needs the right one, or an older copy still has it.
+ */
+function proofOf(desk: Desk, part: Part, e: Entry, right: number): 'typed' | 'total' | 'copy' | undefined {
+  const isWorkedOut = (o: Entry) => !!part.table.sheet.rows[o.row]?.[o.column]?.formula
+  const others = part.entries.filter((o) => o !== e && !o.covers && o.written !== undefined)
+  if (!isWorkedOut(e) && others.length > 2 && others.filter(isWorkedOut).length >= others.length * 0.7) return 'typed'
+  if (part.entries.some((t) => t.covers?.includes(e) && t.written !== undefined && near(written(t.covers) + sideOf(e) * (right - e.written!), t.written))) return 'total'
+  return e.id && desk.now.some((p) => p !== part && p.unit === part.unit && p.entries.some((o) => o.id === e.id && o.written && near(o.written, right))) ? 'copy' : undefined
+}
+
 /** Every bowl costs 13.50, and one row says 135.00. Quantity times price fits there, so only the price gives it away. */
 function usualPrices(list: Entry[], question: (e: Entry, other: number, why: Why, suggest: string) => void) {
   for (const same of Map.groupBy(list.filter((e) => e.price && (e.article || e.item)), (e) => fold(e.article || e.item)).values()) {
@@ -239,6 +260,11 @@ function scales(desk: Desk, part: Part) {
   const list = numbered(part.entries)
   const sum = Math.abs(cents(doubtful(list, 'scale').reduce((s, e) => s + inFile(e), 0)))
   const usual = desk.usual.get(unitKey(part.unit))
+  const others = usual || factor !== 1 || part.month !== desk.month ? undefined : besideOthers(desk, part, list)
+  if (others) return void ask(desk, {
+    id: `scale:${unitKey(part.unit || part.table.book.file)}`, kind: 'scale', entries: list, options: ['1000', '1'], suggest: others.round ? '1000' : '1', why: { unit: part.unit, sum, low: others.low, high: others.high, factor: 1000 },
+    apply: (answer, e, now) => (answer === '1' ? undefined : { cause: 'scale', change: cents(inFile(e) * 1000) - now }),
+  })
   const far = (value: number) => !!usual && Math.abs(Math.log10(value / usual)) > 1.7
   // Next to last month it could be in thousands, or somebody lost the decimal point on the way.
   const likely = factor !== 1 ? factor : [1000, 0.01].find((f) => usual && Math.abs(Math.log10((sum * f) / usual)) < 0.7) ?? 1000
@@ -247,6 +273,22 @@ function scales(desk: Desk, part: Part) {
   else if (sum && part.month === desk.month && (factor !== 1 || (far(sum) && !far(sum * likely)))) {
     ask(desk, { id: `scale:${unitKey(part.unit || part.table.book.file)}`, kind: 'scale', entries: list, options: [String(likely), '1'], suggest: factor !== 1 ? '1' : String(likely), why: { unit: part.unit, sum, usual: usual ?? 0, factor: likely }, apply })
   }
+}
+
+/**
+ * Nobody knows this unit from last month, and its amounts are a thousand times smaller than those of all
+ * others: 86.4 for wages, where the others have 48,600. That is a list in thousands that does not say so.
+ */
+function besideOthers(desk: Desk, part: Part, list: Entry[]): { low: Cents; high: Cents; round: boolean } | undefined {
+  const middle = (entries: Entry[]) => entries.map((e) => Math.abs(inFile(e))).sort((a, b) => a - b)[Math.floor(entries.length / 2)]
+  const rest = [...Map.groupBy(desk.now.filter((p) => p.unit && unitKey(p.unit) !== unitKey(part.unit) && scaleOf(p.column.title, p.table.title) === 1), (p) => unitKey(p.unit)).values()].map((parts) => numbered(parts.flatMap((p) => p.entries))).filter((entries) => entries.length > 2)
+  if (rest.length < 2 || list.length < 3) return undefined
+  const usual = rest.map(middle).sort((a, b) => a - b)[Math.floor(rest.length / 2)]
+  const own = middle(list)
+  const sums = rest.map((entries) => Math.abs(cents(entries.reduce((s, e) => s + inFile(e), 0)))).sort((a, b) => a - b)
+  if (!own || own * 1000 < usual / 6 || own * 1000 > usual * 6 || Math.abs(cents(list.reduce((s, e) => s + inFile(e), 0))) > sums[0] / 10) return undefined
+  // Euros and cents hardly ever end in a zero every time.
+  return { low: sums[0], high: sums.at(-1)!, round: list.length > 3 && list.every((e) => Number.isInteger(Math.round(e.written! * 1e6) / 1e5)) }
 }
 
 /** In the books, costs are posted to debit and revenue to credit. The other side takes something back, and has no minus. */
@@ -276,7 +318,10 @@ function taxes(desk: Desk, part: Part) {
   const isMarked = (line: string) => /^\s*[*¹²³]/.test(line) && list.some((e) => e.remark.includes(line.replace(/^\s*[*¹²³]+/, '').trim()))
   // A line below the table can say it for all amounts, unless the column or a neighbour knows better.
   const small = table.columns.some((c) => c !== column && c.role === 'gross') || isNet(column.title) ? undefined : taxIn(`${table.title}\n${table.notes}`.split('\n').filter((line) => !isNet(line) && !isMarked(line)).join('\n'))
-  const said = taxIn(column.title) ?? (column.role === 'gross' ? 0 : small)
+  // "VK inkl. MwSt" times pieces makes amounts with tax, even if the column is only called "Umsatz".
+  const price = table.columns.find((c) => c.role === 'price')
+  const priced = price && column.role === 'amount' && !isNet(column.title) && multiplies(part) ? taxIn(price.title) : undefined
+  const said = taxIn(column.title) ?? (column.role === 'gross' ? 0 : (priced ?? small))
   const nearby = taxIn(`brutto ${table.around}`)
   const product = column.role === 'gross' && column.by && column.rate === undefined ? multiplies(part)?.product : undefined
   const rates = said === 0 ? taxPerRow(part, list) : undefined
@@ -298,7 +343,7 @@ function taxes(desk: Desk, part: Part) {
   if (!unnamed.length) return
   const whole = said !== undefined
   const id = `gross:${whole ? unitKey(part.unit || table.book.file) : unnamed[0].key}`
-  const why: Why = whole ? { unit: part.unit, column: column.title } : { unit: part.unit, remark: unnamed[0].remark, party: who(unnamed[0]), amount: worth(unnamed[0]) }
+  const why: Why = whole ? { unit: part.unit, column: priced === undefined ? column.title : price!.title } : { unit: part.unit, remark: unnamed[0].remark, party: who(unnamed[0]), amount: worth(unnamed[0]) }
   if (part.month === desk.month) ask(desk, { id, kind: 'gross', entries: unnamed, options: ['0.19', '0.07', '0'], suggest: '0.19', why, apply: untaxed })
   else follow(desk, id, unnamed)
 }

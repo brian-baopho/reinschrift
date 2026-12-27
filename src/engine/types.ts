@@ -145,7 +145,7 @@ export const worth = (entry: Entry): Cents => entry.steps.reduce((sum, s) => sum
 
 export type Doubt =
   | 'version' | 'duplicate' | 'typo' | 'cutoff' | 'returned' | 'cancelled' | 'sign' | 'month' | 'hidden' | 'remark' | 'broken'
-  | 'rate' | 'scale' | 'gross' | 'sum' | 'same' | 'names' | 'unit' | 'counts' | 'period' | 'move' | 'renamed' | 'stale' | 'amounts' | 'odd' | 'column' | 'hand'
+  | 'rate' | 'scale' | 'gross' | 'sum' | 'same' | 'names' | 'unit' | 'counts' | 'period' | 'move' | 'renamed' | 'sender' | 'stale' | 'amounts' | 'odd' | 'column' | 'hand'
 
 /** Something the files alone cannot settle. */
 export interface Question {
