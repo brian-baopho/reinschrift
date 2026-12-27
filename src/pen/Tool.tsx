@@ -40,7 +40,9 @@ export function Tool() {
       el.style.transform = `translate(${x + height * 30}px, ${y + height * 22}px)`
       // The hand is below the line, so the pen never covers what is already written.
       el.style.setProperty('--lean', `${126 - height * 6 + Math.sin(time / 90) * (1 - lift) * 1.1}deg`)
-      frame = lift > 0.985 && !writing ? 0 : requestAnimationFrame(step)
+      const away = lift > 0.985 && !writing
+      if (away) el.style.opacity = '0'
+      frame = away ? 0 : requestAnimationFrame(step)
     }
     wake = () => {
       if (frame) return

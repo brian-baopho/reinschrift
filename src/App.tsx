@@ -412,12 +412,13 @@ export function App({ lang: first, books: sample }: Start) {
     if (!s.change || s.naive === undefined || r.naive === r.total) return ''
     return (
       <>
-        {w.result.versus(s.change.share, r.previous)} <span className="more">{w.result.naive(s.naive)}</span>{' '}
+        {w.result.versus(s.change.share, r.previous)}{' '}
         {w.result.without(
           r.missing,
           s.fresh.map((u) => u.name),
           r.previous,
-        )}
+        )}{' '}
+        <span className="more">{w.result.naive(s.naive, r.missing.length ? r.previous : undefined)}</span>
       </>
     )
   }

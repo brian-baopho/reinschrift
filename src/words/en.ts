@@ -226,7 +226,9 @@ export const en = (f: Formats, sample: Sample = {}) => {
         case 'version':
           return why.equal
             ? 'the same list arrived twice and counts once.'
-            : `two versions arrived${why.was ? `, of ${f.short(String(why.was))} and ${f.short(String(why.is))}. The` : ', and the'} older one does not count.`
+            : why.was
+              ? `the list of ${f.short(String(why.was))} was replaced on ${f.short(String(why.is))}.`
+              : 'two versions arrived, and the older one does not count.'
         case 'stale':
           return `these are the numbers of ${f.monthName(r.previous)} again.`
         case 'scale':
@@ -251,7 +253,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
             : n > 1
               ? `${few(n)} rows are in the list twice.`
               : twin && twin.unit !== first.unit
-                ? `${first.id || 'this row'} is also in the list from ${unit(twin.unit)} and counts there.`
+                ? `${first.id || 'this row'} already counts for ${unit(twin.unit)}.`
                 : `${first.id ? `invoice ${first.id}` : `row ${first.row + 1}`} is in the list twice.`
         case 'month':
           return `${some(n, row(first))} ${n === 1 ? 'is' : 'are'} from ${why.month && l.entries.every((e) => e.date?.slice(0, 7) === why.month) ? f.monthName(String(why.month)) : n === 1 ? 'another month' : 'other months'}.`
@@ -268,7 +270,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
               ? `this list writes ${r.measure === 'cost' ? 'costs' : 'sales'} with a minus.`
               : `${some(n, 'credit note')} ${n === 1 ? 'is' : 'are'} written without a minus.`
         case 'currency':
-          return `${n === 1 ? 'one amount is' : `${few(n)} amounts are`} in ${why.currency}. 1 ${why.currency} is ${f.number(Number(why.rate))} ${r.currency}${n === 1 ? '' : ', and every row is rounded to the cent'}.`
+          return `${n === 1 ? 'one amount is' : `${few(n)} amounts are`} in ${why.currency}, converted ${n === 1 ? '' : 'row by row '}at ${f.number(Number(why.rate))}.`
         case 'hidden':
           return `${n === 1 ? 'a hidden row does' : `${few(n)} hidden rows do`} not count.`
         case 'credited':
@@ -320,7 +322,9 @@ export const en = (f: Formats, sample: Sample = {}) => {
       unknown: 'Without an exchange rate there is no total yet.',
       range: (low: string, high: string) => `Between ${low} and ${high}`,
       versus: (right: number, previous: string) => `${signed(f, right)} against ${f.monthName(previous)}.`,
-      naive: (naive: number) => `Excel’s SUM would have said ${signed(f, naive)}.`,
+      /** The quick look compares with the whole month before, also with those who are left out here. */
+      naive: (naive: number, all?: string) =>
+        `${all ? `Against all of ${f.monthName(all)}, ` : ''}Excel’s SUM would have said ${signed(f, naive)}.`,
       /** Why some are left out: no file this month, or no numbers from the month before. */
       without: (missing: string[], fresh: string[], previous: string) =>
         [

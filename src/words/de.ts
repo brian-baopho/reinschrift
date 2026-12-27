@@ -183,7 +183,9 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
           case 'version':
             return why.equal
               ? 'dieselbe Liste kam zweimal und zählt einmal.'
-              : `zwei Fassungen liegen vor, ${why.was ? `vom ${f.short(String(why.was))} und vom ${f.short(String(why.is))} Die` : 'die'} ältere zählt nicht.`
+              : why.was
+                ? `die Fassung vom ${f.short(String(why.was))} wurde am ${f.short(String(why.is))} ersetzt.`
+                : 'zwei Fassungen liegen vor, die ältere zählt nicht.'
           case 'stale':
             return `das sind noch einmal die Zahlen vom ${f.monthName(r.previous)}.`
           case 'scale':
@@ -208,7 +210,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
               : n > 1
                 ? `${few(n)} Zeilen stehen doppelt in der Liste.`
                 : twin && twin.unit !== first.unit
-                  ? `${first.id || 'die Zeile'} steht auch bei ${unit(twin.unit)} und zählt dort.`
+                  ? `${first.id || 'die Zeile'} zählt schon bei ${unit(twin.unit)}.`
                   : `${first.id ? `Rechnung ${first.id}` : `Zeile ${first.row + 1}`} steht doppelt in der Liste.`
           case 'month':
             return `${row(first, n)} ${n === 1 ? 'stammt' : 'stammen'} aus ${why.month && l.entries.every((e) => e.date?.slice(0, 7) === why.month) ? `dem ${f.monthName(String(why.month))}` : n === 1 ? 'einem anderen Monat' : 'anderen Monaten'}.`
@@ -225,7 +227,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
                 ? `in dieser Liste stehen ${r.measure === 'cost' ? 'Kosten' : 'Umsätze'} mit Minus.`
                 : `${some(n, 'eine Gutschrift', 'Gutschriften')} ${n === 1 ? 'steht' : 'stehen'} ohne Minus da.`
           case 'currency':
-            return `${n === 1 ? 'ein Betrag steht' : `${few(n)} Beträge stehen`} in ${why.currency}. 1\u00a0${why.currency} = ${f.number(Number(why.rate))}\u00a0${r.currency}${n === 1 ? '' : ', jede Zeile auf den Cent gerundet'}.`
+            return `${n === 1 ? 'ein Betrag steht' : `${few(n)} Beträge stehen`} in ${why.currency}, ${n === 1 ? '' : 'zeilenweise '}zum Kurs ${f.number(Number(why.rate))} umgerechnet.`
           case 'hidden':
             return `${n === 1 ? 'eine ausgeblendete Zeile zählt' : `${few(n)} ausgeblendete Zeilen zählen`} nicht.`
           case 'credited':
@@ -278,7 +280,8 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       unknown: 'Ohne Wechselkurs gibt es noch keine Summe.',
       range: (low, high) => `Zwischen ${low} und ${high}`,
       versus: (right, previous) => `${signed(f, right)} gegenüber ${f.monthName(previous)}.`,
-      naive: (naive) => `Die Excel-Summe hätte ${signed(f, naive)} ergeben.`,
+      naive: (naive, all) =>
+        `${all ? `Gegenüber dem gesamten ${f.monthName(all)} hätte die` : 'Die'} Excel-Summe ${all ? '' : 'hätte '}${signed(f, naive)} ergeben.`,
       without: (missing, fresh, previous) =>
         [
           missing.length &&

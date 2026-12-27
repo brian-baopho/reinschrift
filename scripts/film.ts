@@ -129,16 +129,16 @@ interface Hands {
 
 /** From five messy files to the finished report, with the three questions answered by hand, and back to the cells. */
 async function scene(page: Page, { wait, point, click }: Hands) {
-  await wait(1700)
+  await wait(1400)
   await click('.sketch .go')
   while (!(await page.locator('.ask').count())) await wait(100)
-  await wait(1000)
+  await wait(800)
   // The other answer first, only to see what it would change.
   await point('.answers button:last-child', 560)
   await wait(900)
   for (let i = 0; i < 3; i++) {
     await click('.answers button:first-child', 560)
-    await wait(i < 2 ? 700 : 2500)
+    await wait(i < 2 ? 700 : 2200)
   }
   // Every number leads to its cells.
   await click('.comment button:has-text("673")')
