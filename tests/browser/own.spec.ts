@@ -25,8 +25,8 @@ test('the saved Excel file remembers the answers', async ({ page }) => {
   await drop(page, [...filesOf('samples/2026-10'), ...filesOf('samples/2026-11')])
   await page.locator('.skip').click()
   // Without the language model nobody notices the note about the goods coming back.
-  await answer(page, { 'Which date decides the month?': 'The invoice date', 'Are these the same customer?': 'The same customer' })
-  await expect(total(page)).toHaveAttribute('aria-label', '€1,388,427.76')
+  await answer(page, { 'Which date decides the month?': 'The delivery date', 'Are these the same customer?': 'The same customer' })
+  await expect(total(page)).toHaveAttribute('aria-label', '€1,349,787.76')
   const { name, bytes } = await saved(page, 'xlsx')
   await drop(page, [{ name, mimeType: 'application/octet-stream', buffer: bytes }, ...filesOf('samples/2026-12')])
   await page.locator('.skip').click()
@@ -34,7 +34,7 @@ test('the saved Excel file remembers the answers', async ({ page }) => {
   // December has a return of its own. The credit note for November counts now, because November had counted the sale.
   await answer(page, { 'Does a sale count if the goods are returned?': 'No' })
   await expect(page.locator('.ask')).toHaveCount(0)
-  await expect(total(page)).toHaveAttribute('aria-label', '€1,817,140.92')
+  await expect(total(page)).toHaveAttribute('aria-label', '€1,844,000.92')
 })
 
 test('says why a file cannot be read', async ({ page }) => {

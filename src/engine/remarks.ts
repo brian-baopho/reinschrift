@@ -103,6 +103,10 @@ export const isTransport = (text: string) => /\b(?:carriage|freight|haulage|haul
 /** "Retoure zu LS-27-0305" beside another number is the booking of what came back, and not the sale. */
 export const isReturnOf = (note: string, own: string) => /^(?:teil)?(?:retoure|ruecksendung|ruecknahme|rueckgabe|gutschrift|returned|returned? goods|goods returned|return|credit(?: note)?) (?:zu|zur|zum|von|aus|fuer|of|for|to|from|on)\b/.test(fold(note))
   && !!own && note.split(/[\s,;:()]+/).some((word) => /\d{3}/.test(word) && fold(word) !== fold(own))
+/** "Lieferschein fehlt noch", "invoice not here yet": the booking counts, but its paper is not there. */
+export const isWaiting = (note: string) => new RegExp(`\\b${PAPER}\\b(?: \\w+){0,2} (?:fehlt|fehlen|folgt|(?:noch )?nicht da|(?:noch )?nicht erhalten|liegt (?:noch )?nicht vor|steht (?:noch )?aus|missing|not (?:here|received|in)|outstanding|follows|to follow)\\b|\\b(?:missing|no|waiting for|awaiting|warten? auf|noch kein\\w*|ohne) (?:the )?${PAPER}\\b(?: (?:yet|noch))?$`).test(fold(note))
+const PAPER = '(?:\\w*lieferschein|(?!um|be|an|ver)\\w*rechnung|beleg|unterschrift|abnahmeprotokoll|(?:proof of )?delivery(?: note)?|delivery note|invoice|receipt|signature|purchase order)'
+
 /** Does a note name a day? */
 export const namesDay = (note: string) => /(?<!\d)\d{1,2}\.\s?\d{1,2}\.(?!\d{3})/.test(note) || new RegExp(`\\b\\d{1,2} ${MONTH_WORD}\\b`).test(fold(note))
 

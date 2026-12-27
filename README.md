@@ -9,7 +9,7 @@ Made by **Pho Duc Gia Bao**, M.Sc. International Information Systems at FAU Erla
 ## What it does
 
 Five offices send their November sales. Added up in Excel, sales are **up 8.4%** on October.
-They are not. They are **down 4.3%**. This is what lies between the two numbers:
+They are not. They are **down 7.0%**. This is what lies between the two numbers:
 
 | | EUR |
 |---|---:|
@@ -21,8 +21,9 @@ They are not. They are **down 4.3%**. This is what lies between the two numbers:
 | One invoice stands in two lists | −14,616.00 |
 | Two invoices are from October | −6,164.00 |
 | The Swiss list is in francs | +16,100.86 |
-| The goods were returned, says a note | −26,180.00 |
-| **The right total** | **1,362,247.76** |
+| Goods delivered in December, says a note | −38,640.00 |
+| Goods that came back, says a note | −26,180.00 |
+| **The right total** | **1,323,607.76** |
 
 One region has not sent anything yet. The app leaves it out of both months instead of reporting a drop.
 
@@ -36,14 +37,14 @@ The company is made up, and so are its numbers. The files are real Excel files a
 - **Pencil** is not certain yet. While a question is open, the digits it could still change stay grey. The answer turns them into ink.
 - **Yellow marker** means one thing only: these cells.
 
-The app corrects what the files prove and asks about what they leave open.
+The app corrects what the files prove and asks about what they leave open. Next to every answer stands the total it leads to. What it cannot check at all, it lists in the report.
 In November it asks three questions. In December it asks none, because it remembers the answers.
 
 ## What you get
 
 ![The Excel report with its clean table, and two of the slides](docs/pictures/files.webp)
 
-- **Excel:** the report page is made of live formulas. They lead to one clean table, each row names file, sheet and cell, and its amount is a formula on that very cell. The table is ready for Power BI, the list of corrections says who decided what.
+- **Excel:** the report page is made of live formulas. They lead to one clean table, each row names file, sheet and cell, and its amount is a formula on that very cell. The table is ready for Power BI. The list of decisions says who made them and what the other answer would have changed.
 - **PowerPoint:** five slides, every title is a conclusion, every chart can be edited.
 
 ## How well it works

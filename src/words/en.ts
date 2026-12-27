@@ -1,9 +1,9 @@
 // Everything the app says in English. German has the same shape, so nothing can be missing.
 
 import type { Reading } from '../engine/desk.ts'
-import type { Line, Report } from '../engine/close.ts'
+import { type Line, type Report, sum } from '../engine/close.ts'
 import { bestSpelling, nameKey } from '../engine/names.ts'
-import { tell } from '../engine/story.ts'
+import { type Gap, openOnes, otherwise, reach, type shifted, tell } from '../engine/story.ts'
 import type { Cause, Entry, Note, Question, Why } from '../engine/types.ts'
 import type { Formats } from './format.ts'
 
@@ -39,6 +39,9 @@ export interface Headline {
 
 /** A name from the rows, the way the report writes it. */
 export const named = (r: Report, name: string) => r.parties.find((p) => p.members.includes(name))?.name ?? bestSpelling([name])
+
+/** Currencies that Excel's SUM adds up as if they were the one of the report. */
+export const foreign = (r: Report) => [...new Set(r.lines.filter((l) => l.cause === 'currency').flatMap((l) => l.entries.map((e) => String(e.steps.find((s) => s.cause === 'currency')!.why?.currency))))]
 
 /** What an explanation needs to know about a line: how many cells, from whom, and the proof. */
 export const facts = (line: Pick<Line, 'cause' | 'entries'>) => {
@@ -92,11 +95,11 @@ export const en = (f: Formats, sample: Sample = {}) => {
     description: 'Drop the Excel files of a month. Reinschrift finds what is wrong, asks only when the files leave something open, and writes the report. Every number leads back to its cells.',
 
     opening: {
-      claim: (month: string, grew: number) => `Excel says ${f.monthName(month)} sales ${grew > 0 ? 'grew' : 'fell'} ${f.percent(Math.abs(grew))}.`,
+      claim: (previous: string, grew: number) => `Excel says sales ${grew > 0 ? 'grew' : 'fell'} ${f.percent(Math.abs(grew))} since ${f.monthName(previous)}.`,
       twist: 'They fell.',
       what: 'Reinschrift reads the messy Excel files of a month, finds what is wrong and writes the finished report.',
       asks: 'It asks only when the files leave something open.',
-      sum: (files: number) => `Excel’s SUM over the ${few(files)} files, in euros and unchecked`,
+      sum: (files: number) => `Excel’s SUM over the ${few(files)} files, as if all of it were in euros`,
       start: 'Find the mistakes',
       own: 'or drop your own files',
       fiction: 'The files belong to Karo & Linie GmbH, a stationery wholesaler that does not exist.',
@@ -107,7 +110,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
     run: {
       title: 'Corrections',
       hint: 'Click a line to see its cells.',
-      naive: (files: number) => (files === 1 ? 'Excel’s SUM over the column' : `Excel’s SUM over all ${few(files)} files`),
+      naive: (files: number, r: Report) => `${files === 1 ? 'Excel’s SUM over the column' : `Excel’s SUM over all ${few(files)} files`}${foreign(r).length ? `, with ${f.list(foreign(r))} counted as ${r.currency}` : ''}`,
       skip: 'Skip',
       again: 'Watch again',
       show: (n: number) => (n === 1 ? 'Show the cell' : `Show the ${f.count(n)} cells`),
@@ -123,7 +126,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
         case 'broken': return n > 1 ? `${amounts} were missing.` : why.proof === 'product' ? `${why.said ? `the cell says ${quote(why.said)}` : 'the cell is empty'}. Quantity times price gives the amount.` : why.proof === 'total' ? `${why.said ? `the cell says ${quote(why.said)}` : 'the cell is empty'}. The total of the file gives the amount.` : 'the missing amount was filled in.'
         case 'total': return n > 1 ? `${few(n)} rows are totals of the rows above them.` : `${why.label ? `row ${first.row + 1}, ${quote(why.label)},` : `row ${first.row + 1}`} is the total of the ${f.count(Number(why.rows))} rows ${first.covers?.[0] && first.covers[0].row > first.row ? 'below' : 'above'} it.`
         case 'summary': return 'this overview only repeats the other tables.'
-        case 'version': return why.equal ? 'the same list arrived twice and counts once.' : 'two versions arrived, and the older one does not count.'
+        case 'version': return why.equal ? 'the same list arrived twice and counts once.' : `two versions arrived${why.was ? `, of ${f.short(String(why.was))} and ${f.short(String(why.is))}. The` : ', and the'} older one does not count.`
         case 'stale': return `these are the numbers of ${f.monthName(r.previous)} again.`
         case 'scale': return `the amounts are written in ${Number(why.factor) < 1 ? 'cents' : 'thousands'}.`
         case 'typo': return n > 1 ? `${amounts} have a slip.` : why.proof === 'typed' ? `${why.quantity ? times(why) : 'the row'} makes ${f.amount(Math.round(Number(why.right) * 100))}, not ${f.amount(Math.round(Number(why.written) * 100))}. Somebody typed over the formula.` : why.proof === 'copy' ? `${why.quantity ? times(why) : 'the row'} makes ${f.amount(Math.round(Number(why.right) * 100))}, not ${f.amount(Math.round(Number(why.written) * 100))}, and the other copy of the list has it right.` : why.proof === 'total' ? `the total of the file only works out with ${f.amount(Math.round(Number(why.right) * 100))}, not with ${f.amount(Math.round(Number(why.written) * 100))}.` : why.quantity ? `${times(why)} is ${f.amount(Math.round(Number(why.right) * 100))}, not ${f.amount(Math.round(Number(why.written) * 100))}.` : why.right ? `the other columns of the row give ${f.amount(Math.round(Number(why.right) * 100))}, not ${f.amount(Math.round(Number(why.written) * 100))}.` : 'the decimal point had slipped.'
@@ -140,7 +143,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
         case 'period': return n === 1 ? `one invoice is for ${span(why)}.` : `${few(n)} invoices are for later months.`
         case 'excluded': return `${topic(why.topic, n, r)} ${n === 1 ? 'does' : 'do'} not count.`
         case 'moved': return `${some(n, 'booking')} ${n === 1 ? 'was' : 'were'} moved.`
-        case 'returned': return n === 1 ? 'a return, so it does not count.' : `${few(n)} returns do not count.`
+        case 'returned': return r.measure === 'cost' ? `the goods went back, so ${n === 1 ? 'the cost does' : `${few(n)} costs do`} not count.` : `the goods came back, so ${n === 1 ? 'the sale does' : `${few(n)} sales do`} not count.`
         case 'remark': return `the note says ${quote(first.remark)}.`
         case 'sum': return 'the total in the file counts, not its rows.'
         case 'odd': return `left out until somebody has checked ${n === 1 ? 'it' : 'them'}.`
@@ -151,6 +154,11 @@ export const en = (f: Formats, sample: Sample = {}) => {
     result: {
       /** Without a total nobody can say what depends on it. */
       open: (n: number, grey?: boolean) => `${n === 1 ? 'One question is' : `${Few(n)} questions are`} open${grey === undefined ? '' : grey ? ', so the grey digits may still change' : ', but the total stays the same'}.`,
+      /** What the open questions can still make of it. */
+      reach: (r: Report) => {
+        const { totals, shares } = reach(r) ?? {}
+        return totals ? `It can be anything from ${(shares ?? totals).map((v) => (shares ? signed(f, v) : f.money(v, r.currency))).join(' to ')}.` : ''
+      },
       done: (missing: string[]) => (missing.length ? `No open questions. The numbers stay provisional until ${theArea(missing)} ${missing.length === 1 ? 'reports' : 'report'}.` : 'No open questions.'),
       unknown: 'Without an exchange rate there is no total yet.',
       range: (low: string, high: string) => `Between ${low} and ${high}`,
@@ -158,7 +166,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
       naive: (naive: number) => `Excel’s SUM would have said ${signed(f, naive)}.`,
       /** Why some are left out: no file this month, or no numbers from the month before. */
       without: (missing: string[], fresh: string[], previous: string) => [
-        missing.length && `${big(theArea(missing))} ${missing.length === 1 ? 'is' : 'are'} still missing, so both months are compared without ${missing.length === 1 ? 'it' : 'them'}.`,
+        missing.length && `${big(theArea(missing))} ${missing.length === 1 ? 'is' : 'are'} still missing and left out of both months.`,
         fresh.length && `${big(theArea(fresh))} ${fresh.length === 1 ? 'has' : 'have'} no numbers for ${f.monthName(previous)} and ${fresh.length === 1 ? 'is' : 'are'} left out here.`,
       ].filter(Boolean).join(' '),
       single: 'Added up without mistakes.',
@@ -175,7 +183,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
           const other = why.posted ? 'posting' : 'delivery'
           return {
             title: 'Which date decides the month?',
-            evidence: many ? `${Few(q.entries.length)} bookings have an invoice date in one month and ${why.posted ? 'a posting date' : 'a delivery'} in another.` : `The invoice ${cost ? 'from' : 'for'} ${who} is dated ${f.day(String(why.date))}, but ${why.other ? `${why.posted ? 'was posted' : 'was delivered'} on ${f.day(String(why.other))}` : `the note says ${quote(why.remark)}`}.`,
+            evidence: many ? `${Few(q.entries.length)} bookings have an invoice date in one month and ${why.posted ? 'a posting date' : 'a delivery'} in another.` : `The invoice ${cost ? 'from' : 'for'} ${who} is dated ${f.day(String(why.date))}, but ${why.other ? `${why.posted ? 'was posted' : 'was delivered'} on ${f.day(String(why.other))}` : `the note says ${quote(why.remark)}`}.${why.posted ? '' : q.suggest === 'invoice' ? ' The month of the delivery is already closed.' : cost ? ' In accounting, costs belong to the month of the delivery.' : ' In accounting, a sale counts when the goods are delivered.'}`,
             options: { invoice: { label: 'The invoice date', effect: many ? 'they count in the month of the invoice' : `it counts in ${f.monthName(String(why.date).slice(0, 7))}` }, delivery: { label: `The ${other} date`, effect: many ? `they count in the month of ${other}` : why.other ? `it counts in ${f.monthName(String(why.other).slice(0, 7))}` : `it counts in the month of ${other}` } },
           }
         }
@@ -215,7 +223,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
         case 'typo': return { title: 'Which amount is right?', evidence: why.months ? `${who}: in the other ${few(Number(why.months))} months it is about ${f.amount(Number(why.other))}.` : why.usual ? `${who}: the price is ${f.amount(Math.round(Number(why.price) * 100))} here and ${f.amount(Math.round(Number(why.usual) * 100))} in ${why.where ? 'the other lists' : 'all other rows'}.` : why.quantity ? `${who}: ${times(why)} does not make ${f.amount(Number(why.written))}. Either the amount or the quantity has a slip.` : why.note ? `${who}: the text says ${quote(why.note)}.` : why.proof === 'columns' ? `${who}: the other columns of the row give another amount.` : why.how === 'places' ? `${who}: the cell holds ${f.number(Number(why.said))}. Money has no third decimal place, so this is probably a whole number of thousands.` : why.how === 'small' ? `${who}: this is far less than anything else in the list, and ${f.monthName(r.previous)} had ${f.amount(Number(why.last))}.` : `${who}: this amount is far above everything else in the list.`, options: { as_is: { label: f.amount(Number(why.written)), effect: why.quantity ? 'as in the file, the quantity is wrong' : 'as in the file' }, other: { label: f.amount(Number(why.other)), effect: why.usual ? 'with the usual price' : why.quantity ? 'quantity times price' : why.proof === 'columns' ? 'from the other columns' : why.how ? 'a thousand times as much' : 'the decimal point slipped' } } }
         case 'cancelled': return { title: 'Is this booking cancelled?', evidence: why.struck ? `${who}, ${f.amount(Number(why.amount))}: the row is crossed out.` : `${who}, ${f.amount(Number(why.amount))}: ${quote(why.remark)}`, options: { out: { label: 'Yes', effect: 'it does not count' }, in: { label: 'No', effect: 'it counts' } } }
         case 'sign': return { title: q.entries.length > 1 ? 'Should these credit notes be subtracted?' : 'Should this credit note be subtracted?', evidence: `${unit(String(why.unit))}: ${quote(why.status || why.remark || '')}, but ${many ? 'the amounts have' : 'the amount has'} no minus.`, options: { minus: { label: 'Yes', effect: many ? 'subtract them' : 'subtract it' }, plus: { label: 'No', effect: many ? 'add them' : 'add it' } } }
-        case 'month': return { title: 'Which month does this belong to?', evidence: `${who}, ${why.id || f.amount(Number(why.amount))}, is dated ${f.date(String(why.date))}. The rows around it are from ${now}.`, options: { in: { label: f.month(r.month), effect: 'the date has a typing error' }, out: { label: f.month(String(why.date).slice(0, 7)), effect: 'it does not count here' } } }
+        case 'month': return { title: `Which month does ${why.id || 'this booking'} belong to?`, evidence: `${who}, ${why.id || f.amount(Number(why.amount))}, is dated ${f.date(String(why.date))}. The rows around it are from ${now}.`, options: { in: { label: f.month(r.month), effect: 'the date has a typing error' }, out: { label: f.month(String(why.date).slice(0, 7)), effect: 'it does not count here' } } }
         case 'hidden': return { title: Number(why.count) === 1 ? 'Does the hidden row count?' : 'Do the hidden rows count?', evidence: `${unit(String(why.unit))}: ${some(Number(why.count), 'row')} ${Number(why.count) === 1 ? 'is' : 'are'} hidden, worth ${f.money(Number(why.amount), r.currency)}.`, options: { in: { label: 'Yes', effect: 'count' }, out: { label: 'No', effect: 'leave out' } } }
         case 'remark': return why.right ? { title: 'Which amount is right?', evidence: `${who}: ${quote(why.remark)}`, options: { note: { label: f.amount(Number(why.right)), effect: 'from the note' }, in: { label: f.amount(Number(why.amount)), effect: 'from the cell' }, out: { label: 'Neither', effect: 'leave it out' } } } : { title: 'Does this amount count?', evidence: `${who}, ${f.amount(Number(why.amount))}: ${quote(why.remark)}`, options: { in: { label: 'Yes' }, out: { label: 'No' } } }
         case 'broken': return { title: 'Which amount belongs here?', evidence: `${who || unit(String(why.unit))}: ${why.said ? `the cell says ${quote(why.said)}` : 'the cell is empty'}${why.right ? `, and the note says ${quote(why.remark)}` : ''}.`, options: { out: { label: 'Leave it out' }, note: { label: f.amount(Number(why.right)), effect: 'from the note' } }, unit: `${{ 1000: 'thousand ', 1e6: 'million ' }[Number(why.factor)] ?? ''}${why.currency}` }
@@ -256,7 +264,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
     by: { you: 'Decided by hand', files: 'Proven by the files', memory: (month: string) => `As decided in ${f.monthName(month)}` },
     change: 'Change',
 
-    questions: { count: (at: number, all: number) => `Question ${at} of ${all}`, later: 'Next one', assumed: 'assumed for now', total: (amount: string) => `Total ${amount}`, leave: 'Not sure? Leave it open. The report will say so.', rate: 'Without the rate there is no total.', turn: 'The other way round' },
+    questions: { count: (at: number, all: number) => `Question ${at} of ${all}`, later: 'Next one', assumed: 'used for now', total: (amount: string) => `Total ${amount}`, leave: 'Not sure? Leave it open. The report will say so.', rate: 'Without the rate there is no total.', turn: 'The other way round' },
 
     report: {
       title: (month: string) => `Monthly report ${f.month(month)}`,
@@ -289,7 +297,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
         title: (r: Report) => {
           const { both, fresh, far, units: way } = tell(r)
           const what = r.measure === 'cost' ? 'Costs' : 'Sales'
-          if (!far) return r.units.length > 1 ? `What the ${units} reported` : 'What came in'
+          if (!far) return r.units.length > 1 ? `What each ${unitWord} adds` : 'What came in'
           const by = far.now - far.before!
           if (both.length > 1 && way !== 'mixed') return `${what} ${way === 'fell' ? 'fell' : 'rose'} in ${both.length === 2 ? 'both' : `all ${few(both.length)}`} ${units}${fresh.length ? ` that can be compared` : r.missing.length ? ' that reported' : ''}`
           return `${unit(far.name)} ${by < 0 ? 'fell' : 'grew'}${both.length > 1 ? ' the most,' : ''} by ${f.whole(Math.abs(by), r.currency)}`
@@ -323,7 +331,11 @@ export const en = (f: Formats, sample: Sample = {}) => {
         const text = r.partner === 'customer' ? `did ${name} order ${less ? 'less' : 'more'}` : r.partner === 'supplier' ? `did ${name} charge ${less ? 'less' : 'more'}` : `did ${r.measure === 'cost' ? 'the costs for' : 'sales of'} ${name} ${less ? 'fall' : 'rise'}`
         return `Why ${text}? The files do not say.`
       },
+      /** A customer whose drop or growth is no news, only another month. */
+      shifted: ({ name, amount, all, month }: ReturnType<typeof shifted>[0], r: Report) => `The ${amount < 0 ? 'drop' : 'growth'} at ${name} is ${all ? 'only' : 'mostly'} a matter of dates: ${f.money(Math.abs(amount), r.currency)} ${amount > 0 ? 'comes from' : month > r.month ? 'counts in' : 'belongs to'} ${f.monthName(month)}.`,
       decisions: 'Decisions',
+      /** What the total would be with the other answer. */
+      otherwise: (by: number, r: Report) => `otherwise ${f.money(Math.abs(by), r.currency)} ${by > 0 ? 'more' : 'less'}`,
       apart: { title: (n: number) => (n === 1 ? 'Two similar names were kept apart' : `${Few(n)} pairs of similar names were kept apart`), show: 'Show them', join: 'Same name' },
       missing: {
         title: (name: string) => `${unit(name)} is still missing`,
@@ -341,7 +353,7 @@ export const en = (f: Formats, sample: Sample = {}) => {
       title: 'What each file adds',
       file: 'File', naive: 'Excel’s SUM', counts: 'In the report', total: 'Total',
       rows: (n: number, from: string[], column?: string) => `${from.length > 3 ? `${Few(from.length)} ${units}` : f.list(from.map(unit))}, ${f.count(n)} ${n === 1 ? 'row' : 'rows'}${column ? ` from the column ${quote(column)}` : ''}.`,
-      fixed: (causes: Cause[]) => (causes.length ? `Corrected: ${causes.map((c) => small(CAUSES[c])).join(', ')}.` : 'Nothing to correct.'),
+      fixed: (causes: Cause[], slips: boolean) => (causes.length || slips ? `Corrected: ${[...causes.map((c) => small(CAUSES[c])), ...(slips ? ['date'] : [])].join(', ')}.` : 'Nothing to correct.'),
       out: (cause: Cause) => `Does not count: ${small(CAUSES[cause])}.`,
       note: ({ kind, why, entries }: Note): string => {
         if (kind === 'sum_right') return 'The total in the file says the same.'
@@ -359,6 +371,19 @@ export const en = (f: Formats, sample: Sample = {}) => {
       leave: 'Leave it out',
       take: 'Count it anyway',
       undo: 'Undo',
+    },
+
+    gaps: {
+      title: 'What could not be checked',
+      basis: 'Cannot be checked',
+      text: (g: Gap, r: Report): string => {
+        // Areas if the files name them, or else the files themselves.
+        if (g.kind === 'totals') return `There is no total in ${g.files.length > 4 ? `${few(g.files.length)} files` : g.areas.length && g.areas.length < 5 ? `the ${g.files.length === 1 ? 'file' : 'files'} from ${f.list(g.areas.map(unit))}` : f.list(g.files)}, so nothing proves that all rows are here. If it matters, ask the ${g.files.length === 1 ? 'sender for the total' : 'senders for their totals'}.`
+        const [n, amount] = [g.entries.length, f.money(sum(g.entries, g.kind === 'paper' ? undefined : (e) => e.naive), r.currency)]
+        const what = `${big(some(n, row(g.entries[0])))} for ${amount}`
+        if (g.kind === 'paper') return `${what} ${n === 1 ? 'counts' : 'count'}, although a document is still missing: ${quote(g.note)}.`
+        return `${what} ${n === 1 ? 'is' : 'are'} from ${f.monthName(r.previous)} and ${n === 1 ? 'does' : 'do'} not count here. ${g.listed ? `The files for ${f.monthName(r.previous)} do not list ${n === 1 ? 'it' : 'them'} either.` : `The report for ${f.monthName(r.previous)} has only totals, so it does not show whether ${n === 1 ? 'it is' : 'they are'} in it.`}`
+      },
     },
 
     approval: {
@@ -398,7 +423,15 @@ export const en = (f: Formats, sample: Sample = {}) => {
       question: 'Question', evidence: 'What the files say', answer: 'Answer', assumed: (answer: string) => `${answer} (provisional)`,
       rates: 'Exchange rate', rate: 'Rate',
       stale: 'The numbers have changed since the comment was written.',
-      draft: (n: number) => `Draft. ${n === 1 ? 'One question is' : `${Few(n)} questions are`} open, and the numbers can still change.`,
+      draft: (r: Report) => {
+        const n = openOnes(r).length
+        const result = en(f, sample).result.reach(r)
+        return `Draft. ${n === 1 ? 'One question is' : `${Few(n)} questions are`} open${result ? `. ${result}` : ', and the numbers can still change.'}`
+      },
+      other: 'With the other answer',
+      rest: (n: number, r: Report) => `${f.count(n)} more ${party(r, n !== 1)}`,
+      without: (name: string) => `Total without ${name}`,
+      memory: (sheet: string) => `The hidden sheet ${quote(sheet)} keeps these decisions for next month. To see it, right-click a sheet tab and choose Unhide.`,
       causes: CAUSES,
     },
 
@@ -407,14 +440,25 @@ export const en = (f: Formats, sample: Sample = {}) => {
       without: (r: Report) => `Both months without ${theArea(r.missing)}`,
       mover: (name: string, now: string, before: string, month: string) => `${name}: ${now} after ${before} in ${f.monthName(month)}.`,
       others: (n: number, amount: string, change: number, r: Report) => `${n === 1 ? `The other ${party(r)}` : `The other ${f.count(n)} ${party(r, true)} together`}: ${amount} ${change < 0 ? 'less' : 'more'}.`,
-      naive: (r: Report, share: number) => `Uncorrected, ${f.monthName(r.month)} ${r.measure === 'cost' ? 'costs' : 'sales'} would be ${Math.abs(share) < 0.0005 ? 'level' : `${share > 0 ? 'up' : 'down'} ${f.percent(Math.abs(share))}`}`,
+      naive: (r: Report) => `Uncorrected, the total would be ${f.whole(Math.abs(r.naive - r.total), r.currency)} too ${r.naive > r.total ? 'high' : 'low'}`,
       bridge: 'From Excel’s sum to the corrected total',
       naiveShort: 'Excel’s SUM',
       right: 'Corrected total',
       rest: (n: number) => `${Few(n)} smaller ones`,
-      open: (n: number) => (n === 1 ? 'One question is still open' : `${Few(n)} questions are still open`),
-      closed: 'No open questions',
-      waiting: (name: string, before: string, month: string) => `${name} reported ${before} in ${f.monthName(month)} and is left out of both months.`,
+      more: (n: number) => `${Few(n)} more ${n === 1 ? 'is' : 'are'} in the workbook.`,
+      open: (r: Report) => {
+        const [n, shares] = [openOnes(r).length, reach(r)?.shares]
+        if (shares && shares[0] * shares[1] > 0) return `${shares[0] < 0 ? 'A decline' : 'Growth'} either way: ${shares.map(Math.abs).sort((a, b) => a - b).map(f.percent).join(' to ')}`
+        return n === 1 ? 'One question is still open' : `${Few(n)} questions are still open`
+      },
+      /** How much money the answers have moved, one way or the other. */
+      closed: (r: Report) => {
+        const by = r.questions.flatMap((q) => otherwise(r, q) ?? []).map((t) => Math.abs(t - r.total))
+        const missing = r.missing.length ? `${r.missing.length > 2 ? `${few(r.missing.length)} ${units}` : theArea(r.missing)} ${r.missing.length === 1 ? 'is' : 'are'} still missing` : ''
+        if (!by.length) return big(missing) || 'No open questions'
+        return `${by.length === 1 ? 'One decision moves' : `${Few(by.length)} decisions move`} ${f.whole(by.reduce((a, b) => a + b), r.currency)}${missing && `, and ${missing}`}`
+      },
+      waiting: (name: string, before: string, month: string) => `${name} has not reported yet and is left out of both months (${f.monthName(month)}: ${before}).`,
     },
 
     model: {

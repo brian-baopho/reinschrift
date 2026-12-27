@@ -4,7 +4,7 @@
 import { noteKey, type Reading, readingOf } from '../engine/desk.ts'
 import type { Report, Share } from '../engine/close.ts'
 import { type Entry, worth } from '../engine/types.ts'
-import { signalIn } from '../engine/remarks.ts'
+import { isWaiting, signalIn } from '../engine/remarks.ts'
 import { MOST } from './model.ts'
 
 export interface Unknown {
@@ -22,7 +22,7 @@ export function unknownNotes(r: Report): Unknown[] {
   const everywhere = new Set(r.parts.now.filter((p) => p.entries.length > 5 && p.entries.filter((e) => e.remark).length > p.entries.length * 0.6).flatMap((p) => p.entries))
   for (const e of r.entries) {
     const key = noteKey(e.remark)
-    if (!/[a-z]{3}/.test(key) || signalIn(e.remark, e.date?.slice(0, 7) ?? r.month)) continue
+    if (!/[a-z]{3}/.test(key) || isWaiting(e.remark) || signalIn(e.remark, e.date?.slice(0, 7) ?? r.month)) continue
     if (!list.has(key)) list.set(key, { note: e.remark.slice(0, MOST.letters), entries: [], reading: readingOf(r.hints, e.remark), everywhere: everywhere.has(e) })
     list.get(key)!.entries.push(e)
   }

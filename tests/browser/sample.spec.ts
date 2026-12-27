@@ -7,14 +7,14 @@ import { answer, RIGHT, run, saved, settle, total } from './hands.ts'
 
 test('from the wrong sum to a signed report and two files', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Excel says November sales grew 8.4%. They fell.')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Excel says sales grew 8.4% since October. They fell.')
   await expect(page.locator('.sketch .written')).toHaveAttribute('aria-label', '€1,913,730.60')
   await run(page)
   await expect(total(page)).toHaveAttribute('aria-label', /^Between /)
   await settle(page)
   await expect(total(page)).toHaveAttribute('aria-label', RIGHT.november)
   await expect(page.locator('.result')).toContainText('No open questions.')
-  const headline = 'November sales are 4.3% below October, West region still missing'
+  const headline = 'November sales are 7.0% below October, West region still missing'
   await expect(page.locator('.report h2')).toHaveText(headline)
 
   await page.getByLabel('Checked and approved by').fill('Mira Lenz')
@@ -24,7 +24,7 @@ test('from the wrong sum to a signed report and two files', async ({ page }) => 
   const excel = await saved(page, 'xlsx')
   expect(excel.name).toBe('Monthly report November 2026.xlsx')
   const cells = readFile(excel.name, new Uint8Array(excel.bytes)).sheets.flatMap((s) => s.rows.flat()).filter((c) => !!c)
-  expect(cells.some((c) => c.formula && c.value === 1362247.76)).toBe(true)
+  expect(cells.some((c) => c.formula && c.value === 1323607.76)).toBe(true)
   expect(cells.some((c) => String(c.value).includes('Mira Lenz'))).toBe(true)
 
   const slides = await saved(page, 'pptx')
@@ -38,11 +38,22 @@ test('from the wrong sum to a signed report and two files', async ({ page }) => 
 
 test('an answer changes the number, and can be taken back', async ({ page }) => {
   await run(page)
-  await answer(page, { 'Which date decides the month?': 'The delivery date', 'Are these the same customer?': 'Two customers', 'Does a sale count if the goods are returned?': 'Yes' })
+  await answer(page, { 'Which date decides the month?': 'The invoice date', 'Are these the same customer?': 'Two customers', 'Does a sale count if the goods are returned?': 'Yes' })
   await expect(total(page)).not.toHaveAttribute('aria-label', RIGHT.november)
   for (let i = 0; i < 3; i++) await page.locator('.settled button', { hasText: 'Change' }).first().click()
   await settle(page)
   await expect(total(page)).toHaveAttribute('aria-label', RIGHT.november)
+  await expect(page.locator('.settled')).toContainText('otherwise €38,640.00 more')
+})
+
+test('last month\'s number shows last month\'s file', async ({ page }) => {
+  await run(page)
+  await settle(page)
+  const north = page.locator('.squares .bar', { hasText: 'North' })
+  await north.locator('.before').click()
+  await expect(page.locator('.source b')).toHaveText('Monatsbericht Oktober 2026.xlsx')
+  await north.locator('b').click()
+  await expect(page.locator('.source b')).toHaveText('Umsatz Nord November 2026.xlsx')
 })
 
 test('every number of the report leads to cells', async ({ page }) => {
@@ -76,8 +87,8 @@ test('German without starting again', async ({ page }) => {
   await page.getByRole('link', { name: 'Deutsch' }).first().click()
   await expect(page).toHaveURL(/\/de\/$/)
   await expect(page.locator('html')).toHaveAttribute('lang', 'de')
-  await answer(page, { 'Welches Datum bestimmt den Monat?': 'Rechnungsdatum', 'Ist das derselbe Kunde?': 'Derselbe Kunde', 'Zählt ein Umsatz, wenn die Ware zurückkommt?': 'Nein' })
-  await expect(total(page)).toHaveAttribute('aria-label', /^1\.362\.247,76\s€$/)
+  await answer(page, { 'Welches Datum bestimmt den Monat?': 'Lieferdatum', 'Ist das derselbe Kunde?': 'Derselbe Kunde', 'Zählt ein Umsatz, wenn die Ware zurückkommt?': 'Nein' })
+  await expect(total(page)).toHaveAttribute('aria-label', /^1\.323\.607,76\s€$/)
 })
 
 test('who made it is one click away', async ({ page }) => {

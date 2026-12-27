@@ -45,7 +45,7 @@ test('the keyboard is enough', async ({ page, isMobile }) => {
   }
   await press(/^Find the mistakes/)
   await press(/^Skip/)
-  await press(/^The invoice date/)
+  await press(/^The delivery date/)
   await press(/^No/)
   await press(/^The same customer/)
   await expect(total(page)).toHaveAttribute('aria-label', RIGHT.november)

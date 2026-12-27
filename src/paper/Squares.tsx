@@ -1,7 +1,7 @@
 // A table with bars on squared paper: hatched by hand, and one square along a bar is a round amount.
 // Last month is a pencil outline, and whoever has not reported yet is only that outline.
 
-import { useEffect, useRef, useState } from 'react'
+import { type MouseEvent, useEffect, useRef, useState } from 'react'
 import { dice } from '../pen/pen.ts'
 import type { Words } from '../words/en.ts'
 
@@ -17,7 +17,8 @@ export interface Bar {
   total?: boolean
   /** Could still change with an open question. */
   soft?: boolean
-  onShow?: () => void
+  /** Last month's number shows last month's cells first. */
+  onShow?: (before: boolean) => void
   title?: string
 }
 
@@ -49,9 +50,9 @@ export function Squares({ heads, bars, w, currency, caption }: { heads: string[]
       {bars.map((b, i) => {
         const Row = b.onShow ? 'button' : 'div'
         return (
-          <Row key={b.key} {...(b.onShow && { type: 'button' as const, onClick: b.onShow, title: b.title })} className={['bar', b.soft && 'soft', b.total && 'total-row'].filter(Boolean).join(' ')}>
+          <Row key={b.key} {...(b.onShow && { type: 'button' as const, onClick: (e: MouseEvent) => b.onShow!(!!(e.target as Element).closest('.before')), title: b.title })} className={['bar', b.soft && 'soft', b.total && 'total-row'].filter(Boolean).join(' ')}>
             <b>{b.name}{b.note && <i>{b.note}</i>}</b>
-            {heads.map((h, k) => <span key={h}>{b.cells[k] && <><i className="unseen">{h} </i>{b.cells[k]}</>}</span>)}
+            {heads.map((h, k) => <span key={h} className={k === 1 ? 'before' : undefined}>{b.cells[k] && <><i className="unseen">{h} </i>{b.cells[k]}</>}</span>)}
             {(b.now !== undefined || b.before !== undefined) && (
               <svg height={SQUARE * 3 + 1} aria-hidden="true">
                 {zero > 0 && <path className="axis" d={`M${zero * SQUARE} 0V${SQUARE * 3}`} />}

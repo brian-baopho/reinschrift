@@ -2,6 +2,7 @@
 //   node tests/office/export.ts <folder>
 
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { kept } from '../../src/ai/ask.ts'
 import { closeMonth, type Report } from '../../src/engine/close.ts'
 import { readFile } from '../../src/engine/read.ts'
 import { excelOf } from '../../src/files/excel.ts'
@@ -19,11 +20,14 @@ mkdirSync(folder, { recursive: true })
 const words = { en: en(formats('en')), de: de(formats('de')) }
 const sample = (month: string) => readdirSync(`samples/${month}`).filter((f) => f.endsWith('.xlsx')).sort().map((f) => readFile(f.normalize('NFC'), readFileSync(`samples/${month}/${f}`)))
 
-const answers = { cutoff: 'invoice', returned: 'out', 'same:filiale phv ulm|papierhaus vennemann': 'yes' }
-const november = closeMonth({ books: [...sample('2026-10'), ...sample('2026-11')], answers })!
-const december = closeMonth({ books: sample('2026-12'), memory: november.memory })!
+const hints = { notes: kept.notes }
+const answers = { cutoff: 'delivery', returned: 'out', 'same:filiale phv ulm|papierhaus vennemann': 'yes' }
+const november = closeMonth({ books: [...sample('2026-10'), ...sample('2026-11')], answers, hints })!
+const december = closeMonth({ books: sample('2026-12'), memory: november.memory, hints })!
 const big: Record<string, Report> = {
   november, december,
+  'november open': closeMonth({ books: [...sample('2026-10'), ...sample('2026-11')], hints })!,
+  'november by invoice date': closeMonth({ books: [...sample('2026-10'), ...sample('2026-11')], answers: { ...answers, cutoff: 'invoice' }, hints })!,
   'november alone': closeMonth({ books: sample('2026-11'), answers })!,
   'november by hand': closeMonth({ books: [...sample('2026-10'), ...sample('2026-11')], answers: { ...answers, 'cell:Umsatz Nord November 2026.xlsx|November 2026|G12': 'out', 'cell:Süd_Nov_final.xlsx|Umsatz|G9': 'in', 'file:Sales Switzerland 11-2026.xlsx|Sales': 'out' } })!,
   'december without Nord': closeMonth({ books: sample('2026-12').filter((b) => !/Nord/.test(b.file)), memory: november.memory })!,

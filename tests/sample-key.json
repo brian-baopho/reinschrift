@@ -2,16 +2,15 @@
  "2026-11": {
   "month": "2026-11",
   "naive": 1913730.6,
-  "total": 1362247.76,
+  "total": 1323607.76,
   "units": {
    "Nord": 386432.9,
    "Ost": 268647.7,
-   "Süd": 459066.0,
+   "Süd": 420426.0,
    "Schweiz": 248101.16
   },
   "parties": {
    "Papierhaus Vennemann": 147799.6,
-   "Kanzleibedarf Obermoser": 87642.0,
    "Papeterie Grünspecht": 77025.5,
    "Lernland Donauried": 74984.5,
    "Kontor Weyhland": 73497.5,
@@ -24,6 +23,7 @@
    "Tessinato Ufficio": 55033.26,
    "Hefterei Kolbenz": 55000.0,
    "Bürowelt Pleissner": 51060.5,
+   "Kanzleibedarf Obermoser": 49002.0,
    "Buch & Bogen Harmsen": 49001.9,
    "Librairie Montrivage": 48017.67,
    "Müßig & Partner": 45042.0,
@@ -36,7 +36,7 @@
    "Atelier Blaustift": 18016.0
   },
   "answers": {
-   "cutoff": "invoice date: counts in November",
+   "cutoff": "delivery date: counts in December",
    "returned": "does not count",
    "same_customer": [
     "PHV Filiale Ulm",
@@ -221,7 +221,7 @@
     "cells": [
      "G51"
     ],
-    "effect": 0,
+    "effect": 38640.0,
     "needs_human": true
    },
    {
@@ -248,21 +248,21 @@
  "2026-12": {
   "month": "2026-12",
   "naive": 1604995.43,
-  "total": 1843320.92,
+  "total": 1870180.92,
   "units": {
    "Nord": 405768.1,
    "Ost": 268972.0,
-   "Süd": 495713.1,
+   "Süd": 522573.1,
    "West": 384912.77,
    "Schweiz": 287954.95
   },
   "parties": {
+   "Kanzleibedarf Obermoser": 126633.5,
    "Rheinkontor Ahlefeld": 98742.65,
-   "Buchhandlung Sonnfels": 96749.5,
    "Kaufhaus Lohbeck": 96306.94,
    "Papeterie Grünspecht": 93959.0,
    "Kontor Weyhland": 91949.3,
-   "Kanzleibedarf Obermoser": 87993.5,
+   "Buchhandlung Sonnfels": 84969.5,
    "Schreibwaren Ahlenbrook": 80991.2,
    "Papeterie Lindensee": 80080.02,
    "Bürohaus Siepmöller": 77765.33,
@@ -290,18 +290,17 @@
   "missing": [],
   "previous": {
    "month": "2026-11",
-   "total": 1712248.63,
+   "total": 1673608.63,
    "units": {
     "Nord": 386432.9,
     "Ost": 268647.7,
-    "Süd": 459066.0,
+    "Süd": 420426.0,
     "Schweiz": 248101.16,
     "West": 350000.87
    },
    "parties": {
     "Papierhaus Vennemann": 147799.6,
     "Rheinkontor Ahlefeld": 91279.63,
-    "Kanzleibedarf Obermoser": 87642.0,
     "Papeterie Grünspecht": 77025.5,
     "Lernland Donauried": 74984.5,
     "Kontor Weyhland": 73497.5,
@@ -318,6 +317,7 @@
     "Hefterei Kolbenz": 55000.0,
     "Bürowelt Pleissner": 51060.5,
     "Schulring Westfeld": 50197.11,
+    "Kanzleibedarf Obermoser": 49002.0,
     "Buch & Bogen Harmsen": 49001.9,
     "Librairie Montrivage": 48017.67,
     "Müßig & Partner": 45042.0,
@@ -329,7 +329,7 @@
     "Kopierwerk Elstertal": 22997.5,
     "Atelier Blaustift": 18016.0
    },
-   "comparable": 1712248.63
+   "comparable": 1673608.63
   },
   "planted": [
    {
@@ -451,7 +451,13 @@
     "cells": [
      "G61"
     ],
-    "effect": 0
+    "effect": 11780.0
+   },
+   {
+    "kind": "carried",
+    "file": null,
+    "cells": [],
+    "effect": -38640.0
    },
    {
     "kind": "credited",

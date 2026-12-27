@@ -34,7 +34,7 @@ export function Calculation({ report, files, shown, live, w, onShow }: Props) {
       <li>
         <span className="sign">{report.naive < 0 && write('−', true, null)}</span>
         <span className="figure">{write(amount(report.naive), true, null)}</span>
-        <span className="say">{w.run.naive(files)}</span>
+        <span className="say">{w.run.naive(files, report)}</span>
       </li>
       {report.lines.slice(0, shown).map((line, i) => {
         const draft = isOpen(line)

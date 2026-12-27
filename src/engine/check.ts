@@ -26,6 +26,12 @@ export function check(desk: Desk) {
   gaps(desk)
 }
 
+/** The days two files were saved on, if they differ. */
+const saved = (old: Part, fresh: Part): Why => {
+  const [was, is] = [old, fresh].map((p) => p.table.book.modified?.slice(0, 10) ?? '')
+  return was && is && was < is ? { was, is } : {}
+}
+
 // ---- whole tables ------------------------------------------------------------------------------------
 
 function olderCopies(desk: Desk) {
@@ -39,7 +45,7 @@ function olderCopies(desk: Desk) {
     const name = (p: Part) => (a.table.book === b.table.book ? p.table.sheet.name : p.table.book.file)
     const row = (e: Entry) => `${fold(e.id)}|${fold(e.party)}|${e.written}`
     const known = new Set(old.entries.map(row))
-    const why = { newer: name(fresh), older: name(old), added: open(fresh.entries).filter((e) => !known.has(row(e))).length }
+    const why = { newer: name(fresh), older: name(old), added: open(fresh.entries).filter((e) => !known.has(row(e))).length, ...saved(old, fresh) }
     const equal = !why.added && open(fresh.entries).length === open(old.entries).length
     if (equal) for (const e of open(old.entries)) drop(e, 'version', { ...why, equal: 1 })
     else if (Math.abs(age) >= 2) for (const e of open(old.entries)) drop(e, 'version', why)

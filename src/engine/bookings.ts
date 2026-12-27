@@ -6,7 +6,7 @@ import { alike, edits, nameKey } from './names.ts'
 import { amountIn, invoicing, isAbout, isCredit, isReturn, isReturnOf, isShare, isTransport, monthNamed, namesDay, saidBy, signalIn, statusIn, type Signal } from './remarks.ts'
 import { type Part, unitCodes } from './sort.ts'
 import { type Entry, type Question, type Why, worth } from './types.ts'
-import { cents, distance, fold, shiftMonth } from './values.ts'
+import { cents, distance, fold, sameDay, shiftMonth } from './values.ts'
 import { unitKey } from './words.ts'
 
 const bare = (id: string) => fold(id).replace(/ /g, '')
@@ -213,8 +213,10 @@ export function otherMonths(desk: Desk) {
       const [prev, next] = [list[i - 1], list[i + 1]]
       const inside = prev?.date?.startsWith(desk.month) && next?.date?.startsWith(desk.month) && serial(prev) < serial(e) && serial(e) < serial(next)
       const slip = typed && (e.date!.slice(5, 7) === desk.month.slice(5, 7) || distance(booked, desk.month) > 11)
-      if (inside || slip) ask(desk, { id: `month:${e.key}`, kind: 'month', entries: [e], options: ['in', 'out'], suggest: 'in', why: { date: e.date!, id: e.id, party: who(e), amount: worth(e) }, apply: leaveOut('month') })
-      else drop(e, 'month', { date: e.date!, month: booked })
+      if (!inside && !slip) return drop(e, 'month', { date: e.date!, month: booked })
+      const id = `month:${e.key}`
+      ask(desk, { id, kind: 'month', entries: [e], options: ['in', 'out'], suggest: 'in', why: { date: e.date!, id: e.id, party: who(e), amount: worth(e) }, apply: leaveOut('month') })
+      if (desk.answers[id] !== 'out') [e.slip, e.date] = [e.date, sameDay(e.date!, desk.month)]
     })
   }
   // The day a cost was posted decides in the books. Between invoice and delivery, somebody has to choose.
@@ -223,8 +225,10 @@ export function otherMonths(desk: Desk) {
   const isLate = (e: Entry) => !e.delivery && between.get(e)!.delivery === desk.month
   for (const [id, entries] of Map.groupBy([...between.keys()], (e) => (isPosted(between.get(e)!.title) ? 'posting' : isLate(e) ? `late:${e.key}` : 'cutoff'))) {
     const [first] = entries
+    // A sale counts once the goods are delivered. What belongs to a month that is already closed counts now.
+    const late = id === 'cutoff' && entries.some((e) => between.get(e)!.delivery < desk.month)
     ask(desk, {
-      id, kind: 'cutoff', entries, options: ['invoice', 'delivery'], suggest: id === 'cutoff' ? 'invoice' : 'delivery',
+      id, kind: 'cutoff', entries, options: ['invoice', 'delivery'], suggest: late ? 'invoice' : 'delivery',
       from: entries.every((e) => !e.delivery && !signalIn(e.remark, desk.month)) ? 'model' : 'rule',
       why: { count: entries.length, amount: sumOf(entries), party: who(first), remark: first.remark, date: first.date ?? '', other: first.delivery ?? '', unit: first.unit, ...(id === 'posting' && { posted: between.get(first)!.title }) },
       apply: (answer, e, now) => {

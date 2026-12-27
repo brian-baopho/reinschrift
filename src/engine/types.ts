@@ -117,6 +117,8 @@ export interface Entry {
   account: string
   currency: string
   date?: string
+  /** The day as it was written, if it is a slip and `date` has the right one. */
+  slip?: string
   delivery?: string
   quantity?: number
   price?: number

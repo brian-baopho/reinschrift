@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { expect, type Page } from '@playwright/test'
 
-export const RIGHT = { november: '€1,362,247.76', december: '€1,843,320.92' }
+export const RIGHT = { november: '€1,323,607.76', december: '€1,870,180.92' }
 
 /** Answers what is asked: the title of a question, and what to click. */
 export async function answer(page: Page, answers: Record<string, string>) {
@@ -24,7 +24,7 @@ export async function run(page: Page, address = '/') {
 }
 
 /** Every question of the first month, answered as the person in charge would. */
-export const ANSWERS = { 'Which date decides the month?': 'The invoice date', 'Are these the same customer?': 'The same customer', 'Does a sale count if the goods are returned?': 'No' }
+export const ANSWERS = { 'Which date decides the month?': 'The delivery date', 'Are these the same customer?': 'The same customer', 'Does a sale count if the goods are returned?': 'No' }
 export const settle = (page: Page) => answer(page, ANSWERS)
 
 export const total = (page: Page) => page.locator('.total')

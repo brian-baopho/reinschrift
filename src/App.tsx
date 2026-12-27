@@ -210,7 +210,7 @@ export function App({ lang: first, books: sample }: Start) {
         </header>
         {open && (
           <div className="claim">
-            <h1>{w.opening.claim(report.month, tell(report).naive!)} <span>{w.opening.twist}</span></h1>
+            <h1>{w.opening.claim(report.previous, tell(report).naive!)} <span>{w.opening.twist}</span></h1>
             <p>{w.opening.what} <span>{w.opening.asks}</span></p>
           </div>
         )}
@@ -239,7 +239,7 @@ export function App({ lang: first, books: sample }: Start) {
           <>
             <div className="result">
               <Written className="total" {...total} draft={preview.unknown} delay={0} />
-              <p aria-live="polite">{verdict(preview, story)} {pending ? w.result.open(pending, preview.unknown ? undefined : unsettled(preview)) : job.kind === 'second' ? w.next.nothing : w.result.done(report.missing)}</p>
+              <p aria-live="polite">{verdict(preview, story)} {pending ? `${w.result.open(pending, preview.unknown ? undefined : unsettled(preview))} ${w.result.reach(preview)}` : job.kind === 'second' ? w.next.nothing : w.result.done(report.missing)}</p>
               {job.kind === 'own' && <Notes report={report} memory={job.memory} refused={job.refused} w={w} />}
             </div>
             {clicked && <Fate {...{ report, w }} spot={clicked} onCell={cell} onAnswer={answer} onTry={attempt} onAsk={turnTo} onClose={() => setView(undefined)} />}

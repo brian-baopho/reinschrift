@@ -338,7 +338,7 @@ def november(october):
     slip = next(r for r in north[16:] if 6500 <= r["amount"] <= 8600 and r["customer"] != "Papierhaus Vennemann")
     slip["typed"] = slip["amount"] * 10
 
-    # South: an invoice of 30 November for goods that left in December.
+    # South: an invoice of 30 November for goods that were delivered in December. A sale counts with the delivery.
     late = dict(customer="Kanzleibedarf Obermoser", written="Kanzleibedarf Obermoser", group="Papier", quantity=9200, price=Decimal("4.20"),
                 amount=Decimal("38640.00"), day=date(2026, 11, 30), remark="Lieferung 02.12.", number=f"S-{1187 + len(south)}")
     # South: an invoice of North that is in both files.
@@ -371,13 +371,13 @@ def november(october):
 
     # What Excel's SUM gives over the amount columns: text counts as nothing, everything else counts.
     naive = 2 * total_north + sum(r["amount"] for r in old + south_file + swiss)
-    right = {"Nord": north, "Ost": [r for r in east if r is not returned], "Süd": south + [late], "Schweiz": swiss}
+    right = {"Nord": north, "Ost": [r for r in east if r is not returned], "Süd": south, "Schweiz": swiss}
     answer = summary(right)
-    everything = answer["total"] + returned["amount"]
+    everything = answer["total"] + returned["amount"] + late["amount"]
     before = {region: sum(v for (r, _), v in october.items() if r == region) for region in CUSTOMERS}
-    return right, returned, dict(
+    return right, returned, late, dict(
         month="2026-11", naive=naive, **answer,
-        answers={"cutoff": "invoice date: counts in November", "returned": "does not count", "same_customer": ["PHV Filiale Ulm", "Papierhaus Vennemann"]},
+        answers={"cutoff": "delivery date: counts in December", "returned": "does not count", "same_customer": ["PHV Filiale Ulm", "Papierhaus Vennemann"]},
         outcomes=sorted([everything, everything - late["amount"], everything - returned["amount"], everything - late["amount"] - returned["amount"]]),
         missing=["West"], previous=dict(month="2026-10", total=sum(before.values()), units=before, comparable=sum(v for r, v in before.items() if r != "West")),
         planted=[
@@ -389,13 +389,13 @@ def november(october):
             dict(kind="other_month", file="Süd_Nov_final_neu.xlsx", cells=[r["cell"] for r in early], effect=sum(r["amount"] for r in early)),
             dict(kind="currency", file="Sales Switzerland 11-2026.xlsx", cells=[r["cell"] for r in swiss], effect=sum(r["amount"] - r["euros"] for r in swiss)),
             dict(kind="returned", file="Ost_Nov26.xlsx", cells=[returned["cell"]], effect=returned["amount"], needs_human=True),
-            dict(kind="cutoff", file="Süd_Nov_final_neu.xlsx", cells=[late["cell"]], effect=0, needs_human=True),
+            dict(kind="cutoff", file="Süd_Nov_final_neu.xlsx", cells=[late["cell"]], effect=late["amount"], needs_human=True),
             dict(kind="name_variant", file="Süd_Nov_final_neu.xlsx", cells=[], effect=0, needs_human=True, names=["PHV Filiale Ulm", "VENNEMANN PAPIERHAUS", "Papierhaus Vennemann GmbH"]),
             dict(kind="missing_file", file=None, cells=[], effect=0, unit="West"),
         ])
 
 
-def december(november_rows, november_returned):
+def december(november_rows, november_returned, november_late):
     folder, rnd = HERE / "2026-12", Random(2612)
     north = bookings(rnd, "Nord", 12, 4471, "RE-{}")
     east = bookings(rnd, "Ost", 12, 90021902, "{}")
@@ -428,7 +428,7 @@ def december(november_rows, november_returned):
     names = {written: customer for customer, written, *_ in CUSTOMERS["West"]}
     of_west = {m: [dict(customer=names[w], amount=v) for w, v in west[m].items()] for m in west}
     naive = 2 * total_north + sum(r["amount"] for r in south_file + swiss) + 2 * sum(west[12].values()) / 1000
-    answer = summary({"Nord": north, "Ost": [r for r in east if r is not late_credit], "Süd": south + [late], "West": of_west[12], "Schweiz": swiss})
+    answer = summary({"Nord": north, "Ost": [r for r in east if r is not late_credit], "Süd": south + [november_late], "West": of_west[12], "Schweiz": swiss})
     before = summary({**november_rows, "West": of_west[11]})
     return dict(
         month="2026-12", naive=cents(naive), **answer, missing=[],
@@ -440,15 +440,16 @@ def december(november_rows, november_returned):
             dict(kind="duplicate", file="Süd_Dez_final.xlsx", cells=[r["cell"] for r in pasted], effect=sum(r["amount"] for r in pasted)),
             dict(kind="currency", file="Sales Switzerland 12-2026.xlsx", cells=[r["cell"] for r in swiss], effect=sum(r["amount"] - r["euros"] for r in swiss)),
             dict(kind="returned", file="Süd_Dez_final.xlsx", cells=[returned["cell"]], effect=returned["amount"]),
-            dict(kind="cutoff", file="Süd_Dez_final.xlsx", cells=[late["cell"]], effect=0),
+            dict(kind="cutoff", file="Süd_Dez_final.xlsx", cells=[late["cell"]], effect=late["amount"]),
+            dict(kind="carried", file=None, cells=[], effect=-november_late["amount"]),
             dict(kind="credited", file="Ost_Dez26.xlsx", cells=[late_credit["cell"]], effect=late_credit["amount"]),
         ])
 
 
 if __name__ == "__main__":
     october = write_october(HERE / "2026-10" / "Monatsbericht Oktober 2026.xlsx", datetime(2026, 11, 6, 14, 30))
-    november_rows, returned, key_november = november(october)
-    key = {"2026-11": key_november, "2026-12": december(november_rows, returned)}
+    november_rows, returned, late, key_november = november(october)
+    key = {"2026-11": key_november, "2026-12": december(november_rows, returned, late)}
     KEY.parent.mkdir(exist_ok=True)
     KEY.write_text(json.dumps(key, indent=1, ensure_ascii=False, default=lambda d: float(cents(d))) + "\n", encoding="utf-8")
     for month, k in key.items():

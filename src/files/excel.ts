@@ -6,7 +6,7 @@ import { blocks, type Leaf, leavesOf } from '../engine/leaves.ts'
 import { MEMORY_SHEET, pack } from '../engine/memory.ts'
 import { groupNames } from '../engine/names.ts'
 import { address, columnLetter } from '../engine/read.ts'
-import { moversOf, tell } from '../engine/story.ts'
+import { gapsOf, moversOf, otherwise, shifted, tell } from '../engine/story.ts'
 import { type Cell, type Entry, type Role, worth } from '../engine/types.ts'
 import { cents, dateToSerial, isRegular, type NumberStyle, parseNumber, styleIn } from '../engine/values.ts'
 import { headlineOf, type Words } from '../words/en.ts'
@@ -81,27 +81,30 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed, 
       e.date ? { value: dateToSerial(e.date), style: { format: DAY } } : undefined,
       source ? { formula: source, value: cell.value, style: { align: 'right', format: typeof cell.value === 'number' ? '#,##0.00##' : undefined } } : undefined,
       { ...amountOf(e, address(data.length, WRITTEN), copy?.leaf, copy?.name, rates), style: { format: AMOUNT } },
-      { value: [...new Set(e.steps.filter((s) => s.change).map((s) => t.causes[s.cause]))].join(', '), style: { indent: 1 } },
+      { value: [...new Set([...e.steps.filter((s) => s.change).map((s) => t.causes[s.cause]), ...(e.slip ? [t.date] : [])])].join(', '), style: { indent: 1 } },
       { value: both.has(e.unit) ? t.yes : t.no }, { value: e.name }, { value: e.file }, { value: e.sheet },
-      { value: e.column >= 0 ? address(e.row, e.column) : '', link: source || undefined, style: LINK },
+      { value: e.key.split('|').at(-1)!, link: source || undefined, style: source ? LINK : undefined },
     ])
   }
 
-  // ---- every change, with who decided it
+  // ---- every change, with who decided it. Before and after are formulas on the original cell, too.
+  const afterSteps = (e: Entry, count: number): OutCell => {
+    const [copy, sofar] = [home(e), { ...e, steps: e.steps.slice(0, count) }]
+    return !worth(sofar) && count ? { value: 0 } : amountOf(sofar, copy ? at(copy.name, e.row, e.column) : '', copy?.leaf, copy?.name, rates)
+  }
   const changes: OutSheet['rows'] = [[t.line, t.what, t.unit, partner, t.before, t.after, t.fix, t.by, t.file, t.sheet, t.cell].map((value) => ({ value, style: HEAD }))]
   r.lines.forEach((line, i) => {
     for (const e of line.entries) {
       const step = e.steps.findIndex((s) => s.cause === line.cause && s.change && (s.cause === 'hand' || (s.question ?? '') === (line.question?.id ?? '')))
-      const old = e.steps.slice(0, step).reduce((sum, s) => sum + s.change, e.naive)
       const row = changes.length
       const { by, change } = e.steps[step]
       const copy = home(e)
       changes.push([
         { value: i + 1 }, { value: t.causes[line.cause] }, { value: unit(e.unit) }, { value: e.name || e.party },
-        { value: old / 100, style: { format: AMOUNT } }, { value: (old + change) / 100, style: { format: AMOUNT } },
+        { ...afterSteps(e, step), style: { format: AMOUNT } }, { ...afterSteps(e, step + 1), style: { format: AMOUNT } },
         { formula: `${address(row, 5)}-${address(row, 4)}`, value: change / 100, style: { format: CHANGE } },
         { value: line.question && !line.question.answer ? t.open : by === 'files' ? w.by.files : by === 'you' ? w.by.you : w.by.memory(r.previous) },
-        { value: e.file }, { value: e.sheet }, { value: e.column >= 0 ? address(e.row, e.column) : '', link: copy && at(copy.name, e.row, e.column), style: LINK },
+        { value: e.file }, { value: e.sheet }, { value: e.key.split('|').at(-1)!, link: copy && at(copy.name, e.row, e.column), style: copy ? LINK : undefined },
       ])
     }
   })
@@ -118,7 +121,7 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed, 
   const corrections: OutSheet['rows'] = [
     [{ value: t.sheets.corrections, style: TITLE }], [{ value: w.f.month(r.month), style: SOFT }], [],
     [undefined, { value: r.currency, style: { ...HEAD, align: 'right' } }, { style: HEAD }],
-    [undefined, { formula: sums.length > 200 ? undefined : `ROUND(SUM(${sums.join(',')}),2)${cent ? `${cent < 0 ? '' : '+'}${cent / 100}` : ''}`, value: r.naive / 100, style: { ...figure, color: LEAD } }, { value: w.run.naive(files), style: { ...SOFT, indent: 1 } }],
+    [undefined, { formula: sums.length > 200 ? undefined : `ROUND(SUM(${sums.join(',')}),2)${cent ? `${cent < 0 ? '' : '+'}${cent / 100}` : ''}`, value: r.naive / 100, style: { ...figure, color: LEAD } }, { value: w.run.naive(files, r), style: { ...SOFT, indent: 1 } }],
     ...r.lines.map((line, i): OutCell[] => [
       { value: i + 1, style: { ...SOFT, align: 'center' } },
       { formula: `SUMIFS(${t.tables.changes}[${t.fix}],${t.tables.changes}[${t.line}],A${first + i + 2})`, value: line.change / 100, style: { ...figure, format: CHANGE } },
@@ -127,6 +130,9 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed, 
     [undefined, { formula: `SUM(B${first + 1}:B${last + 1})`, value: r.total / 100, style: { ...figure, bold: true, size: 14, color: INK, top: 'double' } }, { value: t.total, style: { bold: true, color: INK, top: 'double', indent: 1 } }],
     [undefined, { formula: `ROUND(B${last + 2}-SUMIFS(${t.tables.data}[${t.amount}],${t.tables.data}[${t.month}],${at(t.sheets.report, 4, 1, true)}),2)`, value: 0, style: { format: '0.00', color: LEAD } }, { value: t.check, style: { ...SOFT, indent: 1 } }],
   ]
+
+  const gaps = gapsOf(r).map((g) => w.gaps.text(g, r))
+  if (gaps.length) corrections.push([], [undefined, undefined, { value: w.gaps.title, style: { bold: true, color: INK, indent: 1 } }], ...gaps.map((value): OutCell[] => [{}, {}, { value, style: { wrap: true, indent: 1, vertical: 'top' } }]))
 
   // ---- what last month's report said, if only its totals are known
   const past = r.units.some((u) => u.before !== undefined && !u.earlier.length) || (!r.parts.before.length && r.parties.some((p) => p.before))
@@ -173,6 +179,8 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed, 
   for (const u of r.absent) page.push([{ value: unit(u.name), style: SOFT }, undefined, { formula: amounts(t.unit, '$C$5', `$A${page.length + 1}`, t.unit), value: u.before! / 100, style: { format: AMOUNT, color: LEAD } }, undefined, { value: w.report.units.missing, style: { ...SOFT, align: 'right' } }])
 
   const movers = story.mover ? moversOf(r).slice(0, 8) : []
+  /** Rows with a sentence that needs the whole width. */
+  const notes = [3]
   const start = page.length + 3
   if (movers.length) {
     page.push([], [], [{ value: t.moved(r), style: HEAD }, ...[1, 2, 3, 4].map((c) => ({ ...page[4][c]!, ...(c < 3 && { formula: `${columnLetter(c)}5` }) }))])
@@ -180,12 +188,23 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed, 
       const n = page.length + 1
       page.push(line(n, m.party.name, [amounts(partner, '$B$5', `$A${n}`, partner, true), amounts(partner, '$C$5', `$A${n}`, partner, true)], [m.now, m.before]))
     }
+    const [all, end, rest] = [r.comparable!, start + movers.length, moversOf(r).slice(movers.length)]
+    const whole = end + (rest.length ? 2 : 1)
+    const less = (from: string, first: number, to: number) => [`B${from}-SUM(B${first}:B${to})`, `C${from}-SUM(C${first}:C${to})`] as [string, string]
+    const total = (list: typeof rest) => [list.reduce((s, m) => s + m.now, 0), list.reduce((s, m) => s + m.before, 0)] as [number, number]
+    if (rest.length) page.push(line(end + 1, t.rest(rest.length, r), less(String(whole), start + 1, end), total(rest)))
+    page.push(line(whole, apart ? w.report.units.comparable : t.total, [`B${apart ? sum - 1 : sum}`, `C${apart ? sum - 1 : sum}`], [all.now, all.before], style))
+    if (movers.length > 1) page.push(line(whole + 1, t.without(movers[0].party.name), less(String(whole), start + 1, start + 1), total([...movers, ...rest].slice(1)), { color: LEAD }))
+    for (const s of shifted(r)) {
+      page.push([], [{ value: w.report.shifted(s, r), style: { color: '#4D5679', wrap: true, vertical: 'top' } }])
+      notes.push(page.length)
+    }
   }
   // These texts were written for these numbers. If one of them changes, the texts say so instead of being wrong.
   const print = page.slice(top - 1).flatMap((row) => [row[1]?.value, row[2]?.value]).reduce<number>((s, v) => (typeof v === 'number' ? s + v * v : s), 0)
   const numbers = `SUMSQ(B${top}:C${page.length})/${Number(print.toPrecision(15))}`
   const whileTrue = (text: string, otherwise: string): OutCell => ({ value: text, ...(print && { formula: `IF(ABS(${numbers}-1)<1E-12,${quoted(text)},${quoted(otherwise)})` }) })
-  const text = open ? t.draft(open) : comment?.text ?? w.report.lead(r)
+  const text = open ? t.draft(r) : comment?.text ?? w.report.lead(r)
   page[0] = [{ value: w.report.title(r.month), style: { size: 12, color: LEAD } }, undefined, undefined, undefined, signed && !open
     ? { ...whileTrue(w.approval.done(signed.name, signed.on), w.approval.changed), style: { color: INK, bold: true, align: 'right' } }
     : { value: open ? '' : w.approval.none, style: { ...SOFT, align: 'right' } }]
@@ -207,13 +226,18 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed, 
   })
 
   // ---- decisions, rates, and the memory for next month
-  const decisions: OutSheet['rows'] = [[{ value: t.sheets.decisions, style: TITLE }], [], [t.question, t.evidence, t.answer, t.by].map((value) => ({ value, style: HEAD }))]
+  const decisions: OutSheet['rows'] = [[{ value: t.sheets.decisions, style: TITLE }], [], [t.question, t.evidence, t.answer, t.by, t.other].map((value) => ({ value, style: HEAD }))]
   for (const q of r.questions) {
     const text = w.ask(q, r)
     const wrap: Style = { wrap: true }
     const answer = text.options[q.answer ?? q.suggest]?.label ?? q.answer ?? ''
-    decisions.push([{ value: text.title, style: wrap }, { value: text.evidence, style: wrap }, { value: q.answer ? answer : t.assumed(answer), style: wrap }, { value: q.answer ? (q.by === 'memory' ? w.by.memory(r.previous) : w.by.you) : t.open, style: wrap }])
+    const other = otherwise(r, q)
+    decisions.push([
+      { value: text.title, style: wrap }, { value: text.evidence, style: wrap }, { value: q.answer ? answer : t.assumed(answer), style: wrap }, { value: q.answer ? (q.by === 'memory' ? w.by.memory(r.previous) : w.by.you) : t.open, style: wrap },
+      other === undefined ? undefined : { value: (other - r.total) / 100, style: { format: CHANGE, vertical: 'top' } },
+    ])
   }
+  decisions.push([], [{ value: t.memory(MEMORY_SHEET), style: SOFT }])
   const defined: Record<string, string> = {}
   if (Object.keys(rates).length) {
     decisions.push([], [t.rates, t.rate].map((value) => ({ value, style: HEAD })))
@@ -226,14 +250,14 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed, 
   return writeBook({
     title: w.report.title(r.month), author: 'Reinschrift', names: defined,
     sheets: [
-      { name: t.sheets.report, rows: page, widths: [34, 17, 17, 16, 14, 3], charts, grid: false, tab: '1F39CF', wide: true, single: true, height: 18, heights: { 1: 32, 2: 15.5 * Math.ceil(text.length / 104) + 2, 3: 26 }, merges: ['A3:E3'] },
-      { name: t.sheets.corrections, rows: corrections, widths: [5, 19, 90], grid: false, tab: '1F39CF', height: 20, heights: { 0: 32, [last + 1]: 26 }, wide: true },
+      { name: t.sheets.report, rows: page, widths: [34, 17, 17, 16, 14, 3], charts, grid: false, tab: '1F39CF', wide: true, single: true, height: 18, heights: { 1: 32, 2: 15.5 * Math.ceil(text.length / 104) + 2, 3: 26, ...Object.fromEntries(notes.slice(1).map((n) => [n - 1, 34])) }, merges: notes.map((n) => `A${n}:E${n}`) },
+      { name: t.sheets.corrections, rows: corrections, widths: [5, 19, 90], grid: false, tab: '1F39CF', height: 20, heights: { 0: 32, [last + 1]: 26, ...Object.fromEntries(gaps.map((text, i) => [last + 5 + i, 15.5 * Math.ceil(text.length / 96) + 4])) }, wide: true },
       { name: t.sheets.data, rows: data, widths: [16, 14, 28, byGroup ? 28 : 14, ...(items ? [30] : []), 14, 12, 15, 15, 26, 12, 30, 30, 18, 8], frozen: 1, table: { name: t.tables.data, from: 0, to: data.length - 1, columns: columns.length }, tab: '1F39CF', wide: true },
       ...(changes.length > 1 ? [{ name: t.sheets.changes, rows: changes, widths: [7, 32, 14, 28, 15, 15, 15, 26, 30, 18, 8], frozen: 1, table: { name: t.tables.changes, from: 0, to: changes.length - 1, columns: 11 }, tab: '1F39CF', wide: true }] : []),
-      { name: t.sheets.decisions, rows: decisions, widths: [42, 60, 34, 30], grid: false, tab: '1F39CF', heights: { 0: 28 }, wide: true },
+      { name: t.sheets.decisions, rows: decisions, widths: [42, 60, 34, 30, 24], grid: false, tab: '1F39CF', heights: { 0: 28 }, wide: true },
       ...(past ? [{ name: t.sheets.last, rows: memory, widths: [14, 34, 18, 16, 18], frozen: 1, table: { name: t.tables.last, from: 0, to: memory.length - 1, columns: 5 }, tab: '1F39CF' }] : []),
       ...[...copies.values()].map(({ leaf, name }) => copyOf(leaf, name, touched)),
-      { name: MEMORY_SHEET, rows: pack(r.memory).map((value) => [{ value }]), hidden: 'veryHidden' as const },
+      { name: MEMORY_SHEET, rows: pack(r.memory).map((value) => [{ value }]), hidden: 'hidden' as const },
     ],
   })
 }
@@ -283,7 +307,7 @@ function amountOf(e: Entry, written: string, leaf: Leaf | undefined, sheet: stri
   if (cents(value) === cents(goal)) return { formula: formula === written && Math.abs(value - goal) > 1e-9 ? `ROUND(${written},2)` : formula, value: goal }
   // Anything else is written as the cell plus its correction, so that it is still plain to see.
   const rest = round(goal - (typeof raw.value === 'number' ? raw.value : 0))
-  return { formula: `ROUND(N(${written})${rest < 0 ? '' : '+'}${rest},2)`, value: goal }
+  return { formula: `ROUND(N(${written})${rest ? `${rest < 0 ? '' : '+'}${rest}` : ''},2)`, value: goal }
 }
 
 /** A cell as a number: its address, or a formula that turns its text into the number the app has read. */

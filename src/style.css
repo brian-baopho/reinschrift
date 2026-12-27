@@ -106,6 +106,7 @@ a { color: inherit }
 
 /* which file, which cells */
 .source { position: absolute; z-index: 41; top: 92px; left: 28px; right: 24px; display: flex; flex-wrap: wrap; gap: 4px; font: 400 15px/28px Calibri, Carlito, sans-serif }
+.work .source { right: auto; width: calc(var(--side) - 52px) }
 .source > * { background: var(--leaf); color: #1a2142; padding: 0 12px; max-width: 100%; box-shadow: 0 2px 8px rgb(8 16 80 / .28) }
 .source p { background: var(--lit) }
 .source span, .source p button { margin-left: 8px }
@@ -293,6 +294,7 @@ button.bar:hover > span:nth-of-type(1) { text-decoration: underline; text-underl
 
 .snippets { display: flex; flex-wrap: wrap; gap: 12px 24px }
 ul.snippets { margin-top: 12px }
+ul.snippets + p:not(.pencilled) { margin-top: 24px }
 .snippets button { display: flex; border: 1px solid #c9d0e4; background: #fff; color: #161a2b; font: 400 15px/26px Calibri, Carlito, sans-serif }
 .snippets button span { padding: 0 8px }
 .snippets button span + span { border-left: 1px solid #c9d0e4 }
@@ -301,7 +303,7 @@ ul.snippets { margin-top: 12px }
 .pencilled { margin-top: 24px; font: 400 19px/36px 'Playwrite DE LA', cursive; font-feature-settings: 'ss19'; color: var(--lead) }
 blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--square); white-space: pre-line; max-width: 36em }
 .links { display: flex; gap: 24px; margin-top: 12px }
-.settled { display: grid; gap: 12px }
+.settled, .gaps { display: grid; gap: 12px }
 .settled small { color: var(--soft); font-size: 16px; margin: 0 8px }
 
 .next, .own { padding: 72px 0 0; max-width: 40em }
@@ -366,7 +368,7 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
 /* ---- phone ---- */
 @media (max-width: 899px) {
   /* Below the desk there has to be room for the total and a question. */
-  :root { --u: 16px; --side: 0px; --margin: 20px; --deep: clamp(136px, 100svh - 510px, 34svh) }
+  :root { --u: 16px; --side: 0px; --margin: 20px; --deep: clamp(136px, 100svh - 530px, 34svh) }
   body { font-size: 17.5px }
   .desk header { padding: 14px 20px; flex-direction: column; gap: 0 }
   .mark { font-size: min(24px, 5.7vw); line-height: 34px }
@@ -396,7 +398,7 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
   .reading .desk { transform: translateY(-102%) }
   .work .desk header { height: 40px; padding: 0 }
   .work .desk header > * { display: none }
-  .source { top: 6px; left: 14px; right: 14px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none }
+  .work .source { top: 6px; left: 14px; right: 14px; width: auto; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none }
   .source > * { flex: none; max-width: none; white-space: nowrap }
   .work .pad { margin-top: var(--deep); min-height: calc(100svh - var(--deep)); padding-top: 20px }
   .top h1 { font-size: 27px; line-height: 32px }

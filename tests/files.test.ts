@@ -42,6 +42,9 @@ describe.each([['November', november], ['December', december], ['a draft', open]
     expect(rows.length).toBe(entries.length)
     rows.forEach((row, i) => {
       expect(Math.round(Number(row[amount]!.value) * 100)).toBe(worth(entries[i]))
+      // An invoice that November has moved into December stands in no file of December, but it says where it came from.
+      const [file, sheet, place] = entries[i].key.split('|')
+      if (entries[i].column < 0) return expect([row[amount]!.formula, row[head.indexOf('File')]!.value, row[head.indexOf('Sheet')]!.value, row[cell]!.value]).toEqual([undefined, file, sheet, place])
       expect(row[amount]!.formula).toBeTruthy()
       expect(row[written]!.formula).toMatch(new RegExp(`!${row[cell]!.value}$`))
     })

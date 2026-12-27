@@ -50,6 +50,8 @@ export function formats(lang: Lang) {
     month: date({ month: 'long', year: 'numeric' }),
     /** November */
     monthName: date({ month: 'long' }),
+    /** 20 Nov, or 20.11. */
+    short: lang === 'de' ? date({ day: '2-digit', month: '2-digit' }) : date({ day: 'numeric', month: 'short' }),
     /** 30 November */
     day: date({ day: 'numeric', month: 'long' }),
     date: date({ day: 'numeric', month: 'long', year: 'numeric' }),

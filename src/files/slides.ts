@@ -3,10 +3,11 @@
 
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import type PptxGenJS from 'pptxgenjs'
+import { cluesFor, meaningOf } from '../ai/notes.ts'
 import type { Line, Report } from '../engine/close.ts'
 import { blocks } from '../engine/leaves.ts'
 import { address } from '../engine/read.ts'
-import { moversOf, openOnes, tell } from '../engine/story.ts'
+import { gapsOf, moversOf, openOnes, otherwise, shifted, tell } from '../engine/story.ts'
 import type { Cents, Entry } from '../engine/types.ts'
 import { headlineOf, type Words } from '../words/en.ts'
 import { bars, type Chart, type Series } from './chart.ts'
@@ -66,7 +67,7 @@ export async function slidesOf(r: Report, w: Words, comment?: Worded, signed?: S
   const cover = slide(headline, [comment ? `${comment.text}\n${comment.by}\n` : w.report.lead(r), t.sources, ...r.units.map((u) => `${w.unit(u.name)}: ${places(u.entries, w)}`)], 'Cover')
   // PowerPoint breaks the headline itself. It stands on the bottom of its box, so more lines grow upwards.
   cover.addText(w.report.lead(r), { ...text, x: LEFT, y: 3.62, w: 5.7, h: 1.9, fontSize: 18, color: 'FFFFFF', valign: 'top', lineSpacingMultiple: 1.1 })
-  if (open.length) cover.addText(w.excel.draft(open.length), { ...text, x: LEFT, y: 5.96, w: 6.2, h: 0.54, fontSize: 13, bold: true, fill: { color: MARKER }, margin: 9, valign: 'middle' })
+  if (open.length) cover.addText(w.excel.draft(r), { ...text, x: LEFT, y: 5.96, w: 6.2, h: 0.54, fontSize: 13, bold: true, fill: { color: MARKER }, margin: 9, valign: 'middle' })
   else cover.addText(signed ? w.approval.done(signed.name, signed.on) : w.approval.none, { ...text, x: LEFT, y: 5.96, w: 6.2, h: 0.54, fontSize: 14, bold: !!signed, color: signed ? 'FFFFFF' : SQUARE, valign: 'middle' })
   if (about) cover.addText(about, { ...text, x: LEFT, y: 6.86, w: 11.83, h: 0.3, fontSize: 12, color: SQUARE, valign: 'middle' })
   const [px, py, pw, ph] = [7.33, 1, 5.25, 5.5]
@@ -112,22 +113,26 @@ export async function slidesOf(r: Report, w: Words, comment?: Worded, signed?: S
   if (story.mover) {
     const { mover, others } = story
     const movers = moversOf(r).slice(0, 6)
+    const clues = cluesFor(r, mover.party, mover.change)
+    /** The note as it stands in the file, and what it means if the reader does not know the language. */
+    const quoted = (n: (typeof clues)[0]) => [w.quote(n.note), w.quote(meaningOf(n.note, n.reading, f.lang))].filter((text) => text.length > 2).join(', ')
+    const paragraph = { fontSize: 16, breakLine: true, paraSpaceAfter: 10 }
     const s = slide(w.report.parties.title(r), [t.sources, ...movers.map((m) => `${m.party.name}: ${places(m.party.entries, w)}`)])
     chart(s, { x: LEFT - 0.1, y: 1.6, w: 7.4, h: 5 }, `${w.report.parties.change(r.previous)}: ${movers.map((m) => `${m.party.name} ${f.change(m.change, r.currency)}`).join(', ')}`, {
       names: movers.map((m) => m.party.name), size: 1200, series: [{ name: w.report.parties.change(r.previous), values: movers.map((m) => m.change / 100), look: 'hatched', labels: SIGNED }],
     })
     s.addText([
-      { text: f.change(mover.change, r.currency), options: { fontSize: 32, bold: true, color: INK, breakLine: true } },
-      { text: t.mover(mover.party.name, money(mover.now), money(mover.before), r.previous), options: { fontSize: 16, breakLine: true } },
-      { text: ' ', options: { fontSize: 10, breakLine: true } },
-      ...(others.count ? [{ text: t.others(others.count, f.whole(Math.abs(others.change), r.currency), others.change, r), options: { fontSize: 16, breakLine: true } }, { text: ' ', options: { fontSize: 10, breakLine: true } }] : []),
-      { text: w.report.why(mover.party.name, r), options: { fontSize: 16, color: LEAD } },
+      { text: f.change(mover.change, r.currency), options: { fontSize: 32, bold: true, color: INK, breakLine: true, paraSpaceAfter: 4 } },
+      { text: t.mover(mover.party.name, money(mover.now), money(mover.before), r.previous), options: paragraph },
+      ...(others.count ? [{ text: t.others(others.count, f.whole(Math.abs(others.change), r.currency), others.change, r), options: paragraph }] : []),
+      ...shifted(r).map((x) => ({ text: w.report.shifted(x, r), options: { ...paragraph, fontSize: 14 } })),
+      { text: `${w.report.why(mover.party.name, r)}${clues.length ? ` ${w.model.hint(clues.length)} ${f.list(clues.map(quoted))}` : ''}`, options: { fontSize: 14, color: LEAD } },
     ], { ...text, x: 8.6, y: 1.75, w: 3.98, h: 4.6, valign: 'top', lineSpacingMultiple: 1.1 })
   }
 
   // ---- 4: what the files got wrong
   if (r.lines.length) {
-    const s = slide(story.naive !== undefined && story.change ? t.naive(r, story.naive) : t.bridge, [t.sources, ...r.lines.map((l) => `${label(l)}: ${places(l.entries, w)}`)])
+    const s = slide(r.naive === r.total ? t.bridge : t.naive(r), [t.sources, ...r.lines.map((l) => `${label(l)}: ${places(l.entries, w)}`)])
     const steps = shortened(r.lines)
     chart(s, { x: LEFT - 0.1, y: 1.6, w: 7.4, h: 5 }, `${w.run.title}: ${steps.map((l) => `${l.name} ${f.change(l.change, r.currency)}`).join(', ')}`, {
       names: steps.map((l) => l.name), size: 1200, series: [{ name: w.excel.fix, values: steps.map((l) => l.change / 100), look: 'hatched', labels: SIGNED }],
@@ -144,27 +149,38 @@ export async function slidesOf(r: Report, w: Words, comment?: Worded, signed?: S
   }
 
   // ---- 5: what was decided and what is still open
-  const last = slide(open.length ? t.open(open.length) : r.absent.length ? w.report.missing.title(r.absent[0].name) : t.closed, [t.sources, ...r.questions.map((q) => `${w.ask(q, r).title} ${places(q.entries, w)}`)])
-  const line = (a: string, b: string) => [cell(a, { fontSize: 18 }), cell(b, { fontSize: 14, color: LEAD, ...right })]
-  const rest = [
-    ...open.map((q) => line(w.ask(q, r).title, w.excel.assumed(w.ask(q, r).options[q.suggest]?.label ?? ''))),
-    ...r.absent.map((u) => line(t.waiting(w.unit(u.name), money(u.before!), r.previous), w.report.units.missing)),
-    ...r.questions.filter((q) => q.answer).map((q) => line(w.decided(q, r), q.by === 'memory' ? w.by.memory(r.previous) : w.by.you)),
-  ]
-  const proven = r.lines.filter((l) => !l.question).map((l) => line(`${f.list([...new Set(l.entries.map((e) => w.unit(e.unit)))])}: ${w.line(l, r)}`, w.by.files))
-  const list = (rest.length ? rest : proven).slice(0, 9)
-  if (list.length) last.addTable(list, { x: LEFT, y: 1.6, w: WIDTH, colW: [WIDTH - 3.2, 3.2], rowH: 0.54 })
+  const gaps = gapsOf(r).slice(0, 3)
+  const last = slide(open.length ? t.open(r) : t.closed(r), [t.sources, ...r.questions.map((q) => `${w.ask(q, r).title} ${places(q.entries, w)}`), ...gaps.map((g) => `${w.gaps.text(g, r)} ${places(g.entries, w)}`)])
+  /** What is decided, by whom, and what the total would be with the other answer. The answers that move it most come first. */
+  const decided = r.questions.map((q) => {
+    const [ask, by] = [w.ask(q, r), (otherwise(r, q) ?? r.total) - r.total]
+    const who = q.answer ? (q.by === 'memory' ? w.by.memory(r.previous) : w.by.you) : w.excel.assumed(ask.options[q.suggest]?.label ?? '')
+    return { by: Math.abs(by), line: [q.answer ? w.decided(q, r) : ask.title, by ? `${who}, ${w.report.otherwise(by, r)}` : who] }
+  }).sort((a, b) => b.by - a.by).map((d) => d.line)
+  const facts = [...decided, ...r.absent.map((u) => [t.waiting(w.unit(u.name), money(u.before!), r.previous)])]
+  const list = facts.length ? facts : r.lines.map((l) => [`${f.list([...new Set(l.entries.map((e) => w.unit(e.unit)))])}: ${w.line(l, r)}`, w.by.files])
+  const room = gaps.length ? 5 : 9
+  const shown = list.length > room ? [...list.slice(0, room - 1), [t.more(list.length - room + 1)]] : list
+  const row = ([what, how]: string[]) => (how ? [cell(what, { fontSize: 16 }), cell(how, { color: LEAD, ...right })] : [cell(what, { fontSize: 16, colspan: 2 })])
+  if (shown.length) last.addTable(shown.map(row), { x: LEFT, y: 1.6, w: WIDTH, colW: [WIDTH - 4.9, 4.9], rowH: 0.5 })
+  if (gaps.length) {
+    const below = 1.95 + shown.reduce((sum, [what, how]) => sum + 0.24 + 0.26 * (how ? Math.max(Math.ceil(what.length / 62), Math.ceil(how.length / 52)) : Math.ceil(what.length / 105)), 0)
+    last.addText([
+      { text: w.gaps.title, options: { fontSize: 18, bold: true, color: INK, breakLine: true, paraSpaceAfter: 6 } },
+      ...gaps.map((g) => ({ text: w.gaps.text(g, r), options: { fontSize: 14, breakLine: true, paraSpaceAfter: 6 } })),
+    ], { ...text, x: LEFT, y: below, w: WIDTH, h: 6.75 - below, valign: 'top' })
+  }
 
   return finish((await deck.write({ outputType: 'uint8array' })) as Uint8Array<ArrayBuffer>, charts, f.locale)
 
   function label(l: Line) {
     return w.excel.causes[l.cause]
   }
-  /** At most eight steps fit on the slide. The smallest ones become one. */
+  /** At most ten steps fit on the slide. The smallest ones become one. */
   function shortened(lines: Line[]): { name: string; change: Cents }[] {
     const steps = lines.map((l) => ({ name: label(l), change: l.change }))
-    if (steps.length <= 8) return steps
-    const large = [...steps].sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, 7)
+    if (steps.length <= 10) return steps
+    const large = [...steps].sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, 9)
     const rest = steps.filter((s) => !large.includes(s))
     return [...steps.filter((s) => large.includes(s)), { name: t.rest(rest.length), change: rest.reduce((sum, s) => sum + s.change, 0) }]
   }

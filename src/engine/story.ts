@@ -2,9 +2,11 @@
 // start from here, so they cannot tell different stories.
 
 import type { Report, Share } from './close.ts'
-import { sum } from './close.ts'
+import { sum, totalWith } from './close.ts'
 import type { Table } from './columns.ts'
-import type { Cause, Cents, Entry, Note, Question } from './types.ts'
+import { isWaiting } from './remarks.ts'
+import { type Cause, type Cents, type Entry, type Note, type Question, worth } from './types.ts'
+import { fold } from './values.ts'
 
 export interface Mover {
   party: Share
@@ -83,7 +85,11 @@ export interface Source {
   naive: Cents
   counts: Cents
   causes: Cause[]
+  /** Some of its dates are mistyped. */
+  slips: boolean
   notes: Note[]
+  /** The file adds itself up somewhere, so its rows could be compared with something. */
+  checked: boolean
 }
 
 /** One line per table. Both columns add up to the first and the last number of the calculation. */
@@ -91,6 +97,8 @@ export function sourcesOf(r: Report): Source[] {
   const from = (all: Entry[]) => ({
     units: [...new Set(all.map((e) => e.unit).filter(Boolean))], rows: all.filter((e) => !e.covers), naive: sum(all, (e) => e.naive), counts: sum(all),
     causes: [...new Set(r.lines.map((l) => l.cause))].filter((c) => all.some((e) => e.steps.some((s) => s.change && s.cause === c))),
+    slips: all.some((e) => e.slip),
+    checked: all.some((e) => e.covers?.length && e.written !== undefined),
   })
   const list = [...Map.groupBy(r.parts.now, (p) => p.table)].map(([table, parts]): Source => {
     const all = parts.flatMap((p) => p.entries)
@@ -101,6 +109,28 @@ export function sourcesOf(r: Report): Source[] {
   return moved.length ? [...list, { ...from(moved), notes: [] }] : list
 }
 
+/** Something these files cannot prove, one way or the other. */
+export type Gap =
+  /** Files without a total of their own: nothing proves that all their rows are here. */
+  | { kind: 'totals'; areas: string[]; files: string[]; entries: Entry[] }
+  /** Invoices of last month, left out here. Were they part of it? `listed`: its files name every invoice, and these are not among them. */
+  | { kind: 'past'; listed: boolean; entries: Entry[] }
+  /** A note says that a paper is still missing. */
+  | { kind: 'paper'; note: string; entries: Entry[] }
+
+export function gapsOf(r: Report): Gap[] {
+  const blind = sourcesOf(r).filter((s) => s.table && s.counts && !s.checked)
+  const known = new Set(r.parts.before.flatMap((p) => p.entries.map((e) => fold(e.id))))
+  known.delete('')
+  const past = r.entries.filter((e) => e.steps.some((s) => s.cause === 'month' && s.why?.month === r.previous) && !known.has(fold(e.id)))
+  const papers = Map.groupBy(r.entries.filter((e) => worth(e) && isWaiting(e.remark)), (e) => fold(e.remark))
+  return [
+    ...(blind.length ? [{ kind: 'totals' as const, areas: [...new Set(blind.flatMap((s) => s.units))], files: [...new Set(blind.map((s) => s.table!.book.file))], entries: blind.flatMap((s) => s.rows) }] : []),
+    ...(past.length && r.units.some((u) => u.before !== undefined) ? [{ kind: 'past' as const, listed: known.size > 0, entries: past }] : []),
+    ...[...papers.values()].map((entries) => ({ kind: 'paper' as const, note: entries.map((e) => e.remark).find((note) => note !== note.toUpperCase()) ?? entries[0].remark, entries })),
+  ]
+}
+
 /** The amount somebody means who points at a cell of this month: the one in it, or else the first one in its row. */
 export function entryAt(r: Report, { file, sheet, row, column }: Pick<Entry, 'file' | 'sheet' | 'row' | 'column'>): Entry | undefined {
   const own = r.entries.filter((e) => e.file === file && e.sheet === sheet && e.row === row && e.column >= 0)
@@ -108,6 +138,32 @@ export function entryAt(r: Report, { file, sheet, row, column }: Pick<Entry, 'fi
 }
 
 export const openOnes = (r: Report): Question[] => r.questions.filter((q) => !q.answer)
+
+/** What the total would be with the other answer. If there are several, the one that moves it the furthest. */
+export const otherwise = (r: Report, q: Question): Cents | undefined =>
+  q.options.map((o) => totalWith(r, q, o)).filter((t) => t !== r.total).sort((a, b) => Math.abs(b - r.total) - Math.abs(a - r.total))[0]
+
+/** Between which results the month can still end: as totals, and as changes against last month if the open questions are only about units that have one. */
+export function reach(r: Report): { totals: Cents[]; shares?: number[] } | undefined {
+  const totals = [Math.min(...r.outcomes), Math.max(...r.outcomes)]
+  if (r.unknown || totals[0] === totals[1]) return undefined
+  const { change, main, both } = tell(r)
+  const compared = openOnes(r).every((q) => aboutNames(q) || q.entries.every((e) => both.some((u) => u.name === e.unit)))
+  return { totals, shares: change && main && compared ? totals.map((t) => share(r.comparable!.now + t - r.total, r.comparable!.before)) : undefined }
+}
+
+/** Customers who only seem to buy less or more: an amount of theirs counts in another month. */
+export function shifted(r: Report) {
+  const moved = (e: Entry) => e.steps.filter((s) => s.change && (s.cause === 'cutoff' || (s.cause === 'carried' && s.why?.months === 1)))
+  return !r.detailed || !r.comparable ? [] : moversOf(r).flatMap(({ party, change }) => {
+    const entries = r.entries.filter((e) => party.members.includes(e.name) && moved(e).length)
+    const steps = entries.flatMap(moved)
+    const amount = steps.reduce((s, step) => s + step.change, 0)
+    // What comes from last month is missing there, so it makes twice the difference.
+    const effect = steps.reduce((s, step) => s + step.change * (step.cause === 'carried' ? 2 : 1), 0)
+    return effect * change > 0 && Math.abs(effect) * 2 >= Math.abs(change) ? [{ name: party.name, amount, all: Math.abs(effect) >= Math.abs(change), month: String(steps[0].why?.month), entries }] : []
+  }).slice(0, 2)
+}
 
 /** Questions about names move money from one line to another. The total does not depend on them. */
 export const aboutNames = (q: Question) => q.kind === 'same' || q.kind === 'names' || q.kind === 'renamed' || q.kind === 'sender'

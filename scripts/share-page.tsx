@@ -26,7 +26,7 @@ createRoot(document.getElementById('root')!).render(
   <div className="app open share">
     <section className="desk">
       <header><span className="mark">Reinschrift</span></header>
-      <div className="claim"><h1>{w.opening.claim(report.month, tell(report).naive!)} <span>{w.opening.twist}</span></h1></div>
+      <div className="claim"><h1>{w.opening.claim(report.previous, tell(report).naive!)} <span>{w.opening.twist}</span></h1></div>
       <Desk leaves={leavesOf(report)} fan view={{ spots: [] }} lines={[]} w={w} write={() => ''} area={{ width: 0, height: 0, top: 0 }} live={false} onFront={nothing} onCell={nothing} />
     </section>
     <main className="pad">

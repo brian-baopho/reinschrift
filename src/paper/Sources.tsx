@@ -28,7 +28,7 @@ export function Sources({ report: r, w, originals = {}, onShow, onAnswer }: Prop
   const before = [...new Set(r.parts.before.map((p) => p.table.book.file))].filter((file) => !r.parts.now.some((p) => p.table.book.file === file))
   const words = (s: Source) => [
     t.rows(s.rows.length, s.units, s.column),
-    !s.counts && s.causes.some((c) => REPEATS.includes(c)) ? t.out(s.causes.find((c) => REPEATS.includes(c))!) : t.fixed(s.causes),
+    !s.counts && s.causes.some((c) => REPEATS.includes(c)) ? t.out(s.causes.find((c) => REPEATS.includes(c))!) : t.fixed(s.causes, s.slips),
     ...s.notes.filter((n) => told(n, s)).map(t.note),
   ].join(' ')
   return (

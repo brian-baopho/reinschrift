@@ -182,7 +182,6 @@ export function groupParties(entries: Entry[], earlier: Entry[], { partner, past
   /** "apart:zeitarbeit" is "yes" if the name stays alone, or the key of the name it belongs to instead. */
   const instead = (key: string) => (names.has(answers[`apart:${key}`]) ? spelled(answers[`apart:${key}`])[0] : undefined)
   const foreign = Object.entries(hints.names ?? {}).map(([key, name]) => [key, instead(key) ?? name]).filter(([key, name]) => names.has(key) && names.has(nameKey(name)) && root(key) !== root(nameKey(name)) && !otherSize(spelled(key)[0], name))
-  const apart = new Map(parent)
   if (foreign.length) {
     const groups = [...Map.groupBy(foreign, ([, name]) => nameKey(name))].map(([title, list]) => ({
       name: titles.get(title) ?? best(spelled(title)), members: list.map(([key]) => ({ key, name: best(spelled(key)), apart: answers[`apart:${key}`] === 'yes' })),
@@ -207,11 +206,6 @@ export function groupParties(entries: Entry[], earlier: Entry[], { partner, past
     // Two numbers in one file are two customers on purpose.
     if (how && !numbered(a).some((file) => numbered(b).includes(file))) pairs.push({ a, b, how })
   }))
-  // Until somebody has looked at the list, all its names stay apart.
-  if (foreign.length && !answers.names) {
-    parent.clear()
-    for (const [key, up] of apart) parent.set(key, up)
-  }
 
   const shares = () => {
     const map = new Map<string, Share>()
@@ -250,23 +244,33 @@ export function groupParties(entries: Entry[], earlier: Entry[], { partner, past
   const shareWord = (p: { a: string; b: string }) => p.a.split(' ').some((word) => word.length > 3 && p.b.split(' ').includes(word))
   const short = pairs.filter((p) => p.how === 'initials')
   const better = (p: (typeof pairs)[0]) => short.some((o) => o !== p && [o.a, o.b].some((key) => [p.a, p.b].includes(key)) && ((shareWord(o) && !shareWord(p)) || answerTo(idOf(o)) === 'yes'))
-  for (const { how, ...pair } of pairs.filter((p) => p.how !== 'initials' || answerTo(idOf(p)) || !better(p))) {
+  const asking = pairs.filter((p) => p.how !== 'initials' || answerTo(idOf(p)) || !better(p))
+  // "Ohlmersen" could be Ohlmersen Dachtechnik or Ohlmersen Gerüstbau. Then it stays alone until somebody says which.
+  const torn = (short: string, long: string) => asking.some((o) => {
+    const other = o.a === short ? o.b : o.b === short ? o.a : long
+    return other !== long && other.length > short.length && root(other) !== root(long) && !likeness(other, long) && shareWord(o) >= shareWord({ a: short, b: long })
+  })
+  for (const { how, ...pair } of asking) {
     // The short form comes second, whichever file was read first.
-    const [a, b] = (how === 'initials' || how === 'cut') && pair.a.length < pair.b.length ? [pair.b, pair.a] : [pair.a, pair.b]
+    const [a, b] = how !== 'typo' && pair.a.length < pair.b.length ? [pair.b, pair.a] : [pair.a, pair.b]
     const id = idOf(pair)
     const [x, y] = [best(spelled(a)), best(spelled(b))]
     const answer = answerTo(id)
+    // Two answers may have settled a third question.
+    if (!answer && root(a) === root(b)) continue
+    const suggest = how !== 'typo' && torn(b, a) ? 'no' : 'yes'
     const plain = headline(shares())
     const saved = new Map(parent)
     join(a, b)
     const matters = headline(shares()) !== plain
-    if (answer !== 'yes') {
+    // Nobody is asked about names on which nothing depends, so those stay apart.
+    if ((answer ?? (matters ? suggest : 'no')) !== 'yes') {
       parent.clear()
       for (const [k, v] of saved) parent.set(k, v)
     }
     const amount = (key: string) => sumOf(now.filter((e) => nameKey(e.name) === key))
     questions.push({
-      id, kind: 'same', entries: now.filter((e) => [a, b].includes(nameKey(e.name))), options: ['yes', 'no'], suggest: how === 'part' ? 'no' : 'yes', apply: () => undefined,
+      id, kind: 'same', entries: now.filter((e) => [a, b].includes(nameKey(e.name))), options: ['yes', 'no'], suggest, apply: () => undefined,
       why: { a: x, b: y, how, amountA: amount(a), amountB: amount(b) }, from: 'rule', answer, by: answers[id] ? 'you' : answer ? 'memory' : undefined, matters,
     })
   }

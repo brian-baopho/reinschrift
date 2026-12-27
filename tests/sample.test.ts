@@ -7,7 +7,7 @@ import { matters, unknownNotes } from '../src/ai/notes.ts'
 import { closeMonth, type Report } from '../src/engine/close.ts'
 import { nameKey } from '../src/engine/names.ts'
 import { readFile } from '../src/engine/read.ts'
-import { sourcesOf } from '../src/engine/story.ts'
+import { gapsOf, otherwise, reach, shifted, sourcesOf } from '../src/engine/story.ts'
 import key from './sample-key.json' with { type: 'json' }
 
 const load = (month: string) => readdirSync(`samples/${month}`).filter((f) => f.endsWith('.xlsx')).sort().map((f) => readFile(f, new Uint8Array(readFileSync(`samples/${month}/${f}`))))
@@ -16,7 +16,7 @@ const cents = (euros: number) => Math.round(euros * 100)
 const hints = { notes: kept.notes }
 const autumn = [...load('2026-10'), ...load('2026-11')]
 const open = closeMonth({ books: autumn, hints })!
-const answers = Object.fromEntries(open.questions.map((q) => [q.id, q.kind === 'same' ? 'yes' : q.kind === 'cutoff' ? 'invoice' : 'out']))
+const answers = Object.fromEntries(open.questions.map((q) => [q.id, q.kind === 'same' ? 'yes' : q.kind === 'cutoff' ? 'delivery' : 'out']))
 const november = closeMonth({ books: autumn, hints, answers })!
 const december = closeMonth({ books: load('2026-12'), hints, memory: november.memory })!
 
@@ -66,6 +66,20 @@ it('lets the language model point at notes, but never decide', () => {
   expect(open.questions.find((q) => q.kind === 'returned')).toMatchObject({ from: 'model', by: undefined })
   expect(unknownNotes(open).filter(matters).map((n) => n.note)).toEqual(['NICHT ABGELADEN, LKW WIEDER HIER', 'neuer Einkäufer, holt Vergleichsangebote'])
   expect(unknownNotes(december).filter(matters).map((n) => n.note)).toEqual(['Rahmenvertrag nicht verlängert'])
+})
+
+it('says what the files cannot prove', () => {
+  const told = (r: Report) => gapsOf(r).map((g) => [g.kind, g.kind === 'totals' ? g.areas.join() : g.entries.map((e) => e.id).join()])
+  expect(told(november)).toEqual([['totals', 'Ost,Schweiz,Süd'], ['past', 'S-1185,S-1186'], ['paper', '90021843,S-1193']])
+  expect(told(december).map(([kind]) => kind)).toEqual(['totals', 'paper'])
+})
+
+it('knows what the other answers would make of it', () => {
+  expect(reach(open)!.shares!.map((s) => Math.round(s * 1000) / 10)).toEqual([-7, -2.5])
+  expect(reach(november)).toBeUndefined()
+  expect(november.questions.map((q) => [q.kind, (otherwise(november, q) ?? november.total) - november.total])).toEqual([['cutoff', cents(38_640)], ['returned', cents(26_180)], ['same', 0]])
+  // Kanzleibedarf Obermoser did not order less: one invoice counts in December, where it is no growth either.
+  expect([november, december].map((r) => shifted(r).map((s) => [s.name, s.amount, s.month]))).toEqual([[['Kanzleibedarf Obermoser', -cents(38_640), '2026-12']], [['Kanzleibedarf Obermoser', cents(38_640), '2026-11']]])
 })
 
 it('keeps the cells behind every number', () => {

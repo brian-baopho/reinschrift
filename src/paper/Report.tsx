@@ -5,7 +5,7 @@ import { cluesFor } from '../ai/notes.ts'
 import type { Model } from '../ai/ask.ts'
 import type { Spot } from '../desk/Desk.tsx'
 import { type Report as Data, sameWords, type Share } from '../engine/close.ts'
-import { share, tell, unsettled } from '../engine/story.ts'
+import { gapsOf, otherwise, share, shifted, tell, unsettled } from '../engine/story.ts'
 import { type Cents, type Question, worth } from '../engine/types.ts'
 import { headlineOf, signed, type Words } from '../words/en.ts'
 import { Comment } from './Comment.tsx'
@@ -33,17 +33,18 @@ export function Report({ report: r, w, onShow, onAnswer, model, originals, child
   const { f } = w
   const t = w.report.units
   const story = tell(r)
+  const either = (now: Spot[], earlier: Spot[]) => (last: boolean) => onShow(last ? [...earlier, ...now] : [...now, ...earlier])
   const soft = unsettled(r)
   const units: Bar[] = [
     ...r.units.map((u) => ({
       key: u.name, name: w.unit(u.name), cells: cells(w, u.now, u.before), now: u.now / 100, before: u.before === undefined ? undefined : u.before / 100,
-      soft: unsettled(r, { unit: u.name }), onShow: () => onShow([...u.entries, ...u.earlier]), title: w.report.source(u.entries.length),
+      soft: unsettled(r, { unit: u.name }), onShow: either(u.entries, u.earlier), title: w.report.source(u.entries.length),
     })),
     ...(r.comparable && story.fresh.length ? [{ key: '=', name: t.comparable, cells: cells(w, r.comparable.now, r.comparable.before), soft }] : []),
     ...(r.units.length > 1 || r.absent.length ? [{ key: '==', name: r.absent.length ? t.without(r.missing) : t.total, cells: r.comparable && !story.fresh.length ? cells(w, r.total, r.comparable.before) : [f.amount(r.total)], total: true, soft }] : []),
     ...r.absent.map((u) => ({ key: u.name, name: w.unit(u.name), note: t.missing, cells: ['', f.amount(u.before!)], before: u.before! / 100, onShow: u.earlier.length ? () => onShow(u.earlier) : undefined, title: w.report.source(u.earlier.length) })),
   ]
-  const [files, read, decided] = [<Sources {...{ report: r, w, originals, onShow, onAnswer }} />, <Read {...{ report: r, w, model, onShow }} />, <Decisions {...{ r, w, onAnswer }} />]
+  const [files, read, decided] = [<><Sources {...{ report: r, w, originals, onShow, onAnswer }} /><Gaps {...{ r, w, onShow }} /></>, <Read {...{ report: r, w, model, onShow }} />, <Decisions {...{ r, w, onAnswer }} />]
   // Dollars and euros cannot be added up without a rate, so there is nothing to report yet.
   if (r.unknown) return <article className="report draft"><header><h2>{headlineOf(r, w)}</h2><p>{w.report.later}</p></header>{files}{read}{decided}</article>
   return (
@@ -72,10 +73,10 @@ function Mover({ r, w, onShow }: { r: Data; w: Words; onShow: Props['onShow'] })
   const t = w.report.parties
   const { mover, others } = tell(r)
   const { party, now, before, change } = mover!
-  const spots = [...party.entries, ...party.earlier.filter((e) => !r.missing.includes(e.unit))]
+  const earlier = party.earlier.filter((e) => !r.missing.includes(e.unit))
   const clues = cluesFor(r, party, change)
   const bars: Bar[] = [
-    { key: 'mover', name: party.name, cells: cells(w, now, before), now: change / 100, soft: unsettled(r, { party }), onShow: () => onShow(spots), title: w.report.source(spots.length) },
+    { key: 'mover', name: party.name, cells: cells(w, now, before), now: change / 100, soft: unsettled(r, { party }), onShow: (last) => onShow(last ? [...earlier, ...party.entries] : [...party.entries, ...earlier]), title: w.report.source(party.entries.length + earlier.length) },
     { key: 'others', name: t.others(others.count, r), cells: cells(w, others.now, others.before), now: others.change / 100, soft: unsettled(r) },
     { key: '==', name: r.missing.length ? w.report.units.without(r.missing) : w.report.units.total, cells: cells(w, r.comparable!.now, r.comparable!.before), total: true, soft: unsettled(r) },
   ]
@@ -100,8 +101,22 @@ function Mover({ r, w, onShow }: { r: Data; w: Words; onShow: Props['onShow'] })
           </ul>
         </>
       )}
+      {shifted(r).map((s) => <p key={s.name}>{w.report.shifted(s, r)} <button type="button" className="link" onClick={() => onShow(s.entries)}>{w.report.source(s.entries.length)}</button></p>)}
       <p className="pencilled">{w.report.why(party.name, r)}{clues.length > 0 && ` ${w.model.hint(clues.length)}`}</p>
       {clues.map((n) => <p key={n.note} className="clue"><Snippet {...{ n, w, onShow }} /> <span className="pencilled">{meaning(n, w)}</span></p>)}
+    </section>
+  )
+}
+
+/** What these files cannot prove, one way or the other. */
+function Gaps({ r, w, onShow }: { r: Data; w: Words; onShow: Props['onShow'] }) {
+  const gaps = gapsOf(r)
+  return gaps.length > 0 && (
+    <section>
+      <h3>{w.gaps.title}</h3>
+      <ul className="gaps">
+        {gaps.map((g) => <li key={g.kind + g.entries[0].key}>{w.gaps.text(g, r)} <button type="button" className="link" onClick={() => onShow(g.entries)}>{w.report.source(g.entries.length)}</button></li>)}
+      </ul>
     </section>
   )
 }
@@ -124,6 +139,12 @@ function Missing({ u, r, w }: { u: Share; r: Data; w: Words }) {
   )
 }
 
+/** "Otherwise €38,640.00 more", for answers the total depends on. */
+export const otherwiseOf = (q: Question, r: Data, w: Words) => {
+  const total = otherwise(r, q)
+  return total === undefined ? [] : [w.report.otherwise(total - r.total, r)]
+}
+
 function Decisions({ r, w, onAnswer }: { r: Data; w: Words; onAnswer: Props['onAnswer'] }) {
   const settled = r.questions.filter((q) => q.answer)
   const t = w.report.apart
@@ -134,7 +155,7 @@ function Decisions({ r, w, onAnswer }: { r: Data; w: Words; onAnswer: Props['onA
       <ul className="settled">
         {settled.map((q) => (
           <li key={q.id}>
-            <span>{w.decided(q, r)}</span> <small>{q.by === 'memory' ? w.by.memory(r.previous) : w.by.you}</small>{' '}
+            <span>{w.decided(q, r)}</span> <small>{[q.by === 'memory' ? w.by.memory(r.previous) : w.by.you, ...otherwiseOf(q, r, w)].join(', ')}</small>{' '}
             {q.by === 'you' && <button type="button" className="link" onClick={() => onAnswer(q, undefined)}>{w.change}</button>}
           </li>
         ))}

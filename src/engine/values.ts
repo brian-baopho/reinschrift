@@ -128,6 +128,9 @@ export const dateToSerial = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86
 /** Is 03/04 the third of April ('dm') or the fourth of March ('md')? */
 export type DateOrder = 'dm' | 'md'
 
+/** The same day in another month. A day this month does not have stays as it is. */
+export const sameDay = (date: string, month: string) => (Number(date.slice(8)) <= new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 0)).getUTCDate() ? month + date.slice(7) : date)
+
 export const parseDate = (text: string, order: DateOrder = 'dm') => (order === 'dm' ? dayFirst(text) : monthFirst(text))
 const [dayFirst, monthFirst] = (['dm', 'md'] as const).map((order) => once((text) => readDate(text, order)))
 

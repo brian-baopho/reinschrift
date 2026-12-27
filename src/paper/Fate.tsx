@@ -34,11 +34,11 @@ export function Fate({ report: r, spot, w, onCell, onAnswer, onTry, onAsk, onClo
   const open = about.find((q) => !q.answer)
   const counts = worth(e)
   const steps = e.steps.filter((s) => s.change && s.cause !== 'hand')
-  const reasons = steps.flatMap((s) => {
-    const q = about.find((x) => x.id === s.question)
-    return q ? (q.answer ? w.decided(q, r) : []) : w.line({ cause: s.cause, entries: [e] }, r).replace(/^./, (c) => c.toUpperCase())
-  })
-  const text = hand ? (hand.answer === 'out' ? t.struck : t.kept) : open ? t.open : e.written === undefined && !counts ? t.nothing : !steps.length ? t.same : ''
+  const reasons = [
+    ...steps.filter((s) => !s.question).map((s) => w.line({ cause: s.cause, entries: [e] }, r).replace(/^./, (c) => c.toUpperCase())),
+    ...about.filter((q) => q.answer && q !== hand).map((q) => w.decided(q, r)),
+  ]
+  const text = hand ? (hand.answer === 'out' ? t.struck : t.kept) : open ? t.open : e.written === undefined && !counts ? t.nothing : !reasons.length ? t.same : ''
   const own = { id: `cell:${e.key}` }
   const last = hand ? { label: t.undo, does: () => onAnswer(hand, undefined) }
     : open ? { label: t.ask, does: () => onAsk(open) }

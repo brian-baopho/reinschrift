@@ -78,7 +78,8 @@ export function marksOf(line: Pick<Line, 'cause' | 'entries'> & { open?: boolean
     else if (cause === 'month' && dateColumn !== undefined) {
       const date = boxOf(sheet, from, dateColumn, to)
       marks.push({ d: loop(date.x + 3, date.y, date.width - 6, date.height, seed), by })
-      for (let r = from; r <= to; r++) marks.push({ d: stroke(box.x + 8, box.y + (r - from) * 20 + 11, end - 2, box.y + (r - from) * 20 + 9, seed + r), by })
+      // An amount that stays only has the wrong date.
+      for (let r = from; r <= to; r++) if (entries.some((e) => e.row === r && !worth(e))) marks.push({ d: stroke(box.x + 8, box.y + (r - from) * 20 + 11, end - 2, box.y + (r - from) * 20 + 9, seed + r), by })
     } else if (CIRCLED.includes(cause) || to - from < 2) marks.push({ d: loop(box.x + 8, box.y + 1, box.width - 10, box.height - 2, seed), by })
     else {
       // Numbers stand on the right of their column, so its left side has room for a bracket.

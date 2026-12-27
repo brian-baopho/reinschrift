@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { bestSpelling, groupNames } from '../src/engine/names.ts'
-import { tell } from '../src/engine/story.ts'
+import type { Report } from '../src/engine/close.ts'
+import { sourcesOf, tell } from '../src/engine/story.ts'
 import { en } from '../src/words/en.ts'
 import { formats } from '../src/words/format.ts'
 import { asked, book, broken, causes, close, day, euros, formula, francs, parties, sheet, struck, units, type Value } from './desk.ts'
@@ -63,6 +64,22 @@ describe('finding tables', () => {
     expect(same()).toEqual(['same:becker garten|gb winter', 'same:birkenau grundschule|gb winter', 'same:kl perschau|kuehllogistik perschau'])
     expect(same({ 'same:becker garten|gb winter': 'yes' })).toEqual(['same:kl perschau|kuehllogistik perschau'])
     expect(same({ 'same:becker garten|gb winter': 'no' })).toHaveLength(2)
+  })
+
+  it('counts an open question about names the way it says it does', () => {
+    const books = [
+      book('Nord Mai 2026.xlsx', [['Kunde', 'Umsatz'], ['KL Perschau', 900], ['Kessling', 300], ['Ohlmersen', 200], ['Ahorn', 50]]),
+      book('Süd Mai 2026.xlsx', [['Kunde', 'Umsatz'], ['Kühllogistik Perschau GmbH', 800], ['Malerbetrieb Kessling', 700], ['Ohlmersen Gerüstbau', 500], ['Ohlmersen Dachtechnik', 400]]),
+    ]
+    const open = close(books)
+    const suggested = Object.fromEntries(open.questions.map((q) => [q.id, q.suggest]))
+    // "Ohlmersen" could be either of two companies, so it stays alone until somebody says which.
+    expect(suggested).toEqual({
+      'same:kl perschau|kuehllogistik perschau': 'yes', 'same:kessling|kessling malerbetrieb': 'yes',
+      'same:geruestbau ohlmersen|ohlmersen': 'no', 'same:dachtechnik ohlmersen|ohlmersen': 'no',
+    })
+    expect(parties(open)).toEqual({ 'Kühllogistik Perschau': 1700, 'Malerbetrieb Kessling': 1000, 'Ohlmersen Gerüstbau': 500, 'Ohlmersen Dachtechnik': 400, Ohlmersen: 200, Ahorn: 50 })
+    expect(parties(open)).toEqual(parties(close(books, suggested)))
   })
 
   it('takes net, not gross, and proves it by the usual tax rates', () => {
@@ -271,6 +288,16 @@ describe('what counts', () => {
     expect(causes(r)).toMatchObject({ month: -60, cancelled: -70 })
   })
 
+  it('puts a mistyped year right, and keeps what was written', () => {
+    const rows = [['R-1', '2026-05-04'], ['R-2', '2025-05-05'], ['R-3', '2026-05-06']].map(([id, date]) => [id, day(date), 'Kern', 1, 900, 900])
+    const read = (answers = {}) => close([book('Nord Mai 2026.xlsx', [HEAD, ...rows]), other], answers)
+    const dates = (r: Report) => r.entries.filter((e) => e.id === 'R-2').map((e) => [e.date, e.slip])
+    const r = read()
+    expect(asked(r)).toEqual(['month'])
+    expect([dates(r), dates(read({ [r.questions[0].id]: 'out' }))]).toEqual([[['2026-05-05', '2025-05-05']], [['2025-05-05', undefined]]])
+    expect(sourcesOf(r).map((s) => s.slips)).toEqual([true, false])
+  })
+
   it('does not subtract a cancelled booking twice', () => {
     const r = close([book('Nord Mai 2026.xlsx', [headed, ...plain(), ['R-111', day('2026-05-22'), 'Kunde Y', 1, 70, 70, 'storniert', ''], ['R-112', day('2026-05-23'), 'Kunde Y', -1, 70, -70, 'Storno', '']]), other])
     expect(units(r).Nord).toBe(800)
@@ -282,6 +309,14 @@ describe('what counts', () => {
     expect(asked(r)).toEqual(['cutoff', 'returned'])
     expect(r.outcomes.map(euros).sort()).toEqual([1600, 1650, 1670, 1720])
     expect(units(close(books, { cutoff: 'delivery', returned: 'in' })).Nord).toBe(850)
+  })
+
+  it('expects goods that leave next month to count next month, and a late invoice for a closed month to count now', () => {
+    const head = [...headed.slice(0, 6), 'Lieferdatum']
+    const with_ = (id: string, delivered: string) => close([book('Nord Mai 2026.xlsx', [head, ...plain().map((x) => [...x, x[1]]), [id, day('2026-05-29'), 'Kunde Y', 1, 70, 70, day(delivered)]]), other])
+    const [next, last] = [with_('R-111', '2026-06-03'), with_('R-111', '2026-04-28')]
+    expect([next, last].map((r) => r.questions.map((q) => [q.kind, q.suggest]))).toEqual([[['cutoff', 'delivery']], [['cutoff', 'invoice']]])
+    expect([next, last].map((r) => units(r).Nord)).toEqual([800, 870])
   })
 
   it('stays quiet about harmless remarks', () => {
@@ -324,10 +359,9 @@ describe('from month to month', () => {
     const rows = [['R-1', day('2026-05-04'), 'Papierhaus Vennemann GmbH', 1, 900, 900], ['R-2', day('2026-05-05'), 'VENNEMANN PAPIERHAUS', 1, 800, 800], ['R-3', day('2026-05-06'), 'PHV Filiale Ulm', 1, 700, 700]]
     const books = [book('Nord Mai 2026.xlsx', [HEAD, ...rows]), other]
     const r = close(books)
-    expect(parties(r)['Papierhaus Vennemann']).toBe(1700)
     expect(asked(r)).toEqual(['same'])
-    const sure = close(books, { [r.questions[0].id]: 'yes' })
-    expect(parties(sure)['Papierhaus Vennemann']).toBe(2400)
+    const [sure, apart] = ['yes', 'no'].map((answer) => close(books, { [r.questions[0].id]: answer }))
+    expect([r, sure, apart].map((x) => parties(x)['Papierhaus Vennemann'])).toEqual([2400, 2400, 1700])
     const june = close([book('Nord Juni 2026.xlsx', [HEAD, ...rows.map((x, i) => [`R-2${i}`, day('2026-06-08'), ...x.slice(2)])])], {}, { memory: sure.memory })
     expect(parties(june)['Papierhaus Vennemann']).toBe(2400)
     expect(june.questions.filter((q) => !q.answer)).toEqual([])
@@ -337,6 +371,7 @@ describe('from month to month', () => {
   it('shows names without the legal form, but a weight is none', () => {
     expect(['LEUBNITZ TINTEN KG', 'Leubnitz Tinten KG'].map((n) => bestSpelling([n]))).toEqual(['Leubnitz Tinten', 'Leubnitz Tinten'])
     expect(bestSpelling(['Espresso Leubnitz 1 kg'])).toBe('Espresso Leubnitz 1 kg')
+    expect(['Logistik Haverkamp GmbH & Co. KG', 'Müßig & Partner GbR', 'Kern und Co. OHG'].map((n) => bestSpelling([n]))).toEqual(['Logistik Haverkamp', 'Müßig & Partner', 'Kern'])
   })
 
   it('does not subtract a credit note for something last month already left out', () => {
@@ -531,13 +566,14 @@ describe('names that every office writes in its own words', () => {
   it('are one question for the whole list, and single names can stay apart', () => {
     const open = close(files, {}, { hints: { names } })
     expect(open.questions.map((q) => [q.kind, q.from, q.groups!.map((g) => [g.name, g.members.map((m) => m.name)])])).toEqual([['names', 'model', [['Personal', ['Löhne', 'Gehälter', 'Payroll']], ['Energie', ['Strom', 'Utilities']]]]])
-    expect(parties(open)).toEqual({ Payroll: 910, Löhne: 700, Gehälter: 350, Strom: 310, Utilities: 220 })
     const report = close(files, { names: 'yes' }, { hints: { names } })
     expect(parties(report)).toEqual({ Personal: 1960, Energie: 530 })
+    // Until somebody has looked at the list, the report counts as it suggests, and says so.
+    expect(parties(open)).toEqual(parties(report))
     expect([tell(report).mover?.party.name, tell(report).mover?.change]).toEqual(['Personal', 6000])
     expect(parties(close(files, { names: 'yes', 'apart:utilities': 'yes' }, { hints: { names } }))).toEqual({ Personal: 1960, Energie: 310, Utilities: 220 })
     expect(parties(close(files, { names: 'yes', 'apart:strom': 'personal' }, { hints: { names } }))).toEqual({ Personal: 2270, Energie: 220 })
-    expect(parties(close(files, { names: 'no' }, { hints: { names } }))).toEqual(parties(open))
+    expect(parties(close(files, { names: 'no' }, { hints: { names } }))).toEqual({ Payroll: 910, Löhne: 700, Gehälter: 350, Strom: 310, Utilities: 220 })
   })
   it('are known the month after, by the name of the report', () => {
     const { memory } = close(files, { names: 'yes' }, { hints: { names } })
