@@ -4,7 +4,7 @@
 
 ### [Open the app: reinschrift.cloud.run](https://reinschrift.cloud.run)
 
-[Auf Deutsch](https://reinschrift.cloud.run/de/). No account, nothing to install. [![CI](https://github.com/brian-baopho/monthly-report/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/brian-baopho/monthly-report/actions/workflows/ci.yml)
+[Auf Deutsch](https://reinschrift.cloud.run/de/). No account, nothing to install. [![CI](https://github.com/brian-baopho/reinschrift/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/brian-baopho/reinschrift/actions/workflows/ci.yml)
 
 [![Twenty seconds of the app: it finds the mistakes, asks three questions, writes the report, and shows the cells behind a number](docs/pictures/reinschrift.webp)](https://reinschrift.cloud.run)
 
