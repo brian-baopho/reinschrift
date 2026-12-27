@@ -1,0 +1,58 @@
+﻿BELEGNR;BELART;BELDAT;KDNR;KDNAME;LEISTUNG;BETRAG_NETTO;BEMERKUNG
+25100405;RE;01.10.2025;10200;Kuehllogistik Perschau GmbH & Co. KG;Reinigung Verfluessiger;233,00;
+25100408;RE;01.10.2025;10268;Metallguss Weidenkamp GmbH;Stoerung Kuehltheke;528,65;Techniker 11
+25100409;RE;02.10.2025;10217;Baeckerei Holtgrewe GmbH;Reinigung Verfluessiger;201,71;
+25100411;RE;02.10.2025;10251;Blumengrosshandel Suessmilch GmbH;Wartung Klimaanlage;470,10;
+25100412;RE;02.10.2025;10353;Medizinlabor Fennhoff MVZ GmbH;Wartung Klimaanlage;592,66;
+25100413;RE;02.10.2025;10268;Metallguss Weidenkamp GmbH;Stoerung Kuehltheke;318,04;
+25100415;RE;06.10.2025;10200;Kuehllogistik Perschau GmbH & Co. KG;Leckagepruefung;250,54;
+25100416;RE;07.10.2025;10353;Medizinlabor Fennhoff MVZ GmbH;Wartung Klimaanlage;258,30;
+25100419;RE;07.10.2025;10251;Blumengrosshandel Suessmilch GmbH;Wartung Klimaanlage;497,88;
+25100420;RE;07.10.2025;10302;Hotel Rothaarblick;Stoerung TK-Zelle;459,83;
+25100421;RE;07.10.2025;10268;Metallguss Weidenkamp GmbH;Stoerung TK-Zelle;855,62;
+25100423;GS;07.10.2025;10268;Metallguss Weidenkamp GmbH;Gutschrift;284,60;Gutschrift zu 25100362, Material zurueck
+25100424;RE;08.10.2025;10217;Baeckerei Holtgrewe GmbH;Austausch Verdichter;2.492,20;Notdienst
+25100425;RE;08.10.2025;10336;Grosskueche Breitenbach GmbH & Co. KG;Wartung Klimaanlage;487,43;
+25100426;RE;09.10.2025;10200;Kuehllogistik Perschau GmbH & Co. KG;Leckagepruefung;300,49;
+25100427;RE;10.10.2025;10268;Metallguss Weidenkamp GmbH;Dichtung Kuehlraumtuer;204,18;
+25100430;RE;10.10.2025;10319;Seniorenzentrum Lahnhof GmbH;Montage Splitgeraet;5.788,58;
+25100431;RE;10.10.2025;10234;Gesamtschule am Eichgrund;Tausch Verdampferluefter;838,97;
+25100432;RE;13.10.2025;10217;Baeckerei Holtgrewe GmbH;Leckagepruefung;197,70;
+25100435;RE;13.10.2025;10251;Blumengrosshandel Suessmilch GmbH;Tausch Verdampferluefter;891,87;
+25100438;RE;15.10.2025;10336;Grosskueche Breitenbach GmbH & Co. KG;Tausch Verdampferluefter;801,95;
+25100439;RE;15.10.2025;10285;Frischemarkt Tessmann e.K.;Leckagepruefung;230,15;Notdienst
+25100440;RE;15.10.2025;10370;Klinikum Wiesengrund gGmbH;Stoerung Klimaanlage OP 2;754,30;Einsatz fuer NL Goettingen (Urlaubsvertretung), Umsatz bitte dort zaehlen
+25100443;RE;16.10.2025;10319;Seniorenzentrum Lahnhof GmbH;Wartung Klimaanlage;339,73;
+25100444;RE;16.10.2025;10268;Metallguss Weidenkamp GmbH;Stoerung TK-Zelle;692,78;
+25100445;RE;16.10.2025;10200;Kuehllogistik Perschau GmbH & Co. KG;Stoerung Kuehltheke;198,61;
+25100446;RE;16.10.2025;10319;Seniorenzentrum Lahnhof GmbH;Austausch Verdichter;2.296,12;
+25100449;RE;16.10.2025;10200;Kuehllogistik Perschau GmbH & Co. KG;Tausch Verdampferluefter;608,16;
+25100451;RE;17.10.2025;10251;Blumengrosshandel Suessmilch GmbH;Stoerung TK-Zelle;566,71;Notdienst
+25100452;RE;17.10.2025;10319;Seniorenzentrum Lahnhof GmbH;Wartung Kuehlzellen;360,94;Techniker 11
+25100453;RE;21.10.2025;10268;Metallguss Weidenkamp GmbH;Leckagepruefung;306,04;
+25100454;RE;21.10.2025;10353;Medizinlabor Fennhoff MVZ GmbH;Wartung Kuehlzellen;226,89;Bestellnr. liegt vor
+25100455;RE;21.10.2025;10234;Gesamtschule am Eichgrund;Stoerung TK-Zelle;595,88;
+25100458;RE;21.10.2025;10319;Seniorenzentrum Lahnhof GmbH;Wartung Kuehlzellen;342,20;
+25100459;RE;21.10.2025;10200;Kuehllogistik Perschau GmbH & Co. KG;Wartung Kuehlzellen;360,27;
+25100461;GS;21.10.2025;10336;Grosskueche Breitenbach GmbH & Co. KG;Gutschrift;1.140,50;Gutschrift zu 25100389, Preis falsch
+25100462;RE;22.10.2025;10319;Seniorenzentrum Lahnhof GmbH;Leckagepruefung;342,24;Wartungsvertrag
+25100465;RE;22.10.2025;10336;Grosskueche Breitenbach GmbH & Co. KG;Austausch Verdichter;2.179,58;
+25100466;RE;22.10.2025;10200;Kuehllogistik Perschau GmbH & Co. KG;Leckagepruefung;237,80;Techniker 07
+25100467;RE;23.10.2025;10285;Frischemarkt Tessmann e.K.;Wartung Klimaanlage;531,18;
+25100468;RE;24.10.2025;10200;Kuehllogistik Perschau GmbH & Co. KG;Tausch Verdampferluefter;485,85;Notdienst
+25100469;RE;24.10.2025;10234;Gesamtschule am Eichgrund;Reinigung Verfluessiger;357,00;Wartungsvertrag
+25100471;RE;24.10.2025;10319;Seniorenzentrum Lahnhof GmbH;Wartung Klimaanlage;478,23;Wartungsvertrag
+25100472;RE;24.10.2025;10285;Frischemarkt Tessmann e.K.;Stoerung TK-Zelle;819,72;
+25100473;RE;27.10.2025;10302;Hotel Rothaarblick;Reinigung Verfluessiger;319,13;
+25100474;RE;27.10.2025;10234;Gesamtschule am Eichgrund;Tausch Verdampferluefter;961,39;
+25100475;RE;27.10.2025;10268;Metallguss Weidenkamp GmbH;Stoerung Kuehltheke;460,18;
+25100476;GS;27.10.2025;10302;Hotel Rothaarblick;Gutschrift;96,80;Gutschrift Kulanz
+25100478;RE;28.10.2025;10251;Blumengrosshandel Suessmilch GmbH;Wartung Kuehlzellen;291,74;
+25100481;RE;28.10.2025;10251;Blumengrosshandel Suessmilch GmbH;Leckagepruefung;313,83;
+25100412;RE;02.10.2025;10353;Medizinlabor Fennhoff MVZ GmbH;Wartung Klimaanlage;592,66;
+25100484;RE;28.10.2025;10200;Kuehllogistik Perschau GmbH & Co. KG;Umbau Kuehlraum;11.151,08;Techniker 07
+25100485;RE;30.10.2025;10302;Hotel Rothaarblick;Stoerung Kuehltheke;410,78;
+25100486;RE;30.10.2025;10336;Grosskueche Breitenbach GmbH & Co. KG;Wartung Klimaanlage;574,71;Techniker 07
+25100488;RE;31.10.2025;10268;Metallguss Weidenkamp GmbH;Wartung Klimaanlage;367,07;Notdienst
+25100489;RE;31.10.2025;10251;Blumengrosshandel Suessmilch GmbH;Montage Splitgeraet;2.873,71;Techniker 11
+25100492;RE;31.10.2025;10200;Kuehllogistik Perschau GmbH & Co. KG;Austausch Verdichter;4.994,73;

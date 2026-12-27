@@ -1,0 +1,191 @@
+{
+ "abschlag erdgas": {
+  "signal": "none"
+ },
+ "abschlag strom": {
+  "signal": "none"
+ },
+ "arbeitshandschuhe kst 230": {
+  "signal": "none"
+ },
+ "arbeitshandschuhe": {
+  "signal": "none"
+ },
+ "audit support": {
+  "signal": "none"
+ },
+ "bauteile fuer muster": {
+  "signal": "none"
+ },
+ "bohrer und fraeser": {
+  "signal": "none"
+ },
+ "druckluft contracting freigabe hr dierkes": {
+  "signal": "none"
+ },
+ "eilfracht kunde freigabe hr dierkes": {
+  "signal": "none"
+ },
+ "eilfracht kunde": {
+  "signal": "none"
+ },
+ "energieberatung": {
+  "signal": "none"
+ },
+ "ersatzteile foerderband": {
+  "signal": "none"
+ },
+ "ersthelferkurs freigabe hr dierkes": {
+  "signal": "none"
+ },
+ "externes labor": {
+  "signal": "none"
+ },
+ "fachkraft arbeitssicherheit extern": {
+  "signal": "none"
+ },
+ "fahrtkosten aussendienst": {
+  "signal": "none"
+ },
+ "gewerbeabfall kst 230": {
+  "signal": "none"
+ },
+ "group policies": {
+  "signal": "none"
+ },
+ "hotel messebesuch freigabe hr dierkes": {
+  "signal": "none"
+ },
+ "hubsteiger kst 210": {
+  "signal": "none"
+ },
+ "hubsteiger": {
+  "signal": "none"
+ },
+ "hydraulikoel": {
+  "signal": "none"
+ },
+ "hydraulikschlauch maschine 12": {
+  "signal": "none"
+ },
+ "jahrespraemie betriebshaftpflicht 2026 einmal im jahr": {
+  "signal": "none"
+ },
+ "kalibrierung messmittel": {
+  "signal": "none"
+ },
+ "kartonagen freigabe hr dierkes": {
+  "signal": "none"
+ },
+ "kartonagen kst 210": {
+  "signal": "none"
+ },
+ "kst seit januar geschlossen": {
+  "signal": "cutoff",
+  "clue": "less",
+  "says": {
+   "en": "cost center closed since January",
+   "de": "KST seit Januar geschlossen"
+  }
+ },
+ "kuehlschmierstoff": {
+  "signal": "none"
+ },
+ "leadership programme": {
+  "signal": "none"
+ },
+ "ledger system": {
+  "signal": "none"
+ },
+ "leiharbeit kw 09 bestellung 7100763": {
+  "signal": "none"
+ },
+ "leiharbeit kw 10 kst 210": {
+  "signal": "none"
+ },
+ "leiharbeit kw 11": {
+  "signal": "none"
+ },
+ "leiharbeit kw 12": {
+  "signal": "none"
+ },
+ "messgeraet": {
+  "signal": "none"
+ },
+ "miete halle 3": {
+  "signal": "none"
+ },
+ "miete kopierer": {
+  "signal": "none"
+ },
+ "nebenkosten nachzahlung februar rechnung kam erst im maerz": {
+  "signal": "cutoff",
+  "says": {
+   "en": "belongs to February",
+   "de": "gehört zu Februar"
+  }
+ },
+ "palettenkauf kst 230": {
+  "signal": "none"
+ },
+ "palettenkauf": {
+  "signal": "none"
+ },
+ "recruiting": {
+  "signal": "none"
+ },
+ "reparatur presse 4 freigabe hr dierkes": {
+  "signal": "none"
+ },
+ "reparatur presse 4": {
+  "signal": "none"
+ },
+ "sammelladung sued kst 230": {
+  "signal": "none"
+ },
+ "sammelladung sued": {
+  "signal": "none"
+ },
+ "simulationssoftware": {
+  "signal": "none"
+ },
+ "spaeneabfuhr": {
+  "signal": "none"
+ },
+ "staplerschein 4 personen": {
+  "signal": "none"
+ },
+ "toner und zubehoer": {
+  "signal": "none"
+ },
+ "umlage ssc cad lizenzen": {
+  "signal": "none"
+ },
+ "unterhaltsreinigung": {
+  "signal": "none"
+ },
+ "wachdienst freigabe hr dierkes": {
+  "signal": "none"
+ },
+ "wartung krananlage": {
+  "signal": "none"
+ },
+ "wartung terminals fertigung": {
+  "signal": "none"
+ },
+ "wendeschneidplatten bestellung 7100539": {
+  "signal": "none"
+ },
+ "wendeschneidplatten freigabe hr dierkes": {
+  "signal": "none"
+ },
+ "wendeschneidplatten kst 210": {
+  "signal": "none"
+ },
+ "wendeschneidplatten": {
+  "signal": "none"
+ },
+ "zulassung baureihe d": {
+  "signal": "none"
+ }
+}

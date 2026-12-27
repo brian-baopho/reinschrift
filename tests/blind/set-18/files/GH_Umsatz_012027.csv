@@ -1,0 +1,67 @@
+Rechnung;Datum;Kunde;Artikel;Menge;EP netto €;Betrag netto €;Bemerkung
+GH27-0018;04.01.2027;Hotel Haus Wieldorn;Becher Stg. 300ml;24;7,55;181,20;
+GH27-0018;04.01.2027;Hotel Haus Wieldorn;Jasmin 100g;18;4,35;78,30;
+GH27-0018;04.01.2027;Hotel Haus Wieldorn;Pfeffermz. 100g;6;2,84;17,04;
+GH27-0020;06.01.2027;Café Ahrendsen;Earl Grey kbA 250g;36;6,32;227,52;Bestellung telefonisch
+GH27-0020;06.01.2027;Café Ahrendsen;Assam Brkn. 250g;12;6,45;77,40;
+GH27-0021;06.01.2027;Feinkost Lüttmann;GB Winter;4;26,00;104,00;
+GH27-0022;07.01.2027;Teestube Hinnerksen;Ostfr. Misch. 500g;24;8,63;207,12;Lieferung alle zwei Wochen
+GH27-0023;08.01.2027;Hofladen Barkholz;Rooib. Van. 250g;18;4,75;85,50;Lieferung mit Spedition
+GH27-0023;08.01.2027;Hofladen Barkholz;Filter 100er;6;2,03;12,18;
+GH27-0023;08.01.2027;Hofladen Barkholz;Pfeffermz. 100g;18;2,84;51,12;
+GH27-0024;08.01.2027;Hofladen Barkholz;Earl Grey 250g;6;4,93;29,58;Abholung
+GH27-0024;08.01.2027;Hofladen Barkholz;Dose 250g;36;5,16;185,76;
+GH27-0024;08.01.2027;Hofladen Barkholz;Filter 100er;36;2,03;73,08;
+GH27-0025;11.01.2027;Kaufhaus Brügge & Söhne;Darj. FF 100g;12;7,24;86,88;Abholung
+GH27-0025;11.01.2027;Kaufhaus Brügge & Söhne;Jasmin 100g;18;4,35;78,30;
+GH27-0025;11.01.2027;Kaufhaus Brügge & Söhne;Earl Grey 250g;12;4,93;59,16;
+GH27-0025;11.01.2027;Kaufhaus Brügge & Söhne;TK Glas 1,2l;5;18,18;90,90;
+GH27-0027;11.01.2027;Hotel Haus Wieldorn;Earl Grey 250g;12;4,93;59,16;
+GH27-0027;11.01.2027;Hotel Haus Wieldorn;Earl Grey kbA 250g;36;6,32;227,52;
+GH27-0028;11.01.2027;Café Ahrendsen;Ostfr. Misch. 500g;12;8,63;103,56;Abholung
+GH27-0028;11.01.2027;Café Ahrendsen;Earl Grey 250g;24;4,93;118,32;
+GH27-0028;11.01.2027;Café Ahrendsen;Filter 100er;12;2,03;24,36;
+GH27-0029;12.01.2027;Feinkost Lüttmann;GB Klassik;2;15,58;31,16;Lieferung mit Spedition
+GH27-0029;12.01.2027;Feinkost Lüttmann;Stövchen VA;3;12,97;38,91;
+GH27-0031;12.01.2027;Kaufhaus Brügge & Söhne;Pfeffermz. 100g;36;2,84;102,24;Abholung
+GH27-0031;12.01.2027;Kaufhaus Brügge & Söhne;Assam Brkn. 250g;36;6,45;232,20;
+GH27-0031;12.01.2027;Kaufhaus Brügge & Söhne;FT Waldbeere 250g;18;4,29;77,22;
+GH27-0031;12.01.2027;Kaufhaus Brügge & Söhne;GB gross;3;26,00;78,00;
+GH27-0032;12.01.2027;Kaufhaus Brügge & Söhne;Dose 250g;4-;5,16;20,64-;Retoure, Dosen verbeult
+GH27-0033;13.01.2027;Café Ahrendsen;GB Winter;2;26,00;52,00;
+GH27-0034;14.01.2027;Café Ahrendsen;Rooib. Van. 250g;12;4,75;57,00;Lieferung mit Spedition
+GH27-0034;14.01.2027;Café Ahrendsen;Darj. FF 100g;12;7,24;86,88;
+GH27-0036;15.01.2027;Hotel Haus Wieldorn;FT Waldbeere 250g;36;4,29;154,44;Lieferung mit Spedition
+GH27-0036;15.01.2027;Hotel Haus Wieldorn;Rooib. Van. 250g;24;4,75;114,00;
+GH27-0036;15.01.2027;Hotel Haus Wieldorn;Pfeffermz. 100g;12;2,84;34,08;
+GH27-0036;15.01.2027;Hotel Haus Wieldorn;Teesieb f.;18;3,59;64,62;
+GH27-0038;15.01.2027;Hotel Haus Wieldorn;Assam Brkn. 250g;48;6,45;390,60;
+GH27-0040;19.01.2027;Naturkost Tilgner;Dose 250g;12;5,16;61,92;Lieferung mit Spedition
+GH27-0040;19.01.2027;Naturkost Tilgner;Earl Grey kbA 250g;6;6,32;37,92;
+GH27-0041;19.01.2027;Hofladen Barkholz;FT Waldbeere 250g;18;4,29;77,22;
+GH27-0041;19.01.2027;Hofladen Barkholz;Chai 250g;36;5,45;196,20;
+GH27-0041;19.01.2027;Hofladen Barkholz;GB Klassik;2;15,58;31,16;
+GH27-0042;19.01.2027;Hofladen Barkholz;Chai 250g;3;0,00;0,00;Muster ohne Berechnung
+GH27-0042;19.01.2027;Hofladen Barkholz;Rooib. Van. 250g;3;0,00;0,00;Muster ohne Berechnung
+GH27-0043;20.01.2027;Naturkost Tilgner;KT Abendruhe 100g;12-;3,42;41,04-;Retoure, falsch geliefert
+GH27-0044;21.01.2027;Teestube Hinnerksen;Ostfr. Misch. 500g;24;8,63;207,12;Lieferung alle zwei Wochen
+GH27-0045;22.01.2027;Café Ahrendsen;Jasmin 100g;18;4,35;78,30;Abholung
+GH27-0045;22.01.2027;Café Ahrendsen;Pfeffermz. 100g;24;2,84;68,16;
+GH27-0046;22.01.2027;Feinkost Lüttmann;Sencha 100g;12;4,58;54,96;Lieferung mit Spedition
+GH27-0046;22.01.2027;Feinkost Lüttmann;Heidehonig 250g;36;4,52;162,72;
+GH27-0047;22.01.2027;Kaufhaus Brügge & Söhne;GB Klassik;20;15,58;311,60;Kommissionsware, Berechnung erst nach Verkauf
+GH27-0047;22.01.2027;Kaufhaus Brügge & Söhne;GB gross;10;26,00;260,00;Kommissionsware, Berechnung erst nach Verkauf
+GH27-0049;25.01.2027;Hofladen Barkholz;GB gross;6;26,00;156,00;Bestellung telefonisch
+GH27-0049;25.01.2027;Hofladen Barkholz;Assam Brkn. 250g;12;6,45;77,40;
+GH27-0049;25.01.2027;Hofladen Barkholz;TK Guss 0,8l;2;30,74;61,48;
+GH27-0050;26.01.2027;Café Ahrendsen;Teesieb f.;12;3,59;43,08;
+GH27-0050;26.01.2027;Café Ahrendsen;Ostfr. Misch. 500g;24;8,63;207,12;
+GH27-0052;26.01.2027;Café Ahrendsen;KT Abendruhe 100g;18;3,42;61,56;Abholung
+GH27-0052;26.01.2027;Café Ahrendsen;TK Glas 1,2l;8;18,18;145,44;
+GH27-0052;26.01.2027;Café Ahrendsen;Darj. FF 100g;18;7,24;130,32;
+GH27-0052;26.01.2027;Café Ahrendsen;Dose 250g;24;5,16;123,84;
+GH27-0053;27.01.2027;Feinkost Lüttmann;Heidehonig 250g;6-;4,52;27,12-;Retoure Glasbruch
+GH27-0054;28.01.2027;Café Ahrendsen;Darj. FF 100g;6;7,24;43,44;
+GH27-0054;28.01.2027;Café Ahrendsen;TK Glas 1,2l;3;18,18;54,54;
+GH27-0054;28.01.2027;Café Ahrendsen;Assam Brkn. 250g;24;6,45;154,80;
+GH27-0054;28.01.2027;Café Ahrendsen;Jasmin 100g;6;4,35;26,10;

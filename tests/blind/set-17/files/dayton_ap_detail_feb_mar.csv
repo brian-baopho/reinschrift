@@ -1,0 +1,90 @@
+Post Date,Doc No,Vendor,Vendor Inv,Cost Type,Description,Qty,Unit Price,Amount USD
+02/02/2026,5100231,Larkmoor Properties LLC,LP-21448,Rent,Building rent Feb,1,"9,800.00","9,800.00"
+02/02/2026,5100234,Corbin Waste Services,C-21971,Waste disposal,"Dumpster pickup, Dock A",1,285.00,285.00
+02/02/2026,5100235,Harlan Industrial Supply,HIS-22800,Consumables,"Shop towels, box",8,22.15,177.20
+02/03/2026,5100238,Fairhaven Insurance Brokers,FI-20428,Insurance,"Property policy, monthly installment",1,"1,640.00","1,640.00"
+02/05/2026,5100241,Cobalt Ridge Software,CR-20919,IT and software,"Shop floor system support, monthly",1,"1,150.00","1,150.00"
+02/05/2026,5100242,Wexler Calibration Labs,WX-20075,Testing and certification,Pressure test,9,121.00,"1,089.00"
+02/06/2026,5100245,Ashgrove Staffing,AS-19593,Temporary staff,"Assemblers, week 06",144,27.40,"3,945.60"
+02/06/2026,5100246,Bexton Janitorial,BJ-18548,Cleaning and security,"Night cleaning, weekly",1,620.00,620.00
+02/09/2026,5100248,Corbin Waste Services,C-21979,Waste disposal,"Dumpster pickup, Dock A",1,285.00,285.00
+02/09/2026,5100249,Penfield Tool Works,PT-19857,Tools,Deburring wheels,10,11.75,117.50
+02/09/2026,5100251,Employee expense report,EXP-19538,Travel,"Hotel, supplier audit",1,531.62,531.62
+02/09/2026,5100254,Harlan Industrial Supply,HIS-22805,Consumables,"Hydraulic oil, drum",13,186.00,"2,418.00"
+02/09/2026,5100256,Penfield Tool Works,PT-19866,Tools,Carbide inserts,41,14.90,610.90
+02/10/2026,5100258,Dunmore Mechanical Services,DM-24162,Maintenance,Compressor service,10,94.00,940.00
+02/10/2026,5100259,Fulmer Equipment Rental,FE-22473,Equipment hire,"Forklift, per day",2,118.00,236.00
+02/11/2026,5100262,Tri-Ridge Freight Lines,TR-19151,Freight,LTL Louisville,1,"1,368.90","1,368.90"
+02/13/2026,5100264,Millrace Power Co.,MP-23987,Energy,Electric service Feb,1,"6,218.44","6,218.44"
+02/13/2026,5100267,Ashgrove Staffing,AS-19596,Temporary staff,"Assemblers, week 07",168,27.40,"4,603.20"
+02/13/2026,5100268,Bexton Janitorial,BJ-18556,Cleaning and security,"Night cleaning, weekly",1,620.00,620.00
+02/13/2026,5100270,Dunmore Mechanical Services,DM-24163,Maintenance,HVAC filter change,14,94.00,"1,316.00"
+02/17/2026,5100272,Harlan Industrial Supply,HIS-22810,Consumables,"Shop towels, box",17,22.15,376.55
+02/17/2026,5100273,Employee expense report,EXP-19539,Travel,"Mileage, customer visit",1,595.22,595.22
+02/17/2026,5100274,Dunmore Mechanical Services,DM-24168,Maintenance,Press line repair,6,94.00,564.00
+02/19/2026,5100275,Harbison Gas Supply,HG-18700,Energy,Natural gas Feb,1,"3,187.90","3,187.90"
+02/19/2026,5100278,Redfern Packaging Corp.,RP-24525,Packaging,"Foam corners, box",32,19.25,616.00
+02/20/2026,5100279,Ashgrove Staffing,AS-19600,Temporary staff,"Assemblers, week 08",192,27.40,"5,260.80"
+02/20/2026,5100281,Bexton Janitorial,BJ-18560,Cleaning and security,"Night cleaning, weekly",1,620.00,620.00
+02/20/2026,5100282,Fulmer Equipment Rental,FE-22475,Equipment hire,"Welder, per day",3,64.00,192.00
+02/20/2026,5100283,Fulmer Equipment Rental,FE-22479,Equipment hire,"Scissor lift, per day",5,96.00,480.00
+02/23/2026,5100285,Corbin Waste Services,C-21988,Waste disposal,"Dumpster pickup, Dock A",1,285.00,285.00
+02/23/2026,5100288,Harlan Industrial Supply,HIS-22819,Consumables,"Cutting fluid, 5 gal",21,64.75,"1,359.75"
+02/24/2026,5100291,Fulmer Equipment Rental,FE-22481,Equipment hire,"Forklift, per day",9,118.00,"1,062.00"
+02/26/2026,5100294,Employee expense report,EXP-19546,Travel,"Airfare, group meeting",1,392.89,392.89
+02/27/2026,5100295,Ashgrove Staffing,AS-19606,Temporary staff,"Assemblers, week 09",136,27.40,"3,726.40"
+02/27/2026,5100296,Bexton Janitorial,BJ-18563,Cleaning and security,"Night cleaning, weekly",1,620.00,620.00
+03/02/2026,5100297,Larkmoor Properties LLC,LP-21457,Rent,Building rent Mar,1,"9,800.00","9,800.00"
+03/02/2026,5100298,Corbin Waste Services,C-21995,Waste disposal,"Dumpster pickup, Dock A",1,285.00,285.00
+03/02/2026,5100299,Tri-Ridge Freight Lines,TR-19157,Freight,Truckload Columbus,1,764.22,764.22
+03/02/2026,5100300,Dunmore Mechanical Services,DM-24170,Maintenance,Compressor service,17,94.00,"1,598.00"
+03/03/2026,5100302,Fairhaven Insurance Brokers,FI-20437,Insurance,"Property policy, monthly installment",1,"1,640.00","1,640.00"
+03/03/2026,5100305,Tri-Ridge Freight Lines,TR-19159,Freight,LTL Louisville,1,"1,038.81","1,038.81"
+03/05/2026,5100307,Cobalt Ridge Software,CR-20925,IT and software,"Shop floor system support, monthly",1,"1,150.00","1,150.00"
+03/05/2026,5100309,Redfern Packaging Corp.,RP-24529,Packaging,"Foam corners, box",33,19.25,635.25
+03/06/2026,5100311,Ashgrove Staffing,AS-19607,Temporary staff,"Assemblers, week 10",152,27.40,"4,164.80"
+03/06/2026,5100312,Bexton Janitorial,BJ-18568,Cleaning and security,"Night cleaning, weekly",1,620.00,620.00
+03/06/2026,5100315,Penfield Tool Works,PT-19869,Tools,Carbide inserts,11,14.90,163.90
+03/06/2026,5100316,Marlowe Safety Training,MS-22359,Training,First aid class,6,112.00,672.00
+03/09/2026,5100317,Corbin Waste Services,C-22003,Waste disposal,"Dumpster pickup, Dock A",1,285.00,285.00
+03/10/2026,5100320,Harlan Industrial Supply,HIS-22822,Consumables,"Nitrile gloves, case",20,38.40,768.00
+03/10/2026,5100322,Penfield Tool Works,PT-19875,Tools,Drill set,45,58.00,"2,610.00"
+03/10/2026,5100323,Penfield Tool Works,PT-19879,Tools,Deburring wheels,19,11.75,223.25
+03/10/2026,5100325,Employee expense report,EXP-19550,Travel,"Hotel, supplier audit",1,664.05,664.05
+03/10/2026,5100326,Harlan Industrial Supply,HIS-22823,Consumables,"Cutting fluid, 5 gal",18,64.75,"1,165.50"
+03/11/2026,5100327,Dunmore Mechanical Services,DM-24172,Maintenance,Compressor service,19,94.00,"1,786.00"
+03/11/2026,5100330,Fulmer Equipment Rental,FE-22486,Equipment hire,"Total station rental, floor survey, per day",2,145.00,290.00
+03/12/2026,5100332,Penfield Tool Works,PT-19882,Tools,End mills,28,32.50,910.00
+03/12/2026,5100333,Redfern Packaging Corp.,RP-24533,Packaging,"Stretch wrap, case",26,46.80,"1,216.80"
+03/13/2026,5100336,Millrace Power Co.,MP-23992,Energy,Electric service Mar,1,"5,904.17","5,904.17"
+03/13/2026,5100337,Ashgrove Staffing,AS-19612,Temporary staff,"Assemblers, week 11",104,27.40,"2,849.60"
+03/13/2026,5100339,Bexton Janitorial,BJ-18574,Cleaning and security,"Night cleaning, weekly",1,620.00,620.00
+03/13/2026,5100341,Redfern Packaging Corp.,RP-24535,Packaging,"Foam corners, box",59,19.25,"1,135.75"
+03/13/2026,5100342,Penfield Tool Works,PT-19886,Tools,End mills,33,32.50,"1,072.50"
+03/13/2026,5100345,Dunmore Mechanical Services,DM-24173,Maintenance,HVAC filter change,12,94.00,"1,128.00"
+03/13/2026,5100346,Tri-Ridge Freight Lines,TR-19164,Freight,Expedite to customer dock,1,723.23,723.23
+03/13/2026,5100347,Tri-Ridge Freight Lines,TR-19170,Freight,LTL Louisville,1,658.43,658.43
+03/16/2026,5100350,Redfern Packaging Corp.,RP-24543,Packaging,"Stretch wrap, case",13,46.80,608.40
+03/16/2026,5100351,Tri-Ridge Freight Lines,TR-19174,Freight,Expedite to customer dock,1,240.24,240.24
+03/16/2026,5100352,Corbin Waste Services,C-22007,Waste disposal,"Dumpster pickup, Dock A",1,285.00,285.00
+03/16/2026,5100353,Corbin Waste Services,C-22012,Waste disposal,"Dumpster pickup, Dock B",1,285.00,285.00
+03/18/2026,5100355,Harbison Gas Supply,HG-18703,Energy,Natural gas Mar,1,"2,462.35","2,462.35"
+03/18/2026,5100358,Harlan Industrial Supply,HIS-22832,Consumables,"Hydraulic oil, drum",9,186.00,"1,674.00"
+03/19/2026,5100360,Employee expense report,EXP-19552,Travel,"Mileage, customer visit",1,929.27,929.27
+03/19/2026,5100361,Redfern Packaging Corp.,RP-24547,Packaging,"Credit memo, returned cartons",96,4.30,(412.80)
+03/20/2026,5100364,Ashgrove Staffing,AS-19617,Temporary staff,"Assemblers, week 12",144,27.40,"3,945.60"
+03/20/2026,5100365,Bexton Janitorial,BJ-18582,Cleaning and security,"Night cleaning, weekly",1,620.00,620.00
+03/20/2026,5100366,Wexler Calibration Labs,WX-20083,Testing and certification,Pressure test,11,121.00,"1,331.00"
+03/20/2026,5100369,Redfern Packaging Corp.,RP-24549,Packaging,Cartons 16x12x8,50,4.30,215.00
+03/23/2026,5100371,Corbin Waste Services,C-22015,Waste disposal,"Dumpster pickup, Dock A",1,285.00,285.00
+03/23/2026,5100372,Penfield Tool Works,PT-19887,Tools,End mills,48,32.50,"1,560.00"
+03/24/2026,5100373,Harlan Industrial Supply,HIS-22823,Consumables,"Cutting fluid, 5 gal",18,64.75,"1,165.50"
+03/25/2026,5100374,Penfield Tool Works,PT-19895,Tools,Deburring wheels,13,11.75,152.75
+03/26/2026,5100375,Oakhurst Advisory Group,OA-19291,Consulting,Process study,10,145.00,"1,450.00"
+03/26/2026,5100376,Employee expense report,EXP-19559,Travel,"Mileage, customer visit",1,302.95,302.95
+03/27/2026,5100379,Ashgrove Staffing,AS-19622,Temporary staff,"Assemblers, week 13",144,27.40,"3,945.60"
+03/27/2026,5100380,Bexton Janitorial,BJ-18585,Cleaning and security,"Night cleaning, weekly",1,620.00,620.00
+03/27/2026,5100383,Redfern Packaging Corp.,RP-24558,Packaging,Cartons 16x12x8,20,4.30,86.00
+03/27/2026,5100384,Employee expense report,EXP-19560,Travel,"Airfare, group meeting",1,551.19,551.19
+03/30/2026,5100386,Corbin Waste Services,C-22019,Waste disposal,"Dumpster pickup, Dock A",1,285.00,285.00
+03/31/2026,5100388,Harlan Industrial Supply,HIS-22845,Consumables,"Shop towels, box",21,22.15,465.15

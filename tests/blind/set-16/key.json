@@ -1,0 +1,702 @@
+{
+ "month": "2025-10",
+ "measure": "revenue",
+ "currency": "EUR",
+ "party_type": "customer",
+ "total": 390822.35,
+ "units": {
+  "Göttingen": 232588.32,
+  "Halle": 30798.3,
+  "Konstanz": 43142.06,
+  "Passau": 33871.44,
+  "Siegen": 50422.23
+ },
+ "parties": {
+  "Autohaus Grevenkamp": 5648.23,
+  "Blumengroßhandel Süßmilch GmbH": 5905.84,
+  "Brauerei Zwieslinger KG": 965.15,
+  "Bäckerei Holtgrewe GmbH": 9756.12,
+  "Campingpark Hörnlesicht": 3937.69,
+  "Confiserie Brändliger AG": 3097.92,
+  "Dorfladen Rothenau eG": 6606.51,
+  "Druckhaus Pellmann GmbH": 5881.17,
+  "Eissporthalle am Ring Betriebs-GmbH": 3695.72,
+  "Fischerei Gebr. Stader": 1058.35,
+  "Fleischerei Aldenrath": 866.49,
+  "Fleischwaren Haslacher GmbH": 1986.28,
+  "Frischemarkt Tessmann e. K.": 4499.89,
+  "Fruchthof Merten GmbH": 1010.01,
+  "Gesamtschule am Eichgrund": 2753.24,
+  "Getränke Rautland GmbH": 2665.68,
+  "Großfleischerei Dornhagen GmbH": 5761.23,
+  "Großküche Breitenbach GmbH & Co. KG": 2903.17,
+  "Gärtnerei Sollhof": 6461.59,
+  "Hotel Alpsteinblick AG": 990.48,
+  "Hotel Drei Linden": 6373.66,
+  "Hotel Innbrücke GmbH": 1461.4,
+  "Hotel Rothaarblick": 1092.94,
+  "Kantinenservice Walbrodt GmbH": 1427.79,
+  "Klinik Rheinhalde AG": 1506.68,
+  "Klinikum Wiesengrund gGmbH": 8168.38,
+  "Konditorei Sandmeier": 2763.22,
+  "Käserei Tobelmatt AG": 526.45,
+  "Kühlhaus Innstadt GmbH": 1043.76,
+  "Kühlhaus Thurfeld AG": 6184.72,
+  "Kühllogistik Perschau GmbH & Co. KG": 203710.74,
+  "Landgasthof Drei Linden": 2103.49,
+  "Medizinlabor Fennhoff MVZ GmbH": 1077.85,
+  "Metallguss Weidenkamp GmbH": 3447.96,
+  "Metzgerei Obermair": 1057.05,
+  "Metzgerei Ostermair": 7672.56,
+  "Molkerei Oberried eG": 8422.14,
+  "Obstlager Reichenhalde eG": 11180.88,
+  "Pharmagroßhandel Lindtholz AG": 3706.71,
+  "Rechenzentrum Nordhang GmbH": 4068.31,
+  "Rehaklinik Sonnleiten GmbH": 873.64,
+  "Seehotel Kranich": 6874.22,
+  "Seniorenresidenz Ulmenhof": 1792.73,
+  "Seniorenzentrum Lahnhof GmbH": 9948.04,
+  "Tiefkühlkost Marquering GmbH": 11229.68,
+  "Weingut Hagenbucher": 6656.59
+ },
+ "aliases": {
+  "Blumengroßhandel Süßmilch GmbH": [
+   "Blumengrosshandel Suessmilch GmbH"
+  ],
+  "Bäckerei Holtgrewe GmbH": [
+   "Baeckerei Holtgrewe GmbH",
+   "Holtgrewe Backwaren"
+  ],
+  "Frischemarkt Tessmann e. K.": [
+   "Frischemarkt Tessmann e.K."
+  ],
+  "Großküche Breitenbach GmbH & Co. KG": [
+   "Grosskueche Breitenbach GmbH & Co. KG"
+  ],
+  "Kühllogistik Perschau GmbH & Co. KG": [
+   "KL Perschau",
+   "Kuehllogistik Perschau GmbH & Co. KG"
+  ]
+ },
+ "unit_aliases": {
+  "Göttingen": [
+   "Niederlassung Göttingen",
+   "NL Göttingen",
+   "NL Goettingen",
+   "GÖ"
+  ],
+  "Halle": [
+   "NL Halle (Saale)",
+   "NL Halle/Saale",
+   "HAL"
+  ],
+  "Konstanz": [
+   "NL Konstanz",
+   "KN"
+  ],
+  "Passau": [
+   "NL Passau"
+  ],
+  "Siegen": [
+   "NL Siegen",
+   "SI"
+  ],
+  "Bremerhaven": [
+   "NL Bremerhaven"
+  ]
+ },
+ "expected_units": [
+  "Bremerhaven",
+  "Göttingen",
+  "Halle",
+  "Konstanz",
+  "Passau",
+  "Siegen"
+ ],
+ "missing_units": [
+  "Bremerhaven"
+ ],
+ "previous": {
+  "month": "2025-09",
+  "total": 278316.27,
+  "units": {
+   "Bremerhaven": 41837.42,
+   "Göttingen": 61203.64,
+   "Halle": 46934.73,
+   "Konstanz": 47307.45,
+   "Passau": 28593.22,
+   "Siegen": 52439.81
+  },
+  "like_for_like_total": 236478.85
+ },
+ "rates": {
+  "CHF": 1.0738
+ },
+ "planted": [
+  {
+   "id": "p01",
+   "kind": "total_row",
+   "file": "Umsatzliste GÖ Oktober 2025.xlsx",
+   "sheet": "Okt 25",
+   "rows": [
+    10,
+    19,
+    32,
+    44,
+    57,
+    59
+   ],
+   "cells": [
+    "H10",
+    "H19",
+    "H32",
+    "H44",
+    "H57",
+    "H59"
+   ],
+   "scope": "rows",
+   "effect_on_total": 223647.24,
+   "changes": "total",
+   "needs_human": false,
+   "what": "After every calendar week there is a sum without any label, and a grand total at the end; the last weekly sum and the grand total show #REF!, the other four would be added on top of the invoices."
+  },
+  {
+   "id": "p02",
+   "kind": "broken_cell",
+   "file": "Umsatzliste GÖ Oktober 2025.xlsx",
+   "sheet": "Okt 25",
+   "rows": [
+    52
+   ],
+   "cells": [
+    "H52"
+   ],
+   "scope": "rows",
+   "effect_on_total": -3281.9,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The net amount of GÖ-25-1209 shows #REF!; hours 11.5 x rate 78.00 + material 2,384.90 give 3,281.90."
+  },
+  {
+   "id": "p03",
+   "kind": "cancelled",
+   "file": "Umsatzliste GÖ Oktober 2025.xlsx",
+   "sheet": "Okt 25",
+   "rows": [
+    28
+   ],
+   "cells": [
+    "H28",
+    "I28"
+   ],
+   "scope": "rows",
+   "effect_on_total": 4052.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The remark on GÖ-25-1174 says that the customer withdrew the order and the invoice is void, so it must not count."
+  },
+  {
+   "id": "p04",
+   "kind": "text_note",
+   "file": "Umsatzliste GÖ Oktober 2025.xlsx",
+   "sheet": "Okt 25",
+   "rows": [
+    55
+   ],
+   "cells": [
+    "H55",
+    "I55"
+   ],
+   "scope": "rows",
+   "effect_on_total": 14480.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "GÖ-25-1214 is a down payment; the remark says that the revenue counts only with the final invoice in November."
+  },
+  {
+   "id": "p05",
+   "kind": "old_version",
+   "file": "Halle Rechnungsausgang 10-25_final.xlsx",
+   "sheet": null,
+   "rows": [],
+   "cells": [],
+   "scope": "file",
+   "effect_on_total": 24687.73,
+   "changes": "total",
+   "needs_human": false,
+   "what": "In spite of its name '_final' this is the older state of the Halle list (Stand 27.10.2025, saved earlier, 33 rows); the other file (Stand 05.11.2025) contains all of them, two of them corrected, and more."
+  },
+  {
+   "id": "p06",
+   "kind": "duplicate",
+   "file": "Halle Rechnungsausgang 10-25.xlsx",
+   "sheet": "RA-Buch",
+   "rows": [
+    19
+   ],
+   "cells": [
+    "B19",
+    "F19"
+   ],
+   "scope": "rows",
+   "effect_on_total": 1020.4,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Invoice GÖ-25-1158 is already in the Göttingen list (row 16) and the note says it was billed there; it counts once, in Göttingen."
+  },
+  {
+   "id": "p07",
+   "kind": "hidden",
+   "file": "Halle Rechnungsausgang 10-25.xlsx",
+   "sheet": "RA-Buch",
+   "rows": [
+    23,
+    24,
+    37
+   ],
+   "cells": [
+    "F23",
+    "F24",
+    "F37"
+   ],
+   "scope": "rows",
+   "effect_on_total": 24035.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Three hidden rows are cost estimates (Kostenvoranschlag, KV) without an order; they are not invoices and must not count."
+  },
+  {
+   "id": "p08",
+   "kind": "broken_cell",
+   "file": "Halle Rechnungsausgang 10-25.xlsx",
+   "sheet": "RA-Buch",
+   "rows": [
+    46
+   ],
+   "cells": [
+    "F46"
+   ],
+   "scope": "rows",
+   "effect_on_total": -1862.4,
+   "changes": "total",
+   "needs_human": true,
+   "what": "The amount of HAL/25/0491 is missing, the cell says 's. E-Mail' (see e-mail); the person in charge knows it: 1,862.40."
+  },
+  {
+   "id": "p09",
+   "kind": "date_format",
+   "file": "Halle Rechnungsausgang 10-25.xlsx",
+   "sheet": "RA-Buch",
+   "rows": [
+    47,
+    48,
+    49,
+    50,
+    51
+   ],
+   "cells": [
+    "C47",
+    "C48",
+    "C49",
+    "C50",
+    "C51"
+   ],
+   "scope": "rows",
+   "effect_on_total": -2652.46,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The dates of the last rows are shown as Excel serial numbers (45959 = 29.10.2025, 45960 = 30.10.2025); the rows would be lost if the numbers are not recognised as October dates."
+  },
+  {
+   "id": "p10",
+   "kind": "name_variant",
+   "file": "Halle Rechnungsausgang 10-25.xlsx",
+   "sheet": "RA-Buch",
+   "rows": [
+    16,
+    25,
+    36,
+    42,
+    43,
+    44,
+    47,
+    48,
+    51
+   ],
+   "cells": [
+    "D16",
+    "D25",
+    "D36",
+    "D42",
+    "D43",
+    "D44",
+    "D47",
+    "D48",
+    "D51"
+   ],
+   "scope": "rows",
+   "effect_on_total": 0.0,
+   "changes": "split",
+   "needs_human": true,
+   "what": "Halle writes 'KL Perschau' for Kühllogistik Perschau GmbH & Co. KG and 'Holtgrewe Backwaren' for Bäckerei Holtgrewe GmbH."
+  },
+  {
+   "id": "p11",
+   "kind": "currency",
+   "file": "KN_Umsatz_Okt.xlsx",
+   "sheet": "Tabelle1",
+   "rows": [
+    6,
+    7,
+    11,
+    13,
+    27,
+    28,
+    33,
+    34,
+    36,
+    37,
+    38,
+    40
+   ],
+   "cells": [
+    "J6",
+    "J7",
+    "J11",
+    "J13",
+    "J27",
+    "J28",
+    "J33",
+    "J34",
+    "J36",
+    "J37",
+    "J38",
+    "J40"
+   ],
+   "scope": "rows",
+   "effect_on_total": -810.27,
+   "changes": "total",
+   "needs_human": true,
+   "what": "These invoices are in Swiss francs; the rate of the month (1 CHF = 1.0738 EUR) is only known to the person in charge, the plan rate 1.05 below the table is not the one to use."
+  },
+  {
+   "id": "p12",
+   "kind": "number_format",
+   "file": "KN_Umsatz_Okt.xlsx",
+   "sheet": "Tabelle1",
+   "rows": [
+    6,
+    7,
+    11,
+    13,
+    27,
+    28,
+    33,
+    34,
+    36,
+    37,
+    38,
+    40
+   ],
+   "cells": [
+    "I6",
+    "I7",
+    "I11",
+    "I13",
+    "I27",
+    "I28",
+    "I33",
+    "I34",
+    "I36",
+    "I37",
+    "I38",
+    "I40"
+   ],
+   "scope": "rows",
+   "effect_on_total": -11789.85,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The franc amounts are text in Swiss style (1'284.60); a program that cannot read them loses these rows."
+  },
+  {
+   "id": "p13",
+   "kind": "typo_amount",
+   "file": "KN_Umsatz_Okt.xlsx",
+   "sheet": "Tabelle1",
+   "rows": [
+    29
+   ],
+   "cells": [
+    "I29"
+   ],
+   "scope": "rows",
+   "effect_on_total": 7581.6,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The decimal point of KN 732/25 slipped: 6.5 h x 84.00 + 296.40 = 842.40, but 8,424.00 was typed."
+  },
+  {
+   "id": "p14",
+   "kind": "gross_net",
+   "file": "Rechnungen Passau Oktober.xlsx",
+   "sheet": "Rechnungen",
+   "rows": [],
+   "cells": [
+    "G3"
+   ],
+   "scope": "column",
+   "effect_on_total": 5780.52,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The amounts include 19 % VAT (note below the table); the VAT has to be taken out, except for the customers in Austria whose VAT column says 0 %."
+  },
+  {
+   "id": "p15",
+   "kind": "other_month",
+   "file": "Rechnungen Passau Oktober.xlsx",
+   "sheet": "Rechnungen",
+   "rows": [
+    4,
+    38
+   ],
+   "cells": [
+    "B4",
+    "B38"
+   ],
+   "scope": "rows",
+   "effect_on_total": 1806.95,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The first row is dated 30.09.2025 and the last one 03.11.2025; both do not belong to October."
+  },
+  {
+   "id": "p16",
+   "kind": "sign",
+   "file": "SI_Fakturaexport_202510.csv",
+   "sheet": null,
+   "rows": [
+    13,
+    37,
+    49
+   ],
+   "cells": [
+    "G13",
+    "G37",
+    "G49"
+   ],
+   "scope": "rows",
+   "effect_on_total": 3043.8,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Rows with document type GS (Gutschrift) are credit notes but are written as positive amounts; they have to be deducted."
+  },
+  {
+   "id": "p17",
+   "kind": "duplicate",
+   "file": "SI_Fakturaexport_202510.csv",
+   "sheet": null,
+   "rows": [
+    6,
+    52
+   ],
+   "cells": [
+    "A6",
+    "A52"
+   ],
+   "scope": "rows",
+   "effect_on_total": 592.66,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Invoice 25100412 is in the export twice with identical data; it counts once."
+  },
+  {
+   "id": "p18",
+   "kind": "text_note",
+   "file": "SI_Fakturaexport_202510.csv",
+   "sheet": null,
+   "rows": [
+    24
+   ],
+   "cells": [
+    "H24"
+   ],
+   "scope": "rows",
+   "effect_on_total": 0.0,
+   "changes": "split",
+   "needs_human": false,
+   "what": "The remark on 25100440 says that the job was done for the Göttingen branch and the revenue belongs there; the total stays the same."
+  },
+  {
+   "id": "p19",
+   "kind": "name_variant",
+   "file": "SI_Fakturaexport_202510.csv",
+   "sheet": null,
+   "rows": [
+    2,
+    4,
+    5,
+    8,
+    10,
+    14,
+    15,
+    16,
+    20,
+    21,
+    22,
+    23,
+    27,
+    29,
+    30,
+    36,
+    37,
+    39,
+    40,
+    41,
+    42,
+    45,
+    50,
+    51,
+    53,
+    55,
+    57,
+    58
+   ],
+   "cells": [
+    "E2",
+    "E4",
+    "E5",
+    "E8",
+    "E10",
+    "E14",
+    "E15",
+    "E16",
+    "E20",
+    "E21",
+    "E22",
+    "E23",
+    "E27",
+    "E29",
+    "E30",
+    "E36",
+    "E37",
+    "E39",
+    "E40",
+    "E41",
+    "E42",
+    "E45",
+    "E50",
+    "E51",
+    "E53",
+    "E55",
+    "E57",
+    "E58"
+   ],
+   "scope": "rows",
+   "effect_on_total": 0.0,
+   "changes": "split",
+   "needs_human": false,
+   "what": "The export has no umlauts: Baeckerei Holtgrewe, Kuehllogistik Perschau, Blumengrosshandel Suessmilch, Grosskueche Breitenbach (and 'Tessmann e.K.') are the customers known from the other lists and the September report."
+  },
+  {
+   "id": "p20",
+   "kind": "missing_file",
+   "file": null,
+   "sheet": null,
+   "rows": [],
+   "cells": [],
+   "scope": "file",
+   "effect_on_total": 0.0,
+   "changes": "nothing",
+   "needs_human": false,
+   "what": "Bremerhaven is in the September report but has not sent anything for October; the total is without Bremerhaven and the comparison must leave it out of September as well."
+  }
+ ],
+ "traps": [
+  {
+   "id": "t01",
+   "file": "Umsatzliste GÖ Oktober 2025.xlsx",
+   "sheet": "Okt 25",
+   "rows": [
+    24,
+    25
+   ],
+   "what": "Same customer, same day, same amount, but two shops of the bakery with two invoice numbers; both count."
+  },
+  {
+   "id": "t02",
+   "file": "Umsatzliste GÖ Oktober 2025.xlsx",
+   "sheet": "Okt 25",
+   "rows": [
+    40
+   ],
+   "what": "By far the largest invoice, but hours x rate + material fits and it is a new cold store; it counts in full."
+  },
+  {
+   "id": "t03",
+   "file": "Halle Rechnungsausgang 10-25.xlsx",
+   "sheet": "RA-Buch",
+   "rows": [
+    34
+   ],
+   "what": "A real credit note with the right sign (negative) for an invoice from September; it reduces the revenue of October."
+  },
+  {
+   "id": "t04",
+   "file": "KN_Umsatz_Okt.xlsx",
+   "sheet": "Tabelle1",
+   "rows": [
+    22
+   ],
+   "what": "A Swiss customer that was billed in euros as the currency column says; it must not be converted."
+  },
+  {
+   "id": "t05",
+   "file": "KN_Umsatz_Okt.xlsx",
+   "sheet": "Tabelle1",
+   "rows": [
+    9
+   ],
+   "what": "The remark contains the word 'Storno' but says that the cancellation was a mistake and the invoice is valid; it counts."
+  },
+  {
+   "id": "t06",
+   "file": "Rechnungen Passau Oktober.xlsx",
+   "sheet": "Rechnungen",
+   "rows": [
+    6,
+    7,
+    11,
+    15,
+    21,
+    27,
+    30,
+    36
+   ],
+   "what": "Metzgerei Ostermair and Metzgerei Obermair are two different butchers (two towns, both in the September report); they must not be merged."
+  },
+  {
+   "id": "t07",
+   "file": "Rechnungen Passau Oktober.xlsx",
+   "sheet": "Rechnungen",
+   "rows": [
+    18,
+    24,
+    26,
+    33
+   ],
+   "what": "Landgasthof Drei Linden is not the Hotel Drei Linden from the Göttingen list; both are separate customers in the September report."
+  },
+  {
+   "id": "t08",
+   "file": "SI_Fakturaexport_202510.csv",
+   "sheet": null,
+   "rows": [
+    19,
+    34,
+    43,
+    47
+   ],
+   "what": "'Gesamtschule am Eichgrund' is a school, not a row with a grand total ('Gesamt'); it counts as a customer."
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "rate:DKK": "0.1339",
+ "sign:dk": "minus",
+ "counts:grosshandel|consignment": "out",
+ "typo:GH_Umsatz_012027.csv|CSV|G38": "other",
+ "names": "yes",
+ "same:250g bio earl grey|250g earl grey": "no",
+ "same:250g earl grey|250g earl grey kba": "no",
+ "same:250g earl grey|250g earl grey organic": "no",
+ "same:1200ml glas teekanne|1200ml glas tk": "yes",
+ "same:gb klassik|geschenkbox klassik": "yes",
+ "same:gb gross|geschenkbox gross": "yes",
+ "same:box classic gift|gb winter": "no",
+ "same:box gift large|gb winter": "yes",
+ "same:box gift large|gb klassik": "no",
+ "same:box classic gift|gb gross": "no",
+ "same:box classic gift|gb klassik": "yes",
+ "same:box gift large|gb gross": "yes"
+}

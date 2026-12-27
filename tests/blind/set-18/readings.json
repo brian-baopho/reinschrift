@@ -1,0 +1,49 @@
+{
+ "abholung": {
+  "signal": "none"
+ },
+ "bestellung telefonisch": {
+  "signal": "none"
+ },
+ "bitte beim nachbarn abgeben": {
+  "signal": "none"
+ },
+ "bitte im hausflur abstellen": {
+  "signal": "none"
+ },
+ "bitte klingeln 2 stock": {
+  "signal": "none"
+ },
+ "danke fuer die schnelle lieferung": {
+  "signal": "none"
+ },
+ "doch keinen bedarf": {
+  "signal": "none",
+  "clue": "less",
+  "says": {
+   "en": "no longer needed",
+   "de": "doch keinen Bedarf"
+  }
+ },
+ "firmenpraesente rechnung bitte per mail": {
+  "signal": "none"
+ },
+ "geschenk bitte ohne rechnung im paket": {
+  "signal": "none"
+ },
+ "geschenkverpackung bitte stornieren bestellung bleibt": {
+  "signal": "none"
+ },
+ "lieferung alle zwei wochen": {
+  "signal": "none"
+ },
+ "lieferung mit spedition": {
+  "signal": "none"
+ },
+ "muster ohne berechnung": {
+  "signal": "none"
+ },
+ "zweites paket fuer meine schwester": {
+  "signal": "none"
+ }
+}

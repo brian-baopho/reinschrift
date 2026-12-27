@@ -1,0 +1,647 @@
+{
+ "month": "2027-01",
+ "measure": "revenue",
+ "currency": "EUR",
+ "party_type": "product",
+ "total": 59691.9,
+ "units": {
+  "Onlineshop": 3080.95,
+  "Lüneburg": 19495.59,
+  "Bamberg": 21569.85,
+  "Großhandel": 5782.31,
+  "Marktplatz": 3599.18,
+  "Dänemark": 6164.02
+ },
+ "parties": {
+  "Assam Broken 250 g": 3789.07,
+  "Becher Steingut 300 ml": 2034.08,
+  "Chai Gewürztee 250 g": 2102.95,
+  "Darjeeling First Flush 100 g": 3642.32,
+  "Earl Grey 250 g": 2857.04,
+  "Earl Grey Bio 250 g": 2579.08,
+  "Früchtetee Waldbeere 250 g": 1815.68,
+  "Geschenkbox Klassik": 4313.75,
+  "Geschenkbox groß": 3278.88,
+  "Heidehonig 250 g": 1487.28,
+  "Jasmintee 100 g": 1158.34,
+  "Kandis braun 500 g": 845.26,
+  "Kandis weiß 500 g": 743.01,
+  "Kräutertee Abendruhe 100 g": 1201.85,
+  "Ostfriesenmischung 500 g": 7221.69,
+  "Papierfilter 100 Stück": 832.17,
+  "Pfefferminze 100 g": 1389.49,
+  "Rooibos Vanille 250 g": 1847.54,
+  "Sencha 100 g": 1644.8,
+  "Stövchen Edelstahl": 2341.44,
+  "Teedose 250 g": 1761.44,
+  "Teekanne Glas 1,2 l": 3850.22,
+  "Teekanne Gusseisen 0,8 l": 3222.07,
+  "Teesieb fein": 1259.93,
+  "Thermobecher 400 ml": 2472.52
+ },
+ "aliases": {
+  "Assam Broken 250 g": [
+   "Assam Brkn. 250g"
+  ],
+  "Becher Steingut 300 ml": [
+   "Becher Stg. 300ml",
+   "Stoneware mug 300 ml"
+  ],
+  "Chai Gewürztee 250 g": [
+   "Chai 250g",
+   "Chai spice tea 250 g"
+  ],
+  "Darjeeling First Flush 100 g": [
+   "Darj. FF 100g"
+  ],
+  "Earl Grey 250 g": [
+   "Earl Grey 250g"
+  ],
+  "Earl Grey Bio 250 g": [
+   "Earl Grey kbA 250g",
+   "Earl Grey organic 250 g"
+  ],
+  "Früchtetee Waldbeere 250 g": [
+   "FT Waldbeere 250g",
+   "Fruit tea wild berry 250 g"
+  ],
+  "Geschenkbox Klassik": [
+   "GB Klassik",
+   "Gift box classic"
+  ],
+  "Geschenkbox groß": [
+   "GB Winter",
+   "GB gross",
+   "Gift box large"
+  ],
+  "Heidehonig 250 g": [
+   "Heather honey 250 g",
+   "Heidehonig 250g"
+  ],
+  "Jasmintee 100 g": [
+   "Jasmin 100g",
+   "Jasmine tea 100 g"
+  ],
+  "Kandis braun 500 g": [
+   "Rock sugar brown 500 g"
+  ],
+  "Kandis weiß 500 g": [
+   "Rock sugar white 500 g"
+  ],
+  "Kräutertee Abendruhe 100 g": [
+   "Herbal tea Evening Rest 100 g",
+   "KT Abendruhe 100g"
+  ],
+  "Ostfriesenmischung 500 g": [
+   "East Frisian blend 500 g",
+   "Ostfr. Misch. 500g"
+  ],
+  "Papierfilter 100 Stück": [
+   "Filter 100er",
+   "Paper filters 100 pcs"
+  ],
+  "Pfefferminze 100 g": [
+   "Peppermint 100 g",
+   "Pfeffermz. 100g"
+  ],
+  "Rooibos Vanille 250 g": [
+   "Rooib. Van. 250g",
+   "Rooibos vanilla 250 g"
+  ],
+  "Sencha 100 g": [
+   "Sencha 100g"
+  ],
+  "Stövchen Edelstahl": [
+   "Stövchen VA",
+   "Tea warmer stainless steel"
+  ],
+  "Teedose 250 g": [
+   "Dose 250g",
+   "Tea tin 250 g"
+  ],
+  "Teekanne Glas 1,2 l": [
+   "Glass teapot 1.2 l",
+   "TK Glas 1,2l"
+  ],
+  "Teekanne Gusseisen 0,8 l": [
+   "Cast iron teapot 0.8 l",
+   "TK Guss 0,8l"
+  ],
+  "Teesieb fein": [
+   "Tea strainer fine",
+   "Teesieb f."
+  ],
+  "Thermobecher 400 ml": [
+   "Travel mug 400 ml"
+  ]
+ },
+ "unit_aliases": {
+  "Onlineshop": [
+   "webshop"
+  ],
+  "Lüneburg": [
+   "Filiale Lüneburg"
+  ],
+  "Bamberg": [
+   "Filiale Bamberg"
+  ],
+  "Großhandel": [
+   "GH"
+  ],
+  "Dänemark": [
+   "DK",
+   "Osterhagen DK",
+   "Osterhagen DK ApS"
+  ]
+ },
+ "expected_units": [
+  "Onlineshop",
+  "Lüneburg",
+  "Bamberg",
+  "Großhandel",
+  "Marktplatz",
+  "Dänemark",
+  "Österreich"
+ ],
+ "missing_units": [
+  "Österreich"
+ ],
+ "previous": {
+  "month": "2026-12",
+  "total": 96342.15,
+  "units": {
+   "Onlineshop": 4934.63,
+   "Lüneburg": 30531.78,
+   "Bamberg": 27481.37,
+   "Großhandel": 9463.94,
+   "Marktplatz": 5719.3,
+   "Dänemark": 9868.41,
+   "Österreich": 8342.72
+  },
+  "like_for_like_total": 87999.43
+ },
+ "rates": {
+  "DKK": 0.1339
+ },
+ "planted": [
+  {
+   "id": "p01",
+   "kind": "date_format",
+   "file": "webshop_orders_january.csv",
+   "sheet": null,
+   "rows": [],
+   "cells": [
+    "B1"
+   ],
+   "scope": "column",
+   "effect_on_total": -624.15,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The dates are in US order (month/day/year). Read day-first, the orders of 2 to 12 January fall into other months, and the order of 1 February turns into 2 January."
+  },
+  {
+   "id": "p02",
+   "kind": "gross_net",
+   "file": "webshop_orders_january.csv",
+   "sheet": null,
+   "rows": [],
+   "cells": [
+    "H1"
+   ],
+   "scope": "column",
+   "effect_on_total": 478.65,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The line total includes VAT; net revenue is the line total minus the column VAT."
+  },
+  {
+   "id": "p03",
+   "kind": "cancelled",
+   "file": "webshop_orders_january.csv",
+   "sheet": null,
+   "rows": [
+    35,
+    36,
+    58,
+    69,
+    88,
+    89
+   ],
+   "cells": [
+    "C35",
+    "C36",
+    "C58",
+    "C69",
+    "C88",
+    "C89"
+   ],
+   "scope": "rows",
+   "effect_on_total": 172.09,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Orders with the status 'cancelled' or 'refunded' still show amounts, but nothing was earned with them."
+  },
+  {
+   "id": "p04",
+   "kind": "duplicate",
+   "file": "webshop_orders_january.csv",
+   "sheet": null,
+   "rows": [
+    54,
+    55,
+    56,
+    113,
+    114,
+    115
+   ],
+   "cells": [
+    "A54",
+    "A55",
+    "A56",
+    "A113",
+    "A114",
+    "A115"
+   ],
+   "scope": "rows",
+   "effect_on_total": 41.97,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Order 104448 was exported twice, once in its place and once again at the end of the file; it counts once."
+  },
+  {
+   "id": "p05",
+   "kind": "other_month",
+   "file": "webshop_orders_january.csv",
+   "sheet": null,
+   "rows": [
+    2,
+    3,
+    4,
+    111,
+    112
+   ],
+   "cells": [
+    "B2",
+    "B3",
+    "B4",
+    "B111",
+    "B112"
+   ],
+   "scope": "rows",
+   "effect_on_total": 118.37,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The export starts on 31 December 2026 and ends on 1 February 2027; these orders do not belong to January."
+  },
+  {
+   "id": "p06",
+   "kind": "total_row",
+   "file": "Filialen Januar 27.xlsx",
+   "sheet": "Übersicht",
+   "rows": [
+    5,
+    6,
+    7
+   ],
+   "cells": [
+    "D5",
+    "D6",
+    "D7"
+   ],
+   "scope": "sheet",
+   "effect_on_total": 39046.95,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The first sheet only sums up the shop sheets and must not be added to them (effect: its two shop rows counted again); its figure for Bamberg is still the one of 28 January and does not match the sheet Bamberg."
+  },
+  {
+   "id": "p07",
+   "kind": "old_version",
+   "file": "Filialen Januar 27.xlsx",
+   "sheet": "Bamberg (2)",
+   "rows": [],
+   "cells": [],
+   "scope": "sheet",
+   "effect_on_total": 19551.36,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The sheet 'Bamberg (2)' is an older state of the sheet 'Bamberg' (Stand 28.01. instead of 01.02.2027, every article with fewer pieces); only 'Bamberg' counts."
+  },
+  {
+   "id": "p08",
+   "kind": "hidden",
+   "file": "Filialen Januar 27.xlsx",
+   "sheet": "Dez",
+   "rows": [],
+   "cells": [],
+   "scope": "sheet",
+   "effect_on_total": 30531.78,
+   "changes": "total",
+   "needs_human": false,
+   "what": "A hidden sheet holds the December sales of the Lüneburg shop; it does not belong to January."
+  },
+  {
+   "id": "p09",
+   "kind": "gross_net",
+   "file": "Filialen Januar 27.xlsx",
+   "sheet": null,
+   "rows": [],
+   "cells": [
+    "D4"
+   ],
+   "scope": "file",
+   "effect_on_total": 4994.26,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The shop sheets show amounts with VAT ('Umsätze brutto lt. Kasse'); 7 % or 19 % have to be taken out, as the last column says."
+  },
+  {
+   "id": "p10",
+   "kind": "number_format",
+   "file": "Filialen Januar 27.xlsx",
+   "sheet": "Bamberg",
+   "rows": [
+    5,
+    6,
+    9,
+    20,
+    21,
+    22,
+    27,
+    28,
+    29
+   ],
+   "cells": [
+    "D5",
+    "D6",
+    "D9",
+    "D20",
+    "D21",
+    "D22",
+    "D27",
+    "D28",
+    "D29"
+   ],
+   "scope": "rows",
+   "effect_on_total": -12564.38,
+   "changes": "total",
+   "needs_human": false,
+   "what": "In the sheet Bamberg the amounts of 1,000 and more are text with a euro sign, in the style 1.204,50 €."
+  },
+  {
+   "id": "p11",
+   "kind": "number_format",
+   "file": "GH_Umsatz_012027.csv",
+   "sheet": null,
+   "rows": [
+    30,
+    46,
+    63
+   ],
+   "cells": [
+    "G30",
+    "G46",
+    "G63"
+   ],
+   "scope": "rows",
+   "effect_on_total": 88.8,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The amounts of three returns have the minus sign at the end (41,40-); if they are not understood the returns are missing."
+  },
+  {
+   "id": "p12",
+   "kind": "typo_amount",
+   "file": "GH_Umsatz_012027.csv",
+   "sheet": null,
+   "rows": [
+    38
+   ],
+   "cells": [
+    "G38"
+   ],
+   "scope": "rows",
+   "effect_on_total": 81.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "48 pieces at 6.45 are 309.60, but 390.60 was typed; two digits are swapped."
+  },
+  {
+   "id": "p13",
+   "kind": "text_note",
+   "file": "GH_Umsatz_012027.csv",
+   "sheet": null,
+   "rows": [
+    52,
+    53
+   ],
+   "cells": [
+    "H52",
+    "H53"
+   ],
+   "scope": "rows",
+   "effect_on_total": 571.6,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The remark says that these gift boxes are goods on consignment which are billed only after the shop has sold them; they are not revenue of January."
+  },
+  {
+   "id": "p14",
+   "kind": "name_variant",
+   "file": "GH_Umsatz_012027.csv",
+   "sheet": null,
+   "rows": [],
+   "cells": [
+    "D1"
+   ],
+   "scope": "column",
+   "effect_on_total": 0.0,
+   "changes": "split",
+   "needs_human": false,
+   "what": "The wholesale program uses short article names (Darj. FF 100g, TK Guss 0,8l, Stövchen VA, KT Abendruhe ...; 'Earl Grey kbA' is the organic one); they are the same articles as in the other files."
+  },
+  {
+   "id": "p15",
+   "kind": "name_variant",
+   "file": "GH_Umsatz_012027.csv",
+   "sheet": null,
+   "rows": [
+    7,
+    31
+   ],
+   "cells": [
+    "D7",
+    "D31"
+   ],
+   "scope": "rows",
+   "effect_on_total": 0.0,
+   "changes": "split",
+   "needs_human": true,
+   "what": "'GB Winter' is the large gift box (Geschenkbox groß) under the name of the winter offer; no file says so, only the person in charge knows it. The total stays the same."
+  },
+  {
+   "id": "p16",
+   "kind": "header",
+   "file": "Marktplatz Abrechnung Jan 2027.xlsx",
+   "sheet": "Abrechnung",
+   "rows": [],
+   "cells": [
+    "D4",
+    "D5",
+    "F4"
+   ],
+   "scope": "column",
+   "effect_on_total": -539.89,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Two-line header with abbreviations: 'Erl. o. USt.' is the revenue without VAT; 'Ausz.' is only the payout after the fees and would be too low."
+  },
+  {
+   "id": "p17",
+   "kind": "currency",
+   "file": "Osterhagen DK sales January.xlsx",
+   "sheet": "January",
+   "rows": [],
+   "cells": [
+    "C4"
+   ],
+   "scope": "column",
+   "effect_on_total": 39870.48,
+   "changes": "total",
+   "needs_human": true,
+   "what": "The Danish figures are in crowns; the rate (1 DKK = 0.1339 EUR) is only known to the person in charge."
+  },
+  {
+   "id": "p18",
+   "kind": "sign",
+   "file": "Osterhagen DK sales January.xlsx",
+   "sheet": "January",
+   "rows": [
+    32,
+    33,
+    34,
+    35
+   ],
+   "cells": [
+    "C32",
+    "C33",
+    "C34",
+    "C35"
+   ],
+   "scope": "rows",
+   "effect_on_total": 340.02,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The rows below the heading 'Returns (refunded to customers)' are positive numbers but have to be deducted."
+  },
+  {
+   "id": "p19",
+   "kind": "name_variant",
+   "file": "Osterhagen DK sales January.xlsx",
+   "sheet": "January",
+   "rows": [],
+   "cells": [
+    "A4"
+   ],
+   "scope": "column",
+   "effect_on_total": 0.0,
+   "changes": "split",
+   "needs_human": false,
+   "what": "The article names are English (East Frisian blend = Ostfriesenmischung, Rock sugar = Kandis, Tea warmer = Stövchen ...); they are the same articles as in the German files."
+  },
+  {
+   "id": "p20",
+   "kind": "missing_file",
+   "file": null,
+   "sheet": null,
+   "rows": [],
+   "cells": [],
+   "scope": "file",
+   "effect_on_total": 0.0,
+   "changes": "nothing",
+   "needs_human": false,
+   "what": "Österreich is in the December report but has not sent anything for January; the total is without Österreich and the comparison must leave it out of December as well."
+  }
+ ],
+ "traps": [
+  {
+   "id": "t01",
+   "file": "webshop_orders_january.csv",
+   "sheet": null,
+   "rows": [
+    64,
+    65
+   ],
+   "what": "Two orders on the same day for the same gift box, but with two order numbers and a note that the second one is for the sister; both count."
+  },
+  {
+   "id": "t02",
+   "file": "webshop_orders_january.csv",
+   "sheet": null,
+   "rows": [
+    76
+   ],
+   "what": "60 gift boxes in one order are far more than usual, but quantity x price fits and the note says that they are company presents."
+  },
+  {
+   "id": "t03",
+   "file": "webshop_orders_january.csv",
+   "sheet": null,
+   "rows": [
+    104,
+    106,
+    109
+   ],
+   "what": "3 different orders of the same day each contain one pack of the most popular tea; apart from the order number the rows look the same, but all of them count."
+  },
+  {
+   "id": "t04",
+   "file": "webshop_orders_january.csv",
+   "sheet": null,
+   "rows": [
+    49,
+    50
+   ],
+   "what": "The note contains 'stornieren' (cancel), but only the gift wrapping is cancelled; the order counts."
+  },
+  {
+   "id": "t05",
+   "file": "Filialen Januar 27.xlsx",
+   "sheet": "Lüneburg",
+   "rows": [
+    7,
+    8
+   ],
+   "what": "Earl Grey and Earl Grey Bio are two different articles with their own numbers and prices."
+  },
+  {
+   "id": "t06",
+   "file": "GH_Umsatz_012027.csv",
+   "sheet": null,
+   "rows": [
+    44,
+    45
+   ],
+   "what": "Samples free of charge: zero is right, nothing is missing."
+  },
+  {
+   "id": "t07",
+   "file": "GH_Umsatz_012027.csv",
+   "sheet": null,
+   "rows": [
+    8,
+    47
+   ],
+   "what": "The tea room gets the same delivery every two weeks: same article, quantity and amount, but two invoices and two dates; both count."
+  },
+  {
+   "id": "t08",
+   "file": "Marktplatz Abrechnung Jan 2027.xlsx",
+   "sheet": "Abrechnung",
+   "rows": [
+    21
+   ],
+   "what": "One tea warmer more came back than was sold; the negative amount is right."
+  }
+ ]
+}

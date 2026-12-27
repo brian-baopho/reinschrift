@@ -13,7 +13,7 @@ const json = <T>(path: string, otherwise: T): T => (existsSync(path) ? JSON.pars
 
 /** The months the rules were improved with, and those nobody has looked into yet. */
 export const practised = ['set-1', 'set-2', 'set-3', 'set-4', 'set-5', 'set-6', 'set-7', 'set-8', 'set-9', 'set-10', 'set-11', 'set-12', 'set-13', 'set-14', 'set-15']
-export const unseen: string[] = []
+export const unseen: string[] = ['set-16', 'set-17', 'set-18']
 export const setNames = [...practised, ...unseen]
 
 export interface Planted {
