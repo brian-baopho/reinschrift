@@ -8,7 +8,7 @@ import { groupNames } from '../engine/names.ts'
 import { address, columnLetter } from '../engine/read.ts'
 import { gapsOf, moversOf, otherwise, shifted, tell } from '../engine/story.ts'
 import { type Cell, type Entry, type Role, worth } from '../engine/types.ts'
-import { cents, dateToSerial, isRegular, type NumberStyle, parseNumber, styleIn } from '../engine/values.ts'
+import { cents, dateToSerial, isRegular, type NumberStyle, parseNumber, rateIn, styleIn } from '../engine/values.ts'
 import { headlineOf, type Words } from '../words/en.ts'
 import { bars } from './chart.ts'
 import { at, type OutCell, type OutSheet, sheetName, type Style, writeBook } from './xlsx.ts'
@@ -131,11 +131,12 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed, 
       ? { value: 0 }
       : amountOf(sofar, copy ? at(copy.name, e.row, e.column) : '', copy?.leaf, copy?.name, rates)
   }
+  const you = signed ? `${w.by.you}: ${signed.name}, ${w.f.date(signed.on)}` : w.by.you
+  const unproven = new Set(gapsOf(r).flatMap((g) => (g.kind === 'past' ? g.entries : [])))
   const changes: OutSheet['rows'] = [
-    [t.line, t.what, t.unit, partner, t.before, t.after, t.fix, t.by, t.file, t.sheet, t.cell].map((value) => ({
-      value,
-      style: HEAD,
-    })),
+    [t.line, t.what, t.unit, partner, t.id, t.date, t.before, t.after, t.fix, t.by, t.file, t.sheet, t.cell].map(
+      (value) => ({ value, style: HEAD }),
+    ),
   ]
   r.lines.forEach((line, i) => {
     for (const e of line.entries) {
@@ -153,17 +154,21 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed, 
         { value: t.causes[line.cause] },
         { value: unit(e.unit) },
         { value: e.name || e.party },
+        { value: e.id },
+        e.date ? { value: dateToSerial(e.date), style: { format: DAY } } : undefined,
         { ...afterSteps(e, step), style: { format: AMOUNT } },
         { ...afterSteps(e, step + 1), style: { format: AMOUNT } },
-        { formula: `${address(row, 5)}-${address(row, 4)}`, value: change / 100, style: { format: CHANGE } },
+        { formula: `${address(row, 7)}-${address(row, 6)}`, value: change / 100, style: { format: CHANGE } },
         {
           value:
             line.question && !line.question.answer
               ? t.open
               : by === 'files'
-                ? w.by.files
+                ? line.cause === 'month' && unproven.has(e)
+                  ? w.by.past(r.previous)
+                  : w.by.files
                 : by === 'you'
-                  ? w.by.you
+                  ? you
                   : w.by.memory(r.previous),
         },
         { value: e.file },
@@ -433,7 +438,7 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed, 
   })
   const text = open ? t.draft(r) : (comment?.text ?? w.report.lead(r))
   page[0] = [
-    { value: w.report.title(r.month), style: { size: 12, color: LEAD } },
+    { value: `${w.report.title(r.month)}, ${t.amounts(r.currency)}`, style: { size: 12, color: LEAD } },
     undefined,
     undefined,
     undefined,
@@ -515,7 +520,7 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed, 
       { value: text.title, style: wrap },
       { value: text.evidence, style: wrap },
       { value: q.answer ? answer : t.assumed(answer), style: wrap },
-      { value: q.answer ? (q.by === 'memory' ? w.by.memory(r.previous) : w.by.you) : t.open, style: wrap },
+      { value: q.answer ? (q.by === 'memory' ? w.by.memory(r.previous) : you) : t.open, style: wrap },
       other === undefined ? undefined : { value: (other - r.total) / 100, style: { format: CHANGE, vertical: 'top' } },
     ])
   }
@@ -524,12 +529,27 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed, 
   if (Object.keys(rates).length) {
     decisions.push(
       [],
-      [t.rates, t.rate].map((value) => ({ value, style: HEAD })),
+      [t.rates, t.rate, t.stated].map((value) => ({ value, style: HEAD })),
     )
     for (const [name, rate] of Object.entries(rates)) {
       defined[name] = at(t.sheets.decisions, decisions.length, 1, true)
-      decisions.push([{ value: name.replace(/^\w+?_/, '') }, { value: rate, style: { format: '0.0000' } }])
+      const currency = name.replace(/^\w+?_/, '')
+      decisions.push([
+        { value: currency },
+        { value: rate, style: { format: '0.0000', align: 'left' } },
+        statedIn(currency, rate) ?? { value: you },
+      ])
     }
+  }
+
+  /** The cell in which a file states an exchange rate. */
+  function statedIn(currency: string, rate: number): OutCell | undefined {
+    for (const { leaf, name } of copies.values())
+      for (const [row, cells] of leaf.sheet.rows.entries())
+        for (const [column, cell] of (cells ?? []).entries())
+          if (cell?.kind === 'text' && rateIn(String(cell.value), currency, r.currency) === rate)
+            return { value: `${leaf.book.file}, ${address(row, column)}`, link: at(name, row, column), style: LINK }
+    return undefined
   }
 
   return writeBook({
@@ -583,9 +603,9 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed, 
             {
               name: t.sheets.changes,
               rows: changes,
-              widths: [7, 32, 14, 28, 15, 15, 15, 26, 30, 18, 8],
+              widths: [7, 32, 14, 28, 14, 12, 15, 15, 15, 34, 30, 18, 8],
               frozen: 1,
-              table: { name: t.tables.changes, from: 0, to: changes.length - 1, columns: 11 },
+              table: { name: t.tables.changes, from: 0, to: changes.length - 1, columns: 13 },
               tab: '1F39CF',
               wide: true,
             },

@@ -218,7 +218,9 @@ function sheetXml(sheet: OutSheet, styles: Styles, extra: string, first: boolean
     `<sheetView${sheet.grid === false ? ' showGridLines="0"' : ''}${first ? ' tabSelected="1"' : ''} workbookViewId="0">${pane}</sheetView>` +
     `</sheetViews>` +
     `<sheetFormatPr defaultRowHeight="${sheet.height ?? 15}"${sheet.height ? ' customHeight="1"' : ''}/>${cols ? `<cols>${cols}</cols>` : ''}<sheetData>${rows}</sheetData>${sheet.merges?.length ? `<mergeCells count="${sheet.merges.length}">${sheet.merges.map((m) => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : ''}${links.length ? `<hyperlinks>${links.join('')}</hyperlinks>` : ''}<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>` +
-    `<pageSetup paperSize="9" orientation="${sheet.wide ? 'landscape' : 'portrait'}" fitToHeight="${sheet.single ? 1 : 0}"/>${extra}</worksheet>`
+    `<pageSetup paperSize="9" orientation="${sheet.wide ? 'landscape' : 'portrait'}" fitToHeight="${sheet.single ? 1 : 0}"/>` +
+    // At the bottom of every printed page: the sheet, and which page of how many.
+    `<headerFooter><oddFooter>&amp;L&amp;A&amp;R&amp;P / &amp;N</oddFooter></headerFooter>${extra}</worksheet>`
   )
 }
 

@@ -263,7 +263,7 @@ export function App({ lang: first, books: sample }: Start) {
         {open && (
           <div className="claim">
             <h1>
-              {w.opening.claim(report.previous, tell(report).naive!)} <span>{w.opening.twist}</span>
+              {w.opening.claim(report.month, tell(report).naive!)} <span>{w.opening.twist}</span>
             </h1>
             <p>
               {w.opening.what} <span>{w.opening.asks}</span>
@@ -409,16 +409,15 @@ export function App({ lang: first, books: sample }: Start) {
 
   function verdict(r: Data, s: ReturnType<typeof tell>) {
     if (r.unknown) return w.result.unknown
-    if (!s.change || s.naive === undefined || r.naive === r.total) return ''
+    if (!s.change || r.naive === r.total) return ''
     return (
       <>
-        {w.result.versus(s.change.share, r.previous)}{' '}
+        {w.result.versus(s.change.share, r.previous)} {w.report.late(r)}{' '}
         {w.result.without(
           r.missing,
           s.fresh.map((u) => u.name),
           r.previous,
-        )}{' '}
-        <span className="more">{w.result.naive(s.naive, r.missing.length ? r.previous : undefined)}</span>
+        )}
       </>
     )
   }

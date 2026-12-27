@@ -33,7 +33,7 @@ createRoot(document.getElementById('root')!).render(
       </header>
       <div className="claim">
         <h1>
-          {w.opening.claim(report.previous, tell(report).naive!)} <span>{w.opening.twist}</span>
+          {w.opening.claim(report.month, tell(report).naive!)} <span>{w.opening.twist}</span>
         </h1>
       </div>
       <Desk

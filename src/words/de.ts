@@ -88,7 +88,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
     prepayment: ['eine Anzahlung', 'Anzahlungen'],
     transfer: ['eine interne Umbuchung', 'interne Umbuchungen'],
     trial: ['ein Testeintrag', 'Testeinträge'],
-    internal: ['eine Buchung innerhalb der Firma', 'Buchungen innerhalb der Firma'],
+    internal: ['eine interne Verrechnung', 'interne Verrechnungen'],
     deposit: ['eine Kaution', 'Kautionen'],
     loan: ['eine Darlehenszahlung', 'Darlehenszahlungen'],
     private: ['eine private Ausgabe', 'private Ausgaben'],
@@ -104,6 +104,16 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
   const topic = (name: string | number, r: Report) =>
     (r.measure === 'cost' ? undefined : SALES[name]) ?? TOPICS[name] ?? ['eine Buchung', 'Buchungen']
 
+  const late = (r: Report, money = f.money) => {
+    const list = tell(r).late
+    if (!list.length) return ''
+    const amount = money(
+      list.reduce((s, u) => s + u.before!, 0),
+      r.currency,
+    )
+    return `Im ${f.monthName(r.previous)} ${list.length === 1 ? 'zählt' : 'zählen'} jetzt auch ${theArea(list.map((u) => u.name))} mit ${amount}. ${list.length === 1 ? 'Diese Datei kam' : 'Diese Dateien kamen'} erst später.`
+  }
+
   return {
     f,
     unit,
@@ -115,23 +125,23 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
     desk: 'Die Dateien auf dem Tisch',
     title: 'Reinschrift: Aus unordentlichen Excel-Dateien wird ein fertiger Monatsbericht',
     description:
-      'Excel-Dateien eines Monats ablegen. Reinschrift findet die Fehler, fragt nur dort nach, wo die Dateien etwas offenlassen, und schreibt den Bericht. Jede Zahl lässt sich bis zur Zelle zurückverfolgen.',
+      'Excel-Dateien eines Monats auswählen. Reinschrift findet die Fehler, fragt nur dort nach, wo die Dateien etwas offenlassen, und schreibt den Bericht. Jede Zahl lässt sich bis zur Zelle zurückverfolgen.',
 
     opening: {
-      claim: (previous, grew) =>
-        `Laut Excel ist der Umsatz seit ${f.monthName(previous)} um ${f.percent(Math.abs(grew))} ${grew > 0 ? 'gestiegen' : 'gesunken'}.`,
+      claim: (month, grew) =>
+        `Laut Excel ist der Umsatz im ${f.monthName(month)} ${grew > 0 ? 'gestiegen' : 'gesunken'}.`,
       twist: 'Er ist gefallen.',
       what: 'Reinschrift liest die unordentlichen Excel-Dateien eines Monats, findet die Fehler und schreibt den fertigen Bericht.',
       asks: 'Gefragt wird nur dort, wo die Dateien etwas offenlassen.',
       sum: (files) => `Excel-Summe der ${few(files)} Dateien, als wäre alles in Euro`,
       start: 'Fehler finden',
-      own: 'oder eigene Dateien ablegen',
+      own: 'oder eigene Dateien auswählen',
       fiction: 'Die Dateien gehören der Karo & Linie GmbH, einem erfundenen Großhandel für Schreibwaren.',
     },
 
     label: {
       name: 'Gemacht von',
-      study: 'Klasse',
+      study: 'Studium',
       studies: 'Studium',
       seeks: 'Gesucht',
       job: 'Werkstudentenstelle in',
@@ -165,14 +175,14 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       const text = (() => {
         switch (l.cause) {
           case 'text':
-            return `${n === 1 ? 'ein Betrag ist' : `${few(n)} Beträge sind`} als Text gespeichert. Die Excel-Summe übergeht ${n === 1 ? 'ihn' : 'sie'}.`
+            return `${n === 1 ? 'ein Betrag ist' : `${few(n)} Beträge sind`} Text, Excel zählt ${n === 1 ? 'ihn' : 'sie'} nicht mit.`
           case 'broken':
             return n > 1
               ? `${amounts} haben gefehlt.`
               : why.proof === 'product'
                 ? `${why.said ? `in der Zelle steht ${quote(why.said)}` : 'die Zelle ist leer'}. Menge mal Preis ergibt den Betrag.`
                 : why.proof === 'total'
-                  ? `${why.said ? `in der Zelle steht ${quote(why.said)}` : 'die Zelle ist leer'}. Die Summe der Datei ergibt den Betrag.`
+                  ? `${why.said ? `in der Zelle steht ${quote(why.said)}` : 'die Zelle ist leer'}. Der Betrag ergibt sich aus der Summe der Datei.`
                   : 'der fehlende Betrag wurde ergänzt.'
           case 'total':
             return n > 1
@@ -211,7 +221,9 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
                 ? `${few(n)} Zeilen stehen doppelt in der Liste.`
                 : twin && twin.unit !== first.unit
                   ? `${first.id || 'die Zeile'} zählt schon bei ${unit(twin.unit)}.`
-                  : `${first.id ? `Rechnung ${first.id}` : `Zeile ${first.row + 1}`} steht doppelt in der Liste.`
+                  : first.id
+                    ? `Rechnung ${first.id} steht doppelt in der Liste.`
+                    : `Zeile ${first.row + 1} wiederholt eine andere Zeile.`
           case 'month':
             return `${row(first, n)} ${n === 1 ? 'stammt' : 'stammen'} aus ${why.month && l.entries.every((e) => e.date?.slice(0, 7) === why.month) ? `dem ${f.monthName(String(why.month))}` : n === 1 ? 'einem anderen Monat' : 'anderen Monaten'}.`
           case 'cancelled':
@@ -266,7 +278,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
 
     result: {
       open: (n, grey) =>
-        `${n === 1 ? 'Eine Frage ist' : `${big(few(n))} Fragen sind`} offen${grey === undefined ? '' : grey ? ', die grauen Ziffern noch unsicher' : ', an der Summe ändert sich dadurch nichts'}.`,
+        `${n === 1 ? 'Eine Frage ist' : `${big(few(n))} Fragen sind`} offen${grey === undefined ? '' : grey ? ', die grauen Ziffern sind noch unsicher' : ', an der Summe ändert sich dadurch nichts'}.`,
       reach: (r) => {
         const { totals, shares } = reach(r) ?? {}
         return totals
@@ -280,8 +292,6 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       unknown: 'Ohne Wechselkurs gibt es noch keine Summe.',
       range: (low, high) => `Zwischen ${low} und ${high}`,
       versus: (right, previous) => `${signed(f, right)} gegenüber ${f.monthName(previous)}.`,
-      naive: (naive, all) =>
-        `${all ? `Gegenüber dem gesamten ${f.monthName(all)} hätte die` : 'Die'} Excel-Summe ${all ? '' : 'hätte '}${signed(f, naive)} ergeben.`,
       without: (missing, fresh, previous) =>
         [
           missing.length &&
@@ -315,7 +325,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
             title: 'Welches Datum bestimmt den Monat?',
             evidence: many
               ? `Bei ${few(q.entries.length)} Buchungen liegen ${why.posted ? 'Rechnungsdatum und Buchungsdatum' : 'Rechnung und Lieferung'} in verschiedenen Monaten.`
-              : `Die Rechnung ${cost ? 'von' : 'an'} ${who} ist vom ${f.day(String(why.date))}, ${why.other ? `${why.posted ? 'gebucht' : 'geliefert'} wurde aber am ${f.day(String(why.other))}` : `in der Bemerkung steht aber ${quote(why.remark)}`}.${why.posted ? '' : q.suggest === 'invoice' ? ' Der Monat der Lieferung ist schon abgeschlossen.' : cost ? ' In der Buchhaltung gehören Kosten in den Monat der Lieferung.' : ' In der Buchhaltung zählt ein Umsatz mit der Lieferung.'}`,
+              : `Die Rechnung ${cost ? 'von' : 'an'} ${who} ist vom ${f.day(String(why.date))}, ${why.other ? `${why.posted ? 'gebucht' : 'geliefert'} wurde aber am ${f.day(String(why.other))}` : `in der Bemerkung steht aber ${quote(why.remark)}`}.${why.posted ? '' : q.suggest === 'invoice' ? ' Der Monat der Lieferung ist schon abgeschlossen.' : cost ? ' In der Buchhaltung gehören Kosten in den Monat der Lieferung.' : ' Umsatz gilt erst mit der Lieferung als realisiert.'}`,
             options: {
               invoice: {
                 label: 'Rechnungsdatum',
@@ -420,7 +430,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
         case 'sender':
           return {
             title: `Von wem ist ${why.file}?`,
-            evidence: `Zusammen sind es ${f.amount(Number(why.amount))}, aber ein Name steht nicht dabei. ${f.list(q.options.slice(0, -1).map(unit))} ${q.options.length > 2 ? 'fehlen' : 'fehlt'} noch.`,
+            evidence: `Zusammen sind es ${f.amount(Number(why.amount))}, aber es steht kein Name dabei. ${f.list(q.options.slice(0, -1).map(unit))} ${q.options.length > 2 ? 'fehlen' : 'fehlt'} noch.`,
             options: Object.fromEntries(
               q.options.map((o) => [
                 o,
@@ -454,7 +464,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
         case 'names':
           return {
             title: 'Bedeuten diese Namen dasselbe?',
-            evidence: `Jeder Bereich hat seine eigenen Wörter: ${some(Number(why.names), 'ein Name', 'Namen')} für ${why.groups === 1 ? ein(r) : `${few(Number(why.groups))} ${partner(r, true)}`}.`,
+            evidence: `Jeder Bereich hat eigene Bezeichnungen: ${few(Number(why.names))} für ${why.groups === 1 ? ein(r) : `${few(Number(why.groups))} ${partner(r, true)}`}.`,
             options: {
               yes: { label: 'Ja', effect: 'zusammen zählen' },
               no: { label: 'Nein', effect: 'alle getrennt lassen' },
@@ -471,8 +481,8 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
             title: 'Ist das aus Versehen doppelt?',
             evidence: `${who}, ${f.amount(Number(why.amount))}: ${why.how === 'number' ? `${why.id} steht zweimal da, mit unterschiedlichem Datum` : why.how === 'mention' ? `Die Nummer ${why.number} kommt zweimal vor, verschieden geschrieben` : why.how === 'slip' ? `${why.other} und ${why.id} haben dasselbe Datum und denselben Betrag, und die Nummern sind fast gleich` : why.how === 'name' ? 'derselbe Name und derselbe Betrag in zwei Zeilen' : why.how === 'elsewhere' ? `In der Bemerkung steht ${quote(why.remark)}, und ${why.other || 'derselbe Betrag'} steht in der Liste ${from(why.b)}` : why.how === 'included' ? `Das steht in zwei Listen, und in einer davon mit der Bemerkung ${quote(why.remark)}` : 'gleiches Datum, gleicher Betrag, keine Rechnungsnummer'}.`,
             options: {
-              out: { label: 'Aus Versehen', effect: 'einmal zählen' },
-              in: { label: 'Zwei Buchungen', effect: 'beide zählen' },
+              out: { label: 'Ja', effect: 'einmal zählen' },
+              in: { label: 'Nein', effect: 'beide zählen' },
             },
           }
         case 'typo':
@@ -562,7 +572,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
             title: 'Welcher Betrag gehört hierher?',
             evidence: `${who || unit(String(why.unit))}: ${why.said ? `In der Zelle steht ${quote(why.said)}` : 'Die Zelle ist leer'}${why.right ? `, in der Bemerkung ${quote(why.remark)}` : ''}.`,
             options: {
-              out: { label: 'Weglassen' },
+              out: { label: 'Keiner', effect: 'weglassen' },
               note: { label: f.amount(Number(why.right)), effect: 'aus der Bemerkung' },
             },
             unit: `${{ 1000: 'Tsd. ', 1e6: 'Mio. ' }[Number(why.factor)] ?? ''}${why.currency}`,
@@ -596,7 +606,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
         case 'scale':
           return {
             title: `Sind die Beträge ${from(why.unit)} in ${Number(why.factor) < 1 ? 'Cent' : 'Tausend'} angegeben?`,
-            evidence: `Zusammen ergeben sie ${f.amount(Number(why.sum))}. ${why.high ? `Die anderen ${units} haben zwischen ${f.amount(Number(why.low))} und ${f.amount(Number(why.high))}.` : `Im Vormonat waren es ${f.amount(Number(why.usual))}.`}`,
+            evidence: `Zusammen ergeben sie ${f.amount(Number(why.sum))}. ${why.high ? `Die anderen ${units} liegen zwischen ${f.amount(Number(why.low))} und ${f.amount(Number(why.high))}.` : `Im Vormonat waren es ${f.amount(Number(why.usual))}.`}`,
             options: {
               [q.options[0]]: { label: Number(why.factor) < 1 ? 'In Cent' : 'In Tausend' },
               1: { label: 'Wie geschrieben' },
@@ -659,7 +669,11 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       const answer = q.answer ?? q.suggest
       switch (q.kind) {
         case 'cutoff':
-          return `Das ${answer === 'invoice' ? 'Rechnungsdatum' : q.why.posted ? 'Buchungsdatum' : 'Lieferdatum'} bestimmt den Monat.`
+          return answer === 'invoice'
+            ? 'Das Rechnungsdatum bestimmt den Monat.'
+            : q.why.posted
+              ? 'Das Buchungsdatum bestimmt den Monat.'
+              : 'Das Lieferdatum bestimmt den Monat, wo eines dabeisteht.'
         case 'counts':
           return `${big(topic(q.why.topic, r)[1])} zählen${answer === 'out' ? ' nicht' : ''}.`
         case 'period':
@@ -673,7 +687,9 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
             ? `${unit(String(q.why.a))} heißt jetzt ${unit(String(q.why.b))}.`
             : `${unit(String(q.why.b))} ist neu, ${unit(String(q.why.a))} fehlt noch.`
         case 'sender':
-          return answer === 'new' ? `${q.why.unit} ist neu dabei.` : `${quote(q.why.unit)} kommt von ${unit(answer)}.`
+          return answer === 'new'
+            ? `${q.why.unit} ist neu dabei.`
+            : `${quote(q.why.unit)} gehört zu ${quote(unit(answer))}.`
         case 'rate':
           return `1 ${q.why.currency} = ${f.number(Number(answer))} ${q.why.to}.`
         case 'returned':
@@ -698,6 +714,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       you: 'Von Hand entschieden',
       files: 'In den Dateien belegt',
       memory: (month) => `Wie im ${f.monthName(month)} entschieden`,
+      past: (month) => `Laut Datum, ${f.monthName(month)} nicht geprüft`,
     },
     change: 'Ändern',
 
@@ -727,20 +744,21 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
           change: [`${what} im ${now} `, ` unter Vormonat${apart}`, ` über Vormonat${apart}`],
         }
       },
-      lead: (r) => {
+      lead: (r, money = f.money) => {
         const cost = r.measure === 'cost'
         if (!r.comparable)
-          return `${cost ? 'Kosten' : 'Umsatz'} aus ${r.units.length > 1 ? `${few(r.units.length)} ${ofUnits}` : sample.regions ? 'einer Region' : 'einem Bereich'}. Einen Vormonat zum Vergleichen gibt es nicht.`
+          return `${cost ? 'Kosten' : 'Umsatz'} aus ${r.units.length > 1 ? `${few(r.units.length)} ${ofUnits}` : sample.regions ? 'einer Region' : 'einem Bereich'}. Vergleichszahlen aus dem Vormonat fehlen.`
         const { now, before } = r.comparable
         const { both, fresh } = tell(r)
         const text =
           now === before
-            ? `mit ${f.money(now, r.currency)} gleich geblieben`
-            : `von ${f.money(before, r.currency)} auf ${f.money(now, r.currency)} ${now < before ? 'gesunken' : 'gestiegen'}`
+            ? `mit ${money(now, r.currency)} gleich geblieben`
+            : `von ${money(before, r.currency)} auf ${money(now, r.currency)} ${now < before ? 'gesunken' : 'gestiegen'}`
         return [
           fresh.length
             ? `Vergleichbar ${both.length === 1 ? 'ist' : 'sind'} nur ${both.length > 3 ? `${few(both.length)} ${units}` : f.list(both.map((u) => unit(u.name)))}: Dort ${cost ? 'sind die Kosten' : 'ist der Umsatz'} ${text}.`
             : `${cost ? 'Die Kosten sind' : 'Der Umsatz ist'} ${text}.`,
+          late(r, money),
           fresh.length &&
             `Für ${f.list(fresh.map((u) => unit(u.name)))} gibt es keine Zahlen aus dem ${f.monthName(r.previous)}.`,
           r.missing.length &&
@@ -763,8 +781,8 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
           return `${unit(far.name)}${both.length > 1 ? ` mit dem größten ${move}:` : `: ${move} um`} ${f.whole(Math.abs(by), r.currency)}`
         },
         square: (value, month) =>
-          `Ein Kästchen in der Länge entspricht ${value}. Der Bleistiftrahmen zeigt den ${f.monthName(month)}.`,
-        plain: (value) => `Ein Kästchen in der Länge entspricht ${value}.`,
+          `Eine Kästchenlänge entspricht ${value}. Der Bleistiftrahmen zeigt den ${f.monthName(month)}.`,
+        plain: (value) => `Eine Kästchenlänge entspricht ${value}.`,
         missing: 'noch nichts eingegangen',
         fresh: 'neu',
         comparable: 'Vergleichbar',
@@ -789,8 +807,8 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
         foreign: (r) =>
           `Die ${partner(r, true)} heißen anders als im ${f.monthName(r.previous)}. Deshalb vergleicht dieser Bericht sie nicht einzeln.`,
         change: (month) => `Veränderung gegenüber ${f.monthName(month)}`,
-        square: (value) => `Ein Kästchen in der Länge entspricht ${value} mehr oder weniger.`,
       },
+      late,
       why: (name, r) => {
         const less = tell(r).mover!.change < 0
         const text =
@@ -803,10 +821,10 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
                 : `hat sich ${name} ${less ? 'schlechter' : 'besser'} verkauft`
         return `Warum ${text}? Das steht nicht in den Dateien.`
       },
-      shifted: ({ name, amount, all, month }, r) =>
-        `Der ${amount < 0 ? 'Rückgang' : r.measure === 'cost' ? 'Anstieg' : 'Zuwachs'} bei ${name} ist ${all ? 'nur' : 'größtenteils'} eine Frage des Datums: ${f.money(Math.abs(amount), r.currency)} ${amount > 0 ? 'kommen aus dem' : month > r.month ? 'zählen erst im' : 'gehören in den'} ${f.monthName(month)}.`,
+      shifted: ({ name, change, amount, all, month }, r, money = f.money) =>
+        `Bei ${name} sind es ${money(Math.abs(change), r.currency)} ${change < 0 ? 'weniger' : 'mehr'}, ${all ? 'aber nur' : 'vor allem'} wegen des Datums: ${money(Math.abs(amount), r.currency)} ${amount > 0 ? 'kommen aus dem' : month > r.month ? 'zählen erst im' : 'gehören in den'} ${f.monthName(month)}.`,
       decisions: 'Entscheidungen',
-      otherwise: (by, r) => `sonst ${f.money(Math.abs(by), r.currency)} ${by > 0 ? 'mehr' : 'weniger'}`,
+      otherwise: (by, r, money = f.money) => `sonst ${money(Math.abs(by), r.currency)} ${by > 0 ? 'mehr' : 'weniger'}`,
       apart: {
         title: (n) =>
           n === 1 ? 'Zwei ähnliche Namen blieben getrennt' : `${big(few(n))} Paare ähnlicher Namen blieben getrennt`,
@@ -818,7 +836,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
         text: (before, month) => `Im ${f.monthName(month)} waren es ${before}. Eine Erinnerung liegt bereit:`,
         subject: (name, month) => `${f.month(month)}: Zahlen ${from(name)}`,
         mail: (name, r, before) =>
-          `Guten Tag,\n\nder Bericht für ${f.monthName(r.month)} steht, es fehlen nur noch die Zahlen ${from(name)}. Im ${f.monthName(r.previous)} waren es ${before}.\n\nKönnen Sie mir die Datei schicken? Ich trage sie dann gleich nach.\n\nVielen Dank und freundliche Grüße`,
+          `Guten Tag,\n\nder Bericht für ${f.monthName(r.month)} steht, es fehlen nur noch die Zahlen ${from(name)}. Im ${f.monthName(r.previous)} waren es ${before}.\n\nKönnen Sie mir die Datei bis morgen schicken? Ich trage sie dann gleich nach.\n\nVielen Dank und freundliche Grüße`,
         copy: 'Text kopieren',
         copied: 'Kopiert',
         send: 'Als E-Mail öffnen',
@@ -851,7 +869,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
           return `Für ${why.name} stehen dort ${f.amount(Number(why.stated))}, das Blatt selbst ergibt ${f.amount(Number(why.sum))}.`
         if (kind === 'hidden_counts')
           return `${big(some(entries.length, 'eine ausgeblendete Zeile zählt', 'ausgeblendete Zeilen zählen'))} mit, wie in der Summe der Datei.`
-        return `Die Summe in der Datei ${{ text: 'übergeht Beträge, die als Text gespeichert sind', hidden: 'übergeht ausgeblendete Zeilen', corrected: 'bestätigt die berichtigten Beträge', later: 'kennt die später ergänzten Zeilen nicht', tax: 'enthält die Umsatzsteuer' }[String(why.by)]}.`
+        return `Die Summe in der Datei ${{ text: 'übergeht Beträge, die als Text gespeichert sind', hidden: 'übergeht ausgeblendete Zeilen', corrected: 'bestätigt die berichtigten Beträge', later: 'enthält die später ergänzten Zeilen nicht', tax: 'enthält die Umsatzsteuer' }[String(why.by)]}.`
       },
       moved: (month) => `Aus dem Bericht für ${f.monthName(month)}`,
       before: (file, month) => `Zum Vergleich mit ${f.month(month)}: ${file}.`,
@@ -864,17 +882,17 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
     gaps: {
       title: 'Was sich nicht prüfen ließ',
       basis: 'Nicht prüfbar',
-      text: (g, r) => {
+      text: (g, r, money = f.money) => {
         if (g.kind === 'totals')
-          return `In ${g.files.length > 4 ? `${few(g.files.length)} Dateien` : g.areas.length && g.areas.length < 5 ? `${g.files.length === 1 ? 'der Datei' : 'den Dateien'} von ${f.list(g.areas.map(unit))}` : f.list(g.files)} steht keine Summe. Ob alle Zeilen da sind, ist deshalb nicht belegt. Im Zweifel ${g.files.length === 1 ? 'beim Absender' : 'bei den Absendern'} nach der Summe fragen.`
+          return `In ${g.files.length > 4 ? `${few(g.files.length)} Dateien` : g.areas.length && g.areas.length < 5 ? `${g.files.length === 1 ? 'der Datei' : 'den Dateien'} von ${f.list(g.areas.map((a) => (sample.regions ? unit(a) : quote(unit(a)))))}` : f.list(g.files)} steht keine Summe. Ob alle Zeilen da sind, ist deshalb nicht belegt.`
         const [n, amount] = [
           g.entries.length,
-          f.money(sum(g.entries, g.kind === 'paper' ? undefined : (e) => e.naive), r.currency),
+          money(sum(g.entries, g.kind === 'paper' ? undefined : (e) => e.naive), r.currency),
         ]
-        const what = `${big(row(g.entries[0], n))} über ${amount}`
+        const what = `${big(row(g.entries[0], n))} über ${n === 1 ? '' : 'zusammen '}${amount}`
         if (g.kind === 'paper')
           return `${what} ${n === 1 ? 'zählt' : 'zählen'} mit, obwohl laut Bemerkung noch ein Beleg fehlt: ${quote(g.note)}.`
-        return `${what} ${n === 1 ? 'stammt' : 'stammen'} aus dem ${f.monthName(r.previous)} und ${n === 1 ? 'zählt' : 'zählen'} hier nicht. ${g.listed ? `In den Dateien vom ${f.monthName(r.previous)} ${n === 1 ? 'steht sie' : 'stehen sie'} auch nicht.` : `Im Bericht vom ${f.monthName(r.previous)} stehen nur Summen. Ob sie dort enthalten ${n === 1 ? 'ist' : 'sind'}, lässt sich nicht erkennen.`}`
+        return `${what} ${n === 1 ? 'stammt' : 'stammen'} aus dem ${f.monthName(r.previous)} und ${n === 1 ? 'zählt' : 'zählen'} hier nicht. ${g.listed ? `In den Dateien vom ${f.monthName(r.previous)} ${n === 1 ? 'steht sie' : 'stehen sie'} auch nicht.` : `Im Bericht für ${f.monthName(r.previous)} stehen nur Summen. Ob sie dort enthalten ${n === 1 ? 'ist' : 'sind'}, lässt sich nicht erkennen.`}`
       },
     },
 
@@ -883,15 +901,15 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       name: 'Ihr Name',
       sign: 'Freigeben',
       back: 'Zurücknehmen',
-      stays: 'Optional. Ihr Name steht nur in den beiden Dateien.',
+      stays: 'Bis dahin ist der Bericht ein Entwurf. Ihr Name steht nur in den beiden Dateien.',
       done: (name, on) => `Geprüft und freigegeben von ${name} am ${f.date(on)}`,
-      none: 'Noch nicht freigegeben',
+      none: 'Entwurf, noch nicht freigegeben',
       changed: 'Seit der Freigabe geändert',
     },
 
     files: {
       excel: 'Excel',
-      excelWhat: 'Jede Zahl ist per Formel mit ihrer Originalzelle verknüpft.',
+      excelWhat: 'Jeder Betrag ist per Formel mit seiner Originalzelle verknüpft.',
       slides: 'PowerPoint',
       slidesWhat: 'Jeder Titel ist eine Aussage, jedes Diagramm lässt sich bearbeiten.',
       draft: (n) =>
@@ -940,7 +958,8 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       check: 'Abweichung zur bereinigten Tabelle. Hier muss null stehen.',
       kind: 'Art',
       name: 'Name',
-      how: 'Jede Zahl ist eine Formel. Sie führt zur bereinigten Tabelle und von dort zur Zelle in der Datei, aus der sie stammt.',
+      how: 'Jede Summe ist eine Formel. Sie führt zur bereinigten Tabelle und von dort zu den Zellen in den Dateien.',
+      amounts: (currency) => `Beträge in ${currency}`,
       moved: (r) => `${partner(r, true)} mit der größten Veränderung`,
       question: 'Frage',
       evidence: 'Was in den Dateien steht',
@@ -948,6 +967,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       assumed: (answer) => `${answer} (vorläufig)`,
       rates: 'Wechselkurs',
       rate: 'Kurs',
+      stated: 'Wo er steht',
       stale: 'Die Zahlen haben sich geändert, seit der Kommentar geschrieben wurde.',
       draft: (r) => {
         const n = openOnes(r).length
@@ -969,8 +989,9 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       others: (n, amount, change, r) =>
         `${n === 1 ? `${r.partner === 'group' ? 'Die' : 'Der'} andere ${partner(r)}` : `Die anderen ${f.count(n)} ${partner(r, true)} zusammen`}: ${amount} ${change < 0 ? 'weniger' : 'mehr'}.`,
       naive: (r) =>
-        `Unberichtigt wären es ${f.whole(Math.abs(r.naive - r.total), r.currency)} zu ${r.naive > r.total ? 'viel' : 'wenig'}`,
-      bridge: 'Von der Excel-Summe zur berichtigten Summe',
+        `Anhang: Ohne Berichtigung ${f.whole(Math.abs(r.naive - r.total), r.currency)} zu ${r.naive > r.total ? 'viel' : 'wenig'}`,
+      bridge: 'Anhang: Von der Excel-Summe zur berichtigten Summe',
+      cause: 'Die Ursache ist noch offen.',
       naiveShort: 'Excel-Summe',
       right: 'Berichtigte Summe',
       rest: (n) => `Sonstige (${f.count(n)})`,
@@ -992,10 +1013,10 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
           ? `${r.missing.length > 2 ? `${few(r.missing.length)} ${units}` : area(r.missing)} ${r.missing.length === 1 ? 'fehlt' : 'fehlen'} noch`
           : ''
         if (!by.length) return big(missing) || 'Keine offenen Fragen'
-        return `${by.length === 1 ? 'Eine Entscheidung bewegt' : `${big(few(by.length))} Entscheidungen bewegen`} ${f.whole(
+        return `${by.length === 1 ? 'Eine Entscheidung macht' : `${big(few(by.length))} Entscheidungen machen`} ${f.whole(
           by.reduce((a, b) => a + b),
           r.currency,
-        )}${missing && `, ${missing}`}`
+        )} aus${missing && `, ${missing}`}`
       },
       waiting: (name, before, month) =>
         `${name} hat noch nichts gemeldet und ist aus beiden Monaten herausgerechnet (${f.monthName(month)}: ${before}).`,
@@ -1005,6 +1026,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       worded: (name, date) =>
         `Formuliert von einer KI (${name} von Google)${date ? `, gespeichert am ${f.date(date)}` : ', gerade eben'}. Die Zahlen hat die App eingesetzt.`,
       how: 'Wie das geht',
+      reporting: 'gemeldeten',
       gaps: {
         TOTAL: 'Summe',
         CHANGE: 'Veränderung',
@@ -1039,7 +1061,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
         refused: 'Die neue Antwort hat die Prüfung nicht bestanden, die alte bleibt stehen.',
       },
       question: (name, says) =>
-        `Für diese Formulierung gibt es keine Regel. ${says ? `Eine KI (${name}) versteht sie so: ${says}.` : `Eine KI (${name}) hält sie für wichtig.`}`,
+        `Diese Formulierung kennt die App nicht. ${says ? `Eine KI (${name}) versteht sie so: ${says}.` : `Eine KI (${name}) hält sie für wichtig.`}`,
       notes: (some) =>
         some
           ? `${some === 1 ? 'Eine Bemerkung' : `${big(few(some))} Bemerkungen`} in den Dateien ${some === 1 ? 'ist' : 'sind'} wichtig`
@@ -1063,7 +1085,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       offerWhy: 'Dafür gibt es keine Regel. Bisher wurde nichts gesendet.',
       choose: 'Zeilen auswählen',
       offerNotes: 'Manche dieser Bemerkungen sind vielleicht eine Frage wert.',
-      offerNames: (r) => `Diese ${partner(r, true)} sind vielleicht nur andere Namen für die im letzten Bericht:`,
+      offerNames: (r) => `Diese Namen stehen vielleicht für ${partner(r, true)} aus dem letzten Bericht:`,
       offerText: (name, month) =>
         `Nur die angekreuzten Zeilen und der Monat, ${f.month(month)}, gehen an ${name} bei Cloudflare.`,
       tick: 'Alle ankreuzen',
@@ -1074,7 +1096,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
         !n ? 'Zeilen zum Senden ankreuzen' : n === 1 ? 'Diese Zeile senden' : `Diese ${few(n)} Zeilen senden`,
       unread: (n) =>
         n === 1 ? 'Eine Bemerkung sollten Sie selbst lesen' : `${big(few(n))} Bemerkungen sollten Sie selbst lesen`,
-      kept: 'Dafür gibt es keine Regel, und Sie haben sie hier behalten.',
+      kept: 'Dafür gibt es keine Regel. Gesendet haben Sie nichts.',
       offline: 'Dafür gibt es keine Regel, und hier ist keine KI angeschlossen. Alles andere geht auch ohne.',
     },
 
@@ -1146,7 +1168,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
         `Die Firma und ihre Zahlen sind erfunden. Geschrieben hat diese Datei Reinschrift, eine App von ${name}.`,
       motto: 'Eine Reinschrift macht man, wenn der Entwurf stimmt.',
       fiction:
-        'Die Karo & Linie GmbH und ihre Zahlen sind erfunden. In drei Monaten mit Dateien, die die App nie zuvor gesehen hatte, fand sie 56 von 60 versteckten Fehlern. Einen Fehler kann sie trotzdem übersehen, ohne es zu merken. Deshalb gibt jeden Bericht ein Mensch frei.',
+        'Die Karo & Linie GmbH und ihre Zahlen sind erfunden. In drei Monaten mit Dateien, die die App nie zuvor gesehen hatte, fand sie 56 von 60 versteckten Fehlern. Vier hat sie übersehen, ohne es zu merken. Deshalb bleibt jeder Bericht ein Entwurf, bis ein Mensch ihn freigibt.',
       stays: 'Ihre eigenen Dateien bleiben in Ihrem Browser. Die KI bekommt nur die Zeilen, die Sie selbst senden.',
       code: 'Code, Tests und Ergebnisse auf GitHub',
     },

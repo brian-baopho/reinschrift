@@ -107,7 +107,7 @@ it('carries the signature, and the Excel file takes it back when the total chang
     excelOf(open, words.en, undefined, signed),
   ].map((b) => readFile('r.xlsx', b).sheets[0].rows[0][4])
   expect([plain?.value, named?.value, draft?.value ?? '']).toEqual([
-    'Not approved yet',
+    'Draft, not approved yet',
     'Checked and approved by Ada "Test" Muster on 2\u00a0December\u00a02026',
     '',
   ])

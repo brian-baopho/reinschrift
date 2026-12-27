@@ -7,9 +7,7 @@ import { answer, RIGHT, run, saved, settle, total } from './hands.ts'
 
 test('from the wrong sum to a signed report and two files', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Excel says sales grew 8.4% since October. They fell.',
-  )
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Excel says sales grew in November. They fell.')
   await expect(page.locator('.sketch .written')).toHaveAttribute('aria-label', '€1,913,730.60')
   await run(page)
   await expect(total(page)).toHaveAttribute('aria-label', /^Between /)

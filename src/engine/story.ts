@@ -23,6 +23,8 @@ export interface Story {
   /** Units with a number for both months, and those that are new. */
   both: Share[]
   fresh: Share[]
+  /** Units whose file for last month came only after its report. */
+  late: Share[]
   /** What a quick look would have said: Excel's sum against last month's total. */
   naive?: number
   /** The customer who moved the month the most, and all others together. */
@@ -74,23 +76,26 @@ export function tell(r: Report): Story {
   }
 
   const [both, fresh] = [r.units.filter((u) => u.before !== undefined), r.units.filter((u) => u.before === undefined)]
-  const [moved, all] = [mover?.change ?? 0, (mover?.change ?? 0) + others.change]
+  const [moved, whole] = [mover?.change ?? 0, (mover?.change ?? 0) + others.change]
   const known = r.comparable && r.detailed && moved
   return {
     change,
     main: !!r.comparable && Math.abs(r.comparable.now) * 2 >= Math.abs(r.total),
     both,
     fresh,
+    late: both.some((u) => !u.earlier.length)
+      ? both.filter((u) => u.earlier.length && u.before === sum(u.earlier))
+      : [],
     naive: last ? share(r.naive, last) : undefined,
     mover: known ? mover : undefined,
     others,
     again: !!known && !!mover.party.moved && Math.sign(mover.party.moved) === Math.sign(moved),
     part:
-      Math.sign(moved) !== Math.sign(all)
+      Math.sign(moved) !== Math.sign(whole)
         ? 'against'
-        : Math.abs(moved) >= Math.abs(all)
+        : Math.abs(moved) >= Math.abs(whole)
           ? 'whole'
-          : Math.abs(moved) >= Math.abs(all) / 2
+          : Math.abs(moved) >= Math.abs(whole) / 2
             ? 'most'
             : 'spread',
     units: both.every((u) => u.now < u.before!) ? 'fell' : both.every((u) => u.now > u.before!) ? 'grew' : 'mixed',
@@ -258,6 +263,7 @@ export function shifted(r: Report) {
             ? [
                 {
                   name: party.name,
+                  change,
                   amount,
                   all: Math.abs(effect) >= Math.abs(change),
                   month: String(steps[0].why?.month),

@@ -32,7 +32,9 @@ export async function slidesOf(
   const story = tell(r)
   const open = openOnes(r)
   const [now, before] = [f.month(r.month), f.month(r.previous)]
-  const money = (cents: Cents) => f.money(cents, r.currency)
+  // Management reads whole euros. The cents are in the workbook.
+  const money = (cents: Cents) => f.whole(cents, r.currency)
+  const lead = w.report.lead(r, f.whole)
   const text = { fontFace: 'Calibri', color: NAVY, margin: 0 }
 
   const deck: PptxGenJS = new Pptx()
@@ -74,7 +76,7 @@ export async function slidesOf(
     },
     objects: [
       { rect: { x: 0, y: 0, w: 0.24, h: 7.5, fill: { color: INK } } },
-      title({ x: LEFT, y: 0.5, w: WIDTH, h: 0.85, fontSize: 32, color: INK, valign: 'middle' }),
+      title({ x: LEFT, y: 0.5, w: WIDTH, h: 0.85, fontSize: 27, color: INK, valign: 'middle' }),
       {
         text: {
           text: w.report.title(r.month),
@@ -87,10 +89,9 @@ export async function slidesOf(
   const charts: Chart[] = []
   const slide = (heading: string, notes: string[], master = 'Paper') => {
     const s = deck.addSlide({ masterName: master })
-    // A long conclusion gets smaller letters instead of a second line. Only the text itself can say so: the title box
-    // keeps the size of the master.
-    const fontSize =
-      master === 'Cover' ? size : heading.length > 65 ? 24 : heading.length > 58 ? 26 : heading.length > 52 ? 29 : 32
+    // Only a very long conclusion gets smaller letters instead of a second line. The text itself has to say so: the
+    // title box keeps the size of the master.
+    const fontSize = master === 'Cover' ? size : heading.length > 65 ? 24 : 27
     s.addText([{ text: heading, options: { fontSize } }], { placeholder: 'title' })
     s.addNotes(notes.join('\n'))
     return s
@@ -137,14 +138,14 @@ export async function slidesOf(
   const cover = slide(
     headline,
     [
-      comment ? `${comment.text}\n${comment.by}\n` : w.report.lead(r),
+      comment ? `${comment.text}\n${comment.by}\n` : lead,
       t.sources,
       ...r.units.map((u) => `${w.unit(u.name)}: ${places(u.entries, w)}`),
     ],
     'Cover',
   )
   // PowerPoint breaks the headline itself. It stands on the bottom of its box, so more lines grow upwards.
-  cover.addText(w.report.lead(r), {
+  cover.addText(lead, {
     ...text,
     x: LEFT,
     y: 3.62,
@@ -322,7 +323,7 @@ export async function slidesOf(
               ]
             : []),
           [
-            cell(w.excel.total, sum),
+            cell(r.missing.length ? w.report.units.without(r.missing) : w.excel.total, sum),
             cell(f.whole(r.total, r.currency), { ...sum, ...right }),
             ...(story.fresh.length
               ? [cell('', sum), cell('', sum)]
@@ -347,7 +348,16 @@ export async function slidesOf(
   // ---- 3: who
   if (story.mover) {
     const { mover, others } = story
-    const movers = moversOf(r).slice(0, 6)
+    const all = moversOf(r)
+    const movers = all.slice(0, 6)
+    // The bars add up to the change of the month.
+    const rest = all.slice(6)
+    const steps = [
+      ...movers.map((m) => ({ name: m.party.name, change: m.change })),
+      ...(rest.length
+        ? [{ name: w.excel.rest(rest.length, r), change: rest.reduce((sum, m) => sum + m.change, 0) }]
+        : []),
+    ]
     const clues = cluesFor(r, mover.party, mover.change)
     /** The note as it stands in the file, and what it means if the reader does not know the language. */
     const quoted = (n: (typeof clues)[0]) =>
@@ -360,14 +370,14 @@ export async function slidesOf(
     chart(
       s,
       { x: LEFT - 0.1, y: 1.6, w: 7.4, h: 5 },
-      `${w.report.parties.change(r.previous)}: ${movers.map((m) => `${m.party.name} ${f.change(m.change, r.currency)}`).join(', ')}`,
+      `${w.report.parties.change(r.previous)}: ${steps.map((s) => `${s.name} ${f.change(s.change, r.currency)}`).join(', ')}`,
       {
-        names: movers.map((m) => m.party.name),
+        names: steps.map((s) => s.name),
         size: 1200,
         series: [
           {
             name: w.report.parties.change(r.previous),
-            values: movers.map((m) => m.change / 100),
+            values: steps.map((s) => s.change / 100),
             look: 'hatched',
             labels: SIGNED,
           },
@@ -389,9 +399,9 @@ export async function slidesOf(
               },
             ]
           : []),
-        ...shifted(r).map((x) => ({ text: w.report.shifted(x, r), options: { ...paragraph, fontSize: 14 } })),
+        ...shifted(r).map((x) => ({ text: w.report.shifted(x, r, f.whole), options: { ...paragraph, fontSize: 14 } })),
         {
-          text: `${w.report.why(mover.party.name, r)}${clues.length ? ` ${w.model.hint(clues.length)} ${f.list(clues.map(quoted))}` : ''}`,
+          text: `${t.cause}${clues.length ? ` ${w.model.hint(clues.length)} ${f.list(clues.map(quoted))}` : ''}`,
           options: { fontSize: 14, color: LEAD },
         },
       ],
@@ -399,40 +409,12 @@ export async function slidesOf(
     )
   }
 
-  // ---- 4: what the files got wrong
-  if (r.lines.length) {
-    const s = slide(r.naive === r.total ? t.bridge : t.naive(r), [
-      t.sources,
-      ...r.lines.map((l) => `${label(l)}: ${places(l.entries, w)}`),
-    ])
-    const steps = shortened(r.lines)
-    chart(
-      s,
-      { x: LEFT - 0.1, y: 1.6, w: 7.4, h: 5 },
-      `${w.run.title}: ${steps.map((l) => `${l.name} ${f.change(l.change, r.currency)}`).join(', ')}`,
-      {
-        names: steps.map((l) => l.name),
-        size: 1200,
-        series: [{ name: w.excel.fix, values: steps.map((l) => l.change / 100), look: 'hatched', labels: SIGNED }],
-      },
-    )
-    const [x, w_] = [8.6, 3.98]
-    const sum = (words: string, value: string, y: number, options: object) => {
-      s.addText(words, { ...text, x, y, w: w_, h: 0.32, fontSize: 14, ...options })
-      s.addText(value, { ...text, x, y: y + 0.3, w: w_, h: 0.55, fontSize: 28, ...options })
-    }
-    sum(t.naiveShort, money(r.naive), 1.85, { color: LEAD })
-    sum(w.run.title, f.signed(r.total - r.naive, r.currency), 2.9, {})
-    for (const y of [3.95, 4.01]) s.addShape('line', { x, y, w: w_, h: 0, line: { color: INK, width: 1.5 } })
-    sum(t.right, money(r.total), 4.2, { color: INK, bold: true })
-  }
-
-  // ---- 5: what was decided and what is still open
+  // ---- 4: what was decided and what is still open
   const gaps = gapsOf(r).slice(0, 3)
   const last = slide(open.length ? t.open(r) : t.closed(r), [
     t.sources,
     ...r.questions.map((q) => `${w.ask(q, r).title} ${places(q.entries, w)}`),
-    ...gaps.map((g) => `${w.gaps.text(g, r)} ${places(g.entries, w)}`),
+    ...gaps.map((g) => `${w.gaps.text(g, r, f.whole)} ${places(g.entries, w)}`),
   ])
   /**
    * What is decided, by whom, and what the total would be with the other answer. The answers that move it most come
@@ -448,7 +430,7 @@ export async function slidesOf(
         : w.excel.assumed(ask.options[q.suggest]?.label ?? '')
       return {
         by: Math.abs(by),
-        line: [q.answer ? w.decided(q, r) : ask.title, by ? `${who}, ${w.report.otherwise(by, r)}` : who],
+        line: [q.answer ? w.decided(q, r) : ask.title, by ? `${who}, ${w.report.otherwise(by, r, f.whole)}` : who],
       }
     })
     .sort((a, b) => b.by - a.by)
@@ -479,12 +461,40 @@ export async function slidesOf(
       [
         { text: w.gaps.title, options: { fontSize: 18, bold: true, color: INK, breakLine: true, paraSpaceAfter: 6 } },
         ...gaps.map((g) => ({
-          text: w.gaps.text(g, r),
+          text: w.gaps.text(g, r, f.whole),
           options: { fontSize: 14, breakLine: true, paraSpaceAfter: 6 },
         })),
       ],
       { ...text, x: LEFT, y: below, w: WIDTH, h: 6.75 - below, valign: 'top' },
     )
+  }
+
+  // ---- 5, the appendix: what the files got wrong
+  if (r.lines.length) {
+    const s = slide(r.naive === r.total ? t.bridge : t.naive(r), [
+      t.sources,
+      ...r.lines.map((l) => `${label(l)}: ${places(l.entries, w)}`),
+    ])
+    const steps = shortened(r.lines)
+    chart(
+      s,
+      { x: LEFT - 0.1, y: 1.6, w: 7.4, h: 5 },
+      `${w.run.title}: ${steps.map((l) => `${l.name} ${f.change(l.change, r.currency)}`).join(', ')}`,
+      {
+        names: steps.map((l) => l.name),
+        size: 1200,
+        series: [{ name: w.excel.fix, values: steps.map((l) => l.change / 100), look: 'hatched', labels: SIGNED }],
+      },
+    )
+    const [x, w_] = [8.6, 3.98]
+    const sum = (words: string, value: string, y: number, options: object) => {
+      s.addText(words, { ...text, x, y, w: w_, h: 0.32, fontSize: 14, ...options })
+      s.addText(value, { ...text, x, y: y + 0.3, w: w_, h: 0.55, fontSize: 28, ...options })
+    }
+    sum(t.naiveShort, money(r.naive), 1.85, { color: LEAD })
+    sum(w.run.title, f.change(r.total - r.naive, r.currency), 2.9, {})
+    for (const y of [3.95, 4.01]) s.addShape('line', { x, y, w: w_, h: 0, line: { color: INK, width: 1.5 } })
+    sum(t.right, money(r.total), 4.2, { color: INK, bold: true })
   }
 
   return finish((await deck.write({ outputType: 'uint8array' })) as Uint8Array<ArrayBuffer>, charts, f.locale)

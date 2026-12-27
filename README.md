@@ -8,8 +8,8 @@ Made by **Pho Duc Gia Bao**, M.Sc. International Information Systems at FAU Erla
 
 ## What it does
 
-Five offices send their November sales. Added up in Excel, sales are **up 8.4%** on October.
-They are not. They are **down 7.0%**. This is what lies between the two numbers:
+Five files with the November sales have arrived. Added up in Excel, sales grew.
+In truth they fell, by **7.0%**. This is what lies between the two totals:
 
 | | EUR |
 |---|---:|
@@ -45,7 +45,7 @@ In November it asks three questions. In December it asks none, because it rememb
 ![The Excel report with its clean table, and two of the slides](docs/pictures/files.webp)
 
 - **Excel:** the report page is made of live formulas. They lead to one clean table, each row names file, sheet and cell, and its amount is a formula on that very cell. The table is ready for Power BI. The list of decisions says who made them and what the other answer would have changed.
-- **PowerPoint:** five slides, every title is a conclusion, every chart can be edited.
+- **PowerPoint:** four slides and an appendix. Every title is a conclusion, every chart can be edited.
 
 ## How well it works
 

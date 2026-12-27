@@ -181,7 +181,7 @@ function Mover({ r, w, onShow }: { r: Data; w: Words; onShow: Props['onShow'] })
         bars={bars}
         w={w}
         currency={r.currency}
-        caption={(square) => `${t.change(r.previous)}. ${t.square(square)}`}
+        caption={(square) => `${t.change(r.previous)}. ${w.report.units.plain(square)}`}
       />
       {spellings.length > 1 && (
         <>

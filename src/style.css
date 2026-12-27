@@ -461,7 +461,6 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
 
 /* a phone whose browser takes a good part of the screen */
 @media (max-width: 899px) and (max-height: 740px) {
-  .result:has(~ .ask) .more { display: none }
   .result p { margin-top: 8px }
   .ask { margin-top: 12px }
 }

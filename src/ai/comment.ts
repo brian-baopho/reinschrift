@@ -71,7 +71,8 @@ export function slotsOf(r: Report, w: Words): Record<string, Slot> {
   if (far) {
     const by = far.now - far.before!
     slots.COUNT = {
-      text: w.few(both.length),
+      // "All four reporting regions": the fifth has not sent a file.
+      text: `${w.few(both.length)}${r.missing.length ? ` ${w.model.reporting}` : ''}`,
       way: units === 'mixed' ? undefined : units === 'fell' ? -1 : 1,
       spots: cells(r.units),
     }
