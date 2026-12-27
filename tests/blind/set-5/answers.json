@@ -1,0 +1,15 @@
+{
+ "duplicate:dayton_gl_detail_feb2027.csv|CSV|F45": "in",
+ "duplicate:dayton_gl_detail_feb2027.csv|CSV|F52": "out",
+ "cutoff": "invoice",
+ "remark:Linz_Kostenbuchungen_2027-02.xlsx|Buchungen|G49": "in",
+ "cancelled:dayton_gl_detail_feb2027.csv|CSV|F23": "out",
+ "typo:Linz_Kostenbuchungen_2027-02.xlsx|Buchungen|G26": "other",
+ "broken:Telford opex FY27 P08.xlsx|Opex|J31": "1872.50",
+ "move:Linz_Kostenbuchungen_2027-02.xlsx|Buchungen|G52": "Head Office",
+ "counts:plant linz|internal": "out",
+ "rate:USD": "0.9217",
+ "rate:GBP": "1.1682",
+ "same:benefits payroll taxes|payroll": "yes",
+ "names": "yes"
+}

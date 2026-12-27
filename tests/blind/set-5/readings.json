@@ -1,0 +1,202 @@
+{
+ "bildungszentrum traunfeld messtechnik grundlagen": {
+  "signal": "none"
+ },
+ "brightmoor software inc lizenz cad viewer 2027 rechnungsbetrag in usd umrechnung folgt": {
+  "signal": "none"
+ },
+ "datenleitung oberland standleitung 02 2027": {
+  "signal": "none"
+ },
+ "dichtungen kranzmayr flachdichtungen": {
+  "signal": "none"
+ },
+ "druckerei ennsleitner prospekte dosierpumpen": {
+  "signal": "none"
+ },
+ "elektro raffelsbauer lichtschranke linie 1": {
+  "signal": "none"
+ },
+ "elektro raffelsbauer schaltschrank halle 2 rechnung kam zweimal nur einmal gebucht": {
+  "signal": "duplicate",
+  "says": {
+   "en": "invoice entered twice, only booked once",
+   "de": "Rechnung doppelt, nur einmal gebucht"
+  }
+ },
+ "energie donauwinkel ag teilbetrag februar lt vertrag 6 480 00": {
+  "signal": "none"
+ },
+ "energie donauwinkel ag teilbetrag februar lt vertrag 9 215 40": {
+  "signal": "none"
+ },
+ "entsorgung aumuellner kartonagen": {
+  "signal": "none"
+ },
+ "entsorgung aumuellner spaene": {
+  "signal": "none"
+ },
+ "flurfoerder zaunreit rate 02 2027 stapler 1": {
+  "signal": "none"
+ },
+ "flurfoerder zaunreit rate 02 2027 stapler 2": {
+  "signal": "none"
+ },
+ "fr gstoettner kundenbesuch villach": {
+  "signal": "none"
+ },
+ "fr gstoettner lieferant udine": {
+  "signal": "none"
+ },
+ "hr obermoser kundenbesuch graz": {
+  "signal": "none"
+ },
+ "hr obermoser messebesuch augsburg": {
+  "signal": "none"
+ },
+ "hr pfannhauser montage izmir": {
+  "signal": "none"
+ },
+ "hr zauchinger inbetriebnahme maribor": {
+  "signal": "none"
+ },
+ "hydraulik steinkogl schlaeuche": {
+  "signal": "none"
+ },
+ "hydraulik steinkogl zylinder presse 2": {
+  "signal": "none"
+ },
+ "immobilien hafenstrasse kg miete 02 2027": {
+  "signal": "none"
+ },
+ "kanzlei puehringer stadl markenanmeldung kosten der zentrale irrtuemlich bei uns gebucht": {
+  "signal": "wrong",
+  "says": {
+   "en": "headquarters costs booked here by mistake",
+   "de": "Zentralkosten irrtümlich bei uns gebucht"
+  }
+ },
+ "kompressoren wimmesberg filterwechsel": {
+  "signal": "none"
+ },
+ "kompressoren wimmesberg trockner": {
+  "signal": "none"
+ },
+ "kurier eilbote maurach express bruenn": {
+  "signal": "none"
+ },
+ "kurier eilbote maurach express graz": {
+  "signal": "none"
+ },
+ "kurier eilbote maurach muster regensburg": {
+  "signal": "none"
+ },
+ "makler hagenau maschinenbruch jahrespraemie 2027": {
+  "signal": "none"
+ },
+ "maschinenservice loibner ruecknahme ersatzteil": {
+  "signal": "returned",
+  "says": {
+   "en": "return of spare part",
+   "de": "Rücknahme Ersatzteil"
+  }
+ },
+ "maschinenservice loibner spindel cnc 4": {
+  "signal": "none"
+ },
+ "maschinenservice loibner wartung drehmaschine": {
+  "signal": "none"
+ },
+ "papier lettner kalender fertigung": {
+  "signal": "none"
+ },
+ "papier lettner ordner und etiketten": {
+  "signal": "none"
+ },
+ "papier lettner toner": {
+  "signal": "none"
+ },
+ "personalservice kaernbach kw 5 2 pers": {
+  "signal": "cutoff",
+  "says": {
+   "en": "belongs to week 5",
+   "de": "gehört zu KW 5"
+  }
+ },
+ "personalservice kaernbach kw 5 3 pers": {
+  "signal": "cutoff",
+  "says": {
+   "en": "belongs to week 5",
+   "de": "gehört zu KW 5"
+  }
+ },
+ "personalservice kaernbach kw 6 2 pers": {
+  "signal": "none"
+ },
+ "personalservice kaernbach kw 6 3 pers": {
+  "signal": "none"
+ },
+ "personalservice kaernbach kw 7 2 pers": {
+  "signal": "none"
+ },
+ "personalservice kaernbach kw 7 3 pers": {
+  "signal": "none"
+ },
+ "schmierstoffe edtmayr hydraulikoel": {
+  "signal": "none"
+ },
+ "schutzkleidung rohrwiesen handschuhe": {
+  "signal": "none"
+ },
+ "schweissbedarf aigenreut argon": {
+  "signal": "none"
+ },
+ "seefracht kontor vessel container izmir": {
+  "signal": "none"
+ },
+ "seefracht kontor vessel zollabfertigung": {
+  "signal": "none"
+ },
+ "spedition prechtlhofer sonderfahrt passau": {
+  "signal": "none"
+ },
+ "spedition prechtlhofer teilladung triest": {
+  "signal": "none"
+ },
+ "spedition prechtlhofer tour kw 4": {
+  "signal": "none"
+ },
+ "spedition prechtlhofer tour kw 5": {
+  "signal": "none"
+ },
+ "spedition prechtlhofer tour kw 6": {
+  "signal": "none"
+ },
+ "spedition prechtlhofer tour kw 7": {
+  "signal": "none"
+ },
+ "staplerschule lindacher 4 personen": {
+  "signal": "none"
+ },
+ "steuerberatung kirchgatter lohnabgabenpruefung": {
+  "signal": "none"
+ },
+ "systemhaus nimmerau austausch switch halle 1": {
+  "signal": "none"
+ },
+ "systemhaus nimmerau support helpdesk": {
+  "signal": "none"
+ },
+ "tortechnik hinterlacken schnelllauftor": {
+  "signal": "none"
+ },
+ "werkzeug pilsbach bohrer": {
+  "signal": "none"
+ },
+ "werkzeug pilsbach gewindebohrer": {
+  "signal": "none"
+ },
+ "werkzeug pilsbach wendeplatten": {
+  "signal": "none"
+ }
+}

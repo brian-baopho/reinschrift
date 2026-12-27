@@ -1,0 +1,629 @@
+{
+  "month": "2026-03",
+  "measure": "revenue",
+  "currency": "EUR",
+  "party_type": "customer",
+  "total": 900278.71,
+  "units": {
+    "Kassel": 139582.8,
+    "Ulm": 349146.17,
+    "Rostock": 151483.2,
+    "Chemnitz": 152098.35,
+    "Münster": 107968.19
+  },
+  "parties": {
+    "Autoteile Pankratz GmbH": 31414.83,
+    "Baustoffzentrum Rennefeld GmbH": 18698.32,
+    "Druckhaus Mühlenbreite GmbH": 21729.42,
+    "Elektrogroßhandel Tiemeier GmbH": 10472.43,
+    "Fischgroßhandel Dierksen GmbH": 26713.0,
+    "Fliesen Obermöller GmbH": 36115.0,
+    "Futtermittel Averbrock GmbH": 28968.0,
+    "Gartencenter Lüdersen": 2829.77,
+    "Getriebebau Lauterwald GmbH": 7469.5,
+    "Getränke Siebenhaar oHG": 10660.53,
+    "Gießerei Rabenlohe GmbH": 74022.84,
+    "Hafenlogistik Warnowkai GmbH": 82869.26,
+    "Kaltenmoor Frischdienst GmbH": 21728.2,
+    "Kunststofftechnik Varnhagen GmbH": 14672.01,
+    "Käserei Randenhof AG": 7170.9,
+    "Lagerhaus Wilhelmsaue GmbH": 15773.68,
+    "Landhandel Klützow GmbH": 13840.95,
+    "Molkerei Osterwohld eG": 9434.99,
+    "Möbelhaus Tegeler KG": 4886.0,
+    "Papierwerke Altenwied GmbH": 259365.5,
+    "Reifen Quandel e.K.": 5239.75,
+    "Seerücken Obst AG": 10583.26,
+    "Spedition Ohlrogge GmbH & Co. KG": 19805.0,
+    "Stahlhandel Krummenacker GmbH": 26994.42,
+    "Sägewerk Kolbeck GmbH": 29829.25,
+    "Tegeler Metallbau GmbH": 10710.03,
+    "Textilveredlung Mehnert GmbH": 14158.23,
+    "Verpackungen Hinrichsen GmbH": 57183.64,
+    "Vossbeck & Söhne Getränkevertrieb GmbH": 25417.0,
+    "Zimmerei Hackspiel GmbH": 1523.0
+  },
+  "aliases": {
+    "Autoteile Pankratz GmbH": [
+      "AUTOTEILE PANKRATZ GMBH"
+    ],
+    "Baustoffzentrum Rennefeld GmbH": [
+      "Baustoffz. Rennefeld"
+    ],
+    "Elektrogroßhandel Tiemeier GmbH": [
+      "Elektrogroßh. Tiemeier"
+    ],
+    "Futtermittel Averbrock GmbH": [
+      "Futtermittel Averbrok GmbH"
+    ],
+    "Getriebebau Lauterwald GmbH": [
+      "GETRIEBEBAU LAUTERWALD GMBH"
+    ],
+    "Getränke Siebenhaar oHG": [
+      "GETRAENKE SIEBENHAAR OHG"
+    ],
+    "Gießerei Rabenlohe GmbH": [
+      "GIESSEREI RABENLOHE GMBH"
+    ],
+    "Kaltenmoor Frischdienst GmbH": [
+      "Fa. Kaltenmoor",
+      "KALTENMOOR FRISCHDIENST GMBH",
+      "Kaltenmoor Frischd."
+    ],
+    "Lagerhaus Wilhelmsaue GmbH": [
+      "LAGERHAUS WILHELMSAUE GMBH"
+    ],
+    "Spedition Ohlrogge GmbH & Co. KG": [
+      "Ohlrogge Spedition",
+      "SPEDITION OHLROGGE GMBH & CO. KG"
+    ],
+    "Stahlhandel Krummenacker GmbH": [
+      "STAHLHANDEL KRUMMENACKER GMBH"
+    ],
+    "Textilveredlung Mehnert GmbH": [
+      "TEXTILVEREDLUNG MEHNERT GMBH"
+    ],
+    "Verpackungen Hinrichsen GmbH": [
+      "Hinrichsen Verpackungen"
+    ],
+    "Vossbeck & Söhne Getränkevertrieb GmbH": [
+      "VOSSBECK & SOEHNE GETRAENKEVERTRIEB GMBH",
+      "VSG"
+    ]
+  },
+  "unit_aliases": {
+    "Kassel": [
+      "Niederlassung Kassel",
+      "NL Kassel"
+    ],
+    "Ulm": [
+      "NL Ulm"
+    ],
+    "Rostock": [
+      "NL Rostock"
+    ],
+    "Chemnitz": [
+      "NL Chemnitz"
+    ],
+    "Münster": [
+      "NL Münster",
+      "MS"
+    ],
+    "Trier": [
+      "NL Trier"
+    ]
+  },
+  "expected_units": [
+    "Kassel",
+    "Ulm",
+    "Rostock",
+    "Chemnitz",
+    "Münster",
+    "Trier"
+  ],
+  "missing_units": [
+    "Trier"
+  ],
+  "previous": {
+    "month": "2026-02",
+    "total": 679400.0,
+    "units": {
+      "Kassel": 132800.0,
+      "Ulm": 117200.0,
+      "Rostock": 126100.0,
+      "Chemnitz": 139800.0,
+      "Münster": 100300.0,
+      "Trier": 63200.0
+    },
+    "like_for_like_total": 616200.0
+  },
+  "rates": {
+    "CHF": 1.0645
+  },
+  "planted": [
+    {
+      "id": "p01",
+      "kind": "old_version",
+      "file": "Umsatz_Rostock_Maerz_final.xlsx",
+      "sheet": "Umsatz",
+      "rows": [],
+      "cells": [],
+      "scope": "file",
+      "effect_on_total": 118870.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "This is an outdated copy of the Rostock list (saved 26 March); Umsatz_Rostock_Maerz_final_NEU.xlsx was saved on 2 April, goes on to the end of the month and corrects HRO-2603-013, so only the newer file counts."
+    },
+    {
+      "id": "p02",
+      "kind": "duplicate",
+      "file": "Rechnungsausgang Kassel März 2026.xlsx",
+      "sheet": "März 2026",
+      "rows": [
+        24,
+        56
+      ],
+      "cells": [
+        "G56"
+      ],
+      "scope": "rows",
+      "effect_on_total": 4155.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Invoice KS 26-0268 is listed twice with the same date, customer and amount; the second entry was added at the end of the list."
+    },
+    {
+      "id": "p03",
+      "kind": "duplicate",
+      "file": "export_chemnitz_202603.csv",
+      "sheet": null,
+      "rows": [
+        32
+      ],
+      "cells": [
+        "H32"
+      ],
+      "scope": "rows",
+      "effect_on_total": 11850.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Invoice KS 26-0275 is also in Rechnungsausgang Kassel März 2026.xlsx (row 31); the number belongs to Kassel, so it counts there and not in Chemnitz."
+    },
+    {
+      "id": "p04",
+      "kind": "total_row",
+      "file": "Auftragsliste MS März.xlsx",
+      "sheet": "Aufträge",
+      "rows": [
+        11,
+        19,
+        30,
+        44,
+        49
+      ],
+      "cells": [
+        "G11",
+        "G19",
+        "G30",
+        "G44",
+        "G49"
+      ],
+      "scope": "rows",
+      "effect_on_total": 127792.19,
+      "changes": "total",
+      "needs_human": false,
+      "what": "After each week there is a sum without any label between the orders; these rows are not orders."
+    },
+    {
+      "id": "p05",
+      "kind": "currency",
+      "file": "Ulm 03-26.xlsx",
+      "sheet": "Tabelle1",
+      "rows": [
+        8,
+        15,
+        21,
+        27,
+        37,
+        46
+      ],
+      "cells": [
+        "H8",
+        "H15",
+        "H21",
+        "H27",
+        "H37",
+        "H46"
+      ],
+      "scope": "rows",
+      "effect_on_total": -1075.76,
+      "changes": "total",
+      "needs_human": true,
+      "what": "Six invoices are in Swiss francs (column Whg) and must be converted; the rate is in none of the files."
+    },
+    {
+      "id": "p06",
+      "kind": "number_format",
+      "file": "Umsatz_Rostock_Maerz_final_NEU.xlsx",
+      "sheet": "Umsatz",
+      "rows": [
+        29,
+        30,
+        32,
+        33,
+        37,
+        38,
+        39
+      ],
+      "cells": [
+        "G29",
+        "G30",
+        "G32",
+        "G33",
+        "G37",
+        "G38",
+        "G39"
+      ],
+      "scope": "rows",
+      "effect_on_total": -26671.2,
+      "changes": "total",
+      "needs_human": false,
+      "what": "These amounts are text in German style ('12.780,00 €', and '778,00-' for a credit note), so Excel leaves them out of the sum."
+    },
+    {
+      "id": "p07",
+      "kind": "date_format",
+      "file": "export_chemnitz_202603.csv",
+      "sheet": null,
+      "rows": [
+        9,
+        10,
+        21,
+        22,
+        23
+      ],
+      "cells": [
+        "C9",
+        "C10",
+        "C21",
+        "C22",
+        "C23"
+      ],
+      "scope": "rows",
+      "effect_on_total": -4700.39,
+      "changes": "total",
+      "needs_human": false,
+      "what": "These booking dates are Excel serial numbers instead of dates; read correctly they are all in March, otherwise the rows would drop out."
+    },
+    {
+      "id": "p08",
+      "kind": "other_month",
+      "file": "Rechnungsausgang Kassel März 2026.xlsx",
+      "sheet": "März 2026",
+      "rows": [
+        6
+      ],
+      "cells": [
+        "B6"
+      ],
+      "scope": "rows",
+      "effect_on_total": 1368.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "This invoice is dated 27 February 2026 and does not belong in March."
+    },
+    {
+      "id": "p09",
+      "kind": "other_month",
+      "file": "Umsatz_Rostock_Maerz_final_NEU.xlsx",
+      "sheet": "Umsatz",
+      "rows": [
+        40
+      ],
+      "cells": [
+        "B40",
+        "H40"
+      ],
+      "scope": "rows",
+      "effect_on_total": -2360.0,
+      "changes": "total",
+      "needs_human": true,
+      "what": "Invoice dated 1 April for the March rental; the person in charge decides that it counts in March."
+    },
+    {
+      "id": "p10",
+      "kind": "name_variant",
+      "file": "Auftragsliste MS März.xlsx",
+      "sheet": "Aufträge",
+      "rows": [
+        6,
+        10,
+        12,
+        20,
+        24,
+        36,
+        38
+      ],
+      "cells": [
+        "C6",
+        "C10",
+        "C12",
+        "C20",
+        "C24",
+        "C36",
+        "C38"
+      ],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": false,
+      "what": "'Fa. Kaltenmoor', 'Hinrichsen Verpackungen' and 'Futtermittel Averbrok GmbH' are customers that are spelled differently elsewhere."
+    },
+    {
+      "id": "p11",
+      "kind": "name_variant",
+      "file": "Rechnungsausgang Kassel März 2026.xlsx",
+      "sheet": "März 2026",
+      "rows": [
+        12,
+        45
+      ],
+      "cells": [
+        "C12",
+        "C45"
+      ],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": true,
+      "what": "'VSG' is the in-house short name of Vossbeck & Söhne Getränkevertrieb GmbH."
+    },
+    {
+      "id": "p12",
+      "kind": "missing_file",
+      "file": "Umsatzbericht Februar 2026.xlsx",
+      "sheet": "Februar 2026",
+      "rows": [
+        35,
+        36,
+        37,
+        38,
+        39,
+        40
+      ],
+      "cells": [],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "nothing",
+      "needs_human": true,
+      "what": "Trier is in the February report, but no March file from Trier has arrived; whether one should have come only the person in charge can say."
+    },
+    {
+      "id": "p13",
+      "kind": "unit_scale",
+      "file": "Umsatzbericht Februar 2026.xlsx",
+      "sheet": "Februar 2026",
+      "rows": [
+        2
+      ],
+      "cells": [
+        "A2"
+      ],
+      "scope": "sheet",
+      "effect_on_total": 0.0,
+      "changes": "nothing",
+      "needs_human": false,
+      "what": "The February report is in thousands of euros, all other files are in euros; the previous month must be multiplied by 1000."
+    },
+    {
+      "id": "p14",
+      "kind": "gross_net",
+      "file": "Auftragsliste MS März.xlsx",
+      "sheet": "Aufträge",
+      "rows": [],
+      "cells": [
+        "F4",
+        "G4"
+      ],
+      "scope": "column",
+      "effect_on_total": 20513.96,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Prices and sums include 19 % VAT (note under the table), all other branches report net amounts."
+    },
+    {
+      "id": "p15",
+      "kind": "sign",
+      "file": "export_chemnitz_202603.csv",
+      "sheet": null,
+      "rows": [
+        8,
+        24,
+        38,
+        43
+      ],
+      "cells": [
+        "H8",
+        "H24",
+        "H38",
+        "H43"
+      ],
+      "scope": "rows",
+      "effect_on_total": 4682.2,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Four credit notes (ART = GS) are listed with a positive amount; they reduce revenue."
+    },
+    {
+      "id": "p16",
+      "kind": "cancelled",
+      "file": "Auftragsliste MS März.xlsx",
+      "sheet": "Aufträge",
+      "rows": [
+        15,
+        39
+      ],
+      "cells": [
+        "H15",
+        "H39"
+      ],
+      "scope": "rows",
+      "effect_on_total": 12070.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Two orders are marked as cancelled ('storniert', 'storn.') and are not revenue."
+    },
+    {
+      "id": "p17",
+      "kind": "other",
+      "file": "Auftragsliste MS März.xlsx",
+      "sheet": "Aufträge",
+      "rows": [
+        27,
+        42,
+        45
+      ],
+      "cells": [
+        "H27",
+        "H42",
+        "H45"
+      ],
+      "scope": "rows",
+      "effect_on_total": 7754.0,
+      "changes": "total",
+      "needs_human": true,
+      "what": "Three orders are still open ('offen'); the person in charge says that only invoiced orders count."
+    },
+    {
+      "id": "p18",
+      "kind": "typo_amount",
+      "file": "Ulm 03-26.xlsx",
+      "sheet": "Tabelle1",
+      "rows": [
+        14
+      ],
+      "cells": [
+        "H14"
+      ],
+      "scope": "rows",
+      "effect_on_total": 9072.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The amount has one zero too many: 6 x 168.00 is 1008.00, not 10080.00."
+    },
+    {
+      "id": "p19",
+      "kind": "checksum",
+      "file": "Rechnungsausgang Kassel März 2026.xlsx",
+      "sheet": "März 2026",
+      "rows": [
+        59
+      ],
+      "cells": [
+        "G59"
+      ],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "nothing",
+      "needs_human": false,
+      "what": "The file's own total stops four rows early and is 8241.50 lower than its rows; the rows are right, the total is not."
+    },
+    {
+      "id": "p20",
+      "kind": "text_note",
+      "file": "Ulm 03-26.xlsx",
+      "sheet": "Tabelle1",
+      "rows": [
+        12,
+        18
+      ],
+      "cells": [
+        "I18"
+      ],
+      "scope": "rows",
+      "effect_on_total": 870.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The remark says that 26-U-0402 replaces 26-U-0396, so the older invoice does not count."
+    }
+  ],
+  "traps": [
+    {
+      "id": "t01",
+      "file": "Rechnungsausgang Kassel März 2026.xlsx",
+      "sheet": "März 2026",
+      "rows": [
+        7,
+        8
+      ],
+      "what": "Two rentals of the same type for the same customer on the same day, but two invoice numbers and two machines (1147 and 1152): both count."
+    },
+    {
+      "id": "t02",
+      "file": "Ulm 03-26.xlsx",
+      "sheet": "Tabelle1",
+      "rows": [
+        31
+      ],
+      "what": "Nine new trucks for 247,050.00 is by far the largest invoice, but quantity times price fits and it is a real order."
+    },
+    {
+      "id": "t03",
+      "file": "Auftragsliste MS März.xlsx",
+      "sheet": "Aufträge",
+      "rows": [
+        17,
+        22,
+        23,
+        32,
+        34,
+        43,
+        45
+      ],
+      "what": "Tegeler Metallbau GmbH is not the same company as Möbelhaus Tegeler KG in the Kassel file."
+    },
+    {
+      "id": "t04",
+      "file": "Rechnungsausgang Kassel März 2026.xlsx",
+      "sheet": "März 2026",
+      "rows": [
+        23
+      ],
+      "what": "A proper credit note with a minus sign: the negative amount is right."
+    },
+    {
+      "id": "t05",
+      "file": "Ulm 03-26.xlsx",
+      "sheet": "Tabelle1",
+      "rows": [
+        6
+      ],
+      "what": "The remark only says that the customer asked about the cancellation period of a rental contract; nothing was cancelled."
+    },
+    {
+      "id": "t06",
+      "file": "Umsatz_Rostock_Maerz_final_NEU.xlsx",
+      "sheet": "Umsatz",
+      "rows": [
+        20
+      ],
+      "what": "Work under warranty for 0.00: the empty value is intended."
+    },
+    {
+      "id": "t07",
+      "file": "Umsatz_Rostock_Maerz_final_NEU.xlsx",
+      "sheet": "Umsatz",
+      "rows": [
+        26
+      ],
+      "what": "Goods arrive in April, but the invoice is from 20 March and the invoice date decides."
+    },
+    {
+      "id": "t08",
+      "file": "Rechnungsausgang Kassel März 2026.xlsx",
+      "sheet": "Preise 2026",
+      "rows": [],
+      "what": "This sheet is a price list, not revenue."
+    }
+  ]
+}

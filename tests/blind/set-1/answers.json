@@ -1,0 +1,9 @@
+{
+ "counts:export|proforma": "out",
+ "period": "out",
+ "rate:CHF": "1.0648",
+ "rate:USD": "0.8616",
+ "same:luedersheim maschinenbau|mbl": "yes",
+ "same:altmuehlberg stadtwerke|altmuehlberg sw": "yes",
+ "typo:Umsatz Süd 03_2026 neu.xlsx|Umsatz|G23": "other"
+}

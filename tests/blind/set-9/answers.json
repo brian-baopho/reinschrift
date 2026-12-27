@@ -1,0 +1,14 @@
+{
+ "month:Großkunden Januar 2026.xlsx|Malwerkstatt Lindenhain|F7": "in",
+ "cutoff": "invoice",
+ "sign:online": "minus",
+ "sign:webshop_orders_2026-01.csv|CSV|G21": "minus",
+ "sign:webshop_orders_2026-01.csv|CSV|G48": "minus",
+ "sign:webshop_orders_2026-01.csv|CSV|G79": "minus",
+ "sign:webshop_orders_2026-01.csv|CSV|G97": "minus",
+ "counts:online|voucher": "out",
+ "rate:CHF": "1.0713",
+ "unit:webshop_orders_2026-01.csv|CSV|G82": "Großkunden",
+ "names": "yes",
+ "same:buche tischstaff|buche tischstaffelei": "yes"
+}

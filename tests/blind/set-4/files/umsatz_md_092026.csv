@@ -1,0 +1,104 @@
+﻿RgNr;RgDatum;KdNr;Kunde;Pos;Artikel;Menge;EH;EP;Betrag netto;Status;Info
+MD-26-1203;01.09.2026;20237;Solarmontage Brenkamp GmbH;1;Frontstapler 2,5 t;2;Tag;75,60;151,20;bezahlt;
+MD-26-1204;01.09.2026;20219;Grießinger Klimatechnik KG;1;Teleskopbühne 20 m;18;Tag;214,50;3.861,00;bezahlt;
+MD-26-1205;01.09.2026;20241;Industrieservice Kolbatz Gmb;1;LKW-Bühne 27 m;1;Tag;344,00;344,00;bezahlt;
+MD-26-1205;01.09.2026;20241;Industrieservice Kolbatz Gmb;2;Transportpauschale;1;Psch;60,00;60,00;bezahlt;
+MD-26-1206;01.09.2026;20219;Grießinger Klimatechnik KG;1;Frontstapler 2,5 t;21;Tag;75,60;1.587,60;bezahlt;
+MD-26-1206;01.09.2026;20219;Grießinger Klimatechnik KG;2;Transportpauschale;1;Psch;140,00;140,00;bezahlt;
+MD-26-1207;01.09.2026;20299;Tiefbau Rosendorn GmbH & Co.;1;Bautrockner 50 l;7;Tag;18,40;128,80;bezahlt;
+MD-26-1207;01.09.2026;20299;Tiefbau Rosendorn GmbH & Co.;2;Transportpauschale;1;Psch;110,00;110,00;bezahlt;
+MD-26-1208;02.09.2026;20152;Hallenbau Riekenberg GmbH;1;Scherenbühne 12 m;5;Tag;97,50;487,50;bezahlt;
+MD-26-1208;02.09.2026;20152;Hallenbau Riekenberg GmbH;2;Transportpauschale;1;Psch;85,00;85,00;bezahlt;
+MD-26-1209;02.09.2026;20433;Autohaus Pellworth GmbH;1;LKW-Bühne 27 m;5;Tag;344,00;1.720,00;bezahlt;
+MD-26-1210;02.09.2026;20299;Tiefbau Rosendorn GmbH & Co.;1;Stampfer 65 kg;2;Tag;29,40;58,80;bezahlt;
+MD-26-1210;02.09.2026;20299;Tiefbau Rosendorn GmbH & Co.;2;Transportpauschale;1;Psch;60,00;60,00;bezahlt;
+MD-26-1211;03.09.2026;20366;Trockenbau Zscherner;1;Stromerzeuger 30 kVA;14;Tag;87,80;1.229,20;bezahlt;Abholung Freitagnachmittag
+MD-26-1211;03.09.2026;20366;Trockenbau Zscherner;2;Transportpauschale;1;Psch;85,00;85,00;bezahlt;
+MD-26-1212;03.09.2026;20152;Hallenbau Riekenberg GmbH;1;Teleskopstapler 13 m;110;Tag;234,50;25.795,00;bezahlt;5 Geräte je 22 Tage, Neubau Logistikhalle
+MD-26-1213;03.09.2026;20219;Grießinger Klimatechnik KG;1;LKW-Bühne 27 m;7;Tag;344,00;2.408,00;bezahlt;Anlieferung 7:00 Uhr
+MD-26-1213;03.09.2026;20219;Grießinger Klimatechnik KG;2;Transportpauschale;1;Psch;60,00;60,00;bezahlt;
+MD-26-1214;04.09.2026;20366;Trockenbau Zscherner;1;Bauheizer 40 kW;3;Tag;35,70;107,10;bezahlt;
+MD-26-1214;04.09.2026;20366;Trockenbau Zscherner;2;Transportpauschale;1;Psch;85,00;85,00;bezahlt;
+MD-26-1215;04.09.2026;20219;Grießinger Klimatechnik KG;1;Gelenkbühne 16 m;12;Tag;164,80;1.977,60;bezahlt;
+MD-26-1216;07.09.2026;20237;Solarmontage Brenkamp GmbH;1;Anhängerbühne 17 m;21;Tag;128,70;2.702,70;bezahlt;
+MD-26-1216;07.09.2026;20237;Solarmontage Brenkamp GmbH;2;Transportpauschale;1;Psch;60,00;60,00;bezahlt;
+MD-26-1217;07.09.2026;20366;Trockenbau Zscherner;1;Scherenbühne 12 m;7;Tag;97,50;682,50;bezahlt;
+MD-26-1217;07.09.2026;20366;Trockenbau Zscherner;2;Transportpauschale;1;Psch;85,00;85,00;bezahlt;
+MD-26-1218;07.09.2026;20196;Garten- und Landschaftsbau I;1;Stampfer 65 kg;10;Tag;29,40;294,00;bezahlt;
+MD-26-1218;07.09.2026;20196;Garten- und Landschaftsbau I;2;Transportpauschale;1;Psch;140,00;140,00;bezahlt;
+MD-26-1219;08.09.2026;20366;Trockenbau Zscherner;1;LKW-Bühne 27 m;21;Tag;344,00;7.224,00;bezahlt;
+MD-26-1219;08.09.2026;20366;Trockenbau Zscherner;2;Transportpauschale;1;Psch;110,00;110,00;bezahlt;
+MD-26-1220;10.09.2026;20366;Trockenbau Zscherner;1;Lichtmast 9 m;21;Tag;63,90;1.341,90;bezahlt;
+MD-26-1220;10.09.2026;20366;Trockenbau Zscherner;2;Transportpauschale;1;Psch;45,00;45,00;bezahlt;
+MD-26-1221;10.09.2026;20299;Tiefbau Rosendorn GmbH & Co.;1;Radlader 4 t;6;Tag;184,50;1.107,00;bezahlt;Schlüssel beim Pförtner
+MD-26-1222;10.09.2026;20196;Garten- und Landschaftsbau I;1;Rüttelplatte 90 kg;12;Tag;31,90;382,80;bezahlt;
+MD-26-1222;10.09.2026;20196;Garten- und Landschaftsbau I;2;Transportpauschale;1;Psch;60,00;60,00;bezahlt;
+MD-26-1223;10.09.2026;20280;Abbruch Kretzmar GmbH;1;Dumper 1 t;12;Tag;83,80;1.005,60;storniert;
+MD-26-1223;10.09.2026;20280;Abbruch Kretzmar GmbH;2;Transportpauschale;1;Psch;60,00;60,00;storniert;
+MD-26-1224;10.09.2026;20299;Tiefbau Rosendorn GmbH & Co.;1;Radlader 4 t;1;Tag;184,50;184,50;bezahlt;
+MD-26-1224;10.09.2026;20299;Tiefbau Rosendorn GmbH & Co.;2;Transportpauschale;1;Psch;45,00;45,00;bezahlt;
+MD-26-1225;14.09.2026;20237;Solarmontage Brenkamp GmbH;1;Anhängerbühne 17 m;18;Tag;128,70;2.316,60;offen;
+MD-26-1225;14.09.2026;20237;Solarmontage Brenkamp GmbH;2;Transportpauschale;1;Psch;110,00;110,00;offen;
+MD-26-1226;14.09.2026;20280;Abbruch Kretzmar GmbH;1;Minibagger 3,5 t;1;Tag;154,90;154,90;offen;Bestell-Nr. 7731
+MD-26-1226;14.09.2026;20280;Abbruch Kretzmar GmbH;2;Transportpauschale;1;Psch;85,00;85,00;offen;
+MD-26-1227;15.09.2026;20299;Tiefbau Rosendorn GmbH & Co.;1;Rüttelplatte 90 kg;3;Tag;31,90;95,70;offen;
+MD-26-1227;15.09.2026;20299;Tiefbau Rosendorn GmbH & Co.;2;Transportpauschale;1;Psch;85,00;85,00;offen;
+MD-26-1228;15.09.2026;20426;Dachdeckerei Harmsdorfer;1;Teleskopstapler 13 m;1;Tag;234,50;234,50;offen;
+MD-26-1228;15.09.2026;20426;Dachdeckerei Harmsdorfer;2;Transportpauschale;1;Psch;110,00;110,00;offen;
+MD-26-1229;16.09.2026;20299;Tiefbau Rosendorn GmbH & Co.;1;Bautrockner 50 l;6;Tag;18,40;110,40;offen;
+MD-26-1229;16.09.2026;20299;Tiefbau Rosendorn GmbH & Co.;2;Transportpauschale;1;Psch;85,00;85,00;offen;
+MD-26-1230;16.09.2026;20426;Dachdeckerei Harmsdorfer;1;Scherenbühne 12 m;4;Tag;97,50;390,00;offen;
+MD-26-1230;16.09.2026;20426;Dachdeckerei Harmsdorfer;2;Transportpauschale;1;Psch;45,00;45,00;offen;
+MD-26-1231;17.09.2026;20433;Autohaus Pellworth GmbH;1;Bauheizer 40 kW;8;Tag;35,70;285,60;offen;
+MD-26-1231;17.09.2026;20433;Autohaus Pellworth GmbH;2;Transportpauschale;1;Psch;140,00;140,00;offen;
+MD-26-1232;17.09.2026;20366;Trockenbau Zscherner;1;Stromerzeuger 30 kVA;9;Tag;87,80;790,20;offen;
+MD-26-1232;17.09.2026;20366;Trockenbau Zscherner;2;Transportpauschale;1;Psch;110,00;110,00;offen;
+MD-26-1233;17.09.2026;20384;Stahlhandel Overmöhle GmbH;1;Frontstapler 2,5 t;7;Tag;75,60;529,20;offen;Dauerkunde
+MD-26-1233;17.09.2026;20384;Stahlhandel Overmöhle GmbH;2;Transportpauschale;1;Psch;85,00;85,00;offen;
+MD-26-1234;17.09.2026;20183;Wohnbaugenossenschaft Ellern;1;Gelenkbühne 16 m;1;Tag;164,80;164,80;offen;
+MD-26-1234;17.09.2026;20183;Wohnbaugenossenschaft Ellern;2;Transportpauschale;1;Psch;110,00;110,00;offen;
+MD-26-1235;18.09.2026;20299;Tiefbau Rosendorn GmbH & Co.;1;Dumper 1 t;6;Tag;83,80;502,80;offen;Schlüssel beim Pförtner
+MD-26-1235;18.09.2026;20299;Tiefbau Rosendorn GmbH & Co.;2;Transportpauschale;1;Psch;140,00;140,00;offen;
+MD-26-1236;21.09.2026;20183;Wohnbaugenossenschaft Ellern;1;Gelenkbühne 16 m;5;Tag;164,80;824,00;offen;Anlieferung 7:00 Uhr
+MD-26-1236;21.09.2026;20183;Wohnbaugenossenschaft Ellern;2;Transportpauschale;1;Psch;60,00;60,00;offen;
+MD-26-1237;21.09.2026;20237;Solarmontage Brenkamp GmbH;1;LKW-Bühne 27 m;9;Tag;344,00;3.096,00;offen;
+MD-26-1237;21.09.2026;20237;Solarmontage Brenkamp GmbH;2;Transportpauschale;1;Psch;85,00;85,00;offen;
+MD-26-1238;21.09.2026;20183;Wohnbaugenossenschaft Ellern;1;Scherenbühne 8 m;5;Tag;58,90;294,50;offen;
+MD-26-1238;21.09.2026;20183;Wohnbaugenossenschaft Ellern;2;Transportpauschale;1;Psch;45,00;45,00;offen;
+MD-26-1239;21.09.2026;20237;Solarmontage Brenkamp GmbH;1;Frontstapler 2,5 t;14;Tag;75,60;1.058,40;offen;
+MD-26-1240;22.09.2026;20433;Autohaus Pellworth GmbH;1;Zeltheizung 110 kW;6;Tag;;;offen;Sonderpreis noch offen, Klärung mit Vertrieb
+MD-26-1241;22.09.2026;20433;Autohaus Pellworth GmbH;1;LKW-Bühne 27 m;8;Tag;344,00;2.752,00;offen;
+MD-26-1241;22.09.2026;20433;Autohaus Pellworth GmbH;2;Transportpauschale;1;Psch;60,00;60,00;offen;
+MD-26-1242;22.09.2026;20299;Tiefbau Rosendorn GmbH & Co.;1;Minibagger 1,8 t;14;Tag;118,60;1.660,40;offen;
+MD-26-1242;22.09.2026;20299;Tiefbau Rosendorn GmbH & Co.;2;Transportpauschale;1;Psch;110,00;110,00;offen;
+MD-26-1243;22.09.2026;20196;Garten- und Landschaftsbau I;1;Rüttelplatte 90 kg;9;Tag;31,90;287,10;offen;
+MD-26-1243;22.09.2026;20196;Garten- und Landschaftsbau I;2;Transportpauschale;1;Psch;45,00;45,00;offen;
+MD-26-1244;23.09.2026;20196;Garten- und Landschaftsbau I;1;Dumper 1 t;2;Tag;83,80;167,60;offen;
+MD-26-1244;23.09.2026;20196;Garten- und Landschaftsbau I;2;Transportpauschale;1;Psch;140,00;140,00;offen;
+MD-26-1245;23.09.2026;20183;Wohnbaugenossenschaft Ellern;1;Stromerzeuger 30 kVA;5;Tag;87,80;439,00;offen;Selbstabholer
+MD-26-1245;23.09.2026;20183;Wohnbaugenossenschaft Ellern;2;Transportpauschale;1;Psch;85,00;85,00;offen;
+MD-26-1246;24.09.2026;20196;Garten- und Landschaftsbau I;1;Minibagger 3,5 t;21;Tag;154,90;3.252,90;offen;
+MD-26-1246;24.09.2026;20196;Garten- und Landschaftsbau I;2;Transportpauschale;1;Psch;45,00;45,00;offen;
+MD-26-1247;24.09.2026;20196;Garten- und Landschaftsbau I;1;Rüttelplatte 90 kg;2;Tag;31,90;63,80;offen;
+MD-26-1247;24.09.2026;20196;Garten- und Landschaftsbau I;2;Transportpauschale;1;Psch;85,00;85,00;offen;
+MD-26-1248;25.09.2026;20366;Trockenbau Zscherner;1;Gelenkbühne 16 m;10;Tag;164,80;1.648,00;offen;Ansprechpartner Hr. Wiemann
+MD-26-1249;25.09.2026;20384;Stahlhandel Overmöhle GmbH;1;Frontstapler 2,5 t;11;Tag;75,60;831,60;storniert;
+MD-26-1250;25.09.2026;20237;Solarmontage Brenkamp GmbH;1;Frontstapler 2,5 t;18;Tag;75,60;1.360,80;offen;
+MD-26-1250;25.09.2026;20237;Solarmontage Brenkamp GmbH;2;Transportpauschale;1;Psch;45,00;45,00;offen;
+MD-26-1251;25.09.2026;20196;Garten- und Landschaftsbau I;1;Dumper 1 t;14;Tag;83,80;1.173,20;offen;
+MD-26-1252;25.09.2026;20384;Stahlhandel Overmöhle GmbH;1;Frontstapler 2,5 t;1;Tag;75,60;75,60;offen;
+MD-26-1252;25.09.2026;20384;Stahlhandel Overmöhle GmbH;2;Transportpauschale;1;Psch;85,00;85,00;offen;
+MD-26-1253;28.09.2026;20366;Trockenbau Zscherner;1;Stromerzeuger 30 kVA;15;Tag;87,80;1.317,00;offen;
+MD-26-1254;29.09.2026;20366;Trockenbau Zscherner;1;Bautrockner 50 l;5;Tag;18,40;92,00;offen;
+MD-26-1254;29.09.2026;20366;Trockenbau Zscherner;2;Transportpauschale;1;Psch;110,00;110,00;offen;
+MD-26-1255;29.09.2026;20219;Grießinger Klimatechnik KG;1;Anhängerbühne 17 m;7;Tag;128,70;900,90;offen;
+MD-26-1255;29.09.2026;20219;Grießinger Klimatechnik KG;2;Transportpauschale;1;Psch;45,00;45,00;offen;
+MD-26-1256;29.09.2026;20366;Trockenbau Zscherner;1;Scherenbühne 8 m;18;Tag;58,90;1.060,20;offen;
+MD-26-1256;29.09.2026;20366;Trockenbau Zscherner;2;Transportpauschale;1;Psch;85,00;85,00;offen;
+MD-26-1257;30.09.2026;20183;Wohnbaugenossenschaft Ellern;1;Teleskopbühne 20 m;7;Tag;214,50;1.501,50;offen;
+MD-26-1257;30.09.2026;20183;Wohnbaugenossenschaft Ellern;2;Transportpauschale;1;Psch;60,00;60,00;offen;
+MD-26-1258;30.09.2026;20366;Trockenbau Zscherner;1;Scherenbühne 12 m;14;Tag;97,50;1.365,00;offen;
+MD-26-1258;30.09.2026;20366;Trockenbau Zscherner;2;Transportpauschale;1;Psch;110,00;110,00;offen;
+MD-26-1259;30.09.2026;20433;Autohaus Pellworth GmbH;1;Anhängerbühne 17 m;3;Tag;128,70;386,10;offen;
+MD-26-1259;30.09.2026;20433;Autohaus Pellworth GmbH;2;Transportpauschale;1;Psch;45,00;45,00;offen;
+MD-26-1260;30.09.2026;20152;Hallenbau Riekenberg GmbH;1;Scherenbühne 12 m;2;Tag;97,50;195,00;offen;

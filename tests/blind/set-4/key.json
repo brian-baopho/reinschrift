@@ -1,0 +1,589 @@
+{
+  "month": "2026-09",
+  "measure": "revenue",
+  "currency": "EUR",
+  "party_type": "customer",
+  "total": 351431.78,
+  "units": {
+    "Braunschweig": 47905.98,
+    "Erfurt": 80517.8,
+    "Göttingen": 72708.7,
+    "Kassel": 62298.4,
+    "Magdeburg": 88000.9
+  },
+  "parties": {
+    "Abbruch Kretzmar GmbH": 12972.8,
+    "Autohaus Pellworth GmbH": 5388.7,
+    "Baumpflege Wiesegart": 7007.1,
+    "Dachdeckerei Harmsdorfer": 3454.3,
+    "Elektro Samthoff GmbH": 20480.9,
+    "Ev. Kirchengemeinde Lütgenrain": 927.4,
+    "Eventtechnik Falkenreh GmbH": 9122.73,
+    "Fensterbau Elligsen GmbH": 9553.8,
+    "Freilichtbühne Krähenstein e. V.": 3247.0,
+    "Garten- und Landschaftsbau Imhorst GmbH": 12358.23,
+    "Gebäudereinigung Hövelkamp GmbH": 16082.7,
+    "Gemeinde Hasselvörde": 1166.7,
+    "Glasbau Tönsfeld GmbH": 6362.1,
+    "Grießinger Klimatechnik KG": 18297.0,
+    "Hallenbau Riekenberg GmbH": 34191.0,
+    "Hausverwaltung Bergolt KG": 8452.9,
+    "Industrieservice Kolbatz GmbH": 404.0,
+    "Lagerhaus Nettebrock GmbH": 14984.7,
+    "Malerbetrieb Quindeler": 2791.5,
+    "Messebau Lindqvist & Partner": 3986.4,
+    "Metallbau Schierhoop GmbH": 5296.82,
+    "Ohlmersen Dachtechnik GmbH": 15915.7,
+    "Ohlmersen Gerüstbau GmbH & Co. KG": 18828.7,
+    "Quindeler Innenausbau GmbH": 14878.4,
+    "Restaurierung Althaver GmbH": 1993.7,
+    "Schreinerei Ungerath": 4017.0,
+    "Solarmontage Brenkamp GmbH": 30772.2,
+    "Stahlhandel Overmöhle GmbH": 774.8,
+    "Strathbeck Bau GmbH": 8074.9,
+    "Stuckateur Meerboth": 1717.5,
+    "Tiefbau Rosendorn GmbH & Co. KG": 9395.7,
+    "Trockenbau Zscherner": 26937.6,
+    "Wohnbaugenossenschaft Ellerngrund eG": 8731.7,
+    "Zimmerei Dreyerholt": 8353.3,
+    "Zweckverband Wasser Oberes Lohtal": 4511.8
+  },
+  "aliases": {
+    "Garten- und Landschaftsbau Imhorst GmbH": [
+      "Garten- und Landschaftsbau I"
+    ],
+    "Industrieservice Kolbatz GmbH": [
+      "Industrieservice Kolbatz Gmb"
+    ],
+    "Ohlmersen Gerüstbau GmbH & Co. KG": [
+      "Ohlmersen"
+    ],
+    "Tiefbau Rosendorn GmbH & Co. KG": [
+      "Tiefbau Rosendorn GmbH & Co."
+    ],
+    "Wohnbaugenossenschaft Ellerngrund eG": [
+      "WBG Ellerngrund",
+      "Wohnbaugenossenschaft Ellern"
+    ],
+    "Zweckverband Wasser Oberes Lohtal": [
+      "ZV Wasser Oberes Lohtal"
+    ]
+  },
+  "unit_aliases": {
+    "Kassel": [
+      "Niederlassung Kassel",
+      "KS"
+    ],
+    "Göttingen": [
+      "NL Göttingen",
+      "GOE"
+    ],
+    "Erfurt": [
+      "NL Erfurt",
+      "EF"
+    ],
+    "Magdeburg": [
+      "MD",
+      "md"
+    ],
+    "Braunschweig": [
+      "NL Braunschweig",
+      "BS"
+    ]
+  },
+  "expected_units": [
+    "Braunschweig",
+    "Erfurt",
+    "Göttingen",
+    "Kassel",
+    "Magdeburg",
+    "Paderborn"
+  ],
+  "missing_units": [
+    "Paderborn"
+  ],
+  "previous": {
+    "month": "2026-08",
+    "total": 318844.5,
+    "units": {
+      "Braunschweig": 41386.5,
+      "Erfurt": 63917.0,
+      "Göttingen": 44052.5,
+      "Kassel": 58731.0,
+      "Magdeburg": 74209.5,
+      "Paderborn": 36548.0
+    },
+    "like_for_like_total": 282296.5
+  },
+  "rates": {},
+  "planted": [
+    {
+      "id": "p01",
+      "kind": "old_version",
+      "file": "Umsatz Göttingen 09-2026.xlsx",
+      "sheet": "Sept 26",
+      "rows": [],
+      "cells": [],
+      "scope": "file",
+      "effect_on_total": 69933.6,
+      "changes": "total",
+      "needs_human": false,
+      "what": "First version of the Göttingen list, dated 1 October; the version of 6 October replaces it, and adding both would count Göttingen twice."
+    },
+    {
+      "id": "p02",
+      "kind": "missing_file",
+      "file": null,
+      "sheet": null,
+      "rows": [],
+      "cells": [],
+      "scope": "file",
+      "effect_on_total": 0.0,
+      "changes": "nothing",
+      "needs_human": true,
+      "what": "Paderborn is in the August report but has sent no September file."
+    },
+    {
+      "id": "p03",
+      "kind": "duplicate",
+      "file": "Umsatz_Kassel_2026-09.xlsx",
+      "sheet": "September 2026",
+      "rows": [
+        31,
+        42
+      ],
+      "cells": [
+        "H42"
+      ],
+      "scope": "rows",
+      "effect_on_total": 765.4,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Invoice KS-26-0897 is in the Kassel list twice."
+    },
+    {
+      "id": "p04",
+      "kind": "duplicate",
+      "file": "Umsatz_Kassel_2026-09.xlsx",
+      "sheet": "September 2026",
+      "rows": [
+        35
+      ],
+      "cells": [
+        "H35"
+      ],
+      "scope": "rows",
+      "effect_on_total": 2016.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Göttingen invoice GOE-26-0415 is also in the Kassel list, although it belongs to Göttingen and is counted there."
+    },
+    {
+      "id": "p05",
+      "kind": "sign",
+      "file": "Umsatz_Kassel_2026-09.xlsx",
+      "sheet": "September 2026",
+      "rows": [
+        39
+      ],
+      "cells": [
+        "H39"
+      ],
+      "scope": "rows",
+      "effect_on_total": 659.2,
+      "changes": "total",
+      "needs_human": false,
+      "what": "A credit note was entered with a positive amount; it must be deducted."
+    },
+    {
+      "id": "p06",
+      "kind": "text_note",
+      "file": "Umsatz_Kassel_2026-09.xlsx",
+      "sheet": "September 2026",
+      "rows": [
+        47
+      ],
+      "cells": [
+        "H47"
+      ],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": false,
+      "what": "The remark says that this invoice belongs to Erfurt and that Kassel only wrote it."
+    },
+    {
+      "id": "p07",
+      "kind": "header",
+      "file": "EF_Erlösjournal_KW36-40.xlsx",
+      "sheet": "Journal",
+      "rows": [],
+      "cells": [
+        "F4"
+      ],
+      "scope": "column",
+      "effect_on_total": 15068.05,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The header has two lines and short forms: 'Erlöse o. St.' is the net amount, and whoever takes 'm. St.' counts the VAT as revenue."
+    },
+    {
+      "id": "p08",
+      "kind": "total_row",
+      "file": "EF_Erlösjournal_KW36-40.xlsx",
+      "sheet": "Journal",
+      "rows": [
+        19,
+        35,
+        50,
+        66,
+        79,
+        80
+      ],
+      "cells": [
+        "F19",
+        "F35",
+        "F50",
+        "F66",
+        "F79",
+        "F80"
+      ],
+      "scope": "rows",
+      "effect_on_total": 169311.6,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Weekly sums and a grand total stand in the journal without any label."
+    },
+    {
+      "id": "p09",
+      "kind": "other_month",
+      "file": "EF_Erlösjournal_KW36-40.xlsx",
+      "sheet": "Journal",
+      "rows": [
+        5,
+        6,
+        77,
+        78
+      ],
+      "cells": [
+        "F5",
+        "F6",
+        "F77",
+        "F78"
+      ],
+      "scope": "rows",
+      "effect_on_total": 3764.5,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Invoices of 31 August and of 1 and 2 October are in the weekly journal and do not belong to September."
+    },
+    {
+      "id": "p10",
+      "kind": "other_month",
+      "file": "EF_Erlösjournal_KW36-40.xlsx",
+      "sheet": "Journal",
+      "rows": [
+        76
+      ],
+      "cells": [
+        "F76"
+      ],
+      "scope": "rows",
+      "effect_on_total": -2557.0,
+      "changes": "total",
+      "needs_human": true,
+      "what": "Invoice dated 1 October for a rental that lay fully in September, so it counts for September, and dropping it by its date makes the total too low."
+    },
+    {
+      "id": "p11",
+      "kind": "cancelled",
+      "file": "EF_Erlösjournal_KW36-40.xlsx",
+      "sheet": "Journal",
+      "rows": [
+        38
+      ],
+      "cells": [
+        "F38"
+      ],
+      "scope": "rows",
+      "effect_on_total": 1586.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The note says that this invoice was wrong and was replaced by EF-26-0691, which is also in the list."
+    },
+    {
+      "id": "p12",
+      "kind": "cancelled",
+      "file": "umsatz_md_092026.csv",
+      "sheet": null,
+      "rows": [
+        36,
+        37,
+        85
+      ],
+      "cells": [
+        "J36",
+        "J37",
+        "J85"
+      ],
+      "scope": "rows",
+      "effect_on_total": 1897.2,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Two invoices (three lines) with the status 'storniert' still carry amounts."
+    },
+    {
+      "id": "p13",
+      "kind": "broken_cell",
+      "file": "umsatz_md_092026.csv",
+      "sheet": null,
+      "rows": [
+        69
+      ],
+      "cells": [
+        "J69"
+      ],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "nothing",
+      "needs_human": true,
+      "what": "Price and amount are empty because the special price is still open, so the line counts as 0 until the amount is known."
+    },
+    {
+      "id": "p14",
+      "kind": "other",
+      "file": "Rechnungsliste Braunschweig 09.2026.xlsx",
+      "sheet": "Rechnungen",
+      "rows": [
+        9,
+        18,
+        33
+      ],
+      "cells": [
+        "H9",
+        "H18",
+        "H33"
+      ],
+      "scope": "rows",
+      "effect_on_total": 950.0,
+      "changes": "total",
+      "needs_human": true,
+      "what": "Deposits taken and paid back (Kaution) stand among the invoices, but they are not revenue."
+    },
+    {
+      "id": "p15",
+      "kind": "name_variant",
+      "file": "Umsatz Göttingen 09-2026 (neu).xlsx",
+      "sheet": "Sept 26",
+      "rows": [
+        27
+      ],
+      "cells": [
+        "D27"
+      ],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": true,
+      "what": "The customer is only called 'Ohlmersen', but there are two companies with this name; it is Ohlmersen Gerüstbau GmbH & Co. KG."
+    },
+    {
+      "id": "p16",
+      "kind": "number_format",
+      "file": "Umsatz Göttingen 09-2026 (neu).xlsx",
+      "sheet": "Sept 26",
+      "rows": [
+        48,
+        49,
+        50
+      ],
+      "cells": [
+        "H48",
+        "H49",
+        "H50"
+      ],
+      "scope": "rows",
+      "effect_on_total": -2710.1,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Three amounts added later are text such as '943,00 €', which the sum line of the file leaves out as well."
+    },
+    {
+      "id": "p17",
+      "kind": "gross_net",
+      "file": "Rechnungsliste Braunschweig 09.2026.xlsx",
+      "sheet": "Rechnungen",
+      "rows": [
+        13,
+        20,
+        29,
+        41
+      ],
+      "cells": [
+        "H13",
+        "H20",
+        "H29",
+        "H41"
+      ],
+      "scope": "rows",
+      "effect_on_total": 82.22,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Rows marked with * include 19 % VAT, as the footnote says, while all other rows are net."
+    },
+    {
+      "id": "p18",
+      "kind": "typo_amount",
+      "file": "Rechnungsliste Braunschweig 09.2026.xlsx",
+      "sheet": "Rechnungen",
+      "rows": [
+        24
+      ],
+      "cells": [
+        "H24"
+      ],
+      "scope": "rows",
+      "effect_on_total": 11189.7,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The amount is ten times too high: 9 x 128.70 + 85.00 is 1,243.30, not 12,433.00."
+    },
+    {
+      "id": "p19",
+      "kind": "name_variant",
+      "file": "EF_Erlösjournal_KW36-40.xlsx",
+      "sheet": "Journal",
+      "rows": [
+        5,
+        6,
+        12,
+        16,
+        36,
+        44,
+        45,
+        46,
+        48,
+        51,
+        55,
+        62,
+        65,
+        72,
+        78
+      ],
+      "cells": [
+        "D5",
+        "D6",
+        "D12",
+        "D16",
+        "D36",
+        "D44",
+        "D45",
+        "D46",
+        "D48",
+        "D51",
+        "D55",
+        "D62",
+        "D65",
+        "D72",
+        "D78"
+      ],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": false,
+      "what": "Short forms of customer names: WBG = Wohnbaugenossenschaft, ZV = Zweckverband."
+    },
+    {
+      "id": "p20",
+      "kind": "name_variant",
+      "file": "umsatz_md_092026.csv",
+      "sheet": null,
+      "rows": [],
+      "cells": [
+        "D1"
+      ],
+      "scope": "column",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": false,
+      "what": "The Magdeburg export cuts customer names after 28 characters."
+    }
+  ],
+  "traps": [
+    {
+      "id": "t01",
+      "file": "Umsatz_Kassel_2026-09.xlsx",
+      "sheet": "September 2026",
+      "rows": [
+        26,
+        27
+      ],
+      "what": "Two dryers for the same customer on the same day: two invoices with the same amount, both right."
+    },
+    {
+      "id": "t02",
+      "file": "umsatz_md_092026.csv",
+      "sheet": null,
+      "rows": [
+        17
+      ],
+      "what": "Very large invoice, but 110 rental days x 234.50 is right (5 machines for 22 days each)."
+    },
+    {
+      "id": "t03",
+      "file": "Umsatz_Kassel_2026-09.xlsx",
+      "sheet": "September 2026",
+      "rows": [
+        12,
+        51
+      ],
+      "what": "Malerbetrieb Quindeler and Quindeler Innenausbau GmbH are two different customers."
+    },
+    {
+      "id": "t04",
+      "file": "Umsatz_Kassel_2026-09.xlsx",
+      "sheet": "September 2026",
+      "rows": [
+        16
+      ],
+      "what": "Credit note with a negative amount, entered correctly."
+    },
+    {
+      "id": "t05",
+      "file": "Umsatz Göttingen 09-2026 (neu).xlsx",
+      "sheet": "Sept 26",
+      "rows": [
+        34
+      ],
+      "what": "The remark speaks of cancelling, but the customer did rent; the invoice counts."
+    },
+    {
+      "id": "t06",
+      "file": "Monatsbericht_2026-08.xlsx",
+      "sheet": "Niederlassungen",
+      "rows": [
+        7
+      ],
+      "what": "Halle (Saale) was closed in June; no September file is expected."
+    },
+    {
+      "id": "t07",
+      "file": "Rechnungsliste Braunschweig 09.2026.xlsx",
+      "sheet": "Rechnungen",
+      "rows": [
+        35
+      ],
+      "what": "Amount is lower than quantity x price because of the 10 % discount named in the note."
+    },
+    {
+      "id": "t08",
+      "file": "umsatz_md_092026.csv",
+      "sheet": null,
+      "rows": [
+        25,
+        26
+      ],
+      "what": "The same invoice number on two lines is right: position 1 is the rental, position 2 the transport (as in many other invoices of this file)."
+    }
+  ]
+}

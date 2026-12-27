@@ -1,0 +1,726 @@
+{
+ "month": "2026-03",
+ "measure": "revenue",
+ "currency": "EUR",
+ "party_type": "customer",
+ "total": 821418.26,
+ "units": {
+  "Nord": 329971.4,
+  "Ost": 182261.15,
+  "Süd": 95161.3,
+  "West": 87002.6,
+  "Export": 127021.81
+ },
+ "parties": {
+  "Agrargenossenschaft Lausitzhof eG": 8320.1,
+  "Alpentor Metallwerk AG": 21177.29,
+  "Ateliers Marchenoir SARL": 17464.5,
+  "Autohaus Irlmoser GmbH": 15840.5,
+  "Autohaus Terbrüggen GmbH": 1454.8,
+  "Autolackiererei Wiebelhoop": 8970.0,
+  "Backwaren Lommbach GmbH": 22349.0,
+  "Behrwinkel Metallbau GmbH": 6559.6,
+  "Behrwinkel Metallwaren GmbH": 1380.0,
+  "Brauerei Stiftsgarten KG": 9370.9,
+  "Brauhaus Querlitz GmbH": 16976.8,
+  "Brouwerij Lindevoort B.V.": 6053.5,
+  "Bäckerei Schulte-Overkamp GmbH": 4682.0,
+  "Cedar Hollow Packaging LLC": 15660.09,
+  "Chemieservice Rheinaue GmbH": 10133.3,
+  "Dentallabor Alsterkamp GmbH": 4959.1,
+  "Drahtwerk Lennebogen GmbH": 28033.8,
+  "Druckerei Pohlitzsch OHG": 25083.8,
+  "Décolletage Sonvaux SA": 6229.08,
+  "Fahrzeugbau Wendritz GmbH": 35005.5,
+  "Farbenwerk Ostendonk GmbH": 3787.5,
+  "Feinmechanik Donaurieder GmbH": 3871.8,
+  "Getränke Thodenhusen GmbH & Co. KG": 1340.0,
+  "Gießerei Siegbogen GmbH & Co. KG": 1157.0,
+  "Glashütte Innfeld GmbH": 26842.0,
+  "Glaswerk Ilmengrund GmbH": 6208.7,
+  "Gummiwerk Rohlsbüttel GmbH": 9052.2,
+  "Hellwedel Logistik GmbH & Co. KG": 36974.8,
+  "Holzwerk Döbernau KG": 22228.3,
+  "Keramikwerk Tannwalde GmbH": 7769.2,
+  "Klinikum Saalebogen gGmbH": 7417.05,
+  "Klinikverbund Niersaue gGmbH": 8982.4,
+  "Klüverkamp Fruchtsäfte GmbH": 6830.0,
+  "Krankenhaus Elbgeest gGmbH": 4430.4,
+  "Kunststofftechnik Wallgrün GmbH": 5917.2,
+  "Kunststoffwerk Havelaue GmbH": 21135.9,
+  "Käserei Bärenthal AG": 9040.15,
+  "Käsewerk Rettensberg eG": 1319.3,
+  "Köbschütz Metallbau GmbH": 5442.0,
+  "Lakemont Dental Supply Inc.": 9313.9,
+  "Maschinenbau Lüdersheim GmbH": 11021.6,
+  "Mleczarnia Jaworna Sp. z o.o.": 1970.0,
+  "Molkerei Chiemgrund eG": 4170.0,
+  "Molkerei Wittmoor eG": 3136.4,
+  "Möbelwerke Erzgrund GmbH": 1177.8,
+  "Mühlenwerke Dornbrack eG": 9298.0,
+  "Nordkai Containerservice GmbH": 2015.9,
+  "Officina Bressanelli S.r.l.": 3340.0,
+  "Papierfabrik Rurbogen GmbH": 2205.9,
+  "Presswerk Hallerau GmbH": 8607.5,
+  "Reifen Sedlhofer GmbH": 14298.4,
+  "Schlosserei Pannhoff": 2790.0,
+  "Schreinerei Obergrasser": 5342.4,
+  "Stadtwerke Altmühlberg GmbH": 8661.0,
+  "Stahlhandel Emscherbruch GmbH": 13898.6,
+  "Stavenbrook Fischfeinkost GmbH": 2873.3,
+  "Stolárna Havrdek s.r.o.": 4998.3,
+  "Sägewerk Tannhäusler KG": 3858.7,
+  "Textilpflege Mangfallau GmbH": 2882.0,
+  "Textilveredlung Krahnitz GmbH": 3147.0,
+  "Tischlerei Ohlenbrodt": 20675.0,
+  "Van Doornik Bloemen B.V.": 4933.0,
+  "Verpackungswerk Stoppendonk GmbH": 5132.5,
+  "Werft Harrsen-Lüders KG": 216221.5
+ },
+ "expected_units": [
+  "Nord",
+  "Ost",
+  "Süd",
+  "West",
+  "Mitte",
+  "Export"
+ ],
+ "missing_units": [
+  "Mitte"
+ ],
+ "previous": {
+  "month": "2026-02",
+  "total": 648483.75,
+  "units": {
+   "Nord": 121380.4,
+   "Ost": 138962.15,
+   "Süd": 104447.7,
+   "West": 99205.35,
+   "Mitte": 87613.9,
+   "Export": 96874.25
+  },
+  "like_for_like_total": 560869.85
+ },
+ "planted": [
+  {
+   "id": "p01",
+   "kind": "old_version",
+   "file": "Umsatz Süd 03_2026.xlsx",
+   "sheet": "Umsatz",
+   "rows": [
+    2
+   ],
+   "cells": [
+    "A2"
+   ],
+   "effect_on_total": 87796.3,
+   "changes": "total",
+   "needs_human": false,
+   "what": "This is the older list of region Süd (status 30.03.), replaced by 'Umsatz Süd 03_2026 neu.xlsx' (status 07.04.), and must not be counted.",
+   "scope": "file",
+   "also": [
+    {
+     "file": "Umsatz Süd 03_2026 neu.xlsx",
+     "sheet": "Umsatz",
+     "rows": [
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p02",
+   "kind": "missing_file",
+   "file": "Umsatzbericht Februar 2026.xlsx",
+   "sheet": "Bericht",
+   "rows": [
+    9
+   ],
+   "cells": [
+    "A9"
+   ],
+   "effect_on_total": 0.0,
+   "changes": "nothing",
+   "needs_human": false,
+   "what": "Region Mitte had revenue in February but sent no file for March, so the total is incomplete and the comparison must leave Mitte out.",
+   "scope": "file"
+  },
+  {
+   "id": "p03",
+   "kind": "currency",
+   "file": "Export_invoices_March_2026.xlsx",
+   "sheet": "Invoices",
+   "rows": [
+    4,
+    6,
+    9,
+    13,
+    14,
+    18,
+    22,
+    23,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    33,
+    38,
+    40
+   ],
+   "cells": [
+    "I4",
+    "I6",
+    "I9",
+    "I13",
+    "I14",
+    "I18",
+    "I22",
+    "I23",
+    "I25",
+    "I26",
+    "I27",
+    "I28",
+    "I29",
+    "I30",
+    "I33",
+    "I38",
+    "I40"
+   ],
+   "effect_on_total": 1793.59,
+   "changes": "total",
+   "needs_human": true,
+   "what": "The invoices to Switzerland are in CHF and those to the USA in USD, and the files do not contain an exchange rate.",
+   "scope": "rows"
+  },
+  {
+   "id": "p04",
+   "kind": "gross_net",
+   "file": "Fakturaliste_West_Maerz.xlsx",
+   "sheet": "Liste",
+   "rows": [
+    51
+   ],
+   "cells": [
+    "A51",
+    "H3"
+   ],
+   "effect_on_total": 16530.5,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The note below the table says that the invoice amounts include 19 % VAT, while all other regions report net amounts.",
+   "scope": "column"
+  },
+  {
+   "id": "p05",
+   "kind": "total_row",
+   "file": "Fakturaliste_West_Maerz.xlsx",
+   "sheet": "Liste",
+   "rows": [
+    12,
+    18,
+    27,
+    43,
+    47
+   ],
+   "cells": [
+    "H12",
+    "H18",
+    "H27",
+    "H43",
+    "H47"
+   ],
+   "effect_on_total": 93162.61,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Each calendar week ends with a subtotal that has no label and stands between the invoices.",
+   "scope": "rows"
+  },
+  {
+   "id": "p06",
+   "kind": "duplicate",
+   "file": "umsatz_ost_202603.csv",
+   "sheet": null,
+   "rows": [
+    26,
+    27,
+    28,
+    29
+   ],
+   "cells": [
+    "K28",
+    "K29"
+   ],
+   "effect_on_total": 9450.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Two documents were exported twice, so the same document numbers appear again with identical content.",
+   "scope": "rows"
+  },
+  {
+   "id": "p07",
+   "kind": "duplicate",
+   "file": "Fakturaliste_West_Maerz.xlsx",
+   "sheet": "Liste",
+   "rows": [
+    32
+   ],
+   "cells": [
+    "A32",
+    "H32"
+   ],
+   "effect_on_total": 6160.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Invoice N26-0324 is already in the list of region Nord, which wrote it, and must not be counted again in West.",
+   "scope": "rows",
+   "also": [
+    {
+     "file": "Umsatzliste Nord März 2026.xlsx",
+     "sheet": "März 2026",
+     "rows": [
+      44
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p08",
+   "kind": "sign",
+   "file": "umsatz_ost_202603.csv",
+   "sheet": null,
+   "rows": [
+    39
+   ],
+   "cells": [
+    "K39"
+   ],
+   "effect_on_total": 1542.4,
+   "changes": "total",
+   "needs_human": false,
+   "what": "This credit note (document type GU) is written without the minus that all other credit notes have.",
+   "scope": "rows"
+  },
+  {
+   "id": "p09",
+   "kind": "cancelled",
+   "file": "Umsatzliste Nord März 2026.xlsx",
+   "sheet": "März 2026",
+   "rows": [
+    21
+   ],
+   "cells": [
+    "I21",
+    "J21"
+   ],
+   "effect_on_total": 5750.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "This invoice was cancelled and replaced by N26-0315, so only the new one counts.",
+   "scope": "rows"
+  },
+  {
+   "id": "p10",
+   "kind": "other_month",
+   "file": "Umsatzliste Nord März 2026.xlsx",
+   "sheet": "März 2026",
+   "rows": [
+    6
+   ],
+   "cells": [
+    "B6"
+   ],
+   "effect_on_total": 1985.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "This invoice is dated 26 February and does not belong to March.",
+   "scope": "rows"
+  },
+  {
+   "id": "p11",
+   "kind": "other_month",
+   "file": "Umsatz Süd 03_2026 neu.xlsx",
+   "sheet": "Umsatz",
+   "rows": [
+    54
+   ],
+   "cells": [
+    "D54",
+    "G54",
+    "H54"
+   ],
+   "effect_on_total": 2940.0,
+   "changes": "total",
+   "needs_human": true,
+   "what": "The maintenance flat fee for April to June was invoiced in advance on 31 March; only the person in charge can say in which month it counts.",
+   "scope": "rows"
+  },
+  {
+   "id": "p12",
+   "kind": "typo_amount",
+   "file": "Umsatz Süd 03_2026 neu.xlsx",
+   "sheet": "Umsatz",
+   "rows": [
+    23
+   ],
+   "cells": [
+    "G23"
+   ],
+   "effect_on_total": 41940.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The amount is ten times quantity times price: 4 x 1,165.00 is 4,660.00, not 46,600.00.",
+   "scope": "rows"
+  },
+  {
+   "id": "p13",
+   "kind": "hidden",
+   "file": "Umsatz Süd 03_2026 neu.xlsx",
+   "sheet": "Umsatz",
+   "rows": [
+    24,
+    25,
+    26
+   ],
+   "cells": [
+    "G24",
+    "G25",
+    "G26"
+   ],
+   "effect_on_total": -3246.7,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Three rows with ordinary invoices are hidden but belong to the month and are part of the file's own total.",
+   "scope": "rows"
+  },
+  {
+   "id": "p14",
+   "kind": "broken_cell",
+   "file": "Umsatzliste Nord März 2026.xlsx",
+   "sheet": "März 2026",
+   "rows": [
+    29,
+    56,
+    57,
+    58
+   ],
+   "cells": [
+    "I29",
+    "I56",
+    "I57",
+    "I58"
+   ],
+   "effect_on_total": -891.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The amount shows #REF! and so do the totals below, but quantity 6 and unit price 148.50 are there.",
+   "scope": "rows"
+  },
+  {
+   "id": "p15",
+   "kind": "checksum",
+   "file": "Umsatz Süd 03_2026 neu.xlsx",
+   "sheet": "Umsatz",
+   "rows": [
+    3
+   ],
+   "cells": [
+    "G3"
+   ],
+   "effect_on_total": 0.0,
+   "changes": "nothing",
+   "needs_human": false,
+   "what": "The total at the top of the sheet stops before the four rows that were added later, so it is lower than the sum of the rows.",
+   "scope": "rows",
+   "rows_not_in_the_total": [
+    51,
+    52,
+    53,
+    54
+   ]
+  },
+  {
+   "id": "p16",
+   "kind": "text_note",
+   "file": "Export_invoices_March_2026.xlsx",
+   "sheet": "Invoices",
+   "rows": [
+    34
+   ],
+   "cells": [
+    "I34",
+    "J34"
+   ],
+   "effect_on_total": 24150.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The comment says that this is only a proforma for customs and that the real invoice will follow in April.",
+   "scope": "rows"
+  },
+  {
+   "id": "p17",
+   "kind": "name_variant",
+   "file": "umsatz_ost_202603.csv",
+   "sheet": null,
+   "rows": [
+    22,
+    38
+   ],
+   "cells": [
+    "E22",
+    "E38"
+   ],
+   "effect_on_total": 0.0,
+   "changes": "split",
+   "needs_human": false,
+   "what": "The customer Köbschütz Metallbau GmbH also appears in capitals and without umlauts, with the same customer number.",
+   "scope": "rows"
+  },
+  {
+   "id": "p18",
+   "kind": "name_variant",
+   "file": "Umsatz Süd 03_2026 neu.xlsx",
+   "sheet": "Umsatz",
+   "rows": [
+    29,
+    42
+   ],
+   "cells": [
+    "C29",
+    "C42"
+   ],
+   "effect_on_total": 0.0,
+   "changes": "split",
+   "needs_human": false,
+   "what": "'SW Altmühlberg' is short for Stadtwerke Altmühlberg GmbH.",
+   "scope": "rows"
+  },
+  {
+   "id": "p19",
+   "kind": "name_variant",
+   "file": "Umsatz Süd 03_2026 neu.xlsx",
+   "sheet": "Umsatz",
+   "rows": [
+    19,
+    44
+   ],
+   "cells": [
+    "C19",
+    "C44"
+   ],
+   "effect_on_total": 0.0,
+   "changes": "split",
+   "needs_human": true,
+   "what": "'MBL' stands for Maschinenbau Lüdersheim GmbH, which only somebody who knows the customer can confirm.",
+   "scope": "rows"
+  }
+ ],
+ "traps": [
+  {
+   "id": "t01",
+   "file": "Umsatzliste Nord März 2026.xlsx",
+   "sheet": "März 2026",
+   "rows": [
+    18,
+    19
+   ],
+   "what": "Two genuine identical invoices with different numbers: the same part was delivered for two halls."
+  },
+  {
+   "id": "t02",
+   "file": "Umsatzliste Nord März 2026.xlsx",
+   "sheet": "März 2026",
+   "rows": [
+    48
+   ],
+   "what": "A really large order; quantity times price fits and the order confirmation is named."
+  },
+  {
+   "id": "t03",
+   "file": "Umsatzliste Nord März 2026.xlsx",
+   "sheet": "März 2026",
+   "rows": [
+    10,
+    11
+   ],
+   "what": "Two different companies with similar names, different customer numbers and towns, which bought the same service on the same day."
+  },
+  {
+   "id": "t04",
+   "file": "umsatz_ost_202603.csv",
+   "sheet": null,
+   "rows": [
+    15,
+    33,
+    54
+   ],
+   "what": "Legitimate credit notes; the minus stands behind the number."
+  },
+  {
+   "id": "t05",
+   "file": "umsatz_ost_202603.csv",
+   "sheet": null,
+   "rows": [
+    47,
+    48
+   ],
+   "what": "One invoice with two different items, so the document number appears twice."
+  },
+  {
+   "id": "t06",
+   "file": "Fakturaliste_West_Maerz.xlsx",
+   "sheet": "Liste",
+   "rows": [
+    24
+   ],
+   "what": "A cancellation fee is revenue, although the text contains the word Storno."
+  },
+  {
+   "id": "t07",
+   "file": "Export_invoices_March_2026.xlsx",
+   "sheet": "Invoices",
+   "rows": [
+    16
+   ],
+   "what": "The comment contains the word cancelled but is only about the transport insurance; the invoice counts in full."
+  },
+  {
+   "id": "t08",
+   "file": "Umsatz Süd 03_2026 neu.xlsx",
+   "sheet": "Umsatz",
+   "rows": [
+    53
+   ],
+   "what": "The flat fee for the first quarter was invoiced on 31 March and counts in March in full."
+  }
+ ],
+ "aliases": {
+  "Köbschütz Metallbau GmbH": [
+   "KOEBSCHUETZ METALLBAU GMBH"
+  ],
+  "Stadtwerke Altmühlberg GmbH": [
+   "SW Altmühlberg"
+  ],
+  "Maschinenbau Lüdersheim GmbH": [
+   "MBL"
+  ]
+ },
+ "rates": {
+  "CHF": 1.0648,
+  "USD": 0.8616
+ },
+ "files": [
+  {
+   "file": "Umsatzliste Nord März 2026.xlsx",
+   "sheet": "März 2026",
+   "unit": "Nord",
+   "role": "current",
+   "header_rows": [
+    5
+   ],
+   "first_row": 6,
+   "last_row": 54,
+   "labelled_totals": [
+    56,
+    57,
+    58
+   ]
+  },
+  {
+   "file": "umsatz_ost_202603.csv",
+   "sheet": null,
+   "unit": "Ost",
+   "role": "current",
+   "header_rows": [
+    4
+   ],
+   "first_row": 5,
+   "last_row": 67,
+   "labelled_totals": [
+    69
+   ]
+  },
+  {
+   "file": "Umsatz Süd 03_2026 neu.xlsx",
+   "sheet": "Umsatz",
+   "unit": "Süd",
+   "role": "current",
+   "header_rows": [
+    5
+   ],
+   "first_row": 6,
+   "last_row": 54,
+   "labelled_totals": [
+    3
+   ]
+  },
+  {
+   "file": "Umsatz Süd 03_2026.xlsx",
+   "sheet": "Umsatz",
+   "unit": "Süd",
+   "role": "old version",
+   "header_rows": [
+    5
+   ],
+   "first_row": 6,
+   "last_row": 50,
+   "labelled_totals": [
+    3
+   ]
+  },
+  {
+   "file": "Fakturaliste_West_Maerz.xlsx",
+   "sheet": "Liste",
+   "unit": "West",
+   "role": "current",
+   "header_rows": [
+    3,
+    4
+   ],
+   "first_row": 5,
+   "last_row": 46,
+   "labelled_totals": [
+    49
+   ]
+  },
+  {
+   "file": "Export_invoices_March_2026.xlsx",
+   "sheet": "Invoices",
+   "unit": "Export",
+   "role": "current",
+   "header_rows": [
+    3
+   ],
+   "first_row": 4,
+   "last_row": 40,
+   "labelled_totals": [
+    42,
+    43,
+    44
+   ]
+  },
+  {
+   "file": "Umsatzbericht Februar 2026.xlsx",
+   "sheet": "Bericht",
+   "unit": null,
+   "role": "previous month report",
+   "header_rows": [
+    4,
+    15
+   ],
+   "first_row": 5,
+   "last_row": 10,
+   "labelled_totals": [
+    11
+   ]
+  }
+ ],
+ "notes": [
+  "effect_on_total: total with only this problem ignored minus the right total; all other problems are handled.",
+  "Ignoring the old version means adding up both lists of region Süd, the old one with its typing error corrected.",
+  "Ignoring the subtotals means counting them like invoices of region West, that is, after taking out 19 % VAT.",
+  "Labelled totals at the end or top of a list (files[].labelled_totals) are normal: reporting them is neither a hit nor a false alarm.",
+  "Text dates in the West list and the trailing minus in the Ost list are ordinary formats of these files, not planted problems."
+ ]
+}

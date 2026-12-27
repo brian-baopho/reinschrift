@@ -1,0 +1,12 @@
+{
+ "cutoff": "invoice",
+ "sign:chemnitz": "minus",
+ "sign:export_chemnitz_202603.csv|CSV|H8": "minus",
+ "sign:export_chemnitz_202603.csv|CSV|H24": "minus",
+ "sign:export_chemnitz_202603.csv|CSV|H38": "minus",
+ "sign:export_chemnitz_202603.csv|CSV|H43": "minus",
+ "rate:CHF": "1.0645",
+ "late:Umsatz_Rostock_Maerz_final_NEU.xlsx|Umsatz|G40": "delivery",
+ "counts:muenster|order": "out",
+ "typo:Ulm 03-26.xlsx|Tabelle1|H14": "other"
+}

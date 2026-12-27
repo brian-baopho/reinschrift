@@ -1,0 +1,468 @@
+/* Ink is certain, pencil is not. Yellow only ever means "these cells". */
+
+@font-face { font-family: 'Ysabeau Office'; src: url('./fonts/ysabeau-office.woff2') format('woff2'); font-weight: 400 800; font-display: swap }
+@font-face { font-family: 'Playwrite DE LA'; src: url('./fonts/playwrite-de-la.woff2') format('woff2'); font-display: swap }
+/* Every letter of the font, for the names of people who sign. Nobody else has to load it. */
+@font-face { font-family: 'Playwrite Names'; src: url('./fonts/playwrite-de-la-names.woff2') format('woff2') }
+@font-face { font-family: 'Carlito'; src: url('./fonts/carlito-regular.woff2') format('woff2'); font-display: swap }
+@font-face { font-family: 'Carlito'; src: url('./fonts/carlito-bold.woff2') format('woff2'); font-weight: 700; font-display: swap }
+
+:root {
+  --desk: #2340d8;
+  --desk-low: #1b33b4;
+  --paper: #f6f8fd;
+  --square: #d5def4;
+  --clean: #ffffff;
+  --text: #141d4b;
+  --soft: #4d5679;
+  --ink: #1f39cf;
+  --ink-wet: 16, 28, 120;
+  --ink-dry: 38, 66, 220;
+  --lead: #565b6c;
+  --lead-rgb: 66, 70, 84;
+  --lit: #ecfb4e;
+  --leaf: #ffffff;
+  --u: 24px;
+  --side: 40vw;
+  --margin: 60px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --desk: #101c66;
+    --desk-low: #0b144c;
+    --paper: #111838;
+    --square: #1f2a58;
+    --clean: #0d1330;
+    --text: #e6eaff;
+    --soft: #a7b0d8;
+    --ink: #a9baff;
+    --ink-wet: 214, 222, 255;
+    --ink-dry: 128, 152, 255;
+    --lead: #a5abc0;
+    --lead-rgb: 172, 178, 198;
+    --leaf: #dfe5f6;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip }
+body { margin: 0; background: var(--desk); color: var(--text); font: 400 19px/24px 'Ysabeau Office', 'Gill Sans', 'Trebuchet MS', sans-serif; font-variant-numeric: lining-nums tabular-nums; overflow-x: clip }
+h1, h2, h3, p, ol, ul, dl, dd { margin: 0; padding: 0 }
+ol, ul { list-style: none }
+button, input { font: inherit; color: inherit }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left }
+a { color: inherit }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px }
+.desk :focus-visible { outline-color: #fff }
+.link { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px }
+
+.app { overflow-x: clip }
+
+/* ---- the desk ---- */
+.desk { position: absolute; inset: 0; background: linear-gradient(170deg, var(--desk) 55%, var(--desk-low)); color: #fff; overflow: clip }
+.work .desk { position: fixed }
+.work .desk header { right: 0; height: 132px; padding-left: 28px; background: var(--desk) }
+.desk header { position: absolute; z-index: 40; top: 0; left: 0; display: flex; align-items: baseline; gap: 32px; padding: 40px 56px }
+.mark { font: 400 29px/40px 'Playwrite DE LA', cursive; font-feature-settings: 'ss19'; text-decoration: none; color: #fff }
+.claim { position: relative; z-index: 30; margin: auto 0; padding: 20px 0 28px 56px; width: min(616px, 46vw) }
+.claim h1 { font-size: clamp(30px, min(3.75vw, 7.4svh), 62px); line-height: 1.08; font-weight: 650; letter-spacing: -.012em; text-wrap: balance }
+.claim h1 span { display: block }
+:lang(de) .claim h1 { font-size: clamp(30px, min(3.35vw, 6.5svh), 56px) }
+.claim p { margin-top: min(24px, 2.8svh); max-width: 30em; color: #dfe5ff }
+
+.sheet { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: translate(var(--x), var(--y)) rotate(var(--turn)) scale(var(--scale)); transition: transform .62s cubic-bezier(.3,.75,.2,1), opacity .4s; filter: drop-shadow(0 10px 18px rgb(8 16 80 / .34)) }
+.sheet.away { opacity: 0; transform: translate(-20vw, 110vh) rotate(-12deg) scale(.9); visibility: hidden; transition: transform .6s, opacity .4s, visibility 0s .6s }
+.tab { width: max-content; background: var(--leaf); color: #1a2142; font: 700 15px/30px Calibri, Carlito, sans-serif; padding: 0 14px; border-bottom: 1px solid #d9deee }
+.leaf { position: relative; background: var(--leaf) }
+.over { position: absolute; inset: 0; pointer-events: none; overflow: visible }
+
+.paper { position: absolute; inset: 0; table-layout: fixed; border-collapse: separate; border-spacing: 0; font: 400 14.6px/19px Calibri, Carlito, sans-serif; color: #161a2b; font-variant-numeric: normal }
+.paper tr { height: 20px }
+.paper thead tr { height: 19px }
+.paper th { background: #e9edf8; color: #5b6486; font-weight: 400; font-size: 12px; line-height: 17px; padding: 0; text-align: center; border: solid #d3daec; border-width: 0 1px 1px 0 }
+.paper td { padding: 0 4px; border: solid #e2e6f1; border-width: 0 1px 1px 0; white-space: nowrap; max-width: 0; height: 20px }
+.paper td span { display: block; position: relative; width: max-content; max-width: 100%; overflow: clip }
+.paper td.r span { margin-left: auto }
+.paper td.b { font-weight: 700 }
+.paper td.s { text-decoration: line-through }
+.paper .hidden-row td { opacity: .45 }
+.paper td.n { position: relative }
+.paper td.n::after { content: ''; position: absolute; right: 0; top: 0; border: 3.5px solid; border-color: #c8372d #c8372d transparent transparent }
+
+.lit { fill: var(--lit); mix-blend-mode: multiply }
+.over path { fill: none; stroke: #1f39cf; stroke-width: 2.6; stroke-linecap: round }
+.over path.lead { stroke: #565b6c; stroke-width: 1.7 }
+.over text { font: 400 14px 'Playwrite DE LA', cursive; font-feature-settings: 'ss19'; fill: #1f39cf; animation: show .3s .25s both }
+@keyframes show { from { opacity: 0 } }
+
+/* five files, spread out on the desk */
+.open .sheet { --x: 52vw; --y: 20svh; --turn: 0deg; --scale: .86 }
+.open .sheet:nth-child(1) { --x: 57vw; --y: 29svh; --turn: 3deg; z-index: 3 !important }
+.open .sheet:nth-child(2) { --x: 74vw; --y: 39svh; --turn: 5deg; z-index: 5 !important }
+.open .sheet:nth-child(3) { --x: 62vw; --y: 19svh; --turn: 5deg; z-index: 1 !important }
+.open .sheet:nth-child(4) { --x: 72vw; --y: 27svh; --turn: -2deg; z-index: 2 !important }
+.open .sheet:nth-child(5) { --x: 48vw; --y: 24svh; --turn: -4deg; z-index: 0 !important }
+
+/* which file, which cells */
+.source { position: absolute; z-index: 41; top: 92px; left: 28px; right: 24px; display: flex; flex-wrap: wrap; gap: 4px; font: 400 15px/28px Calibri, Carlito, sans-serif }
+.work .source { right: auto; width: calc(var(--side) - 52px) }
+.source > * { background: var(--leaf); color: #1a2142; padding: 0 12px; max-width: 100%; box-shadow: 0 2px 8px rgb(8 16 80 / .28) }
+.source p { background: var(--lit) }
+.source span, .source p button { margin-left: 8px }
+.source p button { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px }
+.source > button { opacity: .92 }
+.source > button:hover { background: #fff }
+.frozen { position: absolute; left: 0; background: var(--leaf); box-shadow: 0 3px 6px rgb(8 16 80 / .16); animation: show .25s .45s both }
+.frozen .paper { position: static }
+
+/* ---- the squared pad ---- */
+.pad { position: relative; z-index: 50; background: var(--paper); color: var(--text) }
+.pad::before { content: ''; position: absolute; z-index: -1; inset: 0 -100vw 0 0; background: var(--paper); background-image: linear-gradient(var(--square) 1px, transparent 1px), linear-gradient(90deg, var(--square) 1px, transparent 1px); background-size: var(--u) var(--u); background-position: -1px -1px; box-shadow: 0 0 40px rgb(8 16 80 / .35) }
+.app.open { min-height: 100svh; display: grid; grid-template-rows: 1fr auto }
+.open .desk { position: relative; display: flex; flex-direction: column }
+.open .desk header { position: relative; padding: min(40px, 4.5svh) 56px 0 }
+.open .pad { padding: min(24px, 3svh) 56px min(28px, 2.8svh) }
+.work .pad { margin-left: var(--side); min-height: 100vh; padding: 48px var(--margin) 0 }
+.top h1 { font-size: 36px; line-height: 48px; font-weight: 700; letter-spacing: -.01em; color: var(--ink) }
+.top span { font-weight: 400 }
+
+.sketch { position: relative }
+.sketch > p { color: var(--soft); font-size: 20px }
+.written { position: relative; display: inline-block; vertical-align: top }
+.written canvas, .written svg { position: absolute }
+.written svg { fill: none; stroke: rgb(var(--lead-rgb)); stroke-width: 3; stroke-linecap: round; opacity: .34 }
+.huge { font-size: min(6.9vw, 118px, 12.6svh); margin: min(30px, 3.4svh) 0 0 -.12em }
+.act { position: absolute; right: 0; top: 78px; display: grid; justify-items: end; gap: 14px }
+.go { background: var(--ink); color: var(--paper); font-weight: 650; font-size: 23px; line-height: 72px; padding: 0 32px }
+.go:hover { background: color-mix(in srgb, var(--ink), #000 22%) }
+.sketch small { display: block; font-size: 16px; color: var(--soft); margin-top: min(36px, 3.8svh) }
+
+.sum { margin-top: 24px; --w: calc(var(--digits) * var(--u)) }
+.sum li { display: grid; grid-template-columns: 24px var(--w) 1fr; column-gap: 36px; min-height: 48px; scroll-margin-bottom: 96px }
+.sum .sign, .sum .figure { font-size: var(--u); padding-top: 12px }
+.sum .figure { text-align: right }
+.sum .say { display: grid; align-content: center; min-height: 48px; font-size: 18px; line-height: 21px }
+.sum .say.draft { color: var(--lead) }
+.sum button.say:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px }
+.result { margin-top: 12px; border-top: 7px double var(--ink); padding-top: 18px; scroll-margin: 20px 0 48px }
+.total { font-size: min(62px, calc((60vw - 2 * var(--margin)) / 11)) }
+.result p { margin-top: 18px; max-width: 36em }
+/* It stays where it is while the lines above it grow, so that a hand can hit it. */
+.skip { position: fixed; z-index: 10; bottom: 20px; margin-left: -12px; padding: 10px 12px; background: var(--paper); color: var(--soft) }
+
+/* ---- a question lies on the desk, below its cell ---- */
+.ask { position: fixed; z-index: 60; left: 28px; bottom: 28px; width: calc(var(--side) - 52px); background: var(--clean); color: var(--text); padding: 18px 24px 24px; border-top: 3px solid var(--lead); box-shadow: 0 12px 30px rgb(8 16 80 / .4); animation: lay .5s cubic-bezier(.3,.75,.2,1) }
+@keyframes lay { from { transform: translateY(110%) rotate(3deg) } }
+.ask:focus { outline: none }
+.ask .count { display: flex; justify-content: space-between; color: var(--soft); font-size: 16px }
+.ask h2 { font-size: 24px; line-height: 30px; font-weight: 700; margin-top: 6px }
+.ask h2 + p { margin-top: 6px }
+.names { margin-top: 14px; max-height: min(34vh, 340px); overflow: auto; border-top: 1px solid var(--square) }
+.names > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 0 12px; padding: 7px 0; border-bottom: 1px solid var(--square); line-height: 24px }
+.names dt { font-weight: 700 }
+.names dd { display: flex; flex-wrap: wrap; gap: 2px 14px }
+.names select { margin-left: 6px; padding: 0 2px; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid currentColor; border-radius: 0 }
+.names button { text-align: left; text-decoration: underline; text-decoration-color: var(--square); text-underline-offset: 4px }
+.names button:hover { text-decoration-color: currentColor }
+.names [aria-pressed='false'] { color: var(--lead); text-decoration: line-through }
+.answers { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 18px; border: 2px solid var(--ink) }
+.answers:has(> :nth-child(3)) { grid-auto-flow: row }
+.answers:has(> :nth-child(3)) > * + * { border-left: 0; border-top: 2px solid var(--ink) }
+.answers > button { padding: 9px 16px 11px; display: grid; align-content: start; line-height: 22px }
+.answers > :nth-child(2):last-child { border-left: 2px solid var(--ink) }
+.answers > button span, .answers > button i { font-size: 16px; color: var(--soft) }
+.answers > button i { margin-top: 4px; font: 400 13px/22px 'Playwrite DE LA', cursive; font-feature-settings: 'ss19'; color: var(--lead) }
+.ask > small { display: block; margin-top: 10px; font-size: 15.5px; line-height: 20px; color: var(--soft) }
+.answers > .tried { background: var(--ink); color: var(--clean) }
+.answers > .tried * { color: inherit }
+.answers form { display: flex; align-items: center; gap: 12px; padding: 9px 9px 9px 16px }
+.answers form span { white-space: nowrap }
+.answers form button { background: var(--ink); color: var(--clean); font-weight: 650; line-height: 40px; padding: 0 18px }
+.answers form .turn { background: none; color: var(--ink); padding: 0 4px }
+.answers form button:disabled { background: none; color: var(--soft); box-shadow: inset 0 0 0 2px var(--square); cursor: default }
+.answers input { width: 100%; min-width: 0; background: none; border: 0; border-bottom: 1px solid var(--ink); font-size: 22px; line-height: 36px }
+
+/* what became of one cell */
+.work .sheet { cursor: pointer }
+.work .sheet.old { cursor: default }
+@media (hover: hover) { .work .front:not(.old) tbody tr:hover td { box-shadow: inset 0 0 0 40px rgb(31 57 207 / .07) } }
+.fate { border-top-color: var(--ink) }
+.fate .count span + span { display: flex; gap: 18px }
+.fate .last { margin-top: 18px; border: 2px solid var(--ink); font-weight: 650; line-height: 42px; padding: 0 18px }
+.fate .last:hover, .fate .last:focus-visible { background: var(--ink); color: var(--clean) }
+@media (min-width: 900px) { .fate ~ .ask { visibility: hidden } }
+
+/* ---- the clean copy ---- */
+.report { position: relative; margin: 48px calc(-1 * var(--margin)) 0 -36px; padding: 48px var(--margin) 60px 36px; background: var(--clean); box-shadow: 0 -1px 0 var(--square), 0 14px 40px rgb(20 40 130 / .13) }
+.report h2 { font-size: clamp(32px, 3.1vw, 46px); line-height: 1.12; font-weight: 700; letter-spacing: -.014em; color: var(--ink); text-wrap: balance; transition: color .5s }
+.report.draft h2 { color: var(--lead) }
+.report header p { margin-top: 18px; max-width: 36em }
+.report section { margin-top: 60px }
+.report h3 { font-size: 25px; line-height: 30px; font-weight: 700; margin-bottom: 18px }
+.report section > p { max-width: 36em }
+
+/* words of the language model, numbers of the app */
+.comment button { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px }
+.comment button:hover { background: var(--lit); color: #141d4b }
+.report header .by { margin-top: 9px; font-size: 16px; color: var(--soft) }
+.how { margin-top: 18px; padding: 18px 24px; border-left: 3px solid var(--lead); font-size: 17px; line-height: 24px; display: grid; gap: 18px; max-width: 42em }
+.how h4 { margin: 0 0 6px; font-size: 17px; line-height: 24px; font-weight: 700 }
+.how li { margin-top: 6px }
+.how small { color: var(--soft); font-size: 16px }
+.report header .how p { margin: 0 }
+.gap { border: 1.5px dashed var(--lead); padding: 0 6px; font-size: 15px; white-space: nowrap; color: var(--lead) }
+.readings { display: grid; gap: 12px; margin-top: 18px }
+.readings li, .clue { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px }
+.snippets + span { max-width: 32em }
+.clue { margin-top: 12px }
+.report .clue .pencilled { margin: 0 }
+.report section > .by { margin-top: 12px }
+summary { cursor: pointer; margin-top: 18px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px }
+.offer { margin-top: 48px }
+.offer h2 { font-size: 25px; line-height: 30px; font-weight: 700; margin-bottom: 12px }
+.offer p { max-width: 36em }
+.offer > ul { margin: 18px 0; padding: 6px 24px; border-left: 3px solid var(--lead); display: grid; gap: 8px; max-height: 252px; overflow-y: auto }
+.offer li { display: flex; align-items: baseline; gap: 12px }
+.offer input { width: 18px; height: 18px; accent-color: var(--ink) }
+.ask .read { margin-top: 6px; color: var(--lead); font-weight: 600 }
+
+/* two files to take along */
+.files { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; margin-top: 30px }
+.files > button { display: grid; grid-template-columns: 78px 1fr; column-gap: 16px; align-content: start; border: 2px solid var(--ink); padding: 14px 14px 16px }
+.files > button:hover { background: var(--ink); color: var(--clean) }
+.files > button:hover span { color: inherit }
+.files > button:disabled { cursor: progress }
+.files i { grid-row: span 2; width: 78px; height: 56px; box-shadow: 0 2px 7px rgb(8 16 80 / .3) }
+.files .xlsx i { background: linear-gradient(#1f39cf, #1f39cf) 6px 6px / 38px 5px no-repeat, linear-gradient(90deg, #1f39cf, #1f39cf) 0 48px / 100% 1.5px no-repeat, repeating-linear-gradient(0deg, #d3daec 0 1px, transparent 1px 8px) 0 16px / 100% 40px no-repeat, repeating-linear-gradient(90deg, transparent 0 19px, #d3daec 19px 20px) 0 16px / 100% 40px no-repeat, #fff }
+.files .pptx i { background: linear-gradient(#fff, #fff) 44px 9px / 26px 38px no-repeat, linear-gradient(#fff, #fff) 8px 13px / 28px 5px no-repeat, linear-gradient(#fff, #fff) 8px 22px / 20px 5px no-repeat, #1f39cf }
+.files b { font-size: 21px; line-height: 26px }
+.files span { font-size: 16px; line-height: 20px; color: var(--soft) }
+.files small { grid-column: 1 / -1; font-size: 16px; color: var(--soft) }
+/* the last word is a person's */
+.approval { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin: 0 0 12px }
+.report header .approval { max-width: none; margin-top: 0 }
+.approval input { flex: 1 1 9em; min-width: 0; background: none; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; font-size: 21px; line-height: 42px; padding: 0 }
+.approval input::placeholder { color: var(--soft); opacity: .75 }
+.approval [type='submit'] { background: var(--ink); color: var(--clean); font-weight: 650; line-height: 44px; padding: 0 22px }
+.approval [type='submit']:disabled { background: none; color: var(--soft); box-shadow: inset 0 0 0 2px var(--square); cursor: default }
+.approval b { font: 400 27px/54px 'Playwrite Names', 'Playwrite DE LA', cursive; font-feature-settings: 'ss19'; color: var(--ink); border-bottom: 2px solid var(--ink); padding: 0 12px; white-space: nowrap }
+.unread { margin-top: 18px; padding: 12px 18px; border: 2px solid var(--lead); max-width: 36em; font-weight: 600 }
+.unread li:last-child { font-weight: 400 }
+.notes { margin-top: 12px; display: grid; gap: 4px; font-size: 16px; color: var(--soft) }
+
+.squares + p { margin-top: 24px }
+/* a table, and under each line its bar on squared paper */
+.squares { display: grid; grid-template-columns: minmax(6em, 1fr) repeat(4, auto); column-gap: 24px }
+.squares.one { grid-template-columns: minmax(6em, 1fr) auto }
+.bar { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; width: 100%; line-height: 36px }
+.bar > b { font-weight: 400 }
+.bar > b i { margin-left: 12px; font: 400 14px/20px 'Playwrite DE LA', cursive; font-feature-settings: 'ss19'; color: var(--lead); white-space: nowrap }
+.bar > span { text-align: right; white-space: nowrap }
+.bar > span:nth-of-type(1) { font-weight: 600 }
+.bar > span:nth-of-type(2) { color: var(--soft) }
+.bar.heads > span { font-size: 16px; line-height: 24px; font-weight: 400; color: var(--soft) }
+.bar.soft > span { color: var(--lead) }
+.bar.total-row { border-top: 5px double var(--ink); font-weight: 650; color: var(--ink) }
+.bar.total-row > b, .bar.total-row > span { font-weight: inherit; color: inherit }
+.bar.total-row.soft { border-color: var(--lead); color: var(--lead) }
+.bar svg { grid-column: 1 / -1; display: block; width: 100%; overflow: visible; background: linear-gradient(var(--square) 1px, transparent 1px), linear-gradient(90deg, var(--square) 1px, transparent 1px); background-size: 12px 12px }
+button.bar:hover > span:nth-of-type(1) { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.hatch { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round }
+.frame { fill: none; stroke: var(--ink); stroke-width: 1.9; stroke-linejoin: round }
+.soft .hatch, .soft .frame { stroke: var(--lead) }
+.outline { fill: none; stroke: var(--lead); stroke-width: 1.3; stroke-linejoin: round }
+.axis { stroke: var(--ink); stroke-width: 1.9; stroke-linecap: round }
+.squares small { grid-column: 1 / -1; font-size: 16px; line-height: 24px; color: var(--soft); padding-top: 11px }
+
+/* every file in one line */
+.sources table { width: 100%; border-collapse: collapse; line-height: 26px }
+.sources thead th { padding: 0 0 6px 24px; text-align: right; font-size: 16px; font-weight: 400; color: var(--soft); white-space: nowrap }
+.sources tr > :first-child { padding-left: 0; text-align: left }
+.sources tbody th { padding: 14px 0; font-weight: 400 }
+.sources tbody tr { border-top: 1px solid var(--square) }
+.sources tbody button:not(.link) { border: 1px solid #c9d0e4; background: #fff; color: #161a2b; font: 400 15.5px/26px Calibri, Carlito, sans-serif; padding: 0 10px }
+.sources tbody button:not(.link):hover { background: var(--lit) }
+.sources small .link, .sources small a { margin-right: 10px }
+.sources small { display: block; margin-top: 6px; font-size: 16px; line-height: 22px; color: var(--soft); max-width: 34em }
+.sources td { padding: 14px 0 14px 24px; text-align: right; vertical-align: top; white-space: nowrap }
+.sources td:nth-child(2) { color: var(--lead) }
+.sources td:last-child { font-weight: 600; color: var(--ink) }
+.sources td.soft { color: var(--lead) }
+.sources tfoot tr { border-top: 5px double var(--ink) }
+.sources tfoot th { font-weight: 600 }
+.sources > p { margin-top: 12px; font-size: 16px; color: var(--soft) }
+
+.snippets { display: flex; flex-wrap: wrap; gap: 12px 24px }
+ul.snippets { margin-top: 12px }
+ul.snippets + p:not(.pencilled) { margin-top: 24px }
+.snippets button { display: flex; border: 1px solid #c9d0e4; background: #fff; color: #161a2b; font: 400 15px/26px Calibri, Carlito, sans-serif }
+.snippets button span { padding: 0 8px }
+.snippets button span + span { border-left: 1px solid #c9d0e4 }
+.snippets button:hover { background: var(--lit) }
+.snippets small { font-size: 16px; color: var(--soft) }
+.pencilled { margin-top: 24px; font: 400 19px/36px 'Playwrite DE LA', cursive; font-feature-settings: 'ss19'; color: var(--lead) }
+blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--square); white-space: pre-line; max-width: 36em }
+.links { display: flex; gap: 24px; margin-top: 12px }
+.settled, .gaps { display: grid; gap: 12px }
+.settled small { color: var(--soft); font-size: 16px; margin: 0 8px }
+
+.next, .own { padding: 72px 0 0; max-width: 40em }
+.own { padding-bottom: 96px }
+.next h2, .own h2 { font-size: 36px; line-height: 48px; font-weight: 700; letter-spacing: -.01em; color: var(--ink) }
+.next h2 + p, .own h2 + p { margin-top: 6px }
+.next .go, .own .go { margin-top: 24px }
+.own .drop + p { margin-top: 24px }
+.drop ul { margin-top: 18px; display: grid; gap: 6px; max-width: 30em }
+.open .drop ul { position: absolute; right: 0; bottom: calc(100% + 100px); background: var(--clean); padding: 18px 24px; width: 30em; box-shadow: 0 12px 30px rgb(8 16 80 / .4) }
+.over-all { position: fixed; z-index: 200; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--desk), transparent 12%); color: #fff; font-size: 40px; line-height: 48px; font-weight: 650; pointer-events: none }
+
+/* ---- the pen ---- */
+.tool { position: fixed; z-index: 100; left: 0; top: 0; width: 0; height: 0; opacity: 0; pointer-events: none; will-change: transform }
+.tool { filter: drop-shadow(5px 14px 8px rgb(8 16 80 / .32)); --size: .86 }
+.tool svg { position: absolute; left: -30px; top: -320px; transform-origin: 30px 320px; transform: rotate(var(--lean)) scale(var(--size)) }
+.tool[data-kind='pen'] .lead, .tool[data-kind='pencil'] .pen { display: none }
+
+/* ---- whose work this is ---- */
+.label { position: fixed; z-index: 60; top: 32px; right: 56px; width: 292px; background: #fff; color: #1f39cf; padding: 8px 16px 10px; border-radius: 6px; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 5px #1f39cf, 0 6px 18px rgb(8 16 80 / .25) }
+.work .label { position: absolute; top: 20px; right: var(--margin) }
+.work .label span:nth-child(2) { display: none }
+.label span { display: grid; grid-template-columns: 84px 1fr; align-items: baseline; border-bottom: 1px solid #c4cff3; line-height: 32px }
+.label span:nth-child(4) { border-bottom: 0 }
+.label small, .label em { display: none }
+.label i { font-style: normal; font-size: 14px; color: #4d5679 }
+.label b { font: 400 15px/32px 'Playwrite DE LA', cursive; font-feature-settings: 'ss19'; white-space: nowrap }
+.card { border: 0; padding: 0; background: #fff; color: #141d4b; max-width: 520px; width: calc(100vw - 32px); border-radius: 6px }
+.card::backdrop { background: rgb(10 20 90 / .55) }
+.card > div { padding: 36px }
+.card dl > div { padding: 12px 0; border-bottom: 1px solid #c4cff3 }
+.card dt { font-size: 16px; color: #4d5679 }
+.card p { display: flex; gap: 24px; margin: 24px 0 }
+
+/* the back cover, where the paper ends */
+.back { position: relative; z-index: 50; margin-left: var(--side); padding: 72px var(--margin) 96px; background: var(--desk); color: #fff; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 36px 48px; align-items: start }
+.back .motto { grid-column: 1 / -1; font: 400 23px/48px 'Playwrite DE LA', cursive; font-feature-settings: 'ss19' }
+.back .card { width: auto; box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 6px #1f39cf, 0 10px 30px rgb(8 16 80 / .3) }
+.back .card > div { padding: 24px 32px }
+.back .card p { margin: 20px 0 6px }
+.back .small { display: grid; gap: 18px; font-size: 17px; color: #dfe5ff }
+.back .small p:last-child { display: flex; flex-wrap: wrap; gap: 6px 24px }
+.back :focus-visible { outline-color: #fff }
+
+/* ---- laptops: the whole calculation fits into a low window ---- */
+@media (min-width: 900px) and (max-width: 1400px), (min-width: 900px) and (max-height: 800px) {
+  :root { --u: 20px; --margin: 44px }
+  .work .pad { padding-top: 40px }
+  .top h1 { font-size: 30px; line-height: 40px }
+  .top p, .sum .say { font-size: 17.5px; line-height: 20px }
+  .sum .say { font-size: 17px; line-height: 18px }
+  .sum { margin-top: 20px }
+  .sum li { grid-template-columns: 20px var(--w) 1fr; column-gap: 28px; min-height: 40px }
+  .sum .sign, .sum .figure { padding-top: 10px }
+  .sum .say { min-height: 40px }
+  .total { font-size: min(56px, 8.6svh, calc((60vw - 2 * var(--margin)) / 11)) }
+  .result { scroll-margin-bottom: 16px }
+  .result p { margin-top: 12px; line-height: 22px }
+  .work .label { top: 10px; padding: 6px 16px 8px }
+  .work .label span, .work .label b { line-height: 28px }
+}
+
+/* ---- phone ---- */
+@media (max-width: 899px) {
+  /* Below the desk there has to be room for the total and a question. */
+  :root { --u: 16px; --side: 0px; --margin: 20px; --deep: clamp(136px, 100svh - 530px, 34svh) }
+  body { font-size: 17.5px }
+  .desk header { padding: 14px 20px; flex-direction: column; gap: 0 }
+  .mark { font-size: min(24px, 5.7vw); line-height: 34px }
+  .open .desk header { position: static; padding: 14px 20px 0 }
+  .claim { position: static; width: auto; margin: 0; padding: 42px 20px 0 }
+  .claim h1, :lang(de) .claim h1 { font-size: clamp(27px, 7.9vw, 40px); line-height: 1.1 }
+  .claim p { margin-top: 12px; line-height: 22px }
+  .claim p span { display: none }
+  .app.open { grid-template-rows: auto 1fr }
+  .open .pad { padding: 16px 20px 24px }
+  .open .sheets { position: relative; height: clamp(130px, 100svh - 654px, 250px) }
+  .open .sheet { --scale: .42 !important }
+  .open .sheet:nth-child(1) { --x: 6vw; --y: 22px; --turn: 5deg }
+  .open .sheet:nth-child(2) { --x: 62vw; --y: 54px; --turn: 5deg }
+  .open .sheet:nth-child(3) { --x: 32vw; --y: 8px; --turn: 7deg }
+  .open .sheet:nth-child(4) { --x: 56vw; --y: 34px; --turn: -4deg }
+  .open .sheet:nth-child(5) { --x: -4vw; --y: 52px; --turn: -5deg }
+  .sketch > p { font-size: 17.5px }
+  .huge { font-size: 8.4vw; margin: 14px 0 0 }
+  .written svg { stroke-width: 4.4; opacity: .5 }
+  .act { position: static; display: grid; justify-items: stretch; margin-top: 22px; gap: 10px }
+  .act .drop { text-align: center }
+  .go { font-size: 20px; line-height: 58px; text-align: center }
+  .sketch small { margin-top: 14px }
+
+  .work .desk { height: var(--deep); bottom: auto; z-index: 70; box-shadow: 0 6px 20px rgb(8 16 80 / .35); transition: transform .4s cubic-bezier(.3,.75,.2,1) }
+  .reading .desk { transform: translateY(-102%) }
+  .work .desk header { height: 40px; padding: 0 }
+  .work .desk header > * { display: none }
+  .work .source { top: 6px; left: 14px; right: 14px; width: auto; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none }
+  .source > * { flex: none; max-width: none; white-space: nowrap }
+  .work .pad { margin-top: var(--deep); min-height: calc(100svh - var(--deep)); padding-top: 20px }
+  .top h1 { font-size: 27px; line-height: 32px }
+  .top h1 span { display: block }
+  .top p { font-size: 16px; line-height: 22px }
+  .sum { margin-top: 12px }
+  .sum li { grid-template-columns: 14px var(--w) 1fr; column-gap: 9px; min-height: 32px; scroll-margin-top: calc(var(--deep) + 2svh); scroll-margin-bottom: 64px }
+  .sum .sign, .sum .figure { padding-top: 8px }
+  .sum .say { min-height: 32px; padding: 6px 0; font-size: 16px; line-height: 20px }
+  .total { font-size: min(8.6vw, 46px) }
+  .result p { margin-top: 12px; font-size: 16.5px; line-height: 22px }
+  .answers { margin-top: 10px }
+  .answers > button { padding: 7px 10px 9px; line-height: 20px }
+  .answers > button i { margin-top: 0 }
+  .ask > small { display: none }
+  .ask .read { margin-top: 4px; font-size: 15.5px; line-height: 20px }
+  .answers b { font-size: 16.5px }
+  .ask { position: static; width: auto; margin: 16px -8px 0; scroll-margin-bottom: 8px; padding: 12px 14px 16px; box-shadow: 0 4px 18px rgb(8 16 80 / .22); animation: none }
+  .fate { position: fixed; z-index: 80; left: 8px; right: 8px; bottom: 8px; margin: 0; box-shadow: 0 8px 30px rgb(8 16 80 / .45) }
+  .fate .count span + span { gap: 14px }
+  .report { margin: 36px -20px 0; padding: 30px 20px 48px }
+  .report section { margin-top: 44px }
+  .files { grid-template-columns: 1fr }
+  .approval b { font-size: 21px }
+  .sources thead { display: none }
+  .sources tr { display: grid; grid-template-columns: 1fr auto; align-items: baseline }
+  .sources tbody th { grid-column: 1 / -1; padding-bottom: 0 }
+  .sources tfoot th { grid-column: 1 / -1; padding-top: 8px }
+  .sources td { padding: 6px 0 14px; line-height: 22px }
+  .sources td:nth-child(2) { text-align: left }
+  .sources td::before { content: attr(data-label); display: block; font-size: 15px; line-height: 20px; font-weight: 400; color: var(--soft) }
+  .back { margin-left: 0; grid-template-columns: 1fr; padding: 48px 20px 64px }
+  .back .motto { font-size: 19px; line-height: 40px }
+  /* the name and the change on one line, the amounts on the next */
+  .squares { grid-template-columns: 1fr auto auto; column-gap: 14px }
+  .squares:not(.one) .bar > b { grid-column: 1 / 3 }
+  .squares:not(.one) .bar > span:nth-of-type(4) { grid-area: 1 / 3 }
+  .squares:not(.one) .bar > span:nth-of-type(1) { text-align: left }
+  .squares:not(.one) .bar:not(.heads) > span:nth-of-type(-n+3) { line-height: 24px; padding-bottom: 6px }
+  .squares .heads > b, .squares:not(.one) .heads > span:nth-of-type(4) { display: none }
+  .bar { line-height: 30px }
+  .pencilled { font-size: 16px; line-height: 32px }
+  .pad::before { right: 0 }
+  .next, .own { padding-top: 56px }
+  .next h2, .own h2 { font-size: 27px; line-height: 34px }
+  .open .drop ul { position: static; width: auto; box-shadow: none; padding: 12px 0 }
+  .label, .work .label { top: 14px; right: 14px; width: min(214px, 54.9vw); padding: 5px 12px 7px }
+  .label span { display: block; line-height: 28px; border: 0 }
+  .label i, .label span:nth-child(n+2) { display: none }
+  .label b { font-size: min(13.5px, 3.45vw) }
+  .label em { display: inline; font-style: normal; font-size: min(14px, 3.58vw); color: #4d5679; margin-right: 5px }
+  .label u { float: right; color: #1f39cf }
+  .label small { display: block; white-space: pre; font-size: min(14px, 3.58vw); line-height: 17px; color: #4d5679 }
+  .work .label { top: 20px }
+  .tool { --size: .5 }
+}
+
+/* a phone whose browser takes a good part of the screen */
+@media (max-width: 899px) and (max-height: 740px) {
+  .result p { margin-top: 8px }
+  .ask { margin-top: 12px }
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }

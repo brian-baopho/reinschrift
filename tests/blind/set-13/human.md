@@ -1,0 +1,25 @@
+# What the person in charge knows (revenue March 2026)
+
+- The report is for March 2026. We report revenue without VAT, in euros, per branch and per customer.
+- The invoice date decides the month. It does not matter when the work was done, which period a contract covers or when the customer pays.
+- So the Magdeburg invoice dated 1 April belongs to April, although the work was done in March.
+- The Magdeburg contract for the second quarter was invoiced on 31 March. It counts in March.
+- Kassel sends its amounts with 19 % VAT. All other branches send net amounts.
+- Rounding: take the VAT out of each row, round that row to two decimals, then add up the rows.
+- These branches should have sent a list for March: Braunschweig, Göttingen, Hildesheim, Kassel, Magdeburg and Paderborn.
+- Göttingen has not sent anything yet. The report goes out without Göttingen, with no estimate, and the comparison with February only uses branches that have a figure in both months.
+- Celle was closed on 28 February 2026. There will be no list from Celle, so it is not missing. It is left out of the comparison too.
+- Paderborn sent its list twice. The file without "final" in its name is the valid one, it was saved on 8 April. The file called "final" is the earlier state of 1 April and must be ignored completely.
+- KOW is what we call the Klinikum Oberwesertal gGmbH in the house.
+- SW Falkenrode is Stadtwerke Falkenrode GmbH, the utility company. Stadt Falkenrode is the town. They are two different customers.
+- Spedition Harkenrath GmbH & Co. KG and Harkenrath Baustoffe GmbH are two different companies. Please do not merge them.
+- Apart from that, the same name with or without the legal form, with the words turned round, with ue or ss instead of ü or ß, with a small spelling mistake, or cut off after 20 characters is always the same customer.
+- An invoice number with BS belongs to Braunschweig, even when Kassel lists the invoice as well. It counts once, for Braunschweig.
+- The Kassel invoice dated 18.03.25 has a typing mistake in the year. It is from 18 March 2026.
+- When an order did not come about and the invoice was withdrawn, it does not count.
+- When a booking text says that the revenue belongs to another branch, we put it there.
+- A credit note always reduces revenue, whatever sign the colleague typed. The hotel did get its credit for the two doors.
+- The invoice of 86,400 euros to Logistikpark Salzbeck is real, it was a big job.
+- The two invoices for Nordring 14 and Nordring 18 are two separate jobs. Both count.
+- The amount of the Magdeburg invoice to Werkstätten Heidebruch without a figure (26 March): I do not know it, and nobody else does yet. Count it as zero and mention it as open.
+- I do not know when Göttingen will send its list.

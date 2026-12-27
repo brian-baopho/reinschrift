@@ -1,0 +1,18 @@
+{
+ "rate:CHF": "1.0738",
+ "odd:goettingen": "in",
+ "cutoff": "delivery",
+ "cancelled:Halle Rechnungsausgang 10-25.xlsx|RA-Buch|F24": "out",
+ "cancelled:Halle Rechnungsausgang 10-25.xlsx|RA-Buch|F23": "out",
+ "cancelled:Halle Rechnungsausgang 10-25.xlsx|RA-Buch|F37": "out",
+ "typo:KN_Umsatz_Okt.xlsx|Tabelle1|I29": "other",
+ "cancelled:Umsatzliste GÖ Oktober 2025.xlsx|Okt 25|H28": "out",
+ "cancelled:KN_Umsatz_Okt.xlsx|Tabelle1|I9": "in",
+ "sign:siegen": "minus",
+ "broken:Halle Rechnungsausgang 10-25.xlsx|RA-Buch|F46": "1862.40",
+ "broken:Umsatzliste GÖ Oktober 2025.xlsx|Okt 25|H57": "out",
+ "move:SI_Fakturaexport_202510.csv|CSV|G24": "Göttingen",
+ "same:kl perschau|kuehllogistik perschau": "yes",
+ "hidden:halle": "out",
+ "same:kl perschau|kuehlhaus lunedeich": "no"
+}

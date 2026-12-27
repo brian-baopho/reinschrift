@@ -1,0 +1,194 @@
+{
+ "11 x flucht und rettungsplan ansprechpartnerin frau lohse": {
+  "signal": "none"
+ },
+ "11 x flucht und rettungsplan pruefplaketten erneuert": {
+  "signal": "none"
+ },
+ "11 x flucht und rettungsplan": {
+  "signal": "none"
+ },
+ "127 x rauchwarnmelder mit montage": {
+  "signal": "none"
+ },
+ "13 x unterweisung brandschutzhelfer": {
+  "signal": "none"
+ },
+ "13 x wartung feststellanlage": {
+  "signal": "none"
+ },
+ "14 x wartung feststellanlage": {
+  "signal": "none"
+ },
+ "153 x rauchwarnmelder mit montage": {
+  "signal": "none"
+ },
+ "19 x unterweisung brandschutzhelfer": {
+  "signal": "none"
+ },
+ "2 x brandschutztuer t30 mit einbau naechste pruefung in 12 monaten": {
+  "signal": "none"
+ },
+ "2 x flucht und rettungsplan pruefplaketten erneuert": {
+  "signal": "none"
+ },
+ "2 x instandsetzung brandmeldezentrale": {
+  "signal": "none"
+ },
+ "2 x pruefung rwa anlage zugang ueber hausmeister": {
+  "signal": "none"
+ },
+ "2 x pruefung rwa anlage": {
+  "signal": "none"
+ },
+ "26 x wartung feststellanlage": {
+  "signal": "none"
+ },
+ "3 x brandschutztuer t30 mit einbau": {
+  "signal": "none"
+ },
+ "3 x flucht und rettungsplan": {
+  "signal": "none"
+ },
+ "33 x wartung feststellanlage": {
+  "signal": "none"
+ },
+ "36 x akkutausch sicherheitsbeleuchtung naechste pruefung in 12 monaten": {
+  "signal": "none"
+ },
+ "39 x rauchwarnmelder mit montage": {
+  "signal": "none"
+ },
+ "4 x brandschutztuer t30 mit einbau": {
+  "signal": "none"
+ },
+ "4 x feuerloescher 6 kg abc neu rechnung per mail": {
+  "signal": "none"
+ },
+ "4 x flucht und rettungsplan": {
+  "signal": "none"
+ },
+ "4 x pruefung rwa anlage": {
+  "signal": "none"
+ },
+ "41 x akkutausch sicherheitsbeleuchtung": {
+  "signal": "none"
+ },
+ "44 x rauchwarnmelder mit montage zugang ueber hausmeister": {
+  "signal": "none"
+ },
+ "5 x flucht und rettungsplan": {
+  "signal": "none"
+ },
+ "5 x pruefung wandhydrant": {
+  "signal": "none"
+ },
+ "53 x wartung feuerloescher ansprechpartnerin frau lohse": {
+  "signal": "none"
+ },
+ "54 x rauchwarnmelder mit montage": {
+  "signal": "none"
+ },
+ "54 x wartung feuerloescher protokoll liegt bei": {
+  "signal": "none"
+ },
+ "6 x feuerloescher 6 kg abc neu": {
+  "signal": "none"
+ },
+ "6 x pruefung wandhydrant": {
+  "signal": "none"
+ },
+ "6 x wartung feststellanlage pruefplaketten erneuert": {
+  "signal": "none"
+ },
+ "7 x pruefung wandhydrant": {
+  "signal": "none"
+ },
+ "70 x rauchwarnmelder mit montage": {
+  "signal": "none"
+ },
+ "79 x wartung feuerloescher": {
+  "signal": "none"
+ },
+ "8 x unterweisung brandschutzhelfer": {
+  "signal": "none"
+ },
+ "8 x wartung feststellanlage": {
+  "signal": "none"
+ },
+ "81 x rauchwarnmelder mit montage": {
+  "signal": "none"
+ },
+ "82 x rauchwarnmelder mit montage": {
+  "signal": "none"
+ },
+ "9 x wartung feststellanlage": {
+  "signal": "none"
+ },
+ "90 x wartung feuerloescher": {
+  "signal": "none"
+ },
+ "ansprechpartnerin frau lohse": {
+  "signal": "none"
+ },
+ "auftrag kam doch nicht zustande rg zurueckgezogen": {
+  "signal": "cancelled",
+  "says": {
+   "en": "order did not materialize, invoice withdrawn",
+   "de": "Auftrag kam nicht zustande, Rechnung zurückgezogen"
+  }
+ },
+ "brandschutzordnung teil a bis c": {
+  "signal": "none"
+ },
+ "brandschutztuer t30 mit einbau schluessel beim pfoertner": {
+  "signal": "none"
+ },
+ "brandschutztuer t30 mit einbau": {
+  "signal": "none"
+ },
+ "instandsetzung brandmeldezentrale": {
+  "signal": "none"
+ },
+ "jahresinspektion sprinkleranlage pruefplaketten erneuert": {
+  "signal": "none"
+ },
+ "jahresinspektion sprinkleranlage": {
+  "signal": "none"
+ },
+ "laeuft ueber bs": {
+  "signal": "none"
+ },
+ "naechste pruefung in 12 monaten": {
+  "signal": "none"
+ },
+ "protokoll liegt bei": {
+  "signal": "none"
+ },
+ "pruefplaketten erneuert": {
+  "signal": "none"
+ },
+ "pruefung steigleitung trocken": {
+  "signal": "none"
+ },
+ "rechnung per mail": {
+  "signal": "none"
+ },
+ "summe februar": {
+  "signal": "cutoff",
+  "says": {
+   "en": "Sum of February",
+   "de": "Summe Februar"
+  }
+ },
+ "summe januar": {
+  "signal": "cutoff",
+  "says": {
+   "en": "Summe Januar",
+   "de": "Summe Januar"
+  }
+ },
+ "zugang ueber hausmeister": {
+  "signal": "none"
+ }
+}

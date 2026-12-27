@@ -1,0 +1,472 @@
+{
+ "2026-11": {
+  "month": "2026-11",
+  "naive": 1913730.6,
+  "total": 1323607.76,
+  "units": {
+   "Nord": 386432.9,
+   "Ost": 268647.7,
+   "Süd": 420426.0,
+   "Schweiz": 248101.16
+  },
+  "parties": {
+   "Papierhaus Vennemann": 147799.6,
+   "Papeterie Grünspecht": 77025.5,
+   "Lernland Donauried": 74984.5,
+   "Kontor Weyhland": 73497.5,
+   "Papeterie Lindensee": 68964.55,
+   "Schreibwaren Ahlenbrook": 65091.5,
+   "Ranzen & Riemen Allgäu": 62998.5,
+   "Zettel & Falz Aumühl": 60984.5,
+   "Schulbedarf Nordlicht": 57959.0,
+   "Buchhandlung Sonnfels": 57033.5,
+   "Tessinato Ufficio": 55033.26,
+   "Hefterei Kolbenz": 55000.0,
+   "Bürowelt Pleissner": 51060.5,
+   "Kanzleibedarf Obermoser": 49002.0,
+   "Buch & Bogen Harmsen": 49001.9,
+   "Librairie Montrivage": 48017.67,
+   "Müßig & Partner": 45042.0,
+   "Kontor Rheinknie": 43058.33,
+   "Tintenfass Leubnitz": 41022.0,
+   "Deichkontor Petermöhl": 35993.5,
+   "Schulmaterial Aarebrugg": 33027.35,
+   "Schulkiste Erzholz": 30997.1,
+   "Kopierwerk Elstertal": 22997.5,
+   "Atelier Blaustift": 18016.0
+  },
+  "answers": {
+   "cutoff": "delivery date: counts in December",
+   "returned": "does not count",
+   "same_customer": [
+    "PHV Filiale Ulm",
+    "Papierhaus Vennemann"
+   ]
+  },
+  "outcomes": [
+   1323607.76,
+   1349787.76,
+   1362247.76,
+   1388427.76
+  ],
+  "missing": [
+   "West"
+  ],
+  "previous": {
+   "month": "2026-10",
+   "total": 1765219.81,
+   "units": {
+    "Nord": 412659.89,
+    "Ost": 287102.09,
+    "Süd": 468256.97,
+    "West": 341811.57,
+    "Schweiz": 255389.29
+   },
+   "comparable": 1423408.24
+  },
+  "planted": [
+   {
+    "kind": "text_numbers",
+    "file": "Ost_Nov26.xlsx",
+    "cells": [
+     "E2",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7",
+     "E8",
+     "E9",
+     "E10",
+     "E11",
+     "E12",
+     "E13",
+     "E14",
+     "E15",
+     "E16",
+     "E17",
+     "E18",
+     "E19",
+     "E20",
+     "E21",
+     "E22",
+     "E23",
+     "E24",
+     "E25",
+     "E26",
+     "E27",
+     "E28",
+     "E29",
+     "E30",
+     "E31"
+    ],
+    "effect": -294827.7
+   },
+   {
+    "kind": "total_row",
+    "file": "Umsatz Nord November 2026.xlsx",
+    "cells": [
+     "G46"
+    ],
+    "effect": 449203.4
+   },
+   {
+    "kind": "old_version",
+    "file": "Süd_Nov_final.xlsx",
+    "cells": [
+     "G4",
+     "G5",
+     "G6",
+     "G7",
+     "G8",
+     "G9",
+     "G10",
+     "G11",
+     "G12",
+     "G13",
+     "G14",
+     "G15",
+     "G16",
+     "G17",
+     "G18",
+     "G19",
+     "G20",
+     "G21",
+     "G22",
+     "G23",
+     "G24",
+     "G25",
+     "G26",
+     "G27",
+     "G28",
+     "G29",
+     "G30",
+     "G31",
+     "G32",
+     "G33",
+     "G34",
+     "G35",
+     "G36"
+    ],
+    "effect": 303477.5
+   },
+   {
+    "kind": "typo_amount",
+    "file": "Umsatz Nord November 2026.xlsx",
+    "cells": [
+     "G21"
+    ],
+    "effect": 62770.5
+   },
+   {
+    "kind": "duplicate",
+    "file": "Süd_Nov_final_neu.xlsx",
+    "cells": [
+     "G27"
+    ],
+    "effect": 14616.0
+   },
+   {
+    "kind": "other_month",
+    "file": "Süd_Nov_final_neu.xlsx",
+    "cells": [
+     "G4",
+     "G5"
+    ],
+    "effect": 6164.0
+   },
+   {
+    "kind": "currency",
+    "file": "Sales Switzerland 11-2026.xlsx",
+    "cells": [
+     "G5",
+     "G6",
+     "G7",
+     "G8",
+     "G9",
+     "G10",
+     "G11",
+     "G12",
+     "G13",
+     "G14",
+     "G15",
+     "G16",
+     "G17",
+     "G18",
+     "G19",
+     "G20",
+     "G21",
+     "G22",
+     "G23",
+     "G24",
+     "G25",
+     "G26",
+     "G27",
+     "G28"
+    ],
+    "effect": -16100.86
+   },
+   {
+    "kind": "returned",
+    "file": "Ost_Nov26.xlsx",
+    "cells": [
+     "E31"
+    ],
+    "effect": 26180.0,
+    "needs_human": true
+   },
+   {
+    "kind": "cutoff",
+    "file": "Süd_Nov_final_neu.xlsx",
+    "cells": [
+     "G51"
+    ],
+    "effect": 38640.0,
+    "needs_human": true
+   },
+   {
+    "kind": "name_variant",
+    "file": "Süd_Nov_final_neu.xlsx",
+    "cells": [],
+    "effect": 0,
+    "needs_human": true,
+    "names": [
+     "PHV Filiale Ulm",
+     "VENNEMANN PAPIERHAUS",
+     "Papierhaus Vennemann GmbH"
+    ]
+   },
+   {
+    "kind": "missing_file",
+    "file": null,
+    "cells": [],
+    "effect": 0,
+    "unit": "West"
+   }
+  ]
+ },
+ "2026-12": {
+  "month": "2026-12",
+  "naive": 1604995.43,
+  "total": 1870180.92,
+  "units": {
+   "Nord": 405768.1,
+   "Ost": 268972.0,
+   "Süd": 522573.1,
+   "West": 384912.77,
+   "Schweiz": 287954.95
+  },
+  "parties": {
+   "Kanzleibedarf Obermoser": 126633.5,
+   "Rheinkontor Ahlefeld": 98742.65,
+   "Kaufhaus Lohbeck": 96306.94,
+   "Papeterie Grünspecht": 93959.0,
+   "Kontor Weyhland": 91949.3,
+   "Buchhandlung Sonnfels": 84969.5,
+   "Schreibwaren Ahlenbrook": 80991.2,
+   "Papeterie Lindensee": 80080.02,
+   "Bürohaus Siepmöller": 77765.33,
+   "Ranzen & Riemen Allgäu": 73917.0,
+   "Schreibstube Erftbrück": 66888.31,
+   "Lernland Donauried": 65997.5,
+   "Hefterei Kolbenz": 64814.0,
+   "Tessinato Ufficio": 63981.71,
+   "Zettel & Falz Aumühl": 62967.1,
+   "Buch & Bogen Harmsen": 61037.0,
+   "Librairie Montrivage": 60964.13,
+   "Bürowelt Pleissner": 58043.0,
+   "Müßig & Partner": 56058.0,
+   "Schulbedarf Nordlicht": 52063.1,
+   "Papierhaus Vennemann": 51954.5,
+   "Tintenfass Leubnitz": 47953.0,
+   "Kontor Rheinknie": 46935.7,
+   "Schulring Westfeld": 45209.54,
+   "Deichkontor Petermöhl": 43039.0,
+   "Schulmaterial Aarebrugg": 35993.39,
+   "Schulkiste Erzholz": 28988.0,
+   "Kopierwerk Elstertal": 26947.5,
+   "Atelier Blaustift": 25032.0
+  },
+  "missing": [],
+  "previous": {
+   "month": "2026-11",
+   "total": 1673608.63,
+   "units": {
+    "Nord": 386432.9,
+    "Ost": 268647.7,
+    "Süd": 420426.0,
+    "Schweiz": 248101.16,
+    "West": 350000.87
+   },
+   "parties": {
+    "Papierhaus Vennemann": 147799.6,
+    "Rheinkontor Ahlefeld": 91279.63,
+    "Papeterie Grünspecht": 77025.5,
+    "Lernland Donauried": 74984.5,
+    "Kontor Weyhland": 73497.5,
+    "Kaufhaus Lohbeck": 73222.91,
+    "Bürohaus Siepmöller": 72056.98,
+    "Papeterie Lindensee": 68964.55,
+    "Schreibwaren Ahlenbrook": 65091.5,
+    "Schreibstube Erftbrück": 63244.24,
+    "Ranzen & Riemen Allgäu": 62998.5,
+    "Zettel & Falz Aumühl": 60984.5,
+    "Schulbedarf Nordlicht": 57959.0,
+    "Buchhandlung Sonnfels": 57033.5,
+    "Tessinato Ufficio": 55033.26,
+    "Hefterei Kolbenz": 55000.0,
+    "Bürowelt Pleissner": 51060.5,
+    "Schulring Westfeld": 50197.11,
+    "Kanzleibedarf Obermoser": 49002.0,
+    "Buch & Bogen Harmsen": 49001.9,
+    "Librairie Montrivage": 48017.67,
+    "Müßig & Partner": 45042.0,
+    "Kontor Rheinknie": 43058.33,
+    "Tintenfass Leubnitz": 41022.0,
+    "Deichkontor Petermöhl": 35993.5,
+    "Schulmaterial Aarebrugg": 33027.35,
+    "Schulkiste Erzholz": 30997.1,
+    "Kopierwerk Elstertal": 22997.5,
+    "Atelier Blaustift": 18016.0
+   },
+   "comparable": 1673608.63
+  },
+  "planted": [
+   {
+    "kind": "text_numbers",
+    "file": "Ost_Dez26.xlsx",
+    "cells": [
+     "E2",
+     "E3",
+     "E4",
+     "E5",
+     "E6",
+     "E7",
+     "E8",
+     "E9",
+     "E10",
+     "E11",
+     "E12",
+     "E13",
+     "E14",
+     "E15",
+     "E16",
+     "E17",
+     "E18",
+     "E19",
+     "E20",
+     "E21",
+     "E22",
+     "E23",
+     "E24",
+     "E25",
+     "E26",
+     "E27",
+     "E28",
+     "E29",
+     "E30",
+     "E31",
+     "E32",
+     "E33"
+    ],
+    "effect": -242792.0
+   },
+   {
+    "kind": "total_row",
+    "file": "Umsatz Nord Dezember 2026.xlsx",
+    "cells": [
+     "G49"
+    ],
+    "effect": 405768.1
+   },
+   {
+    "kind": "unit_scale",
+    "file": "West Umsatz Nov+Dez.xlsx",
+    "cells": [
+     "C4",
+     "C5",
+     "C6",
+     "C7",
+     "C8"
+    ],
+    "effect": -384527.86
+   },
+   {
+    "kind": "duplicate",
+    "file": "Süd_Dez_final.xlsx",
+    "cells": [
+     "G19",
+     "G20",
+     "G21"
+    ],
+    "effect": 19171.0
+   },
+   {
+    "kind": "currency",
+    "file": "Sales Switzerland 12-2026.xlsx",
+    "cells": [
+     "G5",
+     "G6",
+     "G7",
+     "G8",
+     "G9",
+     "G10",
+     "G11",
+     "G12",
+     "G13",
+     "G14",
+     "G15",
+     "G16",
+     "G17",
+     "G18",
+     "G19",
+     "G20",
+     "G21",
+     "G22",
+     "G23",
+     "G24",
+     "G25",
+     "G26",
+     "G27",
+     "G28",
+     "G29",
+     "G30",
+     "G31",
+     "G32",
+     "G33"
+    ],
+    "effect": -19139.65
+   },
+   {
+    "kind": "returned",
+    "file": "Süd_Dez_final.xlsx",
+    "cells": [
+     "G60"
+    ],
+    "effect": 8990.0
+   },
+   {
+    "kind": "cutoff",
+    "file": "Süd_Dez_final.xlsx",
+    "cells": [
+     "G61"
+    ],
+    "effect": 11780.0
+   },
+   {
+    "kind": "carried",
+    "file": null,
+    "cells": [],
+    "effect": -38640.0
+   },
+   {
+    "kind": "credited",
+    "file": "Ost_Dez26.xlsx",
+    "cells": [
+     "E33"
+    ],
+    "effect": -26180.0
+   }
+  ]
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "1 ausstellungsstueck dabei": {
+  "signal": "none"
+ },
+ "aktion bis 13 03": {
+  "signal": "cutoff",
+  "says": {
+   "en": "promotion until March 13th",
+   "de": "Aktion bis 13.03"
+  }
+ },
+ "anlieferung bis 10 uhr": {
+  "signal": "none"
+ },
+ "birthday present": {
+  "signal": "none"
+ },
+ "call before delivery": {
+  "signal": "none"
+ },
+ "inkl hausmesse 3 st": {
+  "signal": "gross",
+  "says": {
+   "en": "including trade fair items",
+   "de": "inklusive Hausmesse"
+  }
+ },
+ "invoice to company please": {
+  "signal": "none"
+ },
+ "leave with neighbour": {
+  "signal": "none"
+ },
+ "liste vom aussendienst": {
+  "signal": "none"
+ },
+ "neu im sortiment": {
+  "signal": "none",
+  "clue": "more",
+  "says": {
+   "en": "new in assortment",
+   "de": "neu im Sortiment"
+  }
+ },
+ "per spedition": {
+  "signal": "none"
+ },
+ "please gift wrap": {
+  "signal": "none"
+ },
+ "rahmenauftrag 2027 12 haeuser": {
+  "signal": "none"
+ },
+ "selbstabholer": {
+  "signal": "none"
+ },
+ "test order payment provider check": {
+  "signal": "cancelled",
+  "says": {
+   "en": "test order",
+   "de": "Testbestellung"
+  }
+ },
+ "umlagerung kein verkauf": {
+  "signal": "cancelled",
+  "says": {
+   "en": "internal transfer, no sale",
+   "de": "Umlagerung, kein Verkauf"
+  }
+ },
+ "von hand formel ging nicht": {
+  "signal": "wrong",
+  "says": {
+   "en": "manual entry, formula failed",
+   "de": "manuelle Eingabe, Formel funktionierte nicht"
+  }
+ },
+ "ware geht erst am 02 04 raus": {
+  "signal": "cutoff",
+  "says": {
+   "en": "goods leave on April 2nd",
+   "de": "Ware geht erst am 02.04. raus"
+  }
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "2 buehne gleiche baustelle": {
+  "signal": "none"
+ },
+ "abholung durch kunde": {
+  "signal": "none"
+ },
+ "abholung": {
+  "signal": "none"
+ },
+ "ansprechpartner hr volmer": {
+  "signal": "none"
+ },
+ "bar bezahlt": {
+  "signal": "none"
+ },
+ "baustelle harleshausen": {
+  "signal": "none"
+ },
+ "buehne von uns rechnung hat pb geschrieben": {
+  "signal": "duplicate",
+  "says": {
+   "en": "invoice written by PB",
+   "de": "Rechnung hat PB geschrieben"
+  }
+ },
+ "einweisung vor ort": {
+  "signal": "none"
+ },
+ "geraet verschmutzt zurueck": {
+  "signal": "returned",
+  "says": {
+   "en": "device returned dirty",
+   "de": "Gerät verschmutzt zurück"
+  }
+ },
+ "haftungsbegrenzung abgelehnt": {
+  "signal": "none"
+ },
+ "holt hr moellers ab": {
+  "signal": "none"
+ },
+ "hr siebert": {
+  "signal": "none"
+ },
+ "kostenstelle 220 angeben": {
+  "signal": "none"
+ },
+ "lieferung 7 00 uhr": {
+  "signal": "none"
+ },
+ "mit anhaenger": {
+  "signal": "none"
+ },
+ "re ging 2x raus post mail": {
+  "signal": "duplicate",
+  "says": {
+   "en": "invoice sent twice",
+   "de": "Rechnung ging zweimal raus"
+  }
+ },
+ "reifen gewechselt": {
+  "signal": "none"
+ },
+ "schluessel im kasten": {
+  "signal": "none"
+ },
+ "vollgetankt zurueck": {
+  "signal": "returned",
+  "says": {
+   "en": "returned with full tank",
+   "de": "vollgetankt zurück"
+  }
+ },
+ "zufahrt ueber hof": {
+  "signal": "none"
+ }
+}

@@ -1,0 +1,99 @@
+{
+ "2 einsaetze": {
+  "signal": "none"
+ },
+ "abschlag 1 umsatz erst mit schlussrechnung im november": {
+  "signal": "cutoff",
+  "says": {
+   "en": "revenue only with final invoice in November",
+   "de": "Umsatz erst mit Schlussrechnung im November"
+  }
+ },
+ "anfahrt inkl": {
+  "signal": "none"
+ },
+ "ansprechpartner hr vogt": {
+  "signal": "none"
+ },
+ "auf wunsch der klinik in euro berechnet": {
+  "signal": "gross",
+  "says": {
+   "en": "calculated in Euro",
+   "de": "in Euro berechnet"
+  }
+ },
+ "bestellnr liegt vor": {
+  "signal": "none"
+ },
+ "bestellung per mail": {
+  "signal": "none"
+ },
+ "einsatz fuer nl goettingen dort berechnet": {
+  "signal": "cutoff",
+  "says": {
+   "en": "billed in Göttingen",
+   "de": "in Göttingen berechnet"
+  }
+ },
+ "ersatzteil war auf lager": {
+  "signal": "none"
+ },
+ "filiale am markt": {
+  "signal": "none"
+ },
+ "filiale weststadt": {
+  "signal": "none"
+ },
+ "kaeltemittel r 449a": {
+  "signal": "none"
+ },
+ "kv noch kein auftrag": {
+  "signal": "cancelled",
+  "says": {
+   "en": "no order yet",
+   "de": "noch kein Auftrag"
+  }
+ },
+ "monteur falk": {
+  "signal": "none"
+ },
+ "monteur seidler": {
+  "signal": "none"
+ },
+ "notdienst kollege aus halle war vor ort": {
+  "signal": "none"
+ },
+ "notdienst": {
+  "signal": "none"
+ },
+ "per e mail verschickt": {
+  "signal": "none"
+ },
+ "rechnung an zentrale geschickt": {
+  "signal": "none"
+ },
+ "rueckfrage hr lorenz erledigt": {
+  "signal": "none"
+ },
+ "schluessel beim pfoertner": {
+  "signal": "none"
+ },
+ "stammkunde": {
+  "signal": "none"
+ },
+ "techniker 07": {
+  "signal": "none"
+ },
+ "techniker 11": {
+  "signal": "none"
+ },
+ "termin war verschoben": {
+  "signal": "none"
+ },
+ "wartungsvertrag": {
+  "signal": "none"
+ },
+ "zahlungsziel 14 tage vereinbart": {
+  "signal": "none"
+ }
+}

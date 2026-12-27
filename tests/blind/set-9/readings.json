@@ -1,0 +1,15 @@
+{
+ "bestellt am 18 12 25": {
+  "signal": "cutoff",
+  "says": {
+   "en": "ordered on 18.12.25",
+   "de": "bestellt am 18.12.25"
+  }
+ },
+ "kundin wollte stornieren behaelt die ware aber": {
+  "signal": "none"
+ },
+ "ueber webshop bestellt w 70343": {
+  "signal": "none"
+ }
+}

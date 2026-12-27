@@ -1,0 +1,679 @@
+{
+  "month": "2025-10",
+  "measure": "costs",
+  "currency": "EUR",
+  "party_type": "category",
+  "total": 1094422.48,
+  "units": {
+    "Plant Görlitz": 460592.72,
+    "Plant Leeds": 183754.25,
+    "Plant Brno": 153920.66,
+    "IT": 122846.64,
+    "HR": 85770.0,
+    "Logistics": 87538.21
+  },
+  "parties": {
+    "Personnel": 613156.27,
+    "Energy & Water": 74296.09,
+    "Maintenance": 34298.92,
+    "Materials & Supplies": 27738.03,
+    "External Services": 74077.33,
+    "Freight & Postage": 49859.8,
+    "Rent & Leasing": 37807.32,
+    "Software & Licences": 32607.11,
+    "IT Hardware": 18034.45,
+    "Telecoms": 5556.02,
+    "Travel": 8821.16,
+    "Training": 18619.91,
+    "Recruiting": 18800.0,
+    "Insurance": 75233.17,
+    "Waste Disposal": 4727.77,
+    "Office Supplies": 789.13
+  },
+  "aliases": {
+    "Personnel": [
+      "Löhne und Gehälter",
+      "Payroll",
+      "Personalkosten",
+      "wages"
+    ],
+    "Energy & Water": [
+      "Energie und Wasser",
+      "Utilities",
+      "energy"
+    ],
+    "Maintenance": [
+      "Forklift maintenance",
+      "Instandhaltung",
+      "Repairs",
+      "maintenance"
+    ],
+    "Materials & Supplies": [
+      "Consumables",
+      "Hilfs- und Betriebsstoffe",
+      "Packaging",
+      "consumables"
+    ],
+    "External Services": [
+      "Consulting",
+      "Contractors",
+      "Fremdleistungen",
+      "Zeitarbeit",
+      "services"
+    ],
+    "Freight & Postage": [
+      "Carriage",
+      "Courier",
+      "Frachten und Porto",
+      "Freight customs",
+      "Freight in",
+      "Freight out",
+      "transport"
+    ],
+    "Rent & Leasing": [
+      "Mieten und Leasing",
+      "Rent and hire",
+      "Warehouse rent",
+      "rent"
+    ],
+    "Software & Licences": [
+      "Licences",
+      "SaaS",
+      "Software"
+    ],
+    "IT Hardware": [
+      "Hardware"
+    ],
+    "Telecoms": [
+      "Telefon/Internet"
+    ],
+    "Travel": [
+      "Reisekosten",
+      "travel"
+    ],
+    "Training": [
+      "Weiterbildung",
+      "training"
+    ],
+    "Recruiting": [
+      "Personalgewinnung"
+    ],
+    "Insurance": [
+      "Cargo insurance",
+      "Versicherungen",
+      "insurance"
+    ],
+    "Waste Disposal": [
+      "Entsorgung",
+      "Waste",
+      "waste"
+    ],
+    "Office Supplies": [
+      "Bürobedarf",
+      "office"
+    ]
+  },
+  "unit_aliases": {
+    "Plant Görlitz": [
+      "Werk Görlitz",
+      "Kostenstelle 1100",
+      "KST 1100",
+      "1100"
+    ],
+    "Plant Leeds": [
+      "Leeds",
+      "cost centre 1200",
+      "1200"
+    ],
+    "Plant Brno": [
+      "Brno",
+      "1300"
+    ],
+    "IT": [
+      "cost center 2100",
+      "2100"
+    ],
+    "HR": [
+      "Personalabteilung",
+      "Kostenstelle 2200",
+      "2200"
+    ],
+    "Logistics": [
+      "cost centre 2300",
+      "2300"
+    ],
+    "Marketing": [
+      "2400"
+    ]
+  },
+  "expected_units": [
+    "Plant Görlitz",
+    "Plant Leeds",
+    "Plant Brno",
+    "IT",
+    "HR",
+    "Logistics",
+    "Marketing"
+  ],
+  "missing_units": [
+    "Marketing"
+  ],
+  "previous": {
+    "month": "2025-09",
+    "total": 1056409.71,
+    "units": {
+      "Plant Görlitz": 391598.51,
+      "Plant Leeds": 183790.2,
+      "Plant Brno": 164555.94,
+      "IT": 118917.54,
+      "HR": 66830.0,
+      "Logistics": 95459.92,
+      "Marketing": 35257.6
+    },
+    "like_for_like_total": 1021152.11
+  },
+  "rates": {
+    "GBP": 1.1482,
+    "CZK": 0.0411,
+    "USD": 0.8597
+  },
+  "planted": [
+    {
+      "id": "p01",
+      "kind": "currency",
+      "file": "Leeds costs 2025.xlsx",
+      "sheet": "Costs 2025",
+      "rows": [
+        2
+      ],
+      "cells": [
+        "A2"
+      ],
+      "scope": "sheet",
+      "effect_on_total": -23717.46,
+      "changes": "total",
+      "needs_human": true,
+      "what": "The whole Leeds sheet is in pounds; the October rate is in none of the files (the report only gives the September rate)."
+    },
+    {
+      "id": "p02",
+      "kind": "currency",
+      "file": "brno_oct2025.csv",
+      "sheet": null,
+      "rows": [],
+      "cells": [
+        "F1"
+      ],
+      "scope": "file",
+      "effect_on_total": 3591107.64,
+      "changes": "total",
+      "needs_human": true,
+      "what": "All Brno amounts are in Czech crowns; the October rate is in none of the files."
+    },
+    {
+      "id": "p03",
+      "kind": "currency",
+      "file": "IT spend Oct-25.xlsx",
+      "sheet": "October",
+      "rows": [
+        8,
+        13,
+        18,
+        26,
+        30,
+        34,
+        40,
+        45
+      ],
+      "cells": [
+        "F8",
+        "F13",
+        "F18",
+        "F26",
+        "F30",
+        "F34",
+        "F40",
+        "F45"
+      ],
+      "scope": "rows",
+      "effect_on_total": 3005.53,
+      "changes": "total",
+      "needs_human": true,
+      "what": "Eight invoices are in US dollars (column Cur.) between euro rows, and the total of the file simply adds dollars and euros; the October rate is in none of the files."
+    },
+    {
+      "id": "p04",
+      "kind": "unit_scale",
+      "file": "Kostenstelle 2200 Okt 25.xlsx",
+      "sheet": "2200",
+      "rows": [
+        2
+      ],
+      "cells": [
+        "A2"
+      ],
+      "scope": "sheet",
+      "effect_on_total": -85684.23,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The figures are in thousands of euros ('Werte in T€'), all other files are in whole currency units."
+    },
+    {
+      "id": "p05",
+      "kind": "header",
+      "file": "Kostenstelle 2200 Okt 25.xlsx",
+      "sheet": "2200",
+      "rows": [
+        4,
+        5
+      ],
+      "cells": [
+        "D4",
+        "D5",
+        "E5"
+      ],
+      "scope": "column",
+      "effect_on_total": -7370.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Two-line header: under 'Oktober 2025' the plan stands before the actual figures, only the second 'Ist' column counts; the cost type is written only in the first line of each block."
+    },
+    {
+      "id": "p06",
+      "kind": "sign",
+      "file": "Logistics_GL_extract_202510.xlsx",
+      "sheet": "Oct-25",
+      "rows": [
+        2
+      ],
+      "cells": [
+        "G4"
+      ],
+      "scope": "column",
+      "effect_on_total": -172546.42,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The ledger extract shows costs with a minus sign and credits with a plus sign, all other files show costs as positive amounts."
+    },
+    {
+      "id": "p07",
+      "kind": "total_row",
+      "file": "KST 1100 Görlitz Buchungen 10-2025.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        43,
+        44
+      ],
+      "cells": [
+        "F43",
+        "F44"
+      ],
+      "scope": "rows",
+      "effect_on_total": 297510.06,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Two 'Übertrag' lines (amount carried forward at the page break) stand between the bookings and are not costs."
+    },
+    {
+      "id": "p08",
+      "kind": "text_note",
+      "file": "KST 1100 Görlitz Buchungen 10-2025.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        31
+      ],
+      "cells": [
+        "G31"
+      ],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": false,
+      "what": "The remark says that this booking is on the wrong cost centre and belongs to 2300, so it moves from Plant Görlitz to Logistics."
+    },
+    {
+      "id": "p09",
+      "kind": "duplicate",
+      "file": "KST 1100 Görlitz Buchungen 10-2025.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        25
+      ],
+      "cells": [
+        "F25"
+      ],
+      "scope": "rows",
+      "effect_on_total": 4385.0,
+      "changes": "total",
+      "needs_human": true,
+      "what": "The haulier's invoice RB-88213 is also booked in Logistics_GL_extract_202510.xlsx (row 21); it counts once, and the person in charge says it is a Logistics cost."
+    },
+    {
+      "id": "p10",
+      "kind": "duplicate",
+      "file": "brno_oct2025.csv",
+      "sheet": null,
+      "rows": [
+        12,
+        39
+      ],
+      "cells": [
+        "F39"
+      ],
+      "scope": "rows",
+      "effect_on_total": 2642.73,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The same supplier invoice was booked twice, once as FV-2025-1187 and once as FV 2025/1187, with the same amount for the same repair."
+    },
+    {
+      "id": "p11",
+      "kind": "other_month",
+      "file": "KST 1100 Görlitz Buchungen 10-2025.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        5
+      ],
+      "cells": [
+        "A5"
+      ],
+      "scope": "rows",
+      "effect_on_total": 3480.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "This invoice is dated 30 September 2025 and does not belong in October."
+    },
+    {
+      "id": "p12",
+      "kind": "typo_amount",
+      "file": "Leeds costs 2025.xlsx",
+      "sheet": "Costs 2025",
+      "rows": [
+        12
+      ],
+      "cells": [
+        "M12"
+      ],
+      "scope": "rows",
+      "effect_on_total": 3255.15,
+      "changes": "total",
+      "needs_human": true,
+      "what": "Water costs jump from about 310 to 3,150.00 in October; the person in charge confirms a slipped decimal point, the bill was 315.00 GBP."
+    },
+    {
+      "id": "p13",
+      "kind": "number_format",
+      "file": "brno_oct2025.csv",
+      "sheet": null,
+      "rows": [
+        26,
+        29,
+        31,
+        32,
+        33,
+        36
+      ],
+      "cells": [
+        "F26",
+        "F29",
+        "F31",
+        "F32",
+        "F33",
+        "F36"
+      ],
+      "scope": "rows",
+      "effect_on_total": -3053.55,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Six rows are typed in Czech style ('18 460,00' with a space and a decimal comma) while the rest of the file uses '18,460.00'; if they are not understood they drop out."
+    },
+    {
+      "id": "p14",
+      "kind": "date_format",
+      "file": "IT spend Oct-25.xlsx",
+      "sheet": "October",
+      "rows": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "cells": [
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18",
+        "A19",
+        "A20",
+        "A21",
+        "A22"
+      ],
+      "scope": "rows",
+      "effect_on_total": -42767.89,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Dates are text in American order (month first); read the European way these rows would fall into other months, for example 10/03/2025 into March."
+    },
+    {
+      "id": "p15",
+      "kind": "hidden",
+      "file": "IT spend Oct-25.xlsx",
+      "sheet": "Parked",
+      "rows": [
+        4,
+        5,
+        6
+      ],
+      "cells": [
+        "F4",
+        "F5",
+        "F6"
+      ],
+      "scope": "sheet",
+      "effect_on_total": -8534.5,
+      "changes": "total",
+      "needs_human": true,
+      "what": "A hidden sheet holds three October invoices that are not in the main list; the person in charge says they count."
+    },
+    {
+      "id": "p16",
+      "kind": "broken_cell",
+      "file": "IT spend Oct-25.xlsx",
+      "sheet": "October",
+      "rows": [
+        19
+      ],
+      "cells": [
+        "F19"
+      ],
+      "scope": "rows",
+      "effect_on_total": -1980.0,
+      "changes": "total",
+      "needs_human": true,
+      "what": "The amount says 'tbc' because the invoice had not arrived; the person in charge knows it, 1,980.00 EUR."
+    },
+    {
+      "id": "p17",
+      "kind": "gross_net",
+      "file": "Logistics_GL_extract_202510.xlsx",
+      "sheet": "Oct-25",
+      "rows": [
+        12,
+        17,
+        30
+      ],
+      "cells": [
+        "G12",
+        "G17",
+        "G30"
+      ],
+      "scope": "rows",
+      "effect_on_total": 472.15,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Three rows include 19 % VAT according to the remark, all other rows are net."
+    },
+    {
+      "id": "p18",
+      "kind": "name_variant",
+      "file": "KST 1100 Görlitz Buchungen 10-2025.xlsx",
+      "sheet": "Buchungen",
+      "rows": [],
+      "cells": [
+        "D4"
+      ],
+      "scope": "column",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": false,
+      "what": "Görlitz uses German cost types ('Instandhaltung', 'Frachten und Porto', ...) for the same categories that are English in the group report."
+    },
+    {
+      "id": "p19",
+      "kind": "name_variant",
+      "file": "KST 1100 Görlitz Buchungen 10-2025.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        24,
+        38,
+        52,
+        68
+      ],
+      "cells": [
+        "D24",
+        "D38",
+        "D52",
+        "D68"
+      ],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": true,
+      "what": "'Zeitarbeit' (temporary staff from an agency) is no category of the group report; the person in charge counts it as External Services, not as Personnel."
+    },
+    {
+      "id": "p20",
+      "kind": "missing_file",
+      "file": "Group cost report 2025-09.xlsx",
+      "sheet": "Sep 2025",
+      "rows": [
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74
+      ],
+      "cells": [],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "nothing",
+      "needs_human": false,
+      "what": "Marketing (cost centre 2400) is in the September report, which says that all seven cost centres send figures every month, but there is no October file from Marketing."
+    }
+  ],
+  "traps": [
+    {
+      "id": "t01",
+      "file": "KST 1100 Görlitz Buchungen 10-2025.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        13
+      ],
+      "what": "The insurance premium for a whole year (68,400.00) is by far the largest invoice, but it is real and is booked in one month."
+    },
+    {
+      "id": "t02",
+      "file": "KST 1100 Görlitz Buchungen 10-2025.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        17,
+        22,
+        23
+      ],
+      "what": "Booking, reversal and corrected booking: all three rows stay, together they give the right 1,284.50."
+    },
+    {
+      "id": "t03",
+      "file": "KST 1100 Görlitz Buchungen 10-2025.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        6,
+        7
+      ],
+      "what": "Two leasing invoices with the same amount on the same day, but for two contracts (4471 and 4472): both count."
+    },
+    {
+      "id": "t04",
+      "file": "KST 1100 Görlitz Buchungen 10-2025.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        42
+      ],
+      "what": "A real credit note from the gas supplier; the negative amount is right."
+    },
+    {
+      "id": "t05",
+      "file": "IT spend Oct-25.xlsx",
+      "sheet": "October",
+      "rows": [
+        14
+      ],
+      "what": "The contract ends in December, but the remark itself says that this invoice still has to be paid."
+    },
+    {
+      "id": "t06",
+      "file": "Leeds costs 2025.xlsx",
+      "sheet": "Costs 2025",
+      "rows": [
+        4
+      ],
+      "what": "The columns for November and December are a forecast; they are no bookings of a wrong month and have nothing to do with October."
+    },
+    {
+      "id": "t07",
+      "file": "IT spend Oct-25.xlsx",
+      "sheet": "October",
+      "rows": [
+        17,
+        36
+      ],
+      "what": "Copperlane Security Ltd and Copperline Systems GmbH are two different suppliers."
+    },
+    {
+      "id": "t08",
+      "file": "Logistics_GL_extract_202510.xlsx",
+      "sheet": "Oct-25",
+      "rows": [
+        15,
+        34
+      ],
+      "what": "The two amounts with a plus sign are credits, they reduce the costs of Logistics."
+    }
+  ]
+}

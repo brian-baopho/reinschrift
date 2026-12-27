@@ -1,0 +1,140 @@
+{
+ "anfahrt enthalten": {
+  "signal": "gross",
+  "says": {
+   "en": "travel costs included",
+   "de": "Anfahrt enthalten"
+  }
+ },
+ "bestellung per mail": {
+  "signal": "none"
+ },
+ "elektrostapler tf 16": {
+  "signal": "none"
+ },
+ "elektrostapler tf 20": {
+  "signal": "none"
+ },
+ "ersatzteile lt lieferschein abholung durch kunde": {
+  "signal": "none"
+ },
+ "ersatzteile lt lieferschein rechnung per post": {
+  "signal": "none"
+ },
+ "ersatzteile lt lieferschein": {
+  "signal": "none"
+ },
+ "fahrerschulung person": {
+  "signal": "none"
+ },
+ "finanzierung ueber hausbank des kunden": {
+  "signal": "none"
+ },
+ "flottentausch werk 2 rahmenvertrag": {
+  "signal": "none"
+ },
+ "gebrauchtstapler auslieferung ab lager chemnitz": {
+  "signal": "none"
+ },
+ "gebrauchtstapler": {
+  "signal": "none"
+ },
+ "geraet 1147": {
+  "signal": "none"
+ },
+ "geraet 1152": {
+  "signal": "none"
+ },
+ "geraet kommt aus chemnitz": {
+  "signal": "none"
+ },
+ "geraetepass aktualisiert": {
+  "signal": "none"
+ },
+ "handhubwagen hw 25 rechnung per post": {
+  "signal": "none"
+ },
+ "handhubwagen hw 25 unterschrift liegt vor": {
+  "signal": "none"
+ },
+ "handhubwagen hw 25": {
+  "signal": "none"
+ },
+ "inkl seitenschieber": {
+  "signal": "none"
+ },
+ "kunde fragt nach stornofrist im mietvertrag ist erledigt": {
+  "signal": "none"
+ },
+ "lt lieferschein": {
+  "signal": "none"
+ },
+ "miete dieselstapler monat": {
+  "signal": "none"
+ },
+ "miete elektrostapler monat anfahrt enthalten": {
+  "signal": "none"
+ },
+ "miete elektrostapler monat geraetepass aktualisiert": {
+  "signal": "none"
+ },
+ "miete elektrostapler monat": {
+  "signal": "none"
+ },
+ "miete hochhubwagen monat lt lieferschein": {
+  "signal": "none"
+ },
+ "miete hochhubwagen monat": {
+  "signal": "none"
+ },
+ "miete maerz rechnung erst am 1 4 geschrieben": {
+  "signal": "cutoff",
+  "says": {
+   "en": "invoice written on April 1st",
+   "de": "Rechnung erst am 1.4. geschrieben"
+  }
+ },
+ "nachgetragen": {
+  "signal": "none"
+ },
+ "notdienst": {
+  "signal": "none"
+ },
+ "reparatur std": {
+  "signal": "none"
+ },
+ "termin vormittags": {
+  "signal": "none"
+ },
+ "traktionsbatterie 48 v geraetepass aktualisiert": {
+  "signal": "none"
+ },
+ "traktionsbatterie 48 v": {
+  "signal": "none"
+ },
+ "unterschrift liegt vor": {
+  "signal": "none"
+ },
+ "uvv pruefung": {
+  "signal": "none"
+ },
+ "ware kommt erst in kw 16 rechnung ist raus": {
+  "signal": "cutoff",
+  "says": {
+   "en": "delivery in week 16",
+   "de": "Ware kommt erst in KW 16"
+  }
+ },
+ "wartung gross abholung durch kunde": {
+  "signal": "none"
+ },
+ "wartung gross": {
+  "signal": "none"
+ },
+ "wartung klein geraetepass aktualisiert": {
+  "signal": "none"
+ },
+ "wartung klein": {
+  "signal": "none"
+ }
+}

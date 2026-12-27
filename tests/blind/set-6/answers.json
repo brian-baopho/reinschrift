@@ -1,0 +1,14 @@
+{
+ "cutoff": "invoice",
+ "remark:onlineshop_2025-11_teil2.csv|CSV|G39": "out",
+ "counts:laden freiburg|voucher": "out",
+ "rate:CHF": "1.0713",
+ "renamed:tochter basel|basel": "yes",
+ "renamed:marktplatz|marktplatz payout": "yes",
+ "typo:Fachhandel_RgAusgang_Nov25.xlsx|Rechnungen|I75": "other",
+ "duplicate:onlineshop_2025-11_teil2.csv|CSV|G39": "out",
+ "counts:fachhandel|consignment": "out",
+ "same:260mm linde teller|260mm teller": "yes",
+ "same:260mm birke teller|260mm teller": "no",
+ "names": "yes"
+}

@@ -1,0 +1,16 @@
+{
+ "rate:USD": "0.8642",
+ "rate:GBP": "1.1364",
+ "rate:CHF": "1.0738",
+ "unit:Sales & Marketing costs November.xlsx|Costs|G12": "Sales & Marketing",
+ "duplicate:Sheffield costs Nov-25.xlsx|Nov-25|G53": "out",
+ "cancelled:Winterthur_Aufwand_11-2025.xlsx|Journal|G33": "out",
+ "sign:sheffield": "minus",
+ "remark:KST_4100_4200_Nov25.csv|CSV|H35": "in",
+ "counts:verwaltung|vat": "in",
+ "returned": "in",
+ "broken:Sales & Marketing costs November.xlsx|Costs|G32": "3400",
+ "names": "yes",
+ "typo:Kostenbericht_Werk_Regensburg_2025.xlsx|Kosten 2025|O21": "other",
+ "move:KST_4100_4200_Nov25.csv|CSV|H35": "HR"
+}

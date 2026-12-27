@@ -1,0 +1,79 @@
+{
+ "aktion nach weihnachten": {
+  "signal": "cutoff",
+  "says": {
+   "en": "promotion after Christmas",
+   "de": "Aktion nach Weihnachten"
+  }
+ },
+ "customer asked for an invoice": {
+  "signal": "none"
+ },
+ "eine woche ausverkauft": {
+  "signal": "none",
+  "clue": "more",
+  "says": {
+   "en": "sold out for a week",
+   "de": "eine Woche ausverkauft"
+  }
+ },
+ "erstausstattung 9 haeuser": {
+  "signal": "none"
+ },
+ "gift wrap": {
+  "signal": "none"
+ },
+ "left with neighbour": {
+  "signal": "none"
+ },
+ "lieferung montags": {
+  "signal": "none"
+ },
+ "mit gravur": {
+  "signal": "none"
+ },
+ "nachschub bestellt": {
+  "signal": "none",
+  "clue": "more",
+  "says": {
+   "en": "replenishment ordered",
+   "de": "Nachschub bestellt"
+  }
+ },
+ "neue roestung seit 11 01": {
+  "signal": "none",
+  "clue": "more",
+  "says": {
+   "en": "new roast since Jan 11th",
+   "de": "neue Röstung seit 11.01"
+  }
+ },
+ "neue roestung seit 18 1": {
+  "signal": "none"
+ },
+ "preis gilt bis ende maerz": {
+  "signal": "none"
+ },
+ "restposten": {
+  "signal": "none"
+ },
+ "selbstabholer": {
+  "signal": "none"
+ },
+ "sent to a parcel shop": {
+  "signal": "none"
+ },
+ "steht jetzt bei der kasse": {
+  "signal": "none"
+ },
+ "umtausch gegen groesse 4 geht nicht": {
+  "signal": "returned",
+  "says": {
+   "en": "exchange for size 4 not possible",
+   "de": "Umtausch gegen Größe 4 geht nicht"
+  }
+ },
+ "vorfuehrgeraet steht im laden": {
+  "signal": "none"
+ }
+}

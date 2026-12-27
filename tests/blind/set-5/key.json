@@ -1,0 +1,596 @@
+{
+  "month": "2027-02",
+  "measure": "costs",
+  "currency": "EUR",
+  "party_type": "category",
+  "total": 1160185.21,
+  "units": {
+    "Head Office": 410900.0,
+    "Plant Dayton": 193978.49,
+    "Plant Linz": 369783.64,
+    "Plant Telford": 185523.08
+  },
+  "parties": {
+    "Consumables": 13275.78,
+    "Energy": 42346.33,
+    "Freight": 25900.36,
+    "IT": 40124.52,
+    "Insurance": 36767.02,
+    "Maintenance": 25279.66,
+    "Marketing": 24048.19,
+    "Office supplies": 2569.87,
+    "Personnel": 762040.11,
+    "Professional fees": 39888.74,
+    "Rent and leasing": 66021.08,
+    "Temporary staff": 42869.49,
+    "Training": 10858.95,
+    "Travel": 24578.39,
+    "Waste disposal": 3616.72
+  },
+  "aliases": {
+    "Consumables": [
+      "Cutting oils & coolants",
+      "Hilfs- und Betriebsstoffe",
+      "Shop supplies",
+      "Workshop consumables"
+    ],
+    "Energy": [
+      "Electricity",
+      "Erdgas",
+      "Gas",
+      "Strom",
+      "Strom und Heizung",
+      "Utilities"
+    ],
+    "Freight": [
+      "Ausgangsfracht",
+      "Carriage outwards",
+      "Outbound freight"
+    ],
+    "IT": [
+      "EDV",
+      "IT & software",
+      "Software subscriptions"
+    ],
+    "Insurance": [
+      "Versicherung",
+      "Versicherungen"
+    ],
+    "Maintenance": [
+      "Equipment repair",
+      "Instandhaltung",
+      "Repairs - buildings",
+      "Repairs - machinery"
+    ],
+    "Marketing": [
+      "Exhibitions & advertising",
+      "Messen und Werbung",
+      "Trade shows",
+      "Werbung/Messen"
+    ],
+    "Office supplies": [
+      "Bürobedarf",
+      "Büromaterial",
+      "Stationery & postage"
+    ],
+    "Personnel": [
+      "Employer's NI",
+      "Gehälter",
+      "Lohnnebenkosten",
+      "Löhne",
+      "Payroll",
+      "Payroll taxes & benefits",
+      "Pension contributions",
+      "Soziale Abgaben",
+      "Wages & salaries"
+    ],
+    "Professional fees": [
+      "Audit fee",
+      "Beratung",
+      "Jahresabschluss und Prüfung",
+      "Legal & accounting",
+      "Legal & professional",
+      "Rechts- und Beratungskosten"
+    ],
+    "Rent and leasing": [
+      "Building lease",
+      "Büromiete",
+      "Forklift hire",
+      "Hallenmiete",
+      "Kfz-Leasing",
+      "Site rent",
+      "Staplerleasing"
+    ],
+    "Temporary staff": [
+      "Agency staff",
+      "Leasingpersonal",
+      "Temp labor",
+      "Zeitarbeit"
+    ],
+    "Training": [
+      "Aus- und Weiterbildung",
+      "Safety training",
+      "Staff training",
+      "Weiterbildung"
+    ],
+    "Travel": [
+      "Reisekosten",
+      "T&E",
+      "Travel & subsistence"
+    ],
+    "Waste disposal": [
+      "Entsorgung",
+      "Skip hire & waste",
+      "Trash removal"
+    ]
+  },
+  "unit_aliases": {
+    "Plant Linz": [
+      "Werk Linz",
+      "Linz"
+    ],
+    "Plant Telford": [
+      "Telford"
+    ],
+    "Plant Dayton": [
+      "Dayton"
+    ],
+    "Plant Brno": [
+      "Brno"
+    ],
+    "Head Office": [
+      "Zentrale Regensburg",
+      "Zentrale"
+    ]
+  },
+  "expected_units": [
+    "Head Office",
+    "Plant Brno",
+    "Plant Dayton",
+    "Plant Linz",
+    "Plant Telford"
+  ],
+  "missing_units": [
+    "Plant Brno"
+  ],
+  "previous": {
+    "month": "2027-01",
+    "total": 1208215.73,
+    "units": {
+      "Head Office": 384840.0,
+      "Plant Brno": 100101.55,
+      "Plant Dayton": 187029.13,
+      "Plant Linz": 343156.0,
+      "Plant Telford": 193089.05
+    },
+    "like_for_like_total": 1108114.18
+  },
+  "rates": {
+    "GBP": 1.1682,
+    "USD": 0.9217
+  },
+  "planted": [
+    {
+      "id": "p01",
+      "kind": "old_version",
+      "file": "Telford opex FY27 P08 flash.xlsx",
+      "sheet": "Opex",
+      "rows": [],
+      "cells": [],
+      "scope": "file",
+      "effect_on_total": 187250.78,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Flash estimate of Telford from 26 February; the final file of 5 March replaces it, and adding both would count Telford twice."
+    },
+    {
+      "id": "p02",
+      "kind": "missing_file",
+      "file": null,
+      "sheet": null,
+      "rows": [],
+      "cells": [],
+      "scope": "file",
+      "effect_on_total": 0.0,
+      "changes": "nothing",
+      "needs_human": true,
+      "what": "Plant Brno is in the January report but has sent no file for February."
+    },
+    {
+      "id": "p03",
+      "kind": "currency",
+      "file": "Telford opex FY27 P08.xlsx",
+      "sheet": "Opex",
+      "rows": [],
+      "cells": [
+        "A2"
+      ],
+      "scope": "file",
+      "effect_on_total": -26712.02,
+      "changes": "total",
+      "needs_human": true,
+      "what": "All amounts of Telford are in British pounds and must be converted with the rate of the month."
+    },
+    {
+      "id": "p04",
+      "kind": "header",
+      "file": "Telford opex FY27 P08.xlsx",
+      "sheet": "Opex",
+      "rows": [],
+      "cells": [
+        "J5"
+      ],
+      "scope": "column",
+      "effect_on_total": -2693.55,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The columns are periods of a financial year that starts on 1 July, so February is P08, and whoever takes P02 gets the figures of August."
+    },
+    {
+      "id": "p05",
+      "kind": "sign",
+      "file": "Telford opex FY27 P08.xlsx",
+      "sheet": "Opex",
+      "rows": [],
+      "cells": [
+        "J5"
+      ],
+      "scope": "column",
+      "effect_on_total": -371046.16,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Costs are shown as negative numbers in brackets, so the sign of the whole column must be turned."
+    },
+    {
+      "id": "p06",
+      "kind": "total_row",
+      "file": "Telford opex FY27 P08.xlsx",
+      "sheet": "Opex",
+      "rows": [
+        8,
+        15
+      ],
+      "cells": [
+        "J8",
+        "J15"
+      ],
+      "scope": "rows",
+      "effect_on_total": 7057.56,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The two 'of which' lines are already contained in the line above them and must not be added again."
+    },
+    {
+      "id": "p07",
+      "kind": "broken_cell",
+      "file": "Telford opex FY27 P08.xlsx",
+      "sheet": "Opex",
+      "rows": [
+        31
+      ],
+      "cells": [
+        "J31"
+      ],
+      "scope": "rows",
+      "effect_on_total": -2187.45,
+      "changes": "total",
+      "needs_human": true,
+      "what": "The insurance cost for February shows #REF! (and so does the total of the file); the amount must be asked for."
+    },
+    {
+      "id": "p08",
+      "kind": "other",
+      "file": "Linz_Kostenbuchungen_2027-02.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        90
+      ],
+      "cells": [
+        "G90"
+      ],
+      "scope": "rows",
+      "effect_on_total": 38500.0,
+      "changes": "total",
+      "needs_human": true,
+      "what": "'Konzernumlage' is an internal charge from Head Office whose costs are already in the Head Office file, so it does not count."
+    },
+    {
+      "id": "p09",
+      "kind": "sign",
+      "file": "Linz_Kostenbuchungen_2027-02.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        29,
+        38,
+        54,
+        63
+      ],
+      "cells": [
+        "H29",
+        "H38",
+        "H54",
+        "H63"
+      ],
+      "scope": "rows",
+      "effect_on_total": 8324.1,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Postings with 'H' (Haben, credit) are written without a minus and must be deducted."
+    },
+    {
+      "id": "p10",
+      "kind": "currency",
+      "file": "Linz_Kostenbuchungen_2027-02.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        46
+      ],
+      "cells": [
+        "G46"
+      ],
+      "scope": "rows",
+      "effect_on_total": 115.88,
+      "changes": "total",
+      "needs_human": true,
+      "what": "The note says that this amount is still in US dollars, although the column is in euros."
+    },
+    {
+      "id": "p11",
+      "kind": "text_note",
+      "file": "Linz_Kostenbuchungen_2027-02.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        52
+      ],
+      "cells": [
+        "G52"
+      ],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": false,
+      "what": "The note says that these are costs of Head Office which were posted in Linz by mistake."
+    },
+    {
+      "id": "p12",
+      "kind": "other_month",
+      "file": "Linz_Kostenbuchungen_2027-02.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        92,
+        93
+      ],
+      "cells": [
+        "A92",
+        "A93"
+      ],
+      "scope": "rows",
+      "effect_on_total": 509.1,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The list was exported without an end date, so two postings of 1 and 2 March are in it; the posting date decides."
+    },
+    {
+      "id": "p13",
+      "kind": "typo_amount",
+      "file": "Linz_Kostenbuchungen_2027-02.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        26
+      ],
+      "cells": [
+        "G26"
+      ],
+      "scope": "rows",
+      "effect_on_total": 58320.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The electricity instalment is ten times too high: the posting text says 6.480,00, the amount is 64,800.00."
+    },
+    {
+      "id": "p14",
+      "kind": "name_variant",
+      "file": "Linz_Kostenbuchungen_2027-02.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        19,
+        20,
+        41,
+        43,
+        55,
+        56,
+        79,
+        86
+      ],
+      "cells": [
+        "E19",
+        "E20",
+        "E41",
+        "E43",
+        "E55",
+        "E56",
+        "E79",
+        "E86"
+      ],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": false,
+      "what": "'Leasingpersonal' is the Austrian word for agency workers, so these rows are Temporary staff and not Rent and leasing."
+    },
+    {
+      "id": "p15",
+      "kind": "unit_scale",
+      "file": "Zentrale_KST-Bericht_2027.xlsx",
+      "sheet": "Ist-Plan 2027",
+      "rows": [],
+      "cells": [
+        "A2"
+      ],
+      "scope": "file",
+      "effect_on_total": -405174.42,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The Head Office report is in thousand euros (TEUR)."
+    },
+    {
+      "id": "p16",
+      "kind": "header",
+      "file": "Zentrale_KST-Bericht_2027.xlsx",
+      "sheet": "Ist-Plan 2027",
+      "rows": [],
+      "cells": [
+        "F5"
+      ],
+      "scope": "column",
+      "effect_on_total": -6230.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Every month has the two columns 'Ist' (actual) and 'Plan' (budget); only 'Ist' counts."
+    },
+    {
+      "id": "p17",
+      "kind": "currency",
+      "file": "dayton_gl_detail_feb2027.csv",
+      "sheet": null,
+      "rows": [],
+      "cells": [
+        "F1"
+      ],
+      "scope": "file",
+      "effect_on_total": 16478.81,
+      "changes": "total",
+      "needs_human": true,
+      "what": "All amounts of Dayton are in US dollars and must be converted with the rate of the month."
+    },
+    {
+      "id": "p18",
+      "kind": "date_format",
+      "file": "dayton_gl_detail_feb2027.csv",
+      "sheet": null,
+      "rows": [],
+      "cells": [
+        "A1"
+      ],
+      "scope": "column",
+      "effect_on_total": -102932.46,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Dates are written month first; read as day first, the postings of 1 February and of 3 to 12 February would fall into other months and get lost."
+    },
+    {
+      "id": "p19",
+      "kind": "cancelled",
+      "file": "dayton_gl_detail_feb2027.csv",
+      "sheet": null,
+      "rows": [
+        23
+      ],
+      "cells": [
+        "F23"
+      ],
+      "scope": "rows",
+      "effect_on_total": 591.87,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The memo says that this payment was voided; the replacement of 18 February is also in the list."
+    },
+    {
+      "id": "p20",
+      "kind": "duplicate",
+      "file": "dayton_gl_detail_feb2027.csv",
+      "sheet": null,
+      "rows": [
+        33,
+        52
+      ],
+      "cells": [
+        "F52"
+      ],
+      "scope": "rows",
+      "effect_on_total": 1718.05,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The same repair invoice was entered twice, once as INV-20931 and a week later as 20931."
+    }
+  ],
+  "traps": [
+    {
+      "id": "t01",
+      "file": "Linz_Kostenbuchungen_2027-02.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        8,
+        15
+      ],
+      "what": "The document date is in January, but the posting date is in February, so both postings count for February."
+    },
+    {
+      "id": "t02",
+      "file": "Linz_Kostenbuchungen_2027-02.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        5,
+        6
+      ],
+      "what": "Two equal leasing instalments on the same day are right, because there are two forklifts."
+    },
+    {
+      "id": "t03",
+      "file": "Linz_Kostenbuchungen_2027-02.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        16
+      ],
+      "what": "The insurance premium is very high because it is paid once a year in February; it counts in full."
+    },
+    {
+      "id": "t04",
+      "file": "Linz_Kostenbuchungen_2027-02.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        49
+      ],
+      "what": "The note says that the invoice came twice but was posted only once, so nothing has to be removed."
+    },
+    {
+      "id": "t05",
+      "file": "Telford opex FY27 P08.xlsx",
+      "sheet": "Opex",
+      "rows": [
+        17
+      ],
+      "what": "A positive amount among negative costs is a genuine refund and reduces the costs."
+    },
+    {
+      "id": "t06",
+      "file": "dayton_gl_detail_feb2027.csv",
+      "sheet": null,
+      "rows": [
+        3,
+        19,
+        32,
+        53
+      ],
+      "what": "Four equal amounts of the same haulier are four weekly pickups."
+    },
+    {
+      "id": "t07",
+      "file": "dayton_gl_detail_feb2027.csv",
+      "sheet": null,
+      "rows": [
+        63
+      ],
+      "what": "Negative amount for returned goods, entered correctly."
+    },
+    {
+      "id": "t08",
+      "file": "Linz_Kostenbuchungen_2027-02.xlsx",
+      "sheet": "Buchungen",
+      "rows": [
+        71
+      ],
+      "what": "A trip from Linz to Head Office is a cost of Linz, although the text names Head Office."
+    }
+  ]
+}

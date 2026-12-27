@@ -1,0 +1,38 @@
+{
+ "50 % of this invoice other half is it": {
+  "signal": "none"
+ },
+ "50 % share other half is booked in r d": {
+  "signal": "none"
+ },
+ "bruttobetrag lt rechnung 19 %": {
+  "signal": "gross",
+  "says": {
+   "en": "gross amount including 19% VAT",
+   "de": "Bruttobetrag inklusive 19% USt"
+  }
+ },
+ "building a": {
+  "signal": "none"
+ },
+ "building b": {
+  "signal": "none"
+ },
+ "contract period 01 jan 31 dec 2026 invoiced in advance": {
+  "signal": "cutoff",
+  "says": {
+   "en": "belongs to 2026",
+   "de": "gehört zu 2026"
+  }
+ },
+ "rechnung noch nicht da": {
+  "signal": "none"
+ },
+ "reverse charge rechnung ohne ust": {
+  "signal": "gross",
+  "says": {
+   "en": "reverse charge without VAT",
+   "de": "Reverse Charge ohne USt"
+  }
+ }
+}
