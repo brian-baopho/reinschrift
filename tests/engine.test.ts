@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { bestSpelling, groupNames } from '../src/engine/names.ts'
 import type { Report } from '../src/engine/close.ts'
-import { sourcesOf, tell } from '../src/engine/story.ts'
+import { isVague, otherwise, reach, sourcesOf, tell } from '../src/engine/story.ts'
 import { en } from '../src/words/en.ts'
 import { formats } from '../src/words/format.ts'
 import { asked, book, broken, causes, close, day, euros, formula, francs, parties, sheet, struck, units, type Value } from './desk.ts'
@@ -309,6 +309,14 @@ describe('what counts', () => {
     expect(asked(r)).toEqual(['cutoff', 'returned'])
     expect(r.outcomes.map(euros).sort()).toEqual([1600, 1650, 1670, 1720])
     expect(units(close(books, { cutoff: 'delivery', returned: 'in' })).Nord).toBe(850)
+  })
+
+  it('promises no digit while an amount is missing', () => {
+    const books = [book('Nord Mai 2026.xlsx', [headed, ...plain(), ['R-111', day('2026-05-22'), 'Kunde Y', undefined, undefined, 'folgt', '', '']]), other]
+    const r = close(books)
+    expect([asked(r), isVague(r), reach(r)]).toEqual([['broken'], true, undefined])
+    const typed = close(books, { [r.questions[0].id]: '70' })
+    expect([typed.total, otherwise(typed, typed.questions[0])]).toEqual([r.total + 7000, r.total])
   })
 
   it('expects goods that leave next month to count next month, and a late invoice for a closed month to count now', () => {

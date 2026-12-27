@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { MODEL } from '../ai/model.ts'
 import { meaningOf } from '../ai/notes.ts'
 import { readingOf } from '../engine/desk.ts'
-import { type Report, totalWith } from '../engine/close.ts'
+import type { Report } from '../engine/close.ts'
 import { nameKey } from '../engine/names.ts'
 import { openOnes } from '../engine/story.ts'
 import type { Question } from '../engine/types.ts'
@@ -42,7 +42,7 @@ export function Questions({ report, w, turn, onTurn, onAnswer, onTry, tried }: P
   const all = report.questions.filter((x) => (!x.answer || x.by === 'you') && x.kind !== 'hand')
   const text = w.ask(q, report)
   // An answer that changes the total says so, before anybody gives it.
-  const differ = !report.unknown && new Set(q.options.map((o) => totalWith(report, q, o))).size > 1
+  const differ = !report.unknown && new Set(q.options.map((o) => report.totalWith(q, o))).size > 1
   const note = q.entries[0]?.remark ?? ''
   const says = meaningOf(note, readingOf(report.hints, note), w.f.lang)
   return (
@@ -82,7 +82,7 @@ export function Questions({ report, w, turn, onTurn, onAnswer, onTry, tried }: P
           <button key={o} type="button" className={tried?.[q.id] === o ? 'tried' : undefined} onClick={() => onAnswer(q, o)} onPointerMove={(e) => e.pointerType === 'mouse' && (e.movementX || e.movementY) && tried?.[q.id] !== o && onTry(q, o)} onPointerLeave={() => onTry(q, undefined)} onFocus={(e) => e.target.matches(':focus-visible') && onTry(q, o)} onBlur={() => onTry(q, undefined)}>
             <b>{text.options[o].label}</b>
             {text.options[o].effect && <span>{text.options[o].effect}</span>}
-            {differ && <span>{w.questions.total(w.f.amount(totalWith(report, q, o)))}</span>}
+            {differ && <span>{w.questions.total(w.f.amount(report.totalWith(q, o)))}</span>}
             {o === q.suggest && <i>{w.questions.assumed}</i>}
           </button>
         ))}

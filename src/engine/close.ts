@@ -65,7 +65,9 @@ export interface Report {
   lines: Line[]
   total: Cents
   /** All totals that are still possible, the most likely first. One, if everything is settled. */
-  outcomes: Cents[]
+  readonly outcomes: Cents[]
+  /** What the total comes to with this answer. */
+  totalWith: (q: Question, answer: string) => Cents
   /** An answer is missing without which there is no total, such as an exchange rate. */
   unknown: boolean
   questions: Question[]
@@ -159,10 +161,21 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
   const all = [...desk.questions, ...questions]
   const asked = all.filter((q) => q.answer || q.matters).sort((a, b) => weight(b) - weight(a))
   const total = sum(entries)
+  // Most answers only take an amount in or out. Where another currency, tax, a typed number or a second question
+  // has a say as well, adding up is not enough: the month is closed once more with the other answer.
+  const [twisted, known] = [twistedIn(now, desk), new Map<string, Cents>()]
+  const totalWith = (q: Question, option: string): Cents => {
+    if (option === (q.answer ?? q.suggest)) return total
+    if (aboutNames(q) || (!q.input && q.kind !== 'column' && !q.entries.some((e) => twisted.has(e)))) return total + effect(q, option) - effect(q, q.answer ?? q.suggest)
+    const key = `${q.id} ${option}`
+    if (!known.has(key)) known.set(key, closeMonth({ books, answers: { ...answers, [q.id]: option }, memory, hints })!.total)
+    return known.get(key)!
+  }
+  let possible: Cents[] | undefined
   const report: Report = {
     month, previous, measure, partner, currency: desk.currency, parts: { now, before },
     entries, naive: sum(entries, (e) => e.naive), lines: calculation(entries, asked), total,
-    outcomes: outcomes(total, asked), unknown: desk.questions.some((q) => !q.answer && q.input === 'rate'),
+    get outcomes() { return (possible ??= outcomes(total, asked, totalWith)) }, totalWith, unknown: desk.questions.some((q) => !q.answer && q.input === 'rate'),
     questions: asked, asides: all.filter((q) => q.kind === 'same' && !asked.includes(q)), notes, units: present, parties, absent, missing: absent.map((u) => u.name),
     comparable: both.length ? { now: both.reduce((s, u) => s + u.now, 0), before: both.reduce((s, u) => s + u.before!, 0) } : undefined,
     detailed: both.every((u) => !blind.has(unitKey(u.name))) && (partner === 'customer' || partner === 'supplier' || sameWords(parties)),
@@ -271,8 +284,12 @@ function stepOf(q: Question, answer: string, e: Entry) {
 /** What an answer does to the total. */
 const effect = (q: Question, answer: string): Cents => q.entries.reduce((s, e) => s + (stepOf(q, answer, e)?.change ?? 0), 0)
 
-/** What the total comes to with this answer. */
-export const totalWith = (r: Report, q: Question, answer: string): Cents => r.total + effect(q, answer) - effect(q, q.answer ?? q.suggest)
+/** Amounts that more than one thing happens to: another currency, tax, thousands, or two questions. */
+function twistedIn(parts: Part[], { currency, questions }: Desk): Set<Entry> {
+  const changed = (e: Entry) => (!!e.currency && e.currency !== currency) || e.steps.some((s) => s.cause === 'currency' || s.cause === 'gross' || s.cause === 'scale')
+  const twice = Map.groupBy(questions.filter((q) => !aboutNames(q)).flatMap((q) => [...new Set(q.entries)]), (e) => e)
+  return new Set([...parts.filter((p) => (currencyOf(p) ?? currency) !== currency || p.entries.some(changed)).flatMap((p) => p.entries), ...[...twice].filter(([, times]) => times.length > 1).map(([e]) => e)])
+}
 
 /** The question that can move the most money comes first, before all of them one without which there is no total. */
 function weight(q: Question): number {
@@ -283,13 +300,13 @@ function weight(q: Question): number {
 }
 
 /** Every total that is possible as long as questions are open. The app's own assumption comes first. */
-function outcomes(total: Cents, questions: Question[]): Cents[] {
+function outcomes(total: Cents, questions: Question[], totalWith: Report['totalWith']): Cents[] {
+  const moves = questions.filter((q) => !q.answer && !aboutNames(q)).map((q) => [0, ...q.options.map((o) => totalWith(q, o) - total)]).filter((by) => new Set(by).size > 1)
   let list = [total]
-  for (const q of questions.filter((q) => !q.answer && !aboutNames(q) && q.options.length > 1).slice(0, 7)) {
-    const assumed = effect(q, q.suggest)
-    list = list.flatMap((t) => q.options.map((o) => t + effect(q, o) - assumed))
-  }
-  return [...new Set([total, ...list])]
+  for (const by of moves.slice(0, 7)) list = list.flatMap((t) => [...new Set(by)].map((b) => t + b))
+  // With more questions than that not every total is worked out, but the lowest and the highest always are.
+  const ends = [Math.min, Math.max].map((end) => moves.reduce((t, by) => t + end(...by), total))
+  return [...new Set([total, ...list, ...ends])]
 }
 
 // ---- the last word -------------------------------------------------------------------------------------

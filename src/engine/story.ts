@@ -2,7 +2,7 @@
 // start from here, so they cannot tell different stories.
 
 import type { Report, Share } from './close.ts'
-import { sum, totalWith } from './close.ts'
+import { sum } from './close.ts'
 import type { Table } from './columns.ts'
 import { isWaiting } from './remarks.ts'
 import { type Cause, type Cents, type Entry, type Note, type Question, worth } from './types.ts'
@@ -141,12 +141,19 @@ export const openOnes = (r: Report): Question[] => r.questions.filter((q) => !q.
 
 /** What the total would be with the other answer. If there are several, the one that moves it the furthest. */
 export const otherwise = (r: Report, q: Question): Cents | undefined =>
-  q.options.map((o) => totalWith(r, q, o)).filter((t) => t !== r.total).sort((a, b) => Math.abs(b - r.total) - Math.abs(a - r.total))[0]
+  [...new Set([...q.options, q.suggest])].map((o) => r.totalWith(q, o)).filter((t) => t !== r.total).sort((a, b) => Math.abs(b - r.total) - Math.abs(a - r.total))[0]
+
+/** A number somebody has to type in can be anything, and two open questions about the same amount have a say in each other. Then no digit is certain. */
+export function isVague(r: Report): boolean {
+  const open = openOnes(r).filter((q) => !aboutNames(q))
+  const all = open.flatMap((q) => [...new Set([...q.entries, ...(q.also ?? [])])])
+  return open.some((q) => q.input) || new Set(all).size < all.length
+}
 
 /** Between which results the month can still end: as totals, and as changes against last month if the open questions are only about units that have one. */
 export function reach(r: Report): { totals: Cents[]; shares?: number[] } | undefined {
   const totals = [Math.min(...r.outcomes), Math.max(...r.outcomes)]
-  if (r.unknown || totals[0] === totals[1]) return undefined
+  if (isVague(r) || totals[0] === totals[1]) return undefined
   const { change, main, both } = tell(r)
   const compared = openOnes(r).every((q) => aboutNames(q) || q.entries.every((e) => both.some((u) => u.name === e.unit)))
   return { totals, shares: change && main && compared ? totals.map((t) => share(r.comparable!.now + t - r.total, r.comparable!.before)) : undefined }

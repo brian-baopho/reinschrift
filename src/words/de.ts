@@ -214,7 +214,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
         case 'returned': return answer === 'out' ? 'Ein Umsatz zählt nicht, wenn die Ware zurückkommt.' : 'Ein Umsatz zählt, bis die Gutschrift kommt.'
         case 'same': return answer === 'yes' ? `${q.why.b} ist ${q.why.a}.` : `${q.why.b} ist nicht ${q.why.a}.`
         case 'hand': return `${q.why.cell ? `${q.why.cell} in ` : ''}${q.why.file} zählt${answer === 'out' ? ' nicht' : ''}.`
-        case 'names': return answer === 'yes' ? `${big(some(Number(q.why.names), 'ein Name', 'Namen'))} aus den Dateien ${q.why.names === 1 ? 'zählt' : 'zählen'} zu ${q.why.groups === 1 ? ein(r, true) : `${few(Number(q.why.groups))} ${partner(r, true)}`}.` : 'Jeder Name in den Dateien steht für sich.'
+        case 'names': return answer === 'yes' ? `${big(some(Number(q.why.names), 'ein Name', 'Namen'))} aus den Dateien ${q.why.names === 1 ? 'zählt' : 'zählen'} zu ${q.why.groups === 1 ? ein(r, true) : `${few(Number(q.why.groups))} ${partner(r, true).replace(/^Artikel$/, 'Artikeln')}`}.` : 'Jeder Name in den Dateien steht für sich.'
         default: {
           const text = de(f, sample).ask(q, r)
           return `${text.title} ${text.options[answer]?.label ?? (q.input ? `${f.number(Number(answer))} ${text.unit}` : answer)}`

@@ -282,8 +282,7 @@ function amountOf(e: Entry, written: string, leaf: Leaf | undefined, sheet: stri
   const goal = worth(e) / 100
   const raw = leaf?.sheet.rows[e.row]?.[e.column]
   if (!raw || !leaf || !sheet) return { value: goal }
-  let formula = written
-  let value = typeof raw.value === 'number' ? raw.value : 0
+  let [formula, value] = typeof raw.value === 'number' ? [written, raw.value] : [`N(${written})`, 0]
   const place = (role: Role, read: number | undefined) => {
     const column = leaf.columns.find((c) => c.role === role)?.index
     return column === undefined ? undefined : asNumber(leaf.sheet.rows[e.row][column], at(sheet, e.row, column), read)

@@ -3,7 +3,7 @@ import { type Answers, kept, type Model } from './ai/ask.ts'
 import { type Area, Desk, type Spot, type View } from './desk/Desk.tsx'
 import { closeMonth, type Memory, type Report as Data } from './engine/close.ts'
 import { leavesOf } from './engine/leaves.ts'
-import { aboutNames, entryAt, openOnes, tell, unsettled } from './engine/story.ts'
+import { isVague, aboutNames, entryAt, openOnes, tell, unsettled } from './engine/story.ts'
 import { type Book, type Cause, type Entry, type Question, worth } from './engine/types.ts'
 import { shiftMonth } from './engine/values.ts'
 import type { Signed } from './files/excel.ts'
@@ -238,7 +238,7 @@ export function App({ lang: first, books: sample }: Start) {
         {!open && !running && (
           <>
             <div className="result">
-              <Written className="total" {...total} draft={preview.unknown} delay={0} />
+              <Written className="total" {...total} draft={isVague(preview)} delay={0} />
               <p aria-live="polite">{verdict(preview, story)} {pending ? `${w.result.open(pending, preview.unknown ? undefined : unsettled(preview))} ${w.result.reach(preview)}` : job.kind === 'second' ? w.next.nothing : w.result.done(report.missing)}</p>
               {job.kind === 'own' && <Notes report={report} memory={job.memory} refused={job.refused} w={w} />}
             </div>
