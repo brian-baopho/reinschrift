@@ -64,7 +64,7 @@ The unseen months are the honest limit. Four errors slipped through, and two tot
 
 Rules do what rules can do. A small open model (Gemma 4 26B on Cloudflare Workers AI) does three things they cannot:
 
-1. **Read notes** like "nicht abgeladen, LKW wieder her" and say what they mean for the amount next to them. The app asks before it believes it.
+1. **Read notes** like "NICHT ABGELADEN, LKW WIEDER HIER" (not unloaded, the truck is back here) and say what they mean for the amount next to them. The app asks before it believes it.
 2. **Sort names** that every office writes in its own words, such as cost categories. One question confirms all of them at once.
 3. **Word the comment.** The model writes sentences with gaps, and the app fills them with the numbers it has calculated. A sentence that brings a number of its own, or says "rose" where the table says "fell", is not shown.
 
