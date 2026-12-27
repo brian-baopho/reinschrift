@@ -52,13 +52,13 @@ In November it asks three questions. In December it asks none, because it rememb
 | Question | How it was measured | Result |
 |---|---|---|
 | Are the sample months right? | Against an answer key that the app never reads | Both months to the cent, every region |
-| Are the Excel formulas right? | LibreOffice calculates every formula of 253 exported workbooks again | 41,543 formulas, none differs |
-| Do the files hold up? | Microsoft's Open XML SDK checks 301 exported files | No error |
+| Are the Excel formulas right? | LibreOffice calculates every formula of 257 exported workbooks again | 55,633 formulas, none differs |
+| Do the files hold up? | Microsoft's Open XML SDK checks 309 exported files | No error |
 | Can several mistakes at once confuse it? | 1,000 random months, each with a different mix of known mistakes | All 1,000 right to the cent |
 | **Does it cope with files it has never seen?** | Three months with twenty planted errors each, written without sight of the app and scored before anybody had opened them | 56 of 60 errors found, one false alarm, but only **one of three totals** right to the cent |
 | Is it fast? | Main content on slow 4G and a phone with a quarter of the computing power | 0.9 seconds |
 
-The unseen months are the honest limit. Four errors slipped through, and two totals were wrong without a warning. Five rounds before that went worse, with 63% to 75% of the errors found. After its first score a set is opened and the app learns from it, so by now all eighteen months come out right. That shows what it has learned, not how your files will go. [Every round, with its files and answer keys](tests/blind).
+The unseen months are the honest limit. Four errors slipped through, and two totals were wrong without a warning. Five rounds before that went worse, with 63% to 75% of the errors found. After its first score a set is opened and the app learns from it, so by now all eighteen months come out right with the language model, and seventeen without it. That shows what it has learned, not how your files will go. [Every round, with its files and answer keys](tests/blind).
 
 ## The language model never writes a number
 
