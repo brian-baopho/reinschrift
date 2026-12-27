@@ -1,6 +1,6 @@
 # Months nobody had prepared for
 
-Twelve months with twenty planted errors each (one has nineteen), written from a description of the task alone,
+Fifteen months with twenty planted errors each (one has nineteen), written from a description of the task alone,
 without sight of the app or its code. Every set has the files, an answer key (`key.json`), a page on what the
 person who closes the month knows (`human.md`), and the scripts that made and checked it.
 
@@ -16,6 +16,8 @@ A set can be scored honestly only once: before anybody looks inside. These are t
 | | | rules and language model | 44 of 60 | 0 of 3 | 3 |
 | `2e306f7` | 10 to 12 | rules alone | 45 of 60 | 0 of 3 | 1 |
 | | | rules and language model | 45 of 60 | 0 of 3 | 1 |
+| `75a3d9e` | 13 to 15 | rules alone | 45 of 60 | 0 of 3 | 3 |
+| | | rules and language model | 45 of 60 | 0 of 3 | 4 |
 
 An error counts as found only if the app has treated it the way the key says. A total is right only if it is
 right to the cent, and one missed error is enough to get it wrong.

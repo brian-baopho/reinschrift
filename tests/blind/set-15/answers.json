@@ -1,0 +1,14 @@
+{
+ "rate:CHF": "1.0672",
+ "sum:Kassenbericht_Luebeck_2027-01.csv|CSV|E36": "total",
+ "gross:luebeck": "0.19",
+ "counts:gastro|consignment": "out",
+ "counts:luebeck|voucher": "out",
+ "cutoff": "invoice",
+ "returned": "in",
+ "sum:Shops_Kiel_Husum_Jan27.xlsx|Husum|C26": "rows",
+ "counts:marktplatz|trial": "out",
+ "broken:onlineshop_products_2027-01 (1).csv|CSV|G9": "754.75",
+ "names": "yes",
+ "same:1000g beans espresso leuchtfeuer|1000g espresso leuchtfeuer": "yes"
+}

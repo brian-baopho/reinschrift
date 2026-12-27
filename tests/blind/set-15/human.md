@@ -1,0 +1,58 @@
+# What the person in charge knows (revenue January 2027)
+
+- The report is for January 2027. We report revenue without VAT, in euros, per shop or channel and per product. We do not report per customer.
+- These units should report: the shops Lübeck, Kiel, Husum and Luzern, the Online Shop, the Marketplace and Gastro (cafés, hotels, canteens).
+- Kiel sends the figures of Husum along, as a second sheet in its workbook. The sheet Übersicht only repeats the two shops.
+- The hidden sheet "Kiel (alt)" is an old state of 22 January. It does not count.
+- We compare with December 2026. The December figures are in the files themselves. In the till report of Lübeck VM is the previous month and VJ is January of last year.
+- The Marketplace opened on 1 January 2027. It counts in January, but it has no December and is left out of the comparison.
+- Rate for January: 1 Swiss franc = 1.0672 euros. We use the same rate for the December figures of Luzern.
+- The till report of Lübeck is with VAT, 7 % or 19 % as its column says. All other files are without VAT.
+- Rounding: take the VAT out of each row or convert each row, round the row to two decimals, then add up the rows. December is done in the same way.
+- Selling a gift voucher is not revenue, neither in January nor in December. It becomes revenue when the voucher is used, and then the goods are already in the list.
+- Kiel sold three hand grinders in January for 224.37 euros. The decimal point in the list is in the wrong place.
+- The total line of Husum was typed by hand and is wrong. The rows are right.
+- The export of the online shop was downloaded twice. The file with (1) is the same and counts once.
+- For the online shop we use net_sales, that is after discounts and returns and without VAT.
+- For the Marketplace the item total is our revenue. The commission is a cost, and the payout is not the revenue.
+- Marketplace orders with the status Cancelled do not count. Delivered and shipped orders count.
+- If the same order number is in the list twice, it counts once. Two different order numbers are two orders, even when everything else is the same.
+- Our own test purchase on the Marketplace does not count.
+- The order date decides the month. The order of 1 February belongs to February.
+- Gastro: when quantity times price does not give the amount, quantity and price are right.
+- Gastro: goods given on commission are not revenue before the café has sold them. It has not sold any yet.
+- Gastro: the hotel group really bought 1,200 mugs for its nine houses, at a special price of 9.80 euros.
+- Gastro: goods that a customer sends back reduce the revenue.
+- Café Backbord cancelled its delivery for February. What it bought in January counts.
+- Different sizes of the same coffee, filter paper or cup are different products.
+- I do not know where the difference of 118.35 euros in the total line of Husum comes from.
+- I do not know when Café Klönstuv will sell or send back the espresso makers it has on commission.
+
+Some files have other names for the products. These belong together:
+
+- Espresso Leuchtfeuer 1 kg: ESP LEUCHTF 1KG; Leuchtfeuer Espresso Beans 1 kg
+- Espresso Leuchtfeuer 250 g: ESP LEUCHTF 250G; Leuchtfeuer Espresso Beans 250 g
+- Espresso Nachtwache 1 kg: ESP NACHTW 1KG; Nachtwache Espresso Beans 1 kg
+- Espresso Nachtwache 250 g: ESP NACHTW 250G
+- Filterkaffee Morgendeich 500 g: FILTERK MORGEND 500G; Morgendeich Filter Coffee 500 g
+- Filterkaffee Morgendeich 250 g: FILTERK MORGEND 250G
+- Äthiopien Sidama 250 g: ÄTHIOP SIDAMA 250G; Ethiopia Sidama 250 g
+- Kolumbien Huila 250 g: KOLUMB HUILA 250G; Colombia Huila 250 g
+- Guatemala Antigua 250 g: GUATEM ANTIGUA 250G
+- Entkoffeiniert Flaute 250 g: ENTKOFF FLAUTE 250G; Decaf Flaute 250 g; Koffeinfrei Flaute 250 g
+- Hausmischung Kombüse 500 g: HAUSM KOMBÜSE 500G; House Blend Kombüse 500 g
+- Trinkschokolade Zartbitter 300 g: TRINKSCHOKO ZARTB 300G; Dark Drinking Chocolate 300 g; Schoggipulver dunkel 300 g
+- Geschenkset Kombüse: GESCHENKSET KOMBÜSE; Gift Set Kombüse
+- Handfilter Porzellan Größe 2: HANDFILTER PORZ GR2; Porcelain Dripper Size 2; Porzellanfilter Grösse 2
+- Filterpapier Größe 2, 100 Stück: FILTERPAP GR2 100ST; Filterpapier Grösse 2, 100 Stk.
+- Filterpapier Größe 4, 100 Stück: FILTERPAP GR4 100ST; Filterpapier Grösse 4, 100 Stk.
+- Espressotasse Klippe 80 ml: ESPR-TASSE KLIPPE 80ML; Espresso Cup Klippe 80 ml
+- Becher Klippe 300 ml: BECHER KLIPPE 300ML; Mug Klippe 300 ml
+- Handmühle Takel: HANDMÜHLE TAKEL; Hand Grinder Takel; Kaffeemühle Takel
+- French Press 1 l: FRENCH PRESS 1L
+- Milchkännchen 350 ml: MILCHKÄNNCHEN 350ML; Milk Jug 350 ml; Milchkrug 350 ml
+- Vorratsdose 500 g: VORRATSDOSE 500G; Storage Tin 500 g; Kaffeebüchse 500 g
+- Kaffeewaage: KAFFEEWAAGE; Coffee Scale
+- Espressokocher 4 Tassen: ESPR-KOCHER 4T; Moka Pot 4 Cups; Mokkakanne 4 Tassen
+- Reinigungstabletten 100 Stück: REINIG-TABL 100ST; Reinigungstabletten 100 Stk.
+- Thermobecher 350 ml: THERMOBECHER 350ML; Travel Mug 350 ml

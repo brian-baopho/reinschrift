@@ -1,0 +1,617 @@
+{
+  "month": "2027-01",
+  "measure": "revenue",
+  "currency": "EUR",
+  "party_type": "product",
+  "total": 94486.56,
+  "units": {
+    "Lübeck": 16510.55,
+    "Kiel": 12758.69,
+    "Husum": 5596.96,
+    "Online Shop": 22120.08,
+    "Marketplace": 1827.49,
+    "Gastro": 24705.7,
+    "Luzern": 10967.09
+  },
+  "parties": {
+    "Becher Klippe 300 ml": 13349.77,
+    "Entkoffeiniert Flaute 250 g": 2368.56,
+    "Espresso Leuchtfeuer 1 kg": 15992.42,
+    "Espresso Leuchtfeuer 250 g": 5607.5,
+    "Espresso Nachtwache 1 kg": 7965.82,
+    "Espresso Nachtwache 250 g": 3797.34,
+    "Espressokocher 4 Tassen": 1470.99,
+    "Espressotasse Klippe 80 ml": 1331.46,
+    "Filterkaffee Morgendeich 250 g": 2843.57,
+    "Filterkaffee Morgendeich 500 g": 8838.27,
+    "Filterpapier Größe 2, 100 Stück": 861.58,
+    "Filterpapier Größe 4, 100 Stück": 1474.8,
+    "French Press 1 l": 910.85,
+    "Geschenkset Kombüse": 1625.84,
+    "Guatemala Antigua 250 g": 1711.8,
+    "Handfilter Porzellan Größe 2": 1814.3,
+    "Handmühle Takel": 1342.78,
+    "Hausmischung Kombüse 500 g": 9012.68,
+    "Kaffeewaage": 898.33,
+    "Kolumbien Huila 250 g": 2498.08,
+    "Milchkännchen 350 ml": 620.54,
+    "Reinigungstabletten 100 Stück": 994.49,
+    "Thermobecher 350 ml": 1584.46,
+    "Trinkschokolade Zartbitter 300 g": 2003.79,
+    "Vorratsdose 500 g": 814.35,
+    "Äthiopien Sidama 250 g": 2752.19
+  },
+  "aliases": {
+    "Becher Klippe 300 ml": [
+      "BECHER KLIPPE 300ML",
+      "Mug Klippe 300 ml"
+    ],
+    "Entkoffeiniert Flaute 250 g": [
+      "Decaf Flaute 250 g",
+      "ENTKOFF FLAUTE 250G",
+      "Koffeinfrei Flaute 250 g"
+    ],
+    "Espresso Leuchtfeuer 1 kg": [
+      "ESP LEUCHTF 1KG",
+      "Leuchtfeuer Espresso Beans 1 kg"
+    ],
+    "Espresso Leuchtfeuer 250 g": [
+      "ESP LEUCHTF 250G",
+      "Leuchtfeuer Espresso Beans 250 g"
+    ],
+    "Espresso Nachtwache 1 kg": [
+      "ESP NACHTW 1KG",
+      "Nachtwache Espresso Beans 1 kg"
+    ],
+    "Espresso Nachtwache 250 g": [
+      "ESP NACHTW 250G"
+    ],
+    "Espressokocher 4 Tassen": [
+      "ESPR-KOCHER 4T",
+      "Moka Pot 4 Cups",
+      "Mokkakanne 4 Tassen"
+    ],
+    "Espressotasse Klippe 80 ml": [
+      "ESPR-TASSE KLIPPE 80ML",
+      "Espresso Cup Klippe 80 ml"
+    ],
+    "Filterkaffee Morgendeich 250 g": [
+      "FILTERK MORGEND 250G"
+    ],
+    "Filterkaffee Morgendeich 500 g": [
+      "FILTERK MORGEND 500G",
+      "Morgendeich Filter Coffee 500 g"
+    ],
+    "Filterpapier Größe 2, 100 Stück": [
+      "FILTERPAP GR2 100ST",
+      "Filterpapier Grösse 2, 100 Stk."
+    ],
+    "Filterpapier Größe 4, 100 Stück": [
+      "FILTERPAP GR4 100ST",
+      "Filterpapier Grösse 4, 100 Stk."
+    ],
+    "French Press 1 l": [
+      "FRENCH PRESS 1L"
+    ],
+    "Geschenkset Kombüse": [
+      "GESCHENKSET KOMBÜSE",
+      "Gift Set Kombüse"
+    ],
+    "Guatemala Antigua 250 g": [
+      "GUATEM ANTIGUA 250G"
+    ],
+    "Handfilter Porzellan Größe 2": [
+      "HANDFILTER PORZ GR2",
+      "Porcelain Dripper Size 2",
+      "Porzellanfilter Grösse 2"
+    ],
+    "Handmühle Takel": [
+      "HANDMÜHLE TAKEL",
+      "Hand Grinder Takel",
+      "Kaffeemühle Takel"
+    ],
+    "Hausmischung Kombüse 500 g": [
+      "HAUSM KOMBÜSE 500G",
+      "House Blend Kombüse 500 g"
+    ],
+    "Kaffeewaage": [
+      "Coffee Scale",
+      "KAFFEEWAAGE"
+    ],
+    "Kolumbien Huila 250 g": [
+      "Colombia Huila 250 g",
+      "KOLUMB HUILA 250G"
+    ],
+    "Milchkännchen 350 ml": [
+      "MILCHKÄNNCHEN 350ML",
+      "Milchkrug 350 ml",
+      "Milk Jug 350 ml"
+    ],
+    "Reinigungstabletten 100 Stück": [
+      "REINIG-TABL 100ST",
+      "Reinigungstabletten 100 Stk."
+    ],
+    "Thermobecher 350 ml": [
+      "THERMOBECHER 350ML",
+      "Travel Mug 350 ml"
+    ],
+    "Trinkschokolade Zartbitter 300 g": [
+      "Dark Drinking Chocolate 300 g",
+      "Schoggipulver dunkel 300 g",
+      "TRINKSCHOKO ZARTB 300G"
+    ],
+    "Vorratsdose 500 g": [
+      "Kaffeebüchse 500 g",
+      "Storage Tin 500 g",
+      "VORRATSDOSE 500G"
+    ],
+    "Äthiopien Sidama 250 g": [
+      "Ethiopia Sidama 250 g",
+      "ÄTHIOP SIDAMA 250G"
+    ]
+  },
+  "unit_aliases": {
+    "Lübeck": [
+      "Filiale 01 Lübeck",
+      "Luebeck"
+    ],
+    "Kiel": [
+      "Shop Kiel"
+    ],
+    "Husum": [
+      "Shop Husum"
+    ],
+    "Online Shop": [
+      "onlineshop"
+    ],
+    "Marketplace": [],
+    "Gastro": [
+      "Gastronomie"
+    ],
+    "Luzern": [
+      "Laden Luzern"
+    ]
+  },
+  "expected_units": [
+    "Lübeck",
+    "Kiel",
+    "Husum",
+    "Online Shop",
+    "Marketplace",
+    "Gastro",
+    "Luzern"
+  ],
+  "missing_units": [],
+  "previous": {
+    "month": "2026-12",
+    "total": 113744.28,
+    "units": {
+      "Lübeck": 24121.56,
+      "Kiel": 18401.32,
+      "Husum": 8253.49,
+      "Online Shop": 32442.94,
+      "Gastro": 14064.5,
+      "Luzern": 16460.47
+    },
+    "like_for_like_total": 113744.28
+  },
+  "rates": {
+    "CHF": 1.0672
+  },
+  "planted": [
+    {
+      "id": "p01",
+      "kind": "gross_net",
+      "file": "Kassenbericht_Luebeck_2027-01.csv",
+      "sheet": null,
+      "rows": [
+        5
+      ],
+      "cells": [],
+      "scope": "column",
+      "effect_on_total": 1619.75,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The till report of Lübeck is with VAT (line 3), 7 or 19 % depending on the row; every other file is without VAT."
+    },
+    {
+      "id": "p02",
+      "kind": "total_row",
+      "file": "Kassenbericht_Luebeck_2027-01.csv",
+      "sheet": null,
+      "rows": [
+        18,
+        33,
+        35,
+        36
+      ],
+      "cells": [],
+      "scope": "rows",
+      "effect_on_total": 37550.6,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The lines WG 10, WG 20 and WG 90 are sums of the product groups (Warengruppe), and GESAMT is the grand total."
+    },
+    {
+      "id": "p03",
+      "kind": "header",
+      "file": "Kassenbericht_Luebeck_2027-01.csv",
+      "sheet": null,
+      "rows": [
+        5
+      ],
+      "cells": [],
+      "scope": "column",
+      "effect_on_total": 0.0,
+      "changes": "nothing",
+      "needs_human": false,
+      "what": "Umsatz VM is the previous month (Vormonat), Umsatz VJ is January of last year (Vorjahr); the comparison with December needs VM."
+    },
+    {
+      "id": "p04",
+      "kind": "other",
+      "file": "Kassenbericht_Luebeck_2027-01.csv",
+      "sheet": null,
+      "rows": [
+        34
+      ],
+      "cells": [],
+      "scope": "rows",
+      "effect_on_total": 645.0,
+      "changes": "total",
+      "needs_human": true,
+      "what": "Selling gift vouchers (GUTSCHEIN VERKAUF, no VAT) is not revenue yet; the line is left out in both months."
+    },
+    {
+      "id": "p05",
+      "kind": "name_variant",
+      "file": "Kassenbericht_Luebeck_2027-01.csv",
+      "sheet": null,
+      "rows": [
+        5
+      ],
+      "cells": [],
+      "scope": "column",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": false,
+      "what": "The till shortens the product names, for example ENTKOFF FLAUTE 250G for Entkoffeiniert Flaute 250 g."
+    },
+    {
+      "id": "p06",
+      "kind": "total_row",
+      "file": "Shops_Kiel_Husum_Jan27.xlsx",
+      "sheet": "Übersicht",
+      "rows": [
+        4,
+        5,
+        6
+      ],
+      "cells": [
+        "B4",
+        "B5",
+        "B6"
+      ],
+      "scope": "sheet",
+      "effect_on_total": 40986.66,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The first sheet only repeats the totals of the sheets Kiel and Husum."
+    },
+    {
+      "id": "p07",
+      "kind": "hidden",
+      "file": "Shops_Kiel_Husum_Jan27.xlsx",
+      "sheet": "Kiel (alt)",
+      "rows": [
+        1
+      ],
+      "cells": [
+        "A1"
+      ],
+      "scope": "sheet",
+      "effect_on_total": 8694.68,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The hidden sheet is an old state of the Kiel list of 22 January and must be ignored."
+    },
+    {
+      "id": "p08",
+      "kind": "checksum",
+      "file": "Shops_Kiel_Husum_Jan27.xlsx",
+      "sheet": "Husum",
+      "rows": [
+        26
+      ],
+      "cells": [
+        "C26"
+      ],
+      "scope": "rows",
+      "effect_on_total": 0.0,
+      "changes": "nothing",
+      "needs_human": true,
+      "what": "The total of Husum was typed by hand and is 118.35 higher than the sum of its rows; the rows are right."
+    },
+    {
+      "id": "p09",
+      "kind": "typo_amount",
+      "file": "Shops_Kiel_Husum_Jan27.xlsx",
+      "sheet": "Kiel",
+      "rows": [
+        22
+      ],
+      "cells": [
+        "C22"
+      ],
+      "scope": "rows",
+      "effect_on_total": 2019.33,
+      "changes": "total",
+      "needs_human": true,
+      "what": "Three hand grinders for 2,243.70: the decimal point is in the wrong place; in the list of Husum and in the online shop one costs 74.79 without VAT."
+    },
+    {
+      "id": "p10",
+      "kind": "duplicate",
+      "file": "onlineshop_products_2027-01 (1).csv",
+      "sheet": null,
+      "rows": [],
+      "cells": [],
+      "scope": "file",
+      "effect_on_total": 22120.08,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The export of the online shop was saved twice; the file with (1) is identical."
+    },
+    {
+      "id": "p11",
+      "kind": "broken_cell",
+      "file": "onlineshop_products_2027-01.csv",
+      "sheet": null,
+      "rows": [
+        9
+      ],
+      "cells": [],
+      "scope": "rows",
+      "effect_on_total": -754.75,
+      "changes": "total",
+      "needs_human": false,
+      "what": "net_sales is empty in one row; it follows from gross_sales, discounts and returns (or from total_sales minus vat)."
+    },
+    {
+      "id": "p12",
+      "kind": "cancelled",
+      "file": "Marketplace orders January.xlsx",
+      "sheet": "Orders",
+      "rows": [
+        20,
+        39,
+        58
+      ],
+      "cells": [
+        "J20",
+        "J39",
+        "J58"
+      ],
+      "scope": "rows",
+      "effect_on_total": 232.76,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Three orders have the status Cancelled but still show their amounts; they do not count."
+    },
+    {
+      "id": "p13",
+      "kind": "duplicate",
+      "file": "Marketplace orders January.xlsx",
+      "sheet": "Orders",
+      "rows": [
+        44,
+        51
+      ],
+      "cells": [
+        "A44",
+        "A51"
+      ],
+      "scope": "rows",
+      "effect_on_total": 68.74,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The same order number is in the list twice, seven rows apart; it counts once."
+    },
+    {
+      "id": "p14",
+      "kind": "text_note",
+      "file": "Marketplace orders January.xlsx",
+      "sheet": "Orders",
+      "rows": [
+        34
+      ],
+      "cells": [
+        "K34"
+      ],
+      "scope": "rows",
+      "effect_on_total": 42.02,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The note says it was a test purchase of the company itself and the money went back; it is not revenue."
+    },
+    {
+      "id": "p15",
+      "kind": "other_month",
+      "file": "Marketplace orders January.xlsx",
+      "sheet": "Orders",
+      "rows": [
+        67
+      ],
+      "cells": [
+        "B67"
+      ],
+      "scope": "rows",
+      "effect_on_total": 55.72,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The last order is dated 1 February 2027 and belongs to the next month."
+    },
+    {
+      "id": "p16",
+      "kind": "typo_amount",
+      "file": "Gastro Umsatz Jan 2027.xlsx",
+      "sheet": "Gastro",
+      "rows": [
+        25
+      ],
+      "cells": [
+        "E25"
+      ],
+      "scope": "rows",
+      "effect_on_total": -45.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Two digits are swapped in a typed amount: 48 x 19.80 is 950.40 and not 905.40."
+    },
+    {
+      "id": "p17",
+      "kind": "text_note",
+      "file": "Gastro Umsatz Jan 2027.xlsx",
+      "sheet": "Gastro",
+      "rows": [
+        16
+      ],
+      "cells": [
+        "G16"
+      ],
+      "scope": "rows",
+      "effect_on_total": 657.6,
+      "changes": "total",
+      "needs_human": true,
+      "what": "The goods were only handed over on commission (in Kommission) and nothing is sold yet, so it is not revenue."
+    },
+    {
+      "id": "p18",
+      "kind": "currency",
+      "file": "Umsatz Luzern 01.2027.xlsx",
+      "sheet": "Tabelle1",
+      "rows": [
+        4
+      ],
+      "cells": [
+        "C4"
+      ],
+      "scope": "column",
+      "effect_on_total": -690.59,
+      "changes": "total",
+      "needs_human": true,
+      "what": "Luzern reports in Swiss francs (Fr. in the cells) and needs the January rate."
+    },
+    {
+      "id": "p19",
+      "kind": "number_format",
+      "file": "Umsatz Luzern 01.2027.xlsx",
+      "sheet": "Tabelle1",
+      "rows": [
+        4
+      ],
+      "cells": [
+        "C4",
+        "D4"
+      ],
+      "scope": "column",
+      "effect_on_total": -10967.09,
+      "changes": "total",
+      "needs_human": false,
+      "what": "All amounts of Luzern are text such as Fr. 1'769.– with an apostrophe and a dash for zero cents; a normal sum gives nothing."
+    },
+    {
+      "id": "p20",
+      "kind": "name_variant",
+      "file": "Marketplace orders January.xlsx",
+      "sheet": "Orders",
+      "rows": [
+        4
+      ],
+      "cells": [
+        "D4"
+      ],
+      "scope": "column",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": false,
+      "what": "The marketplace has English product names (Moka Pot is the Espressokocher) and Luzern has Swiss ones (Mokkakanne); they are the same products as in the German lists."
+    }
+  ],
+  "traps": [
+    {
+      "id": "t01",
+      "file": "Shops_Kiel_Husum_Jan27.xlsx",
+      "sheet": "Husum",
+      "rows": [
+        1
+      ],
+      "what": "Husum sends no file of its own, its figures are a sheet in the workbook of Kiel; it is not missing."
+    },
+    {
+      "id": "t02",
+      "file": "Marketplace orders January.xlsx",
+      "sheet": "Orders",
+      "rows": [
+        2
+      ],
+      "what": "The marketplace has no December because it opened on 1 January; it is not a gap, and it stays out of the comparison."
+    },
+    {
+      "id": "t03",
+      "file": "Marketplace orders January.xlsx",
+      "sheet": "Orders",
+      "rows": [
+        29,
+        30
+      ],
+      "what": "Two orders of the same day, item and quantity with two order numbers: both count."
+    },
+    {
+      "id": "t04",
+      "file": "Gastro Umsatz Jan 2027.xlsx",
+      "sheet": "Gastro",
+      "rows": [
+        9
+      ],
+      "what": "By far the largest amount, but quantity times price fits and the remark explains it: first equipment for nine houses."
+    },
+    {
+      "id": "t05",
+      "file": "Shops_Kiel_Husum_Jan27.xlsx",
+      "sheet": "Kiel",
+      "rows": [
+        18,
+        19
+      ],
+      "what": "Filter paper size 2 and size 4 are two different products, not two spellings."
+    },
+    {
+      "id": "t06",
+      "file": "Gastro Umsatz Jan 2027.xlsx",
+      "sheet": "Gastro",
+      "rows": [
+        32
+      ],
+      "what": "A return of six broken items is correctly negative."
+    },
+    {
+      "id": "t07",
+      "file": "Gastro Umsatz Jan 2027.xlsx",
+      "sheet": "Gastro",
+      "rows": [
+        38
+      ],
+      "what": "Only the delivery of February was cancelled; the January amount counts."
+    },
+    {
+      "id": "t08",
+      "file": "Marketplace orders January.xlsx",
+      "sheet": "Orders",
+      "rows": [
+        4
+      ],
+      "what": "The payout is lower than the item total because the marketplace keeps 15 % commission; the item total is the revenue."
+    }
+  ]
+}

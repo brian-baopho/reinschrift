@@ -1,0 +1,11 @@
+{
+ "duplicate:Kassel 03-26.xlsx|Tabelle1|E22": "out",
+ "period": "in",
+ "late:RA-Buch_Magdeburg_2026.xlsx|RA 2026|F89": "invoice",
+ "month:Kassel 03-26.xlsx|Tabelle1|E29": "in",
+ "cancelled:Kassel 03-26.xlsx|Tabelle1|E32": "in",
+ "broken:RA-Buch_Magdeburg_2026.xlsx|RA 2026|F86": "out",
+ "same:baeckerei stuckenbrock|baeckerei stuckenbrok": "yes",
+ "same:e immenthal molkerei|immenthal molkerei": "yes",
+ "same:logistikpark salzbec|logistikpark salzbeck": "yes"
+}

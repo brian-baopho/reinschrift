@@ -1,0 +1,10 @@
+{
+ "rate:USD": "0.8594",
+ "rate:GBP": "1.1482",
+ "odd:plant regensburg": "out",
+ "period": "in",
+ "hidden:zentrale": "in",
+ "counts:plant leeds|proforma": "out",
+ "sign:plant leeds": "minus",
+ "duplicate:Leeds cost ledger Oct 25.xlsx|Ledger|G67": "out"
+}

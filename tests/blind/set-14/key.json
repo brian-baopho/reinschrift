@@ -1,0 +1,638 @@
+{
+  "month": "2025-10",
+  "measure": "costs",
+  "currency": "EUR",
+  "party_type": "category",
+  "total": 902572.99,
+  "units": {
+    "Regensburg": 442480.0,
+    "Leeds": 103937.34,
+    "Dayton": 88824.97,
+    "Winterthur": 150962.27,
+    "Head Office": 116368.41
+  },
+  "parties": {
+    "Apprentices": 8954.44,
+    "Cleaning": 14522.56,
+    "Consulting": 39404.45,
+    "Energy": 85702.27,
+    "Freight": 61466.7,
+    "IT": 29127.39,
+    "Insurance": 74121.04,
+    "Maintenance": 74055.59,
+    "Office supplies": 3465.96,
+    "Packaging": 22297.45,
+    "Raw materials": 308608.79,
+    "Rent and leasing": 77971.98,
+    "Temporary staff": 60235.43,
+    "Testing and calibration": 9146.83,
+    "Training": 10089.31,
+    "Travel": 12915.29,
+    "Waste disposal": 10487.51
+  },
+  "aliases": {
+    "Apprentices": [
+      "Ausbildung",
+      "Lernende"
+    ],
+    "Cleaning": [
+      "Janitorial",
+      "Reinigung"
+    ],
+    "Consulting": [
+      "Beratung",
+      "Beratungsaufwand",
+      "Professional fees"
+    ],
+    "Energy": [
+      "Energie",
+      "Utilities"
+    ],
+    "Freight": [
+      "Carriage",
+      "Frachten",
+      "Transporte"
+    ],
+    "IT": [
+      "EDV",
+      "Informatik"
+    ],
+    "Insurance": [
+      "Versicherungen"
+    ],
+    "Maintenance": [
+      "Instandhaltung",
+      "Repairs & maintenance",
+      "Unterhalt und Reparaturen"
+    ],
+    "Office supplies": [
+      "Büromaterial",
+      "Stationery"
+    ],
+    "Packaging": [
+      "Verpackung",
+      "Verpackungsmaterial"
+    ],
+    "Raw materials": [
+      "Materialaufwand",
+      "Materials",
+      "Raw material",
+      "Rohstoffe"
+    ],
+    "Rent and leasing": [
+      "Lease",
+      "Leasing",
+      "Miete",
+      "Miete/Leasing",
+      "Raumaufwand",
+      "Rent & hire"
+    ],
+    "Temporary staff": [
+      "Agency staff",
+      "Leiharbeit",
+      "Temp labor",
+      "Temporärpersonal",
+      "Zeitarbeit"
+    ],
+    "Testing and calibration": [
+      "Calibration",
+      "Prüfmittel",
+      "Prüfung und Kalibrierung",
+      "Testing"
+    ],
+    "Training": [
+      "Weiterbildung"
+    ],
+    "Travel": [
+      "Reisekosten",
+      "Reisespesen",
+      "Travel & subsistence"
+    ],
+    "Waste disposal": [
+      "Entsorgung",
+      "Waste hauling"
+    ]
+  },
+  "unit_aliases": {
+    "Regensburg": [
+      "Plant Regensburg",
+      "Werk Regensburg"
+    ],
+    "Leeds": [
+      "Leeds plant",
+      "Plant Leeds"
+    ],
+    "Dayton": [
+      "Dayton, OH",
+      "Plant Dayton"
+    ],
+    "Winterthur": [
+      "Plant Winterthur"
+    ],
+    "Head Office": [
+      "HO",
+      "Zentrale"
+    ],
+    "R&D Graz": []
+  },
+  "expected_units": [
+    "Regensburg",
+    "Leeds",
+    "Dayton",
+    "Winterthur",
+    "Head Office",
+    "R&D Graz"
+  ],
+  "missing_units": [
+    "R&D Graz"
+  ],
+  "previous": {
+    "month": "2025-09",
+    "total": 856255.56,
+    "units": {
+      "Regensburg": 433100.0,
+      "Leeds": 102488.56,
+      "Dayton": 90050.21,
+      "Winterthur": 148585.74,
+      "Head Office": 54505.78,
+      "R&D Graz": 27525.27
+    },
+    "like_for_like_total": 828730.29
+  },
+  "rates": {
+    "CHF": 1.0765,
+    "GBP": 1.1482,
+    "USD": 0.8594
+  },
+  "planted": [
+    {
+      "id": "p01",
+      "kind": "unit_scale",
+      "file": "Kosten_Werk_Regensburg_2025.xlsx",
+      "sheet": "Kostenarten",
+      "rows": [
+        2
+      ],
+      "cells": [
+        "A2"
+      ],
+      "scope": "sheet",
+      "effect_on_total": -435564.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The Regensburg table is in thousands of euros (T€), every other file is in single units."
+    },
+    {
+      "id": "p02",
+      "kind": "header",
+      "file": "Kosten_Werk_Regensburg_2025.xlsx",
+      "sheet": "Kostenarten",
+      "rows": [
+        5,
+        6
+      ],
+      "cells": [
+        "V5",
+        "W6"
+      ],
+      "scope": "column",
+      "effect_on_total": 13520.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The header has two lines and every month has a Plan and an Ist column; only Ist (actual) of October counts, taking the first column under Okt would report the plan."
+    },
+    {
+      "id": "p03",
+      "kind": "total_row",
+      "file": "Kosten_Werk_Regensburg_2025.xlsx",
+      "sheet": "Kostenarten",
+      "rows": [
+        11,
+        14,
+        18,
+        22,
+        26,
+        29,
+        32,
+        35,
+        38,
+        41,
+        49
+      ],
+      "cells": [
+        "W11",
+        "W14",
+        "W18",
+        "W22",
+        "W26",
+        "W29",
+        "W32",
+        "W35",
+        "W38",
+        "W41",
+        "W49"
+      ],
+      "scope": "rows",
+      "effect_on_total": 7327600.0,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Lines marked * and ** are group sums and the grand total, although the sums carry the name of the group."
+    },
+    {
+      "id": "p04",
+      "kind": "typo_amount",
+      "file": "Kosten_Werk_Regensburg_2025.xlsx",
+      "sheet": "Kostenarten",
+      "rows": [
+        43
+      ],
+      "cells": [
+        "W43"
+      ],
+      "scope": "rows",
+      "effect_on_total": 6473520.0,
+      "changes": "total",
+      "needs_human": true,
+      "what": "Building cleaning in October was typed in euros (6480) in a table of thousands of euros; it is 6,480 euros."
+    },
+    {
+      "id": "p05",
+      "kind": "currency",
+      "file": "Leeds cost ledger Oct 25.xlsx",
+      "sheet": "Ledger",
+      "rows": [
+        4
+      ],
+      "cells": [
+        "G4"
+      ],
+      "scope": "column",
+      "effect_on_total": -13415.4,
+      "changes": "total",
+      "needs_human": true,
+      "what": "The Leeds ledger is in pounds (only the £ in the header says so) and needs the October rate."
+    },
+    {
+      "id": "p06",
+      "kind": "duplicate",
+      "file": "Leeds cost ledger Oct 25.xlsx",
+      "sheet": "Ledger",
+      "rows": [
+        28,
+        67
+      ],
+      "cells": [
+        "D28",
+        "D67"
+      ],
+      "scope": "rows",
+      "effect_on_total": 2659.69,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Supplier invoice BE-20871 was posted twice under two voucher numbers and with a slightly different text."
+    },
+    {
+      "id": "p07",
+      "kind": "sign",
+      "file": "Leeds cost ledger Oct 25.xlsx",
+      "sheet": "Ledger",
+      "rows": [
+        60
+      ],
+      "cells": [
+        "G60"
+      ],
+      "scope": "rows",
+      "effect_on_total": 4460.76,
+      "changes": "total",
+      "needs_human": false,
+      "what": "A credit note of a supplier is entered as a positive cost; it must reduce the costs."
+    },
+    {
+      "id": "p08",
+      "kind": "text_note",
+      "file": "Leeds cost ledger Oct 25.xlsx",
+      "sheet": "Ledger",
+      "rows": [
+        73
+      ],
+      "cells": [
+        "J73"
+      ],
+      "scope": "rows",
+      "effect_on_total": 8450.75,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The comment says it is only a pro forma and the proper invoice follows in November, so it is not a cost of October."
+    },
+    {
+      "id": "p09",
+      "kind": "currency",
+      "file": "Dayton_AP_export_2025-10.csv",
+      "sheet": null,
+      "rows": [
+        2
+      ],
+      "cells": [],
+      "scope": "column",
+      "effect_on_total": 14532.0,
+      "changes": "total",
+      "needs_human": true,
+      "what": "The Dayton export is in US dollars and needs the October rate."
+    },
+    {
+      "id": "p10",
+      "kind": "date_format",
+      "file": "Dayton_AP_export_2025-10.csv",
+      "sheet": null,
+      "rows": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "cells": [],
+      "scope": "rows",
+      "effect_on_total": -25678.22,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Dates are written month first (10/02/2025 is 2 October); read day first these rows would fall into other months."
+    },
+    {
+      "id": "p11",
+      "kind": "number_format",
+      "file": "Dayton_AP_export_2025-10.csv",
+      "sheet": null,
+      "rows": [
+        20,
+        37,
+        44
+      ],
+      "cells": [],
+      "scope": "rows",
+      "effect_on_total": 879.12,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Amounts in brackets such as ($184.20) are negative, they are credits."
+    },
+    {
+      "id": "p12",
+      "kind": "typo_amount",
+      "file": "Dayton_AP_export_2025-10.csv",
+      "sheet": null,
+      "rows": [
+        65
+      ],
+      "cells": [],
+      "scope": "rows",
+      "effect_on_total": 14386.36,
+      "changes": "total",
+      "needs_human": false,
+      "what": "One zero too many: the memo says 31 days at 60 dollars, which is 1,860 dollars and not 18,600."
+    },
+    {
+      "id": "p13",
+      "kind": "currency",
+      "file": "Winterthur Betriebsaufwand Okt.xlsx",
+      "sheet": "Oktober",
+      "rows": [
+        2
+      ],
+      "cells": [
+        "A2"
+      ],
+      "scope": "sheet",
+      "effect_on_total": -10727.92,
+      "changes": "total",
+      "needs_human": true,
+      "what": "The Winterthur table is in Swiss francs (the line under the title says Franken) and needs the October rate."
+    },
+    {
+      "id": "p14",
+      "kind": "number_format",
+      "file": "Winterthur Betriebsaufwand Okt.xlsx",
+      "sheet": "Oktober",
+      "rows": [
+        5,
+        8,
+        16,
+        17,
+        22,
+        23,
+        28,
+        31
+      ],
+      "cells": [
+        "D5",
+        "D8",
+        "D16",
+        "D17",
+        "D22",
+        "D23",
+        "D28",
+        "D31"
+      ],
+      "scope": "rows",
+      "effect_on_total": -89604.9,
+      "changes": "total",
+      "needs_human": false,
+      "what": "Eight amounts are text with an apostrophe as thousands separator (48'250.40), so the printed total leaves them out."
+    },
+    {
+      "id": "p15",
+      "kind": "broken_cell",
+      "file": "Winterthur Betriebsaufwand Okt.xlsx",
+      "sheet": "Oktober",
+      "rows": [
+        12
+      ],
+      "cells": [
+        "D12"
+      ],
+      "scope": "rows",
+      "effect_on_total": -4155.29,
+      "changes": "total",
+      "needs_human": true,
+      "what": "Instead of an amount the cell says pendent (still open); the remark names the offer of 3'860 francs, which is to be used."
+    },
+    {
+      "id": "p16",
+      "kind": "duplicate",
+      "file": "HO_costs_Oct25_part2.xlsx",
+      "sheet": "Bookings",
+      "rows": [
+        5,
+        6,
+        7
+      ],
+      "cells": [
+        "A5",
+        "A6",
+        "A7"
+      ],
+      "scope": "rows",
+      "effect_on_total": 3342.3,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The bookings of 15 October are in both Head Office files (HO_costs_Oct25_part1.xlsx, rows 25 to 27), with the same document numbers."
+    },
+    {
+      "id": "p17",
+      "kind": "hidden",
+      "file": "HO_costs_Oct25_part2.xlsx",
+      "sheet": "Bookings",
+      "rows": [
+        13,
+        14,
+        26,
+        27,
+        28
+      ],
+      "cells": [],
+      "scope": "rows",
+      "effect_on_total": -7611.57,
+      "changes": "total",
+      "needs_human": true,
+      "what": "A filter was left on and hides the bookings of the HR department; they are real costs, and the printed total leaves them out."
+    },
+    {
+      "id": "p18",
+      "kind": "gross_net",
+      "file": "HO_costs_Oct25_part2.xlsx",
+      "sheet": "Bookings",
+      "rows": [
+        23
+      ],
+      "cells": [
+        "G23",
+        "H23"
+      ],
+      "scope": "rows",
+      "effect_on_total": 769.5,
+      "changes": "total",
+      "needs_human": false,
+      "what": "The remark says this one amount still includes 19 % VAT."
+    },
+    {
+      "id": "p19",
+      "kind": "name_variant",
+      "file": "Winterthur Betriebsaufwand Okt.xlsx",
+      "sheet": "Oktober",
+      "rows": [
+        4
+      ],
+      "cells": [
+        "C4"
+      ],
+      "scope": "column",
+      "effect_on_total": 0.0,
+      "changes": "split",
+      "needs_human": false,
+      "what": "Every file names the cost categories in its own language; Winterthur writes for example Raumaufwand (rent), Informatik (IT) and Lernende (apprentices)."
+    },
+    {
+      "id": "p20",
+      "kind": "missing_file",
+      "file": "Group_cost_report_2025-09.xlsx",
+      "sheet": "By unit",
+      "rows": [
+        10
+      ],
+      "cells": [],
+      "scope": "file",
+      "effect_on_total": 0.0,
+      "changes": "nothing",
+      "needs_human": true,
+      "what": "R&D Graz is in the September report but has sent no file for October; the comparison must leave it out on both sides."
+    }
+  ],
+  "traps": [
+    {
+      "id": "t01",
+      "file": "HO_costs_Oct25_part2.xlsx",
+      "sheet": "Bookings",
+      "rows": [
+        2
+      ],
+      "what": "Part 1 and part 2 are the two halves of the month, not two versions of the same file: both count."
+    },
+    {
+      "id": "t02",
+      "file": "HO_costs_Oct25_part1.xlsx",
+      "sheet": "Bookings",
+      "rows": [
+        10
+      ],
+      "what": "The yearly insurance premium is by far the largest booking but right, and it counts in full in October."
+    },
+    {
+      "id": "t03",
+      "file": "HO_costs_Oct25_part1.xlsx",
+      "sheet": "Bookings",
+      "rows": [
+        17
+      ],
+      "what": "A bonus of the travel agency is correctly negative."
+    },
+    {
+      "id": "t04",
+      "file": "Leeds cost ledger Oct 25.xlsx",
+      "sheet": "Ledger",
+      "rows": [
+        9,
+        10
+      ],
+      "what": "Two forklifts with two contracts at the same price on the same day: both count."
+    },
+    {
+      "id": "t05",
+      "file": "Leeds cost ledger Oct 25.xlsx",
+      "sheet": "Ledger",
+      "rows": [
+        47
+      ],
+      "what": "The meeting was cancelled, not the cost: the train fare is not refunded and counts."
+    },
+    {
+      "id": "t06",
+      "file": "Kosten_Werk_Regensburg_2025.xlsx",
+      "sheet": "Kostenarten",
+      "rows": [
+        44,
+        45
+      ],
+      "what": "Weiterbildung (training of staff) and Ausbildung (apprentices) are two different categories."
+    },
+    {
+      "id": "t07",
+      "file": "Group_cost_report_2025-09.xlsx",
+      "sheet": "By unit",
+      "rows": [
+        13
+      ],
+      "what": "The exchange rates under the old report are those of September and must not be used for October."
+    },
+    {
+      "id": "t08",
+      "file": "Dayton_AP_export_2025-10.csv",
+      "sheet": null,
+      "rows": [
+        29
+      ],
+      "what": "A flow totalizer is a measuring device; the row is an ordinary booking, not a total."
+    }
+  ]
+}
