@@ -1,0 +1,131 @@
+order_id,order_date,sku,product_name,qty,unit_price_net,discount_net,line_total_net,vat,status,customer_note
+W-58204,03/01/2027,HD-1702,"Salt mill, beech 18 cm",2,27.65,0.00,55.30,10.51,completed,
+W-58205,03/02/2027,HD-1105,Chef's knife 20 cm,1,54.54,0.00,54.54,10.36,completed,"test order, payment provider check"
+W-58206,03/03/2027,HD-1702,"Salt mill, beech 18 cm",2,27.65,0.00,55.30,10.51,completed,
+W-58209,03/03/2027,HD-1105,Chef's knife 20 cm,1,54.54,0.00,54.54,10.36,completed,
+W-58209,03/03/2027,HD-1012,Cast iron skillet 28 cm,1,41.93,0.00,41.93,7.97,completed,
+W-58210,03/03/2027,HD-1501,"Linen tea towels, set of 2",4,19.24,0.00,76.96,14.62,completed,
+W-58214,03/04/2027,HD-1505,Canvas apron,1,31.01,0.00,31.01,5.89,completed,
+W-58217,03/04/2027,HD-1701,"Pepper mill, beech 18 cm",2,27.65,0.00,55.30,10.51,completed,
+W-58220,03/04/2027,HD-1603,Stoneware mug,1,12.52,0.00,12.52,2.38,completed,birthday present
+W-58224,03/05/2027,HD-1410,French press 1.0 L,1,29.33,0.00,29.33,5.57,completed,"wanted to cancel, changed her mind, shipped 03/06"
+W-58226,03/05/2027,HD-1201,"Cutting board oak, small",2,20.92,4.18,37.66,7.16,completed,birthday present
+W-58227,03/06/2027,HD-1402,Stovetop kettle 1.7 L,1,47.82,0.00,47.82,9.09,completed,
+W-58227,03/06/2027,HD-1602,"Stoneware cereal bowls, set of 4",1,38.57,0.00,38.57,7.33,completed,
+W-58227,03/06/2027,HD-1107,Bread knife 23 cm,1,46.13,0.00,46.13,8.76,completed,
+W-58228,03/07/2027,HD-1304,Acacia salad bowl,2,35.71,0.00,71.42,13.57,completed,leave with neighbour
+W-58228,03/07/2027,HD-1130,"Knife block, beech",1,50.34,0.00,50.34,9.56,completed,
+W-58229,03/07/2027,HD-1702,"Salt mill, beech 18 cm",1,27.65,0.00,27.65,5.25,completed,
+W-58230,03/07/2027,HD-1010,Cast iron skillet 24 cm,2,33.53,0.00,67.06,12.74,completed,
+W-58230,03/07/2027,HD-1202,"Cutting board oak, large",1,37.73,0.00,37.73,7.17,completed,
+W-58233,03/08/2027,HD-1012,Cast iron skillet 28 cm,1,41.93,0.00,41.93,7.97,cancelled,
+W-58237,03/08/2027,HD-1601,Stoneware baking dish 30 cm,1,32.69,0.00,32.69,6.21,completed,"invoice to company, please"
+W-58237,03/08/2027,HD-1105,Chef's knife 20 cm,2,54.54,0.00,109.08,20.73,completed,
+W-58241,03/09/2027,HD-1602,"Stoneware cereal bowls, set of 4",2,38.57,0.00,77.14,14.66,completed,
+W-58242,03/09/2027,HD-1602,"Stoneware cereal bowls, set of 4",2,38.57,0.00,77.14,14.66,completed,
+W-58245,03/09/2027,HD-1701,"Pepper mill, beech 18 cm",2,27.65,5.53,49.77,9.46,completed,
+W-58245,03/09/2027,HD-1010,Cast iron skillet 24 cm,2,33.53,6.71,60.35,11.47,completed,
+W-58245,03/09/2027,HD-1410,French press 1.0 L,1,29.33,2.93,26.40,5.02,completed,
+W-58249,03/09/2027,HD-1701,"Pepper mill, beech 18 cm",1,27.65,0.00,27.65,5.25,completed,
+W-58253,03/09/2027,HD-1202,"Cutting board oak, large",4,37.73,0.00,150.92,28.67,completed,
+W-58257,03/10/2027,HD-1109,Paring knife 8 cm,1,16.72,0.00,16.72,3.18,completed,
+W-58259,03/11/2027,HD-1505,Canvas apron,2,31.01,0.00,62.02,11.78,completed,
+W-58259,03/11/2027,HD-1201,"Cutting board oak, small",1,20.92,0.00,20.92,3.97,completed,
+W-58262,03/11/2027,HD-1701,"Pepper mill, beech 18 cm",4,27.65,0.00,110.60,21.01,completed,
+W-58262,03/11/2027,HD-1105,Chef's knife 20 cm,2,54.54,0.00,109.08,20.73,completed,
+W-58264,03/11/2027,HD-1304,Acacia salad bowl,1,35.71,3.57,32.14,6.11,completed,
+W-58264,03/11/2027,HD-1701,"Pepper mill, beech 18 cm",1,27.65,2.77,24.88,4.73,completed,
+W-58264,03/11/2027,HD-1020,Cast iron casserole 4.5 L,2,100.00,20.00,180.00,34.20,completed,
+W-58265,03/11/2027,HD-1415,Manual coffee grinder,4,58.74,0.00,234.96,44.64,completed,
+W-58268,03/12/2027,HD-1304,Acacia salad bowl,2,35.71,0.00,71.42,13.57,completed,
+W-58269,03/13/2027,HD-1603,Stoneware mug,2,12.52,0.00,25.04,4.76,completed,
+W-58269,03/13/2027,HD-1501,"Linen tea towels, set of 2",1,19.24,0.00,19.24,3.66,completed,
+W-58270,03/13/2027,HD-1201,"Cutting board oak, small",1,20.92,0.00,20.92,3.97,completed,please gift wrap
+W-58272,03/13/2027,HD-1130,"Knife block, beech",1,50.34,0.00,50.34,9.56,completed,
+W-58273,03/13/2027,HD-1501,"Linen tea towels, set of 2",4,19.24,0.00,76.96,14.62,completed,
+W-58274,03/14/2027,HD-1410,French press 1.0 L,2,29.33,0.00,58.66,11.15,completed,
+W-58275,03/15/2027,HD-1505,Canvas apron,-1,31.01,0.00,-31.01,-5.89,refunded,refund for W-58214
+W-58276,03/15/2027,HD-1304,Acacia salad bowl,1,35.71,0.00,35.71,6.78,completed,
+W-58276,03/15/2027,HD-1603,Stoneware mug,4,12.52,0.00,50.08,9.52,completed,
+W-58277,03/15/2027,HD-1601,Stoneware baking dish 30 cm,4,32.69,0.00,130.76,24.84,completed,please gift wrap
+W-58279,03/16/2027,HD-1501,"Linen tea towels, set of 2",1,19.24,0.00,19.24,3.66,completed,
+W-58280,03/16/2027,HD-1109,Paring knife 8 cm,1,16.72,0.00,16.72,3.18,completed,"invoice to company, please"
+W-58284,03/17/2027,HD-1109,Paring knife 8 cm,1,16.72,0.00,16.72,3.18,completed,
+W-58288,03/17/2027,HD-1802,Digital kitchen scale,1,31.85,0.00,31.85,6.05,completed,"invoice to company, please"
+W-58290,03/17/2027,HD-1415,Manual coffee grinder,2,58.74,0.00,117.48,22.32,completed,
+W-58293,03/17/2027,HD-1201,"Cutting board oak, small",2,20.92,0.00,41.84,7.95,completed,
+W-58293,03/17/2027,HD-1505,Canvas apron,1,31.01,0.00,31.01,5.89,completed,
+W-58295,03/17/2027,HD-1012,Cast iron skillet 28 cm,1,41.93,0.00,41.93,7.97,completed,
+W-58295,03/17/2027,HD-1501,"Linen tea towels, set of 2",2,19.24,0.00,38.48,7.31,completed,
+W-58296,03/18/2027,HD-1020,Cast iron casserole 4.5 L,1,100.00,0.00,100.00,19.00,completed,
+W-58297,03/18/2027,HD-1020,Cast iron casserole 4.5 L,1,100.00,0.00,100.00,19.00,cancelled,ordered twice by mistake
+W-58298,03/18/2027,HD-1603,Stoneware mug,1,12.52,0.00,12.52,2.38,completed,
+W-58298,03/18/2027,HD-1202,"Cutting board oak, large",1,37.73,0.00,37.73,7.17,completed,
+W-58298,03/18/2027,HD-1601,Stoneware baking dish 30 cm,1,32.69,0.00,32.69,6.21,completed,
+W-58300,03/18/2027,HD-1201,"Cutting board oak, small",4,20.92,0.00,83.68,15.90,completed,
+W-58303,03/18/2027,HD-1105,Chef's knife 20 cm,1,54.54,0.00,54.54,10.36,completed,
+W-58303,03/18/2027,HD-1130,"Knife block, beech",2,50.34,0.00,100.68,19.13,completed,
+W-58307,03/19/2027,HD-1415,Manual coffee grinder,4,58.74,0.00,234.96,44.64,completed,
+W-58307,03/19/2027,HD-1505,Canvas apron,2,31.01,0.00,62.02,11.78,completed,
+W-58308,03/20/2027,HD-1601,Stoneware baking dish 30 cm,4,32.69,0.00,130.76,24.84,completed,
+W-58308,03/20/2027,HD-1410,French press 1.0 L,1,29.33,0.00,29.33,5.57,completed,
+W-58311,03/20/2027,HD-1202,"Cutting board oak, large",2,37.73,0.00,75.46,14.34,completed,
+W-58313,03/20/2027,HD-1304,Acacia salad bowl,1,35.71,0.00,35.71,6.78,completed,
+W-58313,03/20/2027,HD-1702,"Salt mill, beech 18 cm",2,27.65,0.00,55.30,10.51,completed,
+W-58317,03/21/2027,HD-1020,Cast iron casserole 4.5 L,1,100.00,0.00,100.00,19.00,completed,
+W-58317,03/21/2027,HD-1702,"Salt mill, beech 18 cm",1,27.65,0.00,27.65,5.25,completed,
+W-58319,03/21/2027,HD-1130,"Knife block, beech",2,50.34,0.00,100.68,19.13,completed,call before delivery
+W-58319,03/21/2027,HD-1105,Chef's knife 20 cm,1,54.54,0.00,54.54,10.36,completed,
+W-58319,03/21/2027,HD-1501,"Linen tea towels, set of 2",2,19.24,0.00,38.48,7.31,completed,
+W-58320,03/22/2027,HD-1304,Acacia salad bowl,-1,35.71,0.00,-35.71,-6.78,refunded,refund for W-58268
+W-58323,03/22/2027,HD-1603,Stoneware mug,4,12.52,0.00,50.08,9.52,completed,
+W-58323,03/22/2027,HD-1105,Chef's knife 20 cm,4,54.54,0.00,218.16,41.45,completed,
+W-58327,03/22/2027,HD-1012,Cast iron skillet 28 cm,1,41.93,0.00,41.93,7.97,completed,
+W-58330,03/22/2027,HD-1107,Bread knife 23 cm,1,46.13,0.00,46.13,8.76,completed,
+W-58331,03/22/2027,HD-1603,Stoneware mug,1,12.52,0.00,12.52,2.38,completed,"invoice to company, please"
+W-58331,03/22/2027,HD-1702,"Salt mill, beech 18 cm",1,27.65,0.00,27.65,5.25,completed,
+W-58331,03/22/2027,HD-1012,Cast iron skillet 28 cm,2,41.93,0.00,83.86,15.93,completed,
+W-58332,03/23/2027,HD-1202,"Cutting board oak, large",3,37.73,0.00,113.19,21.51,completed,"test order, please ignore"
+W-58333,03/23/2027,HD-1130,"Knife block, beech",1,50.34,0.00,50.34,9.56,completed,leave with neighbour
+W-58333,03/23/2027,HD-1010,Cast iron skillet 24 cm,1,33.53,0.00,33.53,6.37,completed,
+W-58333,03/23/2027,HD-1304,Acacia salad bowl,1,35.71,0.00,35.71,6.78,completed,
+W-58334,03/23/2027,HD-1402,Stovetop kettle 1.7 L,1,47.82,0.00,47.82,9.09,completed,
+W-58338,03/23/2027,HD-1601,Stoneware baking dish 30 cm,4,32.69,0.00,130.76,24.84,completed,
+W-58338,03/23/2027,HD-1410,French press 1.0 L,2,29.33,0.00,58.66,11.15,completed,
+W-58338,03/23/2027,HD-1105,Chef's knife 20 cm,1,54.54,0.00,54.54,10.36,completed,
+W-58340,03/24/2027,HD-1505,Canvas apron,1,31.01,0.00,31.01,5.89,completed,
+W-58343,03/24/2027,HD-1602,"Stoneware cereal bowls, set of 4",1,38.57,0.00,38.57,7.33,completed,birthday present
+W-58343,03/24/2027,HD-1107,Bread knife 23 cm,2,46.13,0.00,92.26,17.53,completed,
+W-58343,03/24/2027,HD-1701,"Pepper mill, beech 18 cm",2,27.65,0.00,55.30,10.51,completed,
+W-58346,03/24/2027,HD-1010,Cast iron skillet 24 cm,1,33.53,0.00,33.53,6.37,completed,
+W-58348,03/24/2027,HD-1105,Chef's knife 20 cm,1,54.54,0.00,54.54,10.36,completed,call before delivery
+W-58348,03/24/2027,HD-1501,"Linen tea towels, set of 2",2,19.24,0.00,38.48,7.31,completed,
+W-58351,03/24/2027,HD-1410,French press 1.0 L,2,29.33,5.87,52.79,10.03,completed,
+W-58355,03/25/2027,HD-1202,"Cutting board oak, large",2,37.73,0.00,75.46,14.34,completed,
+W-58355,03/25/2027,HD-1603,Stoneware mug,4,12.52,0.00,50.08,9.52,completed,
+W-58355,03/25/2027,HD-1107,Bread knife 23 cm,1,46.13,0.00,46.13,8.76,completed,
+W-58358,03/25/2027,HD-1105,Chef's knife 20 cm,2,54.54,0.00,109.08,20.73,completed,
+W-58362,03/25/2027,HD-1304,Acacia salad bowl,1,35.71,0.00,35.71,6.78,completed,
+W-58365,03/26/2027,HD-1701,"Pepper mill, beech 18 cm",2,27.65,0.00,55.30,10.51,cancelled,
+W-58369,03/26/2027,HD-1602,"Stoneware cereal bowls, set of 4",2,38.57,0.00,77.14,14.66,completed,"invoice to company, please"
+W-58373,03/27/2027,HD-1402,Stovetop kettle 1.7 L,1,47.82,0.00,47.82,9.09,shipped,leave with neighbour
+W-58373,03/27/2027,HD-1415,Manual coffee grinder,2,58.74,0.00,117.48,22.32,shipped,
+W-58377,03/27/2027,HD-1107,Bread knife 23 cm,2,46.13,0.00,92.26,17.53,shipped,"invoice to company, please"
+W-58379,03/27/2027,HD-1505,Canvas apron,1,31.01,0.00,31.01,5.89,shipped,
+W-58379,03/27/2027,HD-1602,"Stoneware cereal bowls, set of 4",1,38.57,0.00,38.57,7.33,shipped,
+W-58381,03/28/2027,HD-1415,Manual coffee grinder,4,58.74,0.00,234.96,44.64,shipped,
+W-58382,03/28/2027,HD-1415,Manual coffee grinder,2,58.74,0.00,117.48,22.32,shipped,
+W-58385,03/29/2027,HD-1602,"Stoneware cereal bowls, set of 4",1,38.57,0.00,38.57,7.33,shipped,"invoice to company, please"
+W-58389,03/29/2027,HD-1505,Canvas apron,4,31.01,0.00,124.04,23.57,shipped,
+W-58389,03/29/2027,HD-1130,"Knife block, beech",1,50.34,0.00,50.34,9.56,shipped,
+W-58392,03/30/2027,HD-1010,Cast iron skillet 24 cm,2,33.53,6.71,60.35,11.47,shipped,
+W-58392,03/30/2027,HD-1202,"Cutting board oak, large",1,37.73,3.77,33.96,6.45,shipped,
+W-58393,03/30/2027,HD-1802,Digital kitchen scale,1,31.85,0.00,31.85,6.05,shipped,
+W-58393,03/30/2027,HD-1601,Stoneware baking dish 30 cm,1,32.69,0.00,32.69,6.21,shipped,
+W-58395,03/31/2027,HD-1602,"Stoneware cereal bowls, set of 4",2,38.57,0.00,77.14,14.66,shipped,
+W-58395,03/31/2027,HD-1415,Manual coffee grinder,1,58.74,0.00,58.74,11.16,shipped,
+W-58397,03/31/2027,HD-1402,Stovetop kettle 1.7 L,1,47.82,0.00,47.82,9.09,shipped,call before delivery
+W-58397,03/31/2027,HD-1601,Stoneware baking dish 30 cm,1,32.69,0.00,32.69,6.21,shipped,
+W-58397,03/31/2027,HD-1701,"Pepper mill, beech 18 cm",4,27.65,0.00,110.60,21.01,shipped,
+W-58398,03/31/2027,HD-1201,"Cutting board oak, small",1,20.92,0.00,20.92,3.97,shipped,
+W-58401,03/31/2027,HD-1010,Cast iron skillet 24 cm,1,33.53,0.00,33.53,6.37,shipped,

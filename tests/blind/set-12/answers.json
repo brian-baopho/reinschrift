@@ -1,0 +1,19 @@
+{
+ "rate:CHF": "1.0615",
+ "cutoff": "delivery",
+ "counts:grosshandel|internal": "out",
+ "counts:konstanz|voucher": "out",
+ "returned": "out",
+ "cancelled:orders_export_2027-03.csv|CSV|H88": "out",
+ "cancelled:orders_export_2027-03.csv|CSV|H3": "out",
+ "broken:Filialen März 2027.xlsx|Jena|D23": "477.75",
+ "same:4500ml gusseisen schmortopf|4500ml schmortopf": "yes",
+ "same:akazie salatschuessel|salatschuessel": "yes",
+ "same:1700ml wasserkessel|wasserkessel": "yes",
+ "same:4er mueslischale set|4er mueslischale set steingut": "yes",
+ "same:180mm buche pfeffermuehle|180mm pfeffermuehle": "yes",
+ "same:180mm pfeffermuehle|pfeffermuehle": "yes",
+ "names": "yes",
+ "same:4er mueeslischale set steingut|4er mueslischale set steingut": "yes",
+ "same:180mm buche pfeffermuehle|pfeffermuehle": "yes"
+}

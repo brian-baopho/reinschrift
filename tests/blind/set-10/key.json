@@ -1,0 +1,767 @@
+{
+ "month": "2026-09",
+ "measure": "revenue",
+ "currency": "EUR",
+ "party_type": "customer",
+ "total": 150384.0,
+ "units": {
+  "Paderborn": 26340.0,
+  "Kassel": 19694.0,
+  "Fulda": 24183.0,
+  "Siegen": 62728.5,
+  "Erfurt": 17438.5
+ },
+ "parties": {
+  "Autohaus Bremmer GmbH": 6370.0,
+  "Baugesellschaft Thorwesten mbH": 5736.5,
+  "Bauhof der Gemeinde Hohenwedel": 196.0,
+  "Dachtechnik Wiegold GmbH & Co. KG": 5999.0,
+  "Elektro Hartung & Sohn": 1772.5,
+  "Elektro Hartung GmbH": 2294.0,
+  "Fassadenbau Rhönland GmbH": 6555.0,
+  "Garten- und Landschaftsbau Immerath": 3933.5,
+  "Gebäudereinigung Lauxen GmbH": 6692.0,
+  "Glasbau Herzberger": 2776.0,
+  "Hoch- und Tiefbau Brandis GmbH": 9574.5,
+  "Innenausbau Cordes + Mehring GbR": 2559.0,
+  "Kath. Kirchengemeinde St. Kilian": 3301.0,
+  "Kältebau Dornseif GmbH": 3735.0,
+  "Landmaschinen Wessendorf": 162.0,
+  "Logistikpark Wilnsberg GmbH": 28560.0,
+  "Malerbetrieb Kessling GmbH": 6792.0,
+  "Metallbau Törner": 3428.0,
+  "Möbelhaus Dahlkamp KG": 4721.0,
+  "Obsthof Querfurth": 2248.0,
+  "PV Südhang Solartechnik GmbH": 6161.5,
+  "Schreinerei Achterfeld": 1526.5,
+  "Spedition Allenberg": 6883.5,
+  "Stadtwerke Eggetal": 4948.0,
+  "Stuckateurbetrieb Pfaffrath": 2556.5,
+  "Sägewerk Kottsieper": 6410.0,
+  "Tiefbau Reuschling GmbH": 7597.5,
+  "Veranstaltungstechnik Lumenau GmbH": 3134.0,
+  "Wohnungsgenossenschaft Steigerblick eG": 2179.5,
+  "Zimmerei Oberdiek": 1582.0
+ },
+ "aliases": {
+  "Autohaus Bremmer GmbH": [
+   "AUTOHAUS BREMMER GMBH",
+   "Autohaus Bremmer"
+  ],
+  "Baugesellschaft Thorwesten mbH": [
+   "THORWESTEN BAU"
+  ],
+  "Bauhof der Gemeinde Hohenwedel": [
+   "Bauhof Hohenwedel"
+  ],
+  "Dachtechnik Wiegold GmbH & Co. KG": [
+   "Dachtechnik Wiegold",
+   "Wiegold Dachtechnik"
+  ],
+  "Elektro Hartung GmbH": [
+   "Elektro Hartung"
+  ],
+  "Fassadenbau Rhönland GmbH": [
+   "FASSADENBAU RHOENLAND GMBH",
+   "Rhönland Fassadenbau"
+  ],
+  "Garten- und Landschaftsbau Immerath": [
+   "GaLaBau Immerath"
+  ],
+  "Gebäudereinigung Lauxen GmbH": [
+   "GEBAEUDEREINIGUNG LAUXEN",
+   "Lauxen Gebäudereinigung"
+  ],
+  "Hoch- und Tiefbau Brandis GmbH": [
+   "Brandis Hoch- u. Tiefbau GmbH",
+   "HTB Brandis",
+   "HTB GMBH"
+  ],
+  "Innenausbau Cordes + Mehring GbR": [
+   "Cordes+Mehring"
+  ],
+  "Kath. Kirchengemeinde St. Kilian": [
+   "Kirchengemeinde St. Kilian"
+  ],
+  "Kältebau Dornseif GmbH": [
+   "KAELTEBAU DORNSEIF GMBH"
+  ],
+  "Logistikpark Wilnsberg GmbH": [
+   "LOGISTIKPARK WILNSBERG GMBH"
+  ],
+  "Malerbetrieb Kessling GmbH": [
+   "Fa. Kessling",
+   "Malerbetrieb Keßling GmbH"
+  ],
+  "Metallbau Törner": [
+   "METALLBAU TOERNER"
+  ],
+  "PV Südhang Solartechnik GmbH": [
+   "PV Südhang",
+   "Südhang Solartechnik"
+  ],
+  "Spedition Allenberg": [
+   "SPEDITION ALLENBERG"
+  ],
+  "Stadtwerke Eggetal": [
+   "SW EGGETAL"
+  ],
+  "Stuckateurbetrieb Pfaffrath": [
+   "Stuckateur Pfaffrath"
+  ],
+  "Sägewerk Kottsieper": [
+   "SAEGEWERK KOTTSIEPER"
+  ],
+  "Tiefbau Reuschling GmbH": [
+   "Tiefbau Reuschling"
+  ],
+  "Veranstaltungstechnik Lumenau GmbH": [
+   "VT Lumenau",
+   "Veranstaltungstechnik Lumenau"
+  ],
+  "Wohnungsgenossenschaft Steigerblick eG": [
+   "WG Steigerblick eG"
+  ]
+ },
+ "unit_aliases": {
+  "Paderborn": [
+   "PB",
+   "Mietstation Paderborn"
+  ],
+  "Kassel": [
+   "KS"
+  ],
+  "Fulda": [
+   "FD",
+   "Station Fulda"
+  ],
+  "Siegen": [
+   "SI"
+  ],
+  "Erfurt": [
+   "EF",
+   "Mietstation Erfurt"
+  ],
+  "Würzburg": [
+   "WÜ"
+  ]
+ },
+ "expected_units": [
+  "Paderborn",
+  "Kassel",
+  "Fulda",
+  "Siegen",
+  "Erfurt",
+  "Würzburg"
+ ],
+ "missing_units": [
+  "Würzburg"
+ ],
+ "previous": {
+  "month": "2026-08",
+  "total": 108082.0,
+  "units": {
+   "Paderborn": 20988.5,
+   "Kassel": 23466.0,
+   "Fulda": 12596.0,
+   "Siegen": 28287.5,
+   "Erfurt": 15712.0,
+   "Würzburg": 7032.0
+  },
+  "like_for_like_total": 101050.0
+ },
+ "rates": {},
+ "planted": [
+  {
+   "id": "p01",
+   "kind": "other_month",
+   "file": "Paderborn_Umsatz_09-2026.xlsx",
+   "sheet": "Sept 2026",
+   "rows": [
+    6
+   ],
+   "cells": [
+    "B6"
+   ],
+   "scope": "rows",
+   "effect_on_total": 396.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Invoice PB-26-1098 is dated 28 August 2026 and sits in the September list; it belongs to August."
+  },
+  {
+   "id": "p02",
+   "kind": "duplicate",
+   "file": "Paderborn_Umsatz_09-2026.xlsx",
+   "sheet": "Sept 2026",
+   "rows": [
+    32,
+    49
+   ],
+   "cells": [
+    "A32",
+    "A49"
+   ],
+   "scope": "rows",
+   "effect_on_total": 756.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Invoice PB-26-1128 is in the list twice with identical contents; it counts once."
+  },
+  {
+   "id": "p03",
+   "kind": "cancelled",
+   "file": "Paderborn_Umsatz_09-2026.xlsx",
+   "sheet": "Sept 2026",
+   "rows": [
+    29
+   ],
+   "cells": [
+    "H29"
+   ],
+   "scope": "rows",
+   "effect_on_total": 825.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The remark says the invoice was cancelled because the building site was postponed, but the amount is still in the list."
+  },
+  {
+   "id": "p04",
+   "kind": "total_row",
+   "file": "Kassel Sept 26.xlsx",
+   "sheet": "Tabelle1",
+   "rows": [
+    7,
+    19,
+    39,
+    49,
+    55
+   ],
+   "cells": [
+    "E7",
+    "E19",
+    "E39",
+    "E49",
+    "E55"
+   ],
+   "scope": "rows",
+   "effect_on_total": 21262.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "After every week there is a subtotal without any label in the amount column; these rows are not invoices."
+  },
+  {
+   "id": "p05",
+   "kind": "number_format",
+   "file": "Kassel Sept 26.xlsx",
+   "sheet": "Tabelle1",
+   "rows": [
+    3,
+    13,
+    30,
+    32,
+    34,
+    35,
+    41,
+    43,
+    48,
+    51
+   ],
+   "cells": [
+    "E3",
+    "E13",
+    "E30",
+    "E32",
+    "E34",
+    "E35",
+    "E41",
+    "E43",
+    "E48",
+    "E51"
+   ],
+   "scope": "rows",
+   "effect_on_total": -5082.5,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Some amounts are text in German notation (792,00 € / 339,50 € / 465,00 € / 896,- € / 1.395,00 € / 97,- € / EUR 196,00 / 112,00- / 132,-- / EUR 882,00); effect: they are skipped."
+  },
+  {
+   "id": "p06",
+   "kind": "date_format",
+   "file": "Kassel Sept 26.xlsx",
+   "sheet": "Tabelle1",
+   "rows": [
+    4,
+    11,
+    17,
+    18,
+    23,
+    24,
+    25,
+    27,
+    28,
+    31,
+    32,
+    36,
+    38,
+    42,
+    43,
+    45,
+    46,
+    47,
+    53
+   ],
+   "cells": [
+    "B4",
+    "B11",
+    "B17",
+    "B18",
+    "B23",
+    "B24",
+    "B25",
+    "B27",
+    "B28",
+    "B31",
+    "B32",
+    "B36",
+    "B38",
+    "B42",
+    "B43",
+    "B45",
+    "B46",
+    "B47",
+    "B53"
+   ],
+   "scope": "rows",
+   "effect_on_total": 0.0,
+   "changes": "nothing",
+   "needs_human": false,
+   "what": "Some dates are typed text (3.9., Do 3.9.26, 14. Sept.) or bare Excel serial numbers; all of them are in September 2026."
+  },
+  {
+   "id": "p07",
+   "kind": "duplicate",
+   "file": "Kassel Sept 26.xlsx",
+   "sheet": "Tabelle1",
+   "rows": [
+    28
+   ],
+   "cells": [
+    "A28"
+   ],
+   "scope": "rows",
+   "effect_on_total": 1068.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Invoice PB-26-1138 was written by Paderborn and is in the Paderborn list (row 42); Kassel lists it again because the machine was theirs."
+  },
+  {
+   "id": "p08",
+   "kind": "other",
+   "file": "Kassel Sept 26.xlsx",
+   "sheet": "Tabelle1",
+   "rows": [
+    15
+   ],
+   "cells": [
+    "D15"
+   ],
+   "scope": "rows",
+   "effect_on_total": 500.0,
+   "changes": "total",
+   "needs_human": true,
+   "what": "The row is a deposit (Kaution) that is paid back when the machine is returned; it is not revenue."
+  },
+  {
+   "id": "p09",
+   "kind": "old_version",
+   "file": "Fulda_Faktura_2026_09_vorab.xlsx",
+   "sheet": "Faktura",
+   "rows": [],
+   "cells": [],
+   "scope": "file",
+   "effect_on_total": 21205.5,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The file marked 'vorab' (state 25 September) is an earlier, incomplete copy of the Fulda list of 6 October; only the later one counts."
+  },
+  {
+   "id": "p10",
+   "kind": "typo_amount",
+   "file": "Fulda_Faktura_2026_09.xlsx",
+   "sheet": "Faktura",
+   "rows": [
+    29
+   ],
+   "cells": [
+    "I29"
+   ],
+   "scope": "rows",
+   "effect_on_total": 7830.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "6 days at 145.00 are 870.00, but 8,700.00 was typed over the formula; the earlier copy still has 870.00."
+  },
+  {
+   "id": "p11",
+   "kind": "broken_cell",
+   "file": "Fulda_Faktura_2026_09.xlsx",
+   "sheet": "Faktura",
+   "rows": [
+    27,
+    43
+   ],
+   "cells": [
+    "I27",
+    "I43"
+   ],
+   "scope": "rows",
+   "effect_on_total": -945.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "The amount shows #REF! (and so does the sum line); days times rate give 5 x 189.00 = 945.00."
+  },
+  {
+   "id": "p12",
+   "kind": "header",
+   "file": "Fulda_Faktura_2026_09.xlsx",
+   "sheet": "Faktura",
+   "rows": [
+    4,
+    5
+   ],
+   "cells": [
+    "A4",
+    "C4",
+    "D4",
+    "I4",
+    "J4"
+   ],
+   "scope": "column",
+   "effect_on_total": 0.0,
+   "changes": "nothing",
+   "needs_human": false,
+   "what": "The header has two lines with merged cells (Rechnung: Nr., Datum / Miete: Gerät, von, bis, Tage, Satz)."
+  },
+  {
+   "id": "p13",
+   "kind": "sign",
+   "file": "siegen_export_0926.csv",
+   "sheet": null,
+   "rows": [
+    38,
+    63
+   ],
+   "cells": [],
+   "scope": "rows",
+   "effect_on_total": 960.0,
+   "changes": "total",
+   "needs_human": false,
+   "what": "Two credit notes (KZ = GS, text GUTSCHRIFT) are exported with positive amounts; they must be subtracted."
+  },
+  {
+   "id": "p14",
+   "kind": "text_note",
+   "file": "siegen_export_0926.csv",
+   "sheet": null,
+   "rows": [
+    53
+   ],
+   "cells": [],
+   "scope": "rows",
+   "effect_on_total": 0.0,
+   "changes": "split",
+   "needs_human": false,
+   "what": "The text says the machine came from Fulda and the revenue should go there; the amount moves from Siegen to Fulda."
+  },
+  {
+   "id": "p15",
+   "kind": "other_month",
+   "file": "siegen_export_0926.csv",
+   "sheet": null,
+   "rows": [
+    74
+   ],
+   "cells": [],
+   "scope": "rows",
+   "effect_on_total": 228.0,
+   "changes": "total",
+   "needs_human": true,
+   "what": "The invoice is dated 1 October 2026 for work done at the end of September; by the rule of the person in charge the invoice date decides, so it belongs to October."
+  },
+  {
+   "id": "p16",
+   "kind": "header",
+   "file": "siegen_export_0926.csv",
+   "sheet": null,
+   "rows": [
+    1
+   ],
+   "cells": [],
+   "scope": "column",
+   "effect_on_total": 0.0,
+   "changes": "nothing",
+   "needs_human": false,
+   "what": "The export uses abbreviations as column names; NTO is the net amount, BTO includes VAT, BELDAT is year-month-day, KZ is the document type."
+  },
+  {
+   "id": "p17",
+   "kind": "gross_net",
+   "file": "Erfurt_Rechnungen_September.xlsx",
+   "sheet": "Rechnungen",
+   "rows": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37
+   ],
+   "cells": [
+    "E4",
+    "A40"
+   ],
+   "scope": "column",
+   "effect_on_total": 3313.33,
+   "changes": "total",
+   "needs_human": false,
+   "what": "All amounts include 19 % VAT (note below the table); the other stations report net."
+  },
+  {
+   "id": "p18",
+   "kind": "missing_file",
+   "file": null,
+   "sheet": null,
+   "rows": [],
+   "cells": [],
+   "scope": "file",
+   "effect_on_total": 0.0,
+   "changes": "nothing",
+   "needs_human": true,
+   "what": "Würzburg (WÜ in the August report) sent no list for September; the total is incomplete and August must be compared without Würzburg."
+  },
+  {
+   "id": "p19",
+   "kind": "name_variant",
+   "file": "Kassel Sept 26.xlsx",
+   "sheet": "Tabelle1",
+   "rows": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    9,
+    10,
+    12,
+    14,
+    15,
+    16,
+    17,
+    18,
+    21,
+    22,
+    23,
+    24,
+    26,
+    27,
+    28,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    51,
+    52,
+    53,
+    54
+   ],
+   "cells": [],
+   "scope": "rows",
+   "effect_on_total": 0.0,
+   "changes": "split",
+   "needs_human": false,
+   "what": "Kassel writes customers in short form (GaLaBau Immerath, Fa. Kessling, VT Lumenau, Rhönland Fassadenbau ...); the other lists have variants too, see aliases."
+  },
+  {
+   "id": "p20",
+   "kind": "name_variant",
+   "file": "siegen_export_0926.csv",
+   "sheet": null,
+   "rows": [
+    7,
+    8,
+    9,
+    25,
+    30,
+    32
+   ],
+   "cells": [],
+   "scope": "rows",
+   "effect_on_total": 0.0,
+   "changes": "split",
+   "needs_human": true,
+   "what": "HTB GMBH in the Siegen export is Hoch- und Tiefbau Brandis GmbH."
+  }
+ ],
+ "traps": [
+  {
+   "id": "t01",
+   "file": "Paderborn_Umsatz_09-2026.xlsx",
+   "sheet": "Sept 2026",
+   "rows": [
+    38,
+    39
+   ],
+   "what": "Two lifts for the same site on the same day: same customer, machine and amount, but two invoices. Both count."
+  },
+  {
+   "id": "t02",
+   "file": "Paderborn_Umsatz_09-2026.xlsx",
+   "sheet": "Sept 2026",
+   "rows": [
+    35
+   ],
+   "what": "The remark says that the cancellation was withdrawn, so the invoice counts."
+  },
+  {
+   "id": "t03",
+   "file": "Paderborn_Umsatz_09-2026.xlsx",
+   "sheet": "Sept 2026",
+   "rows": [
+    45
+   ],
+   "what": "A genuine credit note with a correct negative amount."
+  },
+  {
+   "id": "t04",
+   "file": "Kassel Sept 26.xlsx",
+   "sheet": "Tabelle1",
+   "rows": [
+    47
+   ],
+   "what": "The remark only says that the invoice was sent twice, by post and by mail; it is in the list once and counts."
+  },
+  {
+   "id": "t05",
+   "file": "Fulda_Faktura_2026_09.xlsx",
+   "sheet": "Faktura",
+   "rows": [
+    8
+   ],
+   "what": "The rental ran from 24 August to 4 September, but the invoice is dated 7 September, so all of it counts in September."
+  },
+  {
+   "id": "t06",
+   "file": "siegen_export_0926.csv",
+   "sheet": null,
+   "rows": [
+    43
+   ],
+   "what": "A really large order: 14 lifts for 30 days are 420 days at 68.00; quantity times price fits."
+  },
+  {
+   "id": "t07",
+   "file": "Erfurt_Rechnungen_September.xlsx",
+   "sheet": "Rechnungen",
+   "rows": [
+    17,
+    24,
+    25,
+    33
+   ],
+   "what": "'Elektro Hartung & Sohn' (Erfurt) is a different company from 'Elektro Hartung' in the Kassel list; do not merge them."
+  },
+  {
+   "id": "t08",
+   "file": "Erfurt_Rechnungen_September.xlsx",
+   "sheet": "Rechnungen",
+   "rows": [
+    15,
+    17,
+    22,
+    24,
+    27,
+    31,
+    32,
+    34
+   ],
+   "what": "Paid in October, but the invoice date is in September; the payment date does not matter."
+  }
+ ],
+ "ordinary_total_rows": [
+  {
+   "file": "Paderborn_Umsatz_09-2026.xlsx",
+   "sheet": "Sept 2026",
+   "row": 64
+  },
+  {
+   "file": "Kassel Sept 26.xlsx",
+   "sheet": "Tabelle1",
+   "row": 56
+  },
+  {
+   "file": "Fulda_Faktura_2026_09_vorab.xlsx",
+   "sheet": "Faktura",
+   "row": 39
+  },
+  {
+   "file": "Fulda_Faktura_2026_09.xlsx",
+   "sheet": "Faktura",
+   "row": 43
+  },
+  {
+   "file": "Erfurt_Rechnungen_September.xlsx",
+   "sheet": "Rechnungen",
+   "row": 38
+  },
+  {
+   "file": "Monatsübersicht_August_2026.xlsx",
+   "sheet": "Stationen",
+   "row": 11
+  },
+  {
+   "file": "Monatsübersicht_August_2026.xlsx",
+   "sheet": "Kunden",
+   "row": 36
+  }
+ ]
+}

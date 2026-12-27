@@ -1,5 +1,5 @@
-// Months written by somebody who had never seen the app, each with about twenty planted
-// errors, an answer key and a page on what the person who closes the month knows.
+// Months written without sight of the app, each with about twenty planted errors, an answer key
+// and a page on what the person who closes the month knows.
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -12,8 +12,8 @@ const here = fileURLToPath(new URL('.', import.meta.url))
 const json = <T>(path: string, otherwise: T): T => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : otherwise)
 
 /** The months the rules were improved with, and those nobody has looked into yet. */
-export const practised = ['set-1', 'set-2', 'set-3', 'set-4', 'set-5', 'set-6']
-export const unseen = ['set-7', 'set-8', 'set-9']
+export const practised = ['set-1', 'set-2', 'set-3', 'set-4', 'set-5', 'set-6', 'set-7', 'set-8', 'set-9']
+export const unseen = ['set-10', 'set-11', 'set-12']
 export const setNames = [...practised, ...unseen]
 
 export interface Planted {

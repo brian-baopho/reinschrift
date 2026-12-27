@@ -1,8 +1,8 @@
 # Months nobody had prepared for
 
-Nine months with about twenty planted errors each, written by somebody who had never seen the app or its
-code. Every set has the files, an answer key (`key.json`), a page on what the person who closes the month
-knows (`human.md`), and the scripts that made and checked it.
+Twelve months with twenty planted errors each (one has nineteen), written from a description of the task alone,
+without sight of the app or its code. Every set has the files, an answer key (`key.json`), a page on what the
+person who closes the month knows (`human.md`), and the scripts that made and checked it.
 
 A set can be scored honestly only once: before anybody looks inside. These are those first scores.
 
@@ -14,6 +14,11 @@ A set can be scored honestly only once: before anybody looks inside. These are t
 | | | rules and language model | 38 of 60 | 0 of 3 | 1 |
 | `8cbd8b7` | 7 to 9 | rules alone | 43 of 60 | 0 of 3 | 1 |
 | | | rules and language model | 44 of 60 | 0 of 3 | 3 |
+| `2e306f7` | 10 to 12 | rules alone | 45 of 60 | 0 of 3 | 1 |
+| | | rules and language model | 45 of 60 | 0 of 3 | 1 |
+
+An error counts as found only if the app has treated it the way the key says. A total is right only if it is
+right to the cent, and one missed error is enough to get it wrong.
 
 After its first score a set is opened, and the app learns from it. `node tests/blind/score.ts` shows how it
 does on all of them today.

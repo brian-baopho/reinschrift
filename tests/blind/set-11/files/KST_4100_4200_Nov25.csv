@@ -1,0 +1,47 @@
+Buch.-Dat.;Beleg;KST;KST-Bez.;Kostenart;Kreditor;Buchungstext;Betrag HW;Wä
+03.11.2025;51004402;4100;Verwaltung;Miete;Hausverwaltung Donaupark;Miete Büro 3. OG November;7.070,70;EUR
+03.11.2025;51004403;4100;Verwaltung;Miete;Hausverwaltung Donaupark;Miete Archivraum November;498,91;EUR
+03.11.2025;51004404;4200;Personal;Fremdleistungen;Personalberatung Thönnes;Eignungstests Azubis;496,13;EUR
+04.11.2025;51004405;4100;Verwaltung;EDV/Lizenzen;Softwarehaus Lindner & Pape;Office-Lizenzen November;1.321,86;EUR
+04.11.2025;51004406;4100;Verwaltung;EDV/Lizenzen;Softwarehaus Lindner & Pape;Buchhaltungssoftware;882,57;EUR
+04.11.2025;51004407;4200;Personal;Reisekosten;Reisekosten H. Gassner;Bewerbertag Nürnberg;155,01;EUR
+04.11.2025;51004408;4200;Personal;EDV/Lizenzen;Softwarehaus Lindner & Pape;Zeiterfassung November;400,64;EUR
+04.11.2025;51004409;4200;Personal;EDV/Lizenzen;Softwarehaus Lindner & Pape;Bewerberportal;203,14;EUR
+05.11.2025;51004410;4100;Verwaltung;Fremdleistungen;Hausverwaltung Donaupark;Stellplätze November;1.140,00;EUR
+06.11.2025;51004411;4100;Verwaltung;EDV/Lizenzen;Kopiertechnik Auwald;Druckerwartung;193,10;EUR
+06.11.2025;51004412;4100;Verwaltung;Fremdleistungen;Hausverwaltung Donaupark;Storno zu 51004410, falsche Kostenart;1.140,00-;EUR
+06.11.2025;51004413;4100;Verwaltung;Miete;Hausverwaltung Donaupark;Stellplätze November;1.140,00;EUR
+07.11.2025;51004414;4100;Verwaltung;Versicherungen;Assekuranzkontor Bellmann;Elektronikversicherung;565,14;EUR
+07.11.2025;51004415;4100;Verwaltung;Versicherungen;Assekuranzkontor Bellmann;Firmenrechtsschutz;938,05;EUR
+07.11.2025;51004416;4200;Personal;Fortbildung;Seminarhaus Lerchenfeld;Seminar Arbeitsrecht;692,60;EUR
+07.11.2025;51004417;4200;Personal;Fortbildung;Seminarhaus Lerchenfeld;Brandschutzhelfer Auffrischung;529,99;EUR
+11.11.2025;51004418;4100;Verwaltung;Reisekosten;Reisekosten M. Dannecker;Bahnfahrt Frankfurt;160,23;EUR
+11.11.2025;51004419;4200;Personal;Fremdleistungen;Betriebsärztlicher Dienst Altmühl;Vorsorgeuntersuchungen;674,38;EUR
+12.11.2025;51004420;4100;Verwaltung;Energie;Stadtenergie Donautal;Strom Büro;434,22;EUR
+12.11.2025;51004421;4100;Verwaltung;Energie;Stadtenergie Donautal;Heizung Abschlag;764,11;EUR
+12.11.2025;51004422;4100;Verwaltung;Rechts- u. Beratungskosten;Kanzlei Wernecke Obermaier;Beratung Mahnverfahren;752,79;EUR
+12.11.2025;51004423;4100;Verwaltung;Büromaterial;Bürobedarf Zellinger;Papier und Ordner;179,18;EUR
+12.11.2025;51004424;4100;Verwaltung;Reisekosten;Reisekosten E. Hirschauer;Taxi und Parken;60,11;EUR
+12.11.2025;51004425;4200;Personal;Fortbildung;Seminarhaus Lerchenfeld;Excel-Kurs 4 Teilnehmer;869,69;EUR
+13.11.2025;51004426;4100;Verwaltung;Büromaterial;Bürobedarf Zellinger;Toner schwarz;275,03;EUR
+13.11.2025;51004427;4200;Personal;Büromaterial;Bürobedarf Zellinger;Personalmappen;70,18;EUR
+14.11.2025;51004428;4100;Verwaltung;Rechts- u. Beratungskosten;Kanzlei Wernecke Obermaier;Vertragsprüfung Lieferanten;1.354,44;EUR
+14.11.2025;51004429;4100;Verwaltung;Rechts- u. Beratungskosten;Steuerkanzlei Haberstroh;Vorbereitung Jahresabschluss;1.869,79;EUR
+14.11.2025;51004430;4200;Personal;Werbung/Messen;Anzeigenverlag Regental;Stellenanzeige Mechatroniker;564,14;EUR
+14.11.2025;51004431;4100;Verwaltung;Werbung/Messen;Messebau Rintelmann GmbH;Messestand Herbst, Re. RE-25-3381;6.480,00;EUR
+17.11.2025;51004432;4100;Verwaltung;Büromaterial;Bürobedarf Zellinger;Stempel und Etiketten;56,94;EUR
+17.11.2025;51004433;4100;Verwaltung;Reisekosten;Reisekosten E. Hirschauer;Flug Sheffield;259,61;EUR
+17.11.2025;51004434;4200;Personal;Fremdleistungen;Personalberatung Thönnes;Suche Elektriker;1.965,82;EUR
+18.11.2025;51004435;4100;Verwaltung;Werbung/Messen;Anzeigenverlag Regental;Stellenanzeige Buchhalter/in, falsche KST, gehört zu 4200;890,00;EUR
+19.11.2025;51004436;4100;Verwaltung;EDV/Lizenzen;Softwarehaus Lindner & Pape;Supportstunden;348,39;EUR
+19.11.2025;51004437;4100;Verwaltung;Reisekosten;Reisekosten M. Dannecker;Hotel Frankfurt;198,62;EUR
+19.11.2025;51004438;4200;Personal;Reisekosten;Reisekosten H. Gassner;Bahnfahrt Regensburg;87,53;EUR
+19.11.2025;51004439;4200;Personal;Werbung/Messen;Anzeigenverlag Regental;Stellenanzeige Lager;587,64;EUR
+20.11.2025;51004440;4100;Verwaltung;Rechts- u. Beratungskosten;Steuerkanzlei Haberstroh;Umsatzsteuer-Voranmeldung;325,93;EUR
+20.11.2025;51004441;4200;Personal;Rechts- u. Beratungskosten;Kanzlei Wernecke Obermaier;Gutachten Betriebsvereinbarung;1.588,01;EUR
+20.11.2025;51004442;4100;Verwaltung;Büromaterial;Bürobedarf Zellinger;Gutschrift Fehllieferung;86,30-;EUR
+21.11.2025;51004443;4200;Personal;Werbung/Messen;Anzeigenverlag Regental;Azubimesse Standgebühr;672,56;EUR
+26.11.2025;51004444;4200;Personal;Fortbildung;Seminarhaus Lerchenfeld;Ausbildereignung 1 TN;585,06;EUR
+28.11.2025;51004445;4100;Verwaltung;Fremdleistungen;Gebäudeservice Kranich;Reinigung Büro November;925,32;EUR
+28.11.2025;51004446;4100;Verwaltung;Fremdleistungen;Gebäudeservice Kranich;Empfangsdienst;1.262,18;EUR
+28.11.2025;51004447;4100;Verwaltung;Fremdleistungen;Gebäudeservice Kranich;Winterdienst Bereitschaft;180,47;EUR
