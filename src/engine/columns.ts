@@ -166,7 +166,8 @@ export function readColumns(heads: Row[], all: Row[]): Column[] {
   // A list needs a name. If no header says so, it is the first column full of words.
   if (!drafts.some((c) => c.role === 'party' || c.role === 'group' || c.role === 'item')) {
     const words = drafts.find((c) => c.role === 'ignore' && c.filled > 0.5 && c.numeric < 0.2 && c.dated < 0.2)
-    if (words) Object.assign(words, { role: 'party', by: 'numbers' })
+    // Beside an article number it is the name of the article.
+    if (words) Object.assign(words, { role: drafts.some((c) => c.role === 'article') ? 'item' : 'party', by: 'numbers' })
   }
   // Scribbles beside the table have no header but often say what matters.
   for (const c of drafts) if (c.role === 'ignore' && !c.title && c.filled < 0.5 && c.numeric < 0.5) c.role = 'remark'

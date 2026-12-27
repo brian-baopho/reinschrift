@@ -18,5 +18,9 @@
  "same:180mm buche pfeffermuehle|pfeffermuehle": "yes",
  "gross:luebeck": "0.19",
  "sender:orders export": "Onlineshop",
- "counts:orders export|trial": "out"
+ "counts:orders export|trial": "out",
+ "same:200mm kochmesser|kochmesser": "yes",
+ "same:buche messerblock|messerblock": "yes",
+ "same:eiche gross schneidbrett|eiche gross schneidebrett": "yes",
+ "same:canvas kochschuerze|kochschuerze": "yes"
 }

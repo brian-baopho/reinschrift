@@ -32,6 +32,27 @@ describe('finding tables', () => {
     expect(parties(r)).toMatchObject({ Ahorn: 300, Birke: 300, 'Stadtwerke Distel': 50, Eibe: 150 })
   })
 
+  it('looks up in another list what an article number is called', () => {
+    const r = close([
+      book('Lübeck Mai 2026.xlsx', [['Art.-Nr.', 'Artikel', 'Stk', 'Umsatz'], [5001, 'Kochtopf', 2, 80], [5002, 'Bratpfanne', 1, 30], [5003, 'Sieb', 4, 20], [5004, 'Kelle', 3, 12]]),
+      book('Jena Mai 2026.xlsx', [['Art.-Nr.', 'Menge', 'Umsatz netto'], [5001, 1, 40], [5002, 3, 90], [5003, 1, 5], [5009, 1, 7]]),
+      // The shop calls the name a title, and nobody is called Kochtopf.
+      book('Onlineshop Mai 2026.xlsx', [['sku', 'title', 'units', 'net_sales'], ['5001', 'Kochtopf', 1, 40], ['5002', 'Bratpfanne', 1, 30], ['5003', 'Sieb', 1, 5], ['5004', 'Kelle', 2, 8]]),
+    ])
+    expect(r.partner).toBe('item')
+    expect(parties(r)).toEqual({ Kochtopf: 160, Bratpfanne: 150, Sieb: 30, Kelle: 20 })
+  })
+
+  it('asks about a word that ends in a dot, because it goes on', () => {
+    const r = close([
+      book('Nord Mai 2026.xlsx', [['Kunde', 'Umsatz'], ['Baustoffz. Rennefeld', 900], ['Elektrogroßh. Tiemeier', 700], ['Garten Weber', 50]]),
+      book('Süd Mai 2026.xlsx', [['Kunde', 'Umsatz'], ['Baustoffzentrum Rennefeld GmbH', 800], ['Elektrogroßhandel Tiemeier', 600], ['Gartenbau Weber', 500]]),
+    ])
+    expect(r.questions.filter((q) => q.kind === 'same').map((q) => [q.id, q.suggest]).sort()).toEqual([
+      ['same:baustoffz rennefeld|baustoffzentrum rennefeld', 'yes'], ['same:elektrogrossh tiemeier|elektrogrosshandel tiemeier', 'yes'],
+    ])
+  })
+
   it('asks once what a short name stands for', () => {
     const books = [
       book('Nord Mai 2026.xlsx', [['Kunde', 'Umsatz'], ['KL Perschau', 900], ['GB Winter', 700], ['Ahorn', 50]]),

@@ -9,5 +9,8 @@
  "rate:CHF": "1.0765",
  "typo:Dayton_AP_export_2025-10.csv|CSV|F65": "other",
  "typo:Kosten_Werk_Regensburg_2025.xlsx|Kostenarten|W43": "other",
- "broken:Winterthur Betriebsaufwand Okt.xlsx|Oktober|D12": "note"
+ "broken:Winterthur Betriebsaufwand Okt.xlsx|Oktober|D12": "note",
+ "names": "yes",
+ "apart:ausbildung": "lernende",
+ "same:leasing miete|miete": "yes"
 }

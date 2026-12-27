@@ -29,5 +29,31 @@ a list in another currency, counts as found if the total of its unit is right.
 After its first score a set is opened, and the app learns from it. `node tests/blind/score.ts` shows how it
 does on all of them today.
 
+## What the language model adds
+
+**Errors: a little.** Over all first scores it found 267 of 359 where rules alone found 259, and it raised
+17 false alarms instead of 10. A false alarm costs one click, a missed error is a wrong number.
+
+**Names: a lot.** In ten of these months the offices have words of their own for the same product or the same
+kind of cost. The model sorted 421 of them: 400 right, 5 wrong, 16 left out. The table counts how many names
+end up with the right total. Unlike the first scores above, it was made after the sets had been opened.
+
+| Set | Rules alone | Rules and language model |
+|---|---:|---:|
+| 5 | 0 of 15 | 13 of 15 |
+| 6 | 1 of 23 | 23 of 23 |
+| 8 | 1 of 16 | 16 of 16 |
+| 9 | 0 of 28 | 28 of 28 |
+| 11 | 0 of 15 | 12 of 15 |
+| 12 | 0 of 21 | 14 of 21 |
+| 14 | 0 of 17 | 17 of 17 |
+| 15 | 1 of 26 | 25 of 26 |
+| 17 | 1 of 17 | 16 of 17 |
+| 18 | 4 of 25 | 22 of 25 |
+| **Together** | **8 of 203** | **186 of 203** |
+
+**Customers and suppliers: nothing.** Rules put 301 of 322 of them together. So the model is not asked there.
+
 The questions the app asked were answered only from `human.md`; the answers are in `answers.json`.
-`readings.json` holds what the language model read in the notes, so nobody needs a key to repeat this.
+`readings.json` holds what the language model read in the notes, `names.json` how it sorted the names, so nobody
+needs a key to repeat this.

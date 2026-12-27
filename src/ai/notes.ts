@@ -49,8 +49,10 @@ export function foreignNames(r: Report): { report: string[]; names: string[] } {
   const parties = r.parties.filter((p) => p.now || p.before)
   const size = (list: Entry[]) => list.reduce((s, e) => s + Math.abs(worth(e)), 0)
   const tables = (of: (p: Share) => Entry[]) => [...Map.groupBy(parties.flatMap((party) => of(party).map((e) => ({ party, e }))), ({ e }) => `${e.file}|${e.sheet}`).values()]
-  const [last] = tables((p) => p.earlier).sort((a, b) => size(b.map((x) => x.e)) - size(a.map((x) => x.e)))
-  const [longest] = tables((p) => p.entries).sort((a, b) => new Set(b.map((x) => x.party)).size - new Set(a.map((x) => x.party)).size)
+  const larger = (a: { e: Entry }[], b: { e: Entry }[]) => size(b.map((x) => x.e)) - size(a.map((x) => x.e))
+  // Last month's report has a word for everything. A single office has only its own, so there the longest list wins.
+  const [last] = tables((p) => p.earlier).filter((list) => new Set(list.map((x) => x.e.unit)).size > 1).sort(larger)
+  const [longest] = tables((p) => p.entries).sort((a, b) => new Set(b.map((x) => x.party)).size - new Set(a.map((x) => x.party)).size || larger(a, b))
   const known = new Set(parties.some((p) => Object.keys(p.last).length) ? parties.filter((p) => Object.keys(p.last).length) : (last ?? longest ?? []).map((x) => x.party))
   const names = parties.filter((p) => !known.has(p)).sort((a, b) => Math.abs(b.now) - Math.abs(a.now))
   return names.length && known.size ? { report: [...known].map((p) => p.name).slice(0, MOST.names), names: names.map((p) => p.name).slice(0, MOST.names) } : none

@@ -63,6 +63,9 @@ export function alike(a: string, b: string): Likeness | undefined {
   // Old systems cut names off: "Wohnbaugenossenschaft Ellern" goes on as "Ellerngrund".
   const [start, whole] = [fold(a), fold(b)].sort((v, w) => v.length - w.length)
   if (start.length >= 15 && whole.startsWith(start) && /^[a-z]/.test(whole.slice(start.length))) return 'cut'
+  // "Baustoffz. Rennefeld": the dot says that the word goes on.
+  const goesOn = (word: string, other: string) => word.length >= 4 && other.startsWith(word) && [a, b].some((name) => name.split(/\s+/).some((w) => w.endsWith('.') && fold(w) === word))
+  if (onlyFew.length === 1 && onlyMany.length === 1 && few.length > 1 && (goesOn(onlyFew[0], onlyMany[0]) || goesOn(onlyMany[0], onlyFew[0]))) return 'initials'
   // "SW Altmühlberg", "Harrowmead Clng": without its vowels, one word is short for the other.
   if (onlyFew.length === 1 && onlyMany.length === 1 && few.length > 1 && [onlyFew, onlyMany].some(([v], i) => shortFor(v, [onlyMany, onlyFew][i][0]))) return 'initials'
   if (few.join('').length >= 5 && few.every((word) => many.includes(word))) return 'part'

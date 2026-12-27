@@ -73,6 +73,8 @@ export function sameGroups(parts: Part[]): [string, string][] {
     const [best] = [...groupsOf(byArticle.get(number(e))!).values()].sort((a, b) => b.length - a.length)
     if (best) e.group = best[0].e.group
   }
+  // A list with numbers only: what the article is called stands in another list.
+  for (const { e } of rows.filter(({ e }) => !e.item && !e.party)) e.item = byArticle.get(number(e))!.find((o) => o.e.item)?.e.item ?? ''
   for (const [key, own] of groupsOf(rows)) {
     const others = own.flatMap(({ e, table }) => [...groupsOf(byArticle.get(number(e))!.filter((o) => o.table !== table)).keys()].filter((k) => k !== key))
     const [best] = [...Map.groupBy(others, (k) => k)].sort((a, b) => b[1].length - a[1].length)

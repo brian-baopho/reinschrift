@@ -113,6 +113,11 @@ describe('sorting names', () => {
     expect(foreignNames(close(files))).toEqual({ report: ['Energie', 'Personal'], names: ['Payroll', 'Utilities'] })
     expect(foreignNames(close([book('Umsatz_Nord_November_2026.xlsx', [['Kunde', 'Umsatz'], ['Adler', 100], ['Biber', 200]]), book('Umsatz_Ost_November_2026.xlsx', [['Customer', 'Net sales'], ['Dachs', 100]])]))).toEqual({ report: [], names: [] })
   })
+  it('sorts into the longest list if no report of last month names them all', () => {
+    const short = book('Kosten_Süd_November_2026.xlsx', [['Kostenart', 'Oktober 2026', 'November 2026'], ['Personal', 9000, 9100], ['Energie', 800, 820]])
+    const long = book('Costs_Dayton_November_2026.xlsx', [['Cost type', 'Amount'], ['Payroll', 910], ['Utilities', 220], ['Packaging', 30], ['Tools', 15]])
+    expect(foreignNames(close([short, long]))).toEqual({ report: ['Payroll', 'Utilities', 'Packaging', 'Tools'], names: ['Personal', 'Energie'] })
+  })
   it('only takes names that are in the report', () => {
     const [request] = requests({ task: 'sort', kind: 'group', report: ['Personal', 'Energie'], names: ['Payroll', 'Utilities', 'Rent'] })
     expect(JSON.stringify(request)).toContain('"enum":["Personal","Energie","none"]')

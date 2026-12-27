@@ -9,5 +9,6 @@
  "counts:online|voucher": "out",
  "rate:CHF": "1.0713",
  "unit:webshop_orders_2026-01.csv|CSV|G82": "Großkunden",
- "names": "yes"
+ "names": "yes",
+ "same:buche tischstaff|buche tischstaffelei": "yes"
 }
