@@ -55,6 +55,11 @@ describe('server', () => {
       expect((await get(path)).status, path).toBeGreaterThanOrEqual(400)
     expect((await fetch(quiet, { method: 'POST', body: 'x' })).status).toBe(405)
   })
+  it('keeps running, whatever address it is asked for', async () => {
+    for (const path of ['//', '//[', '///x', 'http://[', '*'])
+      await new Promise((done, fail) => ask(quiet, { path }, (res) => done(res.resume())).on('error', fail))
+    expect((await get('/healthz')).status).toBe(200)
+  })
   it('allows the page to talk to nobody but this server', async () => {
     const policy = (await get('/')).headers.get('content-security-policy')!
     expect(policy).toContain("connect-src 'self'")

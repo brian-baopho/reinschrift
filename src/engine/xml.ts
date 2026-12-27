@@ -43,6 +43,8 @@ export function parseXml(xml: string): Node {
       if (!empty) open.push(node)
     }
   }
+  // A file that ends in the middle has lost rows. Reading half of it would give a wrong total.
+  if (open.length > 1) throw new Error('the file is cut off')
   return root
 }
 

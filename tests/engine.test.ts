@@ -1,3 +1,5 @@
+import { unzipSync, zipSync } from 'fflate'
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { readFile } from '../src/engine/read.ts'
 import { bestSpelling, groupNames } from '../src/engine/names.ts'
@@ -1341,5 +1343,15 @@ describe('files from elsewhere', () => {
   it('reads lines that end the way old Macs end them', () => {
     const text = 'Rechnung;Datum;Kunde;Betrag\rR-1;04.05.2026;Adler;100,50\rR-2;05.05.2026;Biber;20,00'
     expect(euros(close([readFile('Umsatz Nord Mai 2026.csv', new TextEncoder().encode(text))]).total)).toBe(120.5)
+  })
+
+  it('refuses a workbook that ends in the middle, because half of the rows give a wrong total', () => {
+    const whole = unzipSync(
+      readFileSync('samples/2026-11/' + readdirSync('samples/2026-11').find((f) => /xlsx$/.test(f))),
+    )
+    const [name] = Object.keys(whole).filter((f) => /sheet1\.xml$/.test(f))
+    expect(readFile('a.xlsx', zipSync(whole)).sheets[0].rows.length).toBeGreaterThan(5)
+    whole[name] = whole[name].slice(0, whole[name].length / 2)
+    expect(() => readFile('a.xlsx', zipSync(whole))).toThrow()
   })
 })

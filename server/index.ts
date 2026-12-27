@@ -52,9 +52,11 @@ type Entry = NonNullable<ReturnType<ReturnType<typeof library>>>
 export function createApp(root: string, model?: (req: IncomingMessage, res: ServerResponse) => Promise<void>): Server {
   const file = library(root)
   return createServer((req, res) => {
-    const url = new URL(req.url ?? '/', 'http://app')
+    // "//" is no address, and must not stop the server for everybody else.
+    const url = URL.parse(`http://app/${(req.url ?? '').replace(/^\/+/, '')}`)
     const say = (status: number, text: string, more: Record<string, string> = {}) =>
       void res.writeHead(status, { ...HEADERS, 'content-type': TYPES['.txt'], ...more }).end(text)
+    if (!url) return say(400, 'Not a valid address')
     if (url.pathname === '/api/model')
       return model ? void model(req, res) : say(404, 'There is no language model here.')
     if (url.pathname === '/healthz') return say(200, 'ok')
