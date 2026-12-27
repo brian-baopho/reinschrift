@@ -7,7 +7,7 @@ export const me = {
   short: 'M.Sc., FAU',
   seeks: {
     en: 'Working student position in reporting and data analysis, controlling, operations or process improvement',
-    de: 'Werkstudentenstelle in Reporting und Datenanalyse, Controlling, Operations oder Prozessverbesserung',
+    de: 'Werkstudentenstelle im Bereich Reporting und Datenanalyse, Controlling, Operations oder Prozessverbesserung',
   },
   start: '',
   hours: '',

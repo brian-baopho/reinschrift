@@ -98,11 +98,11 @@ a { color: inherit }
 
 /* five files, spread out on the desk */
 .open .sheet { --x: 52vw; --y: 20svh; --turn: 0deg; --scale: .86 }
-.open .sheet:nth-child(1) { --x: 57vw; --y: 26svh; --turn: 4deg; z-index: 3 !important }
-.open .sheet:nth-child(2) { --x: 74vw; --y: 38svh; --turn: 6deg; z-index: 5 !important }
-.open .sheet:nth-child(3) { --x: 64vw; --y: 15svh; --turn: 7deg; z-index: 1 !important }
-.open .sheet:nth-child(4) { --x: 70vw; --y: 24svh; --turn: -3deg; z-index: 2 !important }
-.open .sheet:nth-child(5) { --x: 48vw; --y: 20svh; --turn: -7deg; z-index: 0 !important }
+.open .sheet:nth-child(1) { --x: 57vw; --y: 29svh; --turn: 3deg; z-index: 3 !important }
+.open .sheet:nth-child(2) { --x: 74vw; --y: 39svh; --turn: 5deg; z-index: 5 !important }
+.open .sheet:nth-child(3) { --x: 62vw; --y: 19svh; --turn: 5deg; z-index: 1 !important }
+.open .sheet:nth-child(4) { --x: 72vw; --y: 27svh; --turn: -2deg; z-index: 2 !important }
+.open .sheet:nth-child(5) { --x: 48vw; --y: 24svh; --turn: -4deg; z-index: 0 !important }
 
 /* which file, which cells */
 .source { position: absolute; z-index: 41; top: 92px; left: 28px; right: 24px; display: flex; flex-wrap: wrap; gap: 4px; font: 400 15px/28px Calibri, Carlito, sans-serif }
@@ -121,7 +121,7 @@ a { color: inherit }
 .app.open { min-height: 100svh; display: grid; grid-template-rows: 1fr auto }
 .open .desk { position: relative; display: flex; flex-direction: column }
 .open .desk header { position: relative; padding: min(40px, 4.5svh) 56px 0 }
-.open .pad { padding: min(24px, 3svh) 56px min(36px, 3.6svh) }
+.open .pad { padding: min(24px, 3svh) 56px min(28px, 2.8svh) }
 .work .pad { margin-left: var(--side); min-height: 100vh; padding: 48px var(--margin) 0 }
 .top h1 { font-size: 36px; line-height: 48px; font-weight: 700; letter-spacing: -.01em; color: var(--ink) }
 .top span { font-weight: 400 }
@@ -134,13 +134,13 @@ a { color: inherit }
 .act { position: absolute; right: 0; top: 78px; display: grid; justify-items: end; gap: 14px }
 .go { background: var(--ink); color: var(--paper); font-weight: 650; font-size: 23px; line-height: 72px; padding: 0 32px }
 .go:hover { background: color-mix(in srgb, var(--ink), #000 22%) }
-.sketch small { display: block; font-size: 16px; color: var(--soft); margin-top: min(24px, 2.6svh) }
+.sketch small { display: block; font-size: 16px; color: var(--soft); margin-top: min(36px, 3.8svh) }
 
 .sum { margin-top: 24px; --w: calc(var(--digits) * var(--u)) }
 .sum li { display: grid; grid-template-columns: 24px var(--w) 1fr; column-gap: 36px; min-height: 48px; scroll-margin-bottom: 96px }
 .sum .sign, .sum .figure { font-size: var(--u); padding-top: 12px }
 .sum .figure { text-align: right }
-.sum .say { display: grid; align-content: center; min-height: 48px; line-height: 24px }
+.sum .say { display: grid; align-content: center; min-height: 48px; font-size: 18px; line-height: 21px }
 .sum .say.draft { color: var(--lead) }
 .sum button.say:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px }
 .result { margin-top: 12px; border-top: 7px double var(--ink); padding-top: 18px; scroll-margin: 20px 0 48px }
@@ -168,11 +168,20 @@ a { color: inherit }
 .answers:has(> :nth-child(3)) > * + * { border-left: 0; border-top: 2px solid var(--ink) }
 .answers > button { padding: 9px 16px 11px; display: grid; align-content: start; line-height: 22px }
 .answers > :nth-child(2):last-child { border-left: 2px solid var(--ink) }
-.answers > button span { font-size: 16px; color: var(--soft) }
-.answers > button:hover, .answers > button:focus-visible { background: var(--ink); color: var(--clean) }
-.answers > button:hover span, .answers > button:focus-visible span { color: inherit }
+.answers > button span, .answers > button i { font-size: 16px; color: var(--soft) }
+.answers > button i { margin-top: 4px; font: 400 13px/22px 'Playwrite DE LA', cursive; font-feature-settings: 'ss19'; color: var(--lead) }
+.ask > small { display: block; margin-top: 10px; font-size: 15.5px; line-height: 20px; color: var(--soft) }
+.answers > button:focus-visible { background: var(--ink); color: var(--clean) }
+.answers > button:focus-visible * { color: inherit }
+/* A finger leaves no hover behind. */
+@media (hover: hover) {
+  .answers > button:hover { background: var(--ink); color: var(--clean) }
+  .answers > button:hover * { color: inherit }
+}
 .answers form { display: flex; align-items: center; gap: 12px; padding: 9px 9px 9px 16px }
+.answers form span { white-space: nowrap }
 .answers form button { background: var(--ink); color: var(--clean); font-weight: 650; line-height: 40px; padding: 0 18px }
+.answers form .turn { background: none; color: var(--ink); padding: 0 4px }
 .answers form button:disabled { background: none; color: var(--soft); box-shadow: inset 0 0 0 2px var(--square); cursor: default }
 .answers input { width: 100%; min-width: 0; background: none; border: 0; border-bottom: 1px solid var(--ink); font-size: 22px; line-height: 36px }
 
@@ -245,19 +254,28 @@ summary { cursor: pointer; margin-top: 18px; text-decoration: underline; text-un
 .notes { margin-top: 12px; display: grid; gap: 4px; font-size: 16px; color: var(--soft) }
 
 .squares + p { margin-top: 24px }
-.squares { background-image: linear-gradient(var(--square) 1px, transparent 1px), linear-gradient(90deg, var(--square) 1px, transparent 1px); background-size: 12px 12px; padding-bottom: 1px }
-.bar { display: block; width: 100%; padding: 0 }
-.bar .words { display: flex; align-items: baseline; gap: 12px; line-height: 35px; background: var(--clean); border-bottom: 1px solid var(--square) }
-.bar .figure { margin-left: auto }
-.bar .note { min-width: 4.2em; text-align: right; color: var(--soft) }
-.bar.soft .figure, .bar.soft .note { color: var(--lead) }
-.bar svg { display: block; overflow: visible }
-button.bar:hover .figure { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px }
+/* a table, and under each line its bar on squared paper */
+.squares { display: grid; grid-template-columns: minmax(6em, 1fr) repeat(4, auto); column-gap: 24px }
+.squares.one { grid-template-columns: minmax(6em, 1fr) auto }
+.bar { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; width: 100%; line-height: 36px }
+.bar > b { font-weight: 400 }
+.bar > b i { margin-left: 12px; font: 400 14px/20px 'Playwrite DE LA', cursive; font-feature-settings: 'ss19'; color: var(--lead); white-space: nowrap }
+.bar > span { text-align: right; white-space: nowrap }
+.bar > span:nth-of-type(1) { font-weight: 600 }
+.bar > span:nth-of-type(2) { color: var(--soft) }
+.bar.heads > span { font-size: 16px; line-height: 24px; font-weight: 400; color: var(--soft) }
+.bar.soft > span { color: var(--lead) }
+.bar.total-row { border-top: 5px double var(--ink); font-weight: 650; color: var(--ink) }
+.bar.total-row > b, .bar.total-row > span { font-weight: inherit; color: inherit }
+.bar.total-row.soft { border-color: var(--lead); color: var(--lead) }
+.bar svg { grid-column: 1 / -1; display: block; width: 100%; overflow: visible; background: linear-gradient(var(--square) 1px, transparent 1px), linear-gradient(90deg, var(--square) 1px, transparent 1px); background-size: 12px 12px }
+button.bar:hover > span:nth-of-type(1) { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 .hatch { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round }
 .frame { fill: none; stroke: var(--ink); stroke-width: 1.9; stroke-linejoin: round }
 .soft .hatch, .soft .frame { stroke: var(--lead) }
 .outline { fill: none; stroke: var(--lead); stroke-width: 1.3; stroke-linejoin: round }
-.squares small { display: block; background: var(--clean); font-size: 16px; line-height: 24px; color: var(--soft); padding-top: 11px }
+.squares small { grid-column: 1 / -1; font-size: 16px; line-height: 24px; color: var(--soft); padding-top: 11px }
 
 /* every file in one line */
 .sources table { width: 100%; border-collapse: collapse; line-height: 26px }
@@ -301,14 +319,15 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
 
 /* ---- the pen ---- */
 .tool { position: fixed; z-index: 100; left: 0; top: 0; width: 0; height: 0; opacity: 0; pointer-events: none; will-change: transform }
-.tool svg { position: absolute; left: -30px; top: -320px; filter: drop-shadow(-10px 16px 9px rgb(8 16 80 / .32)) }
+.tool { filter: drop-shadow(5px 14px 8px rgb(8 16 80 / .32)); --size: .86 }
+.tool svg { position: absolute; left: -30px; top: -320px; transform-origin: 30px 320px; transform: rotate(var(--lean)) scale(var(--size)) }
 .tool[data-kind='pen'] .lead, .tool[data-kind='pencil'] .pen { display: none }
 
 /* ---- whose work this is ---- */
-.label { position: fixed; z-index: 60; top: 32px; right: 56px; width: 288px; background: #fff; color: #1f39cf; padding: 8px 16px 10px; border-radius: 6px; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 5px #1f39cf, 0 6px 18px rgb(8 16 80 / .25) }
-.work .label { position: absolute; top: 24px; right: var(--margin); width: 268px }
+.label { position: fixed; z-index: 60; top: 32px; right: 56px; width: 292px; background: #fff; color: #1f39cf; padding: 8px 16px 10px; border-radius: 6px; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 5px #1f39cf, 0 6px 18px rgb(8 16 80 / .25) }
+.work .label { position: absolute; top: 24px; right: var(--margin); width: 272px }
 .work .label span:nth-child(2) { display: none }
-.label span { display: grid; grid-template-columns: 80px 1fr; align-items: baseline; border-bottom: 1px solid #c4cff3; line-height: 32px }
+.label span { display: grid; grid-template-columns: 84px 1fr; align-items: baseline; border-bottom: 1px solid #c4cff3; line-height: 32px }
 .label span:nth-child(3) { border-bottom: 0 }
 .label small { display: none }
 .label i { font-style: normal; font-size: 14px; color: #4d5679 }
@@ -353,7 +372,7 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
   .desk header { padding: 14px 20px; flex-direction: column; gap: 0 }
   .mark { font-size: min(24px, 5.7vw); line-height: 34px }
   .open .desk header { position: static; padding: 14px 20px 0 }
-  .claim { position: static; width: auto; margin: 0; padding: 14px 20px 0 }
+  .claim { position: static; width: auto; margin: 0; padding: 28px 20px 0 }
   .claim h1, :lang(de) .claim h1 { font-size: clamp(27px, 7.9vw, 40px); line-height: 1.1 }
   .claim p { margin-top: 12px; line-height: 22px }
   .claim p span { display: none }
@@ -389,7 +408,10 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
   .sum .say { min-height: 32px; padding: 6px 0; font-size: 16px; line-height: 20px }
   .total { font-size: min(8.6vw, 46px) }
   .result p { margin-top: 12px; font-size: 16.5px; line-height: 22px }
-  .answers > button { padding: 9px 10px 11px }
+  .answers { margin-top: 10px }
+  .answers > button { padding: 7px 10px 9px; line-height: 20px }
+  .answers > button i { margin-top: 0 }
+  .ask > small { display: none }
   .answers b { font-size: 16.5px }
   .ask { position: static; width: auto; margin: 16px -8px 0; scroll-margin-bottom: 8px; padding: 12px 14px 16px; box-shadow: 0 4px 18px rgb(8 16 80 / .22); animation: none }
   .fate { position: fixed; z-index: 80; left: 8px; right: 8px; bottom: 8px; margin: 0; box-shadow: 0 8px 30px rgb(8 16 80 / .45) }
@@ -407,20 +429,26 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
   .sources td::before { content: attr(data-label); display: block; font-size: 15px; line-height: 20px; font-weight: 400; color: var(--soft) }
   .back { margin-left: 0; grid-template-columns: 1fr; padding: 48px 20px 64px }
   .back .motto { font-size: 19px; line-height: 40px }
-  .bar .words { gap: 8px }
-  .bar .note { min-width: 3.6em }
+  /* the name and the change on one line, the amounts on the next */
+  .squares { grid-template-columns: 1fr auto auto; column-gap: 14px }
+  .squares:not(.one) .bar > b { grid-column: 1 / 3 }
+  .squares:not(.one) .bar > span:nth-of-type(4) { grid-area: 1 / 3 }
+  .squares:not(.one) .bar > span:nth-of-type(1) { text-align: left }
+  .squares:not(.one) .bar:not(.heads) > span:nth-of-type(-n+3) { line-height: 24px; padding-bottom: 6px }
+  .squares .heads > b, .squares:not(.one) .heads > span:nth-of-type(4) { display: none }
+  .bar { line-height: 30px }
   .pencilled { font-size: 16px; line-height: 32px }
   .pad::before { right: 0 }
   .next, .own { padding-top: 56px }
   .next h2, .own h2 { font-size: 27px; line-height: 34px }
   .open .drop ul { position: static; width: auto; box-shadow: none; padding: 12px 0 }
-  .label, .work .label { top: 14px; right: 14px; width: min(214px, 54.9vw); padding: 4px 12px 6px }
-  .label span { grid-template-columns: 46px 1fr; line-height: 30px }
-  .label span:nth-child(n+2) { display: none }
+  .label, .work .label { top: 14px; right: 14px; width: min(214px, 54.9vw); padding: 5px 12px 7px }
+  .label span { display: block; line-height: 28px; border: 0 }
+  .label i, .label span:nth-child(n+2) { display: none }
   .label b { font-size: min(13.5px, 3.45vw) }
-  .label small { display: block; font-size: min(14px, 3.58vw); line-height: 25px; color: #1f39cf }
+  .label small { display: block; white-space: pre-line; font-size: min(14px, 3.58vw); line-height: 17px; color: #4d5679 }
   .work .label { top: 20px }
-  .tool svg { transform: scale(.62); transform-origin: 30px 320px }
+  .tool { --size: .5 }
 }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }

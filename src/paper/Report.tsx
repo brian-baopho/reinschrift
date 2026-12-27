@@ -6,8 +6,8 @@ import type { Model } from '../ai/ask.ts'
 import type { Spot } from '../desk/Desk.tsx'
 import { type Report as Data, sameWords, type Share } from '../engine/close.ts'
 import { share, tell, unsettled } from '../engine/story.ts'
-import { type Question, worth } from '../engine/types.ts'
-import { signed, type Words } from '../words/en.ts'
+import { type Cents, type Question, worth } from '../engine/types.ts'
+import { headlineOf, signed, type Words } from '../words/en.ts'
 import { Comment } from './Comment.tsx'
 import { meaning, Read, Snippet } from './Read.tsx'
 import { Sources } from './Sources.tsx'
@@ -24,29 +24,38 @@ interface Props {
   children?: React.ReactNode
 }
 
+/** This month, last month, the difference, and the same in per cent. Whoever is new has no difference. */
+const heads = (r: Data, w: Words) => [w.f.monthName(r.month), ...(r.comparable ? [w.f.monthName(r.previous), w.excel.change, 'in %'] : [])]
+const cells = ({ f, report }: Words, now: Cents, before?: Cents) =>
+  before === undefined ? [f.amount(now), '', '', report.units.fresh] : [f.amount(now), f.amount(before), f.plus(now - before), before ? signed(f, share(now, before)) : now ? report.units.fresh : '']
+
 export function Report({ report: r, w, onShow, onAnswer, model, originals, children }: Props) {
   const { f } = w
+  const t = w.report.units
   const story = tell(r)
+  const soft = unsettled(r)
   const units: Bar[] = [
     ...r.units.map((u) => ({
-      key: u.name, name: w.unit(u.name), figure: f.money(u.now, r.currency), note: u.before === undefined ? undefined : signed(f, share(u.now, u.before)),
-      now: u.now / 100, before: u.before === undefined ? undefined : u.before / 100, soft: unsettled(r, { unit: u.name }), onShow: () => onShow([...u.entries, ...u.earlier]), title: w.report.source(u.entries.length),
+      key: u.name, name: w.unit(u.name), cells: cells(w, u.now, u.before), now: u.now / 100, before: u.before === undefined ? undefined : u.before / 100,
+      soft: unsettled(r, { unit: u.name }), onShow: () => onShow([...u.entries, ...u.earlier]), title: w.report.source(u.entries.length),
     })),
-    ...r.absent.map((u) => ({ key: u.name, name: w.unit(u.name), figure: w.report.units.missing, now: 0, before: u.before! / 100, onShow: u.earlier.length ? () => onShow(u.earlier) : undefined, title: w.report.source(u.earlier.length) })),
+    ...(r.comparable && story.fresh.length ? [{ key: '=', name: t.comparable, cells: cells(w, r.comparable.now, r.comparable.before), soft }] : []),
+    ...(r.units.length > 1 || r.absent.length ? [{ key: '==', name: r.absent.length ? t.without(r.missing) : t.total, cells: r.comparable && !story.fresh.length ? cells(w, r.total, r.comparable.before) : [f.amount(r.total)], total: true, soft }] : []),
+    ...r.absent.map((u) => ({ key: u.name, name: w.unit(u.name), note: t.missing, cells: ['', f.amount(u.before!)], before: u.before! / 100, onShow: u.earlier.length ? () => onShow(u.earlier) : undefined, title: w.report.source(u.earlier.length) })),
   ]
   const [files, read, decided] = [<Sources {...{ report: r, w, originals, onShow, onAnswer }} />, <Read {...{ report: r, w, model, onShow }} />, <Decisions {...{ r, w, onAnswer }} />]
   // Dollars and euros cannot be added up without a rate, so there is nothing to report yet.
-  if (r.unknown) return <article className="report draft"><header><h2>{w.report.headline(r)}</h2><p>{w.report.later}</p></header>{files}{read}{decided}</article>
+  if (r.unknown) return <article className="report draft"><header><h2>{headlineOf(r, w)}</h2><p>{w.report.later}</p></header>{files}{read}{decided}</article>
   return (
-    <article className={unsettled(r) ? 'report draft' : 'report'}>
+    <article className={soft ? 'report draft' : 'report'}>
       <header>
-        <h2>{w.report.headline(r)}</h2>
+        <h2>{headlineOf(r, w)}</h2>
         <Comment {...{ report: r, w, model, onShow }} />
         {children}
       </header>
       <section>
-        <h3>{w.report.units.title(r)}</h3>
-        <Squares bars={units} w={w} currency={r.currency} caption={(square) => (r.comparable ? w.report.units.square(square, r.previous) : w.report.units.plain(square))} />
+        <h3>{t.title(r)}</h3>
+        <Squares heads={heads(r, w)} bars={units} w={w} currency={r.currency} caption={(square) => (r.comparable ? t.square(square, r.previous) : t.plain(square))} />
       </section>
       {story.mover ? <Mover {...{ r, w, onShow }} /> : r.comparable && !sameWords(r.parties) && /group|item/.test(r.partner) && <p className="pencilled">{w.report.parties.foreign(r)}</p>}
       {r.absent.map((u) => <Missing key={u.name} u={u} r={r} w={w} />)}
@@ -60,23 +69,25 @@ export function Report({ report: r, w, onShow, onAnswer, model, originals, child
 /** Who moved the month, and under how many names. */
 function Mover({ r, w, onShow }: { r: Data; w: Words; onShow: Props['onShow'] }) {
   const { f } = w
+  const t = w.report.parties
   const { mover, others } = tell(r)
-  const { party, now, change } = mover!
+  const { party, now, before, change } = mover!
   const spots = [...party.entries, ...party.earlier.filter((e) => !r.missing.includes(e.unit))]
   const clues = cluesFor(r, party, change)
   const bars: Bar[] = [
-    { key: 'mover', name: party.name, figure: f.change(change, r.currency), note: signed(f, share(now, mover!.before)), now: change / 100, soft: unsettled(r, { party }), onShow: () => onShow(spots), title: w.report.source(spots.length) },
-    { key: 'others', name: w.report.parties.others(others.count, r), figure: f.change(others.change, r.currency), note: signed(f, share(others.now, others.before)), now: others.change / 100, soft: unsettled(r) },
+    { key: 'mover', name: party.name, cells: cells(w, now, before), now: change / 100, soft: unsettled(r, { party }), onShow: () => onShow(spots), title: w.report.source(spots.length) },
+    { key: 'others', name: t.others(others.count, r), cells: cells(w, others.now, others.before), now: others.change / 100, soft: unsettled(r) },
+    { key: '==', name: r.missing.length ? w.report.units.without(r.missing) : w.report.units.total, cells: cells(w, r.comparable!.now, r.comparable!.before), total: true, soft: unsettled(r) },
   ]
   // One line per spelling, the way it stands in the files.
   const spellings = party.members.map((name) => ({ name, entries: party.entries.filter((e) => e.name === name) })).filter((s) => s.entries.length)
   return (
     <section>
-      <h3>{w.report.parties.title(r)}</h3>
-      <Squares bars={bars} w={w} currency={r.currency} caption={(square) => `${w.report.parties.change(r.previous)}. ${w.report.units.plain(square)}`} />
+      <h3>{t.title(r)}</h3>
+      <Squares heads={heads(r, w)} bars={bars} w={w} currency={r.currency} caption={(square) => `${t.change(r.previous)}. ${t.square(square)}`} />
       {spellings.length > 1 && (
         <>
-          <p>{w.report.parties.spellings(party.name, spellings.length)}</p>
+          <p>{t.spellings(party.name, spellings.length)}</p>
           <ul className="snippets">
             {spellings.map(({ name, entries }) => (
               <li key={name}>

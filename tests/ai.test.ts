@@ -51,7 +51,7 @@ describe('the comment', () => {
   })
 
   /** Real sentences, each with one thing turned into its opposite. */
-  const OPPOSITE = { below: 'above', above: 'below', less: 'more', more: 'less', fell: 'grew', grew: 'fell', falling: 'growing', growing: 'falling', unter: 'über', über: 'unter', weniger: 'mehr', mehr: 'weniger', gefallen: 'gestiegen', gestiegen: 'gefallen', sank: 'stieg', stieg: 'sank', Rückgang: 'Anstieg', Zuwachs: 'Rückgang', fiel: 'stieg' } as Record<string, string>
+  const OPPOSITE = { below: 'above', above: 'below', less: 'more', more: 'less', fell: 'grew', grew: 'fell', falling: 'growing', growing: 'falling', unter: 'über', über: 'unter', weniger: 'mehr', mehr: 'weniger', gefallen: 'gestiegen', gestiegen: 'gefallen', sank: 'stieg', stieg: 'sank', Rückgang: 'Anstieg', Zuwachs: 'Rückgang', fiel: 'stieg', gesunken: 'gestiegen', rose: 'fell', drop: 'rise', rise: 'drop', decrease: 'increase', increase: 'decrease', growth: 'decline', dropping: 'rising', rising: 'dropping' } as Record<string, string>
   const spoil = (line: string): [string, string][] => [
     ...[...line.matchAll(/[\p{L}]+/gu)].filter((m) => Object.hasOwn(OPPOSITE, m[0])).map((m): [string, string] => ['direction', line.slice(0, m.index) + OPPOSITE[m[0]] + line.slice(m.index + m[0].length)]),
     ['number', line.replace(/\{[A-Z_]+\}/, '12.5%')],

@@ -17,6 +17,8 @@ export interface Shape {
   change: Way
   /** Only if there are at least two to compare. */
   units?: 'fell' | 'grew' | 'mixed'
+  /** There are exactly two: "both", not "all two". */
+  two?: boolean
   far?: Way
   mover?: Way
   again?: boolean
@@ -31,14 +33,13 @@ export const factLines = (s: Shape, lang: Lang): string[] => (lang === 'de' ? ge
 function english(s: Shape): string[] {
   const { monthName } = formats('en')
   const [now, then] = [monthName(s.month), monthName(shiftMonth(s.month, -1))]
-  const did = (v: Way) => (v < 0 ? 'fell' : v > 0 ? 'grew' : 'stayed level')
   const [less, lower] = [(v: Way) => (v < 0 ? 'less' : 'more'), (v: Way) => (v < 0 ? 'lower' : 'higher')]
-  const areas = `${s.senders}s`
+  const [areas, what] = [`${s.senders}s`, s.measure === 'cost' ? 'Costs' : 'Sales']
   const thing = s.partner === 'item' ? 'item' : s.measure === 'cost' ? 'cost type' : 'product group'
   return [
-    `${s.measure === 'cost' ? 'Costs' : 'Sales'} in ${now} are {TOTAL}, ${s.change ? `{CHANGE} ${s.change < 0 ? 'below' : 'above'}` : 'almost exactly the same as in'} ${then}.`,
-    s.units === 'mixed' ? `The {COUNT} ${areas} went different ways. {AREA} changed the most: it ${did(s.far!)} by {AREA_CHANGE}.`
-      : s.units ? `All {COUNT} ${areas} ${s.units}. {AREA} ${s.units} the most, by {AREA_CHANGE}.` : '',
+    `${what} in ${now} are {TOTAL}, ${s.change ? `{CHANGE} ${s.change < 0 ? 'below' : 'above'}` : 'almost exactly the same as in'} ${then}.`,
+    s.units === 'mixed' ? `The ${s.two ? 'two' : '{COUNT}'} ${areas} went different ways. The largest change was in {AREA}, where ${what.toLowerCase()} ${s.far! < 0 ? 'fell' : 'rose'} by {AREA_CHANGE}.`
+      : s.units ? `${what} ${s.units === 'fell' ? 'fell' : 'rose'} in ${s.two ? 'both' : 'all {COUNT}'} ${areas}. The largest ${s.units === 'fell' ? 'drop' : 'rise'} was {AREA_CHANGE} in {AREA}.` : '',
     !s.mover ? '' : s.partner === 'customer' ? `The customer {NAME} bought {NAME_CHANGE} ${less(s.mover)} than in ${then}${s.again ? `, ${less(s.mover)} for the second month in a row` : ''}.`
       : s.partner === 'supplier' ? `The supplier {NAME} charged {NAME_CHANGE} ${less(s.mover)} than in ${then}${s.again ? `, ${less(s.mover)} for the second month in a row` : ''}.`
       : `The ${thing} {NAME} is {NAME_CHANGE} ${lower(s.mover)} than in ${then}${s.again ? `, ${lower(s.mover)} for the second month in a row` : ''}.`,
@@ -52,20 +53,20 @@ function english(s: Shape): string[] {
 function german(s: Shape): string[] {
   const { monthName } = formats('de')
   const [now, then] = [monthName(s.month), monthName(shiftMonth(s.month, -1))]
-  const did = (v: Way) => (v < 0 ? 'gefallen' : v > 0 ? 'gestiegen' : 'gleich geblieben')
   const [less, lower] = [(v: Way) => (v < 0 ? 'weniger' : 'mehr'), (v: Way) => (v < 0 ? 'niedriger' : 'höher')]
   const [thing, things] = s.partner === 'item' ? ['Position', 'Positionen'] : s.measure === 'cost' ? ['Kostenart', 'Kostenarten'] : ['Warengruppe', 'Warengruppen']
-  const area = s.senders === 'region' ? { one: 'die Region', it: 'Sie', many: 'Regionen' } : { one: 'der Bereich', it: 'Er', many: 'Bereiche' }
+  const what = s.measure === 'cost' ? 'sind die Kosten' : 'ist der Umsatz'
+  const area = s.senders === 'region' ? { one: 'Die Region', many: 'Die Regionen', in: 'in der Region', all: 'Regionen' } : { one: 'Der Bereich', many: 'Die Bereiche', in: 'im Bereich', all: 'Bereichen' }
   return [
     `${s.measure === 'cost' ? `Die Kosten im ${now} liegen` : `Der Umsatz im ${now} liegt`} ${s.change ? `mit {TOTAL} um {CHANGE} ${s.change < 0 ? 'unter' : 'über'} dem ${then}` : `bei {TOTAL}, fast genau wie im ${then}`}.`,
-    s.units === 'mixed' ? `Die {COUNT} ${area.many} haben sich unterschiedlich entwickelt. Am stärksten hat sich ${area.one} {AREA} verändert: ${area.it} ist um {AREA_CHANGE} ${did(s.far!)}.`
-      : s.units ? `Alle {COUNT} ${area.many} sind ${did(s.units === 'fell' ? -1 : 1)}, am stärksten ${area.one} {AREA} um {AREA_CHANGE}.` : '',
+    s.units === 'mixed' ? `Die ${s.two ? 'zwei' : '{COUNT}'} ${s.senders === 'region' ? 'Regionen' : 'Bereiche'} haben sich unterschiedlich entwickelt. Die größte Veränderung gab es ${area.in} {AREA}, dort ${what} um {AREA_CHANGE} ${s.far! < 0 ? 'gesunken' : 'gestiegen'}.`
+      : s.units ? `In ${s.two ? 'beiden' : 'allen {COUNT}'} ${area.all} ${what} ${s.units === 'fell' ? 'gesunken' : 'gestiegen'}, am stärksten ${area.in} {AREA} um {AREA_CHANGE}.` : '',
     !s.mover ? '' : s.partner === 'customer' ? `Der Kunde {NAME} hat für {NAME_CHANGE} ${less(s.mover)} gekauft als im ${then}${s.again ? ', zum zweiten Mal in Folge' : ''}.`
       : s.partner === 'supplier' ? `Der Lieferant {NAME} hat {NAME_CHANGE} ${less(s.mover)} berechnet als im ${then}${s.again ? ', zum zweiten Mal in Folge' : ''}.`
       : `Die ${thing} {NAME} liegt {NAME_CHANGE} ${lower(s.mover)} als im ${then}${s.again ? ', zum zweiten Mal in Folge' : ''}.`,
     !s.others ? '' : s.partner === 'customer' ? `Die anderen {OTHERS} Kunden haben zusammen für {OTHERS_CHANGE} ${less(s.others)} gekauft als im ${then}.`
       : s.partner === 'supplier' ? `Die anderen {OTHERS} Lieferanten haben zusammen {OTHERS_CHANGE} ${less(s.others)} berechnet als im ${then}.`
       : `Die anderen {OTHERS} ${things} liegen zusammen {OTHERS_CHANGE} ${lower(s.others)} als im ${then}.`,
-    ['', `${area.one.replace('d', 'D')} {MISSING} hat noch keine Datei geschickt und fehlt deshalb in beiden Monaten.`, `Die ${area.many} {MISSING} haben noch keine Dateien geschickt und fehlen deshalb in beiden Monaten.`][s.missing],
+    ['', `${area.one} {MISSING} hat noch keine Datei geschickt und ist aus beiden Monaten herausgerechnet.`, `${area.many} {MISSING} haben noch keine Dateien geschickt und sind aus beiden Monaten herausgerechnet.`][s.missing],
   ]
 }

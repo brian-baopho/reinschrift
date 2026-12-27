@@ -37,7 +37,7 @@ test('the keyboard is enough', async ({ page, isMobile }) => {
     }
     throw new Error(`no way to ${name}`)
   }
-  await press(/^Write the clean copy/)
+  await press(/^Find the mistakes/)
   await press(/^Skip/)
   await press(/^The invoice date/)
   await press(/^No/)

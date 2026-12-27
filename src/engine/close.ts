@@ -271,6 +271,9 @@ function stepOf(q: Question, answer: string, e: Entry) {
 /** What an answer does to the total. */
 const effect = (q: Question, answer: string): Cents => q.entries.reduce((s, e) => s + (stepOf(q, answer, e)?.change ?? 0), 0)
 
+/** What the total comes to with this answer. */
+export const totalWith = (r: Report, q: Question, answer: string): Cents => r.total + effect(q, answer) - effect(q, q.answer ?? q.suggest)
+
 /** The question that can move the most money comes first, before all of them one without which there is no total. */
 function weight(q: Question): number {
   if (q.input === 'rate' || q.kind === 'column') return Number.MAX_SAFE_INTEGER

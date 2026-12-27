@@ -1,5 +1,5 @@
-// Bars on squared paper: hatched by hand, one square is a round amount. Last month is a pencil
-// outline, and whoever has not reported yet is only that outline.
+// A table with bars on squared paper: hatched by hand, and one square along a bar is a round amount.
+// Last month is a pencil outline, and whoever has not reported yet is only that outline.
 
 import { useEffect, useRef, useState } from 'react'
 import { dice } from '../pen/pen.ts'
@@ -8,11 +8,13 @@ import type { Words } from '../words/en.ts'
 export interface Bar {
   key: string
   name: string
-  /** Right of the name: the amount, and how it changed. */
-  figure: string
   note?: string
-  now: number
+  /** One text for each column of the table. */
+  cells: (string | undefined)[]
+  /** What the bar shows. Totals have none. */
+  now?: number
   before?: number
+  total?: boolean
   /** Could still change with an open question. */
   soft?: boolean
   onShow?: () => void
@@ -28,7 +30,7 @@ export function round(least: number): number {
   return [1, 2, 5, 10].map((k) => k * ten).find((v) => v >= least)!
 }
 
-export function Squares({ bars, w, currency, caption }: { bars: Bar[]; w: Words; currency: string; caption: (square: string) => string }) {
+export function Squares({ heads, bars, w, currency, caption }: { heads: string[]; bars: Bar[]; w: Words; currency: string; caption: (square: string) => string }) {
   const box = useRef<HTMLDivElement>(null)
   const [columns, setColumns] = useState(60)
   useEffect(() => {
@@ -37,25 +39,30 @@ export function Squares({ bars, w, currency, caption }: { bars: Bar[]; w: Words;
     return () => watch.disconnect()
   }, [])
 
-  const all = bars.flatMap((b) => [b.now, b.before ?? 0])
+  const all = bars.flatMap((b) => [b.now ?? 0, b.before ?? 0])
   const [low, high] = [Math.min(0, ...all), Math.max(0, ...all)]
   const per = round((high - low) / Math.max(8, columns - 2))
   const zero = low < 0 ? Math.ceil(-low / per) + 1 : 0
   return (
-    <div ref={box} className="squares">
+    <div ref={box} className={heads.length > 1 ? 'squares' : 'squares one'}>
+      <div className="bar heads" aria-hidden="true"><b />{heads.map((h) => <span key={h}>{h}</span>)}</div>
       {bars.map((b, i) => {
         const Row = b.onShow ? 'button' : 'div'
         return (
-          <Row key={b.key} {...(b.onShow && { type: 'button' as const, onClick: b.onShow, title: b.title })} className={b.soft ? 'bar soft' : 'bar'}>
-            <span className="words"><b>{b.name}</b> <span className="figure">{b.figure}</span>{b.note && <span className="note">{b.note}</span>}</span>
-            <svg width={columns * SQUARE + 1} height={SQUARE * 3 + 1} aria-hidden="true">
-              <Hatch from={zero * SQUARE} to={(zero + b.now / per) * SQUARE} seed={i + 3} />
-              {b.before !== undefined && <path className="outline" d={outline(zero * SQUARE, (zero + b.before / per) * SQUARE, i)} />}
-            </svg>
+          <Row key={b.key} {...(b.onShow && { type: 'button' as const, onClick: b.onShow, title: b.title })} className={['bar', b.soft && 'soft', b.total && 'total-row'].filter(Boolean).join(' ')}>
+            <b>{b.name}{b.note && <i>{b.note}</i>}</b>
+            {heads.map((h, k) => <span key={h}>{b.cells[k] && <><i className="unseen">{h} </i>{b.cells[k]}</>}</span>)}
+            {(b.now !== undefined || b.before !== undefined) && (
+              <svg height={SQUARE * 3 + 1} aria-hidden="true">
+                {zero > 0 && <path className="axis" d={`M${zero * SQUARE} 0V${SQUARE * 3}`} />}
+                <Hatch from={zero * SQUARE} to={(zero + (b.now ?? 0) / per) * SQUARE} seed={i + 3} />
+                {b.before !== undefined && <path className="outline" d={outline(zero * SQUARE, (zero + b.before / per) * SQUARE, i)} />}
+              </svg>
+            )}
           </Row>
         )
       })}
-      <small>{caption(w.f.whole((per / 2) * 100, currency))}</small>
+      <small>{caption(w.f.whole(per * 100, currency))}</small>
     </div>
   )
 }

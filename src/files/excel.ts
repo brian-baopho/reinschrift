@@ -9,7 +9,7 @@ import { address, columnLetter } from '../engine/read.ts'
 import { moversOf, tell } from '../engine/story.ts'
 import { type Cell, type Entry, type Role, worth } from '../engine/types.ts'
 import { cents, dateToSerial, isRegular, type NumberStyle, parseNumber, styleIn } from '../engine/values.ts'
-import type { Words } from '../words/en.ts'
+import { headlineOf, type Words } from '../words/en.ts'
 import { bars } from './chart.ts'
 import { at, type OutCell, type OutSheet, sheetName, type Style, writeBook } from './xlsx.ts'
 
@@ -20,7 +20,6 @@ const HEAD: Style = { bold: true, color: INK, bottom: 'medium', wrap: true }
 const SOFT: Style = { color: LEAD }
 const LINK: Style = { color: INK }
 const AMOUNT = '#,##0.00'
-const DAY = 'yyyy-mm-dd'
 
 /** Who approved the report, and on which day: "2026-12-26". */
 export interface Signed {
@@ -34,12 +33,13 @@ export interface Worded {
   by: string
 }
 
-export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed): Uint8Array {
+/** `about`: a line at the end, for the sample. */
+export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed, about?: string): Uint8Array {
   const t = w.excel
   const { unit } = w
   const names = Object.values(t.sheets)
   /** Month names in the language of the report, whatever language Excel speaks. */
-  const MONTH = `[$-${w.f.lang === 'de' ? '407' : '809'}]mmmm yyyy`
+  const [MONTH, DAY] = w.f.lang === 'de' ? ['[$-407]mmmm yyyy', 'dd.mm.yyyy'] : ['[$-809]mmmm yyyy', '[$-809]dd mmm yyyy']
   const month = (iso: string) => dateToSerial(`${iso}-01`)
   const [now, before] = [month(r.month), month(r.previous)]
 
@@ -64,7 +64,7 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed):
   // If the report counts product groups, the customers get the second column.
   const byGroup = r.partner === 'group'
   const items = r.entries.some((e) => e.item && worth(e))
-  const columns = [t.month, t.unit, partner, byGroup ? w.partner('customer', r) : t.group, ...(items ? [t.item] : []), t.id, t.date, t.written, t.amount, t.changed, t.comparable, t.spelling, t.file, t.sheet, t.cell]
+  const columns = [t.month, t.unit, partner, w.partner(byGroup ? 'customer' : 'group', r), ...(items ? [t.item] : []), t.id, t.date, t.written, t.amount, t.changed, t.comparable, t.spelling, t.file, t.sheet, t.cell]
   const WRITTEN = columns.indexOf(t.written)
   const earlier = new Set([...r.units, ...r.absent].flatMap((u) => u.earlier))
   const clean = [...r.entries, ...earlier].filter(worth)
@@ -87,7 +87,7 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed):
   }
 
   // ---- every change, with who decided it
-  const changes: OutSheet['rows'] = [[t.line, t.what, t.unit, partner, t.before, t.after, t.change, t.by, t.file, t.sheet, t.cell].map((value) => ({ value, style: HEAD }))]
+  const changes: OutSheet['rows'] = [[t.line, t.what, t.unit, partner, t.before, t.after, t.fix, t.by, t.file, t.sheet, t.cell].map((value) => ({ value, style: HEAD }))]
   r.lines.forEach((line, i) => {
     for (const e of line.entries) {
       const step = e.steps.findIndex((s) => s.cause === line.cause && s.change && (s.cause === 'hand' || (s.question ?? '') === (line.question?.id ?? '')))
@@ -115,12 +115,12 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed):
   const first = 4
   const last = first + r.lines.length
   const corrections: OutSheet['rows'] = [
-    [{ value: w.run.title, style: TITLE }], [{ value: w.f.month(r.month), style: SOFT }], [],
+    [{ value: t.sheets.corrections, style: TITLE }], [{ value: w.f.month(r.month), style: SOFT }], [],
     [undefined, { value: r.currency, style: { ...HEAD, align: 'right' } }, { style: HEAD }],
     [undefined, { formula: sums.length > 200 ? undefined : `ROUND(SUM(${sums.join(',')}),2)${cent ? `${cent < 0 ? '' : '+'}${cent / 100}` : ''}`, value: r.naive / 100, style: { ...figure, color: LEAD } }, { value: w.run.naive(files), style: { ...SOFT, indent: 1 } }],
     ...r.lines.map((line, i): OutCell[] => [
       { value: i + 1, style: { ...SOFT, align: 'center' } },
-      { formula: `SUMIFS(${t.tables.changes}[${t.change}],${t.tables.changes}[${t.line}],A${first + i + 2})`, value: line.change / 100, style: figure },
+      { formula: `SUMIFS(${t.tables.changes}[${t.fix}],${t.tables.changes}[${t.line}],A${first + i + 2})`, value: line.change / 100, style: figure },
       { value: `${w.f.list([...new Set(line.entries.map((e) => unit(e.unit)))])}: ${w.line(line, r)}`, style: { indent: 1 } },
     ]),
     [undefined, { formula: `SUM(B${first + 1}:B${last + 1})`, value: r.total / 100, style: { ...figure, bold: true, size: 14, color: INK, top: 'double' } }, { value: t.total, style: { bold: true, color: INK, top: 'double', indent: 1 } }],
@@ -147,17 +147,13 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed):
     { formula: formulas[0], value: values[0] / 100, style: { format: AMOUNT, ...style } },
     values[1] === undefined ? { style } : { formula: formulas[1], value: values[1] / 100, style: { format: AMOUNT, ...style } },
     values[1] === undefined ? { style } : { formula: `B${n}-C${n}`, value: (values[0] - values[1]) / 100, style: { format: AMOUNT, ...style } },
-    values[1] ? { formula: `D${n}/ABS(C${n})`, value: (values[0] - values[1]) / Math.abs(values[1]), style: { format: '+0.0%;-0.0%;0.0%', ...style } } : { style },
+    values[1] ? { formula: `D${n}/ABS(C${n})`, value: (values[0] - values[1]) / Math.abs(values[1]), style: { format: '+0.0%;-0.0%;0.0%', ...style } }
+      : { value: r.comparable && values[0] ? w.report.units.fresh : undefined, style: { align: 'right', ...style } },
   ]
   const open = r.questions.filter((q) => !q.answer).length
+  // The first four rows are texts about the numbers below, so they come last.
   const page: OutSheet['rows'] = [
-    [{ value: w.report.title(r.month), style: { size: 12, color: LEAD } }, undefined, undefined, undefined, signed && !open
-      ? { formula: whileTrue(w.approval.done(signed.name, signed.on), `B${6 + r.units.length}`, r.total, w.approval.changed), value: w.approval.done(signed.name, signed.on), style: { color: INK, bold: true, align: 'right' } }
-      : { value: open ? '' : w.approval.none, style: { ...SOFT, align: 'right' } }],
-    [{ value: w.report.headline(r), style: TITLE, ...(story.change && { formula: t.headline(r, `E${6 + r.units.length}`) }) }],
-    ...(open ? [[{ value: t.draft(open), style: SOFT }], []]
-      : comment ? [[{ formula: whileTrue(comment.text, `B${6 + r.units.length}`, r.total, t.stale), value: comment.text, style: { color: '#4D5679', wrap: true } }], [{ value: comment.by, style: { ...SOFT, size: 9, vertical: 'top' as const } }]]
-      : [[{ value: w.report.lead(r), style: SOFT }], []]),
+    [], [], [], [],
     [{ value: t.unit, style: HEAD }, { value: now, style: { ...HEAD, format: MONTH, align: 'right' } }, { value: before, style: { ...HEAD, format: MONTH, align: 'right' } }, { value: t.change, style: { ...HEAD, align: 'right' } }, { value: t.share, style: { ...HEAD, align: 'right' } }],
   ]
   const top = page.length + 1
@@ -165,12 +161,14 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed):
     const n = page.length + 1
     page.push(line(n, unit(u.name), [amounts(t.unit, '$B$5', `$A${n}`, t.unit), amounts(t.unit, '$C$5', `$A${n}`, t.unit)], [u.now, u.before]))
   }
+  const bottom = page.length
+  // Whoever has no number for last month is left out of the comparison, which then has a line of its own.
+  const apart = r.comparable && story.fresh.length > 0
+  if (apart) page.push(line(bottom + 1, w.report.units.comparable, [`SUMPRODUCT((C${top}:C${bottom}<>"")*B${top}:B${bottom})`, `SUM(C${top}:C${bottom})`], [r.comparable!.now, r.comparable!.before], { color: LEAD }))
   const sum = page.length + 1
-  const totals = line(sum, t.total, [`SUM(B${top}:B${sum - 1})`, `SUM(C${top}:C${sum - 1})`], [r.total, r.comparable?.before], { bold: true, color: INK, top: 'double' })
-  // Whoever has no number for last month is left out of the comparison.
-  if (r.comparable) totals[3] = { ...totals[3], formula: `SUMPRODUCT((C${top}:C${sum - 1}<>"")*B${top}:B${sum - 1})-C${sum}`, value: (r.comparable.now - r.comparable.before) / 100 }
-  if (story.change) totals[4] = { ...totals[4], value: story.change.share }
-  page.push(totals)
+  const style: Style = { bold: true, color: INK, top: 'double' }
+  const totals = line(sum, t.total, [`SUM(B${top}:B${bottom})`, `SUM(C${top}:C${bottom})`], [r.total, apart ? undefined : r.comparable?.before], style)
+  page.push(apart ? [...totals.slice(0, 4), { style }] : totals)
   for (const u of r.absent) page.push([{ value: unit(u.name), style: SOFT }, undefined, { formula: amounts(t.unit, '$C$5', `$A${page.length + 1}`, t.unit), value: u.before! / 100, style: { format: AMOUNT, color: LEAD } }, undefined, { value: w.report.units.missing, style: { ...SOFT, align: 'right' } }])
 
   const movers = story.mover ? moversOf(r).slice(0, 8) : []
@@ -182,13 +180,24 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed):
       page.push(line(n, m.party.name, [amounts(partner, '$B$5', `$A${n}`, partner, true), amounts(partner, '$C$5', `$A${n}`, partner, true)], [m.now, m.before]))
     }
   }
-  page.push([], [], [{ value: t.how, style: SOFT }])
+  // These texts were written for these numbers. If one of them changes, the texts say so instead of being wrong.
+  const print = page.slice(top - 1).flatMap((row) => [row[1]?.value, row[2]?.value]).reduce<number>((s, v) => (typeof v === 'number' ? s + v * v : s), 0)
+  const numbers = `SUMSQ(B${top}:C${page.length})/${Number(print.toPrecision(15))}`
+  const whileTrue = (text: string, otherwise: string): OutCell => ({ value: text, ...(print && { formula: `IF(ABS(${numbers}-1)<1E-12,${quoted(text)},${quoted(otherwise)})` }) })
+  const text = open ? t.draft(open) : comment?.text ?? w.report.lead(r)
+  page[0] = [{ value: w.report.title(r.month), style: { size: 12, color: LEAD } }, undefined, undefined, undefined, signed && !open
+    ? { ...whileTrue(w.approval.done(signed.name, signed.on), w.approval.changed), style: { color: INK, bold: true, align: 'right' } }
+    : { value: open ? '' : w.approval.none, style: { ...SOFT, align: 'right' } }]
+  page[1] = [{ value: headlineOf(r, w), style: TITLE, formula: headlineFormula(r, w, `B${sum}`, `E${apart ? sum - 1 : sum}`) }]
+  page[2] = [{ ...(open ? { value: text } : whileTrue(text, t.stale)), style: { color: '#4D5679', wrap: true } }]
+  if (comment && !open) page[3] = [{ value: comment.by, style: { ...SOFT, size: 9, vertical: 'top' } }]
+  page.push([], [], [{ value: t.how, style: SOFT }], ...(about ? [[{ value: about, style: SOFT }]] : []))
   const here = (column: string, a: number, b: number) => `'${t.sheets.report}'!$${column}$${a}:$${column}$${b}`
   const charts = [{
     from: [6, 3] as [number, number], to: [14, Math.max(16, sum + 2)] as [number, number],
-    xml: bars({ names: r.units.map((u) => unit(u.name)), from: here('A', top, sum - 1), legend: !!r.comparable, series: [
-      { name: w.f.month(r.month), from: here('B', top, sum - 1), values: r.units.map((u) => u.now / 100), look: 'hatched', labels: '#,##0' },
-      ...(r.comparable ? [{ name: w.f.month(r.previous), from: here('C', top, sum - 1), values: r.units.map((u) => (u.before === undefined ? undefined : u.before / 100)), look: 'outline' as const }] : []),
+    xml: bars({ names: r.units.map((u) => unit(u.name)), from: here('A', top, bottom), legend: !!r.comparable, series: [
+      { name: w.f.month(r.month), from: here('B', top, bottom), values: r.units.map((u) => u.now / 100), look: 'hatched', labels: '#,##0' },
+      ...(r.comparable ? [{ name: w.f.month(r.previous), from: here('C', top, bottom), values: r.units.map((u) => (u.before === undefined ? undefined : u.before / 100)), look: 'outline' as const }] : []),
     ] }),
   }]
   if (movers.length) charts.push({
@@ -216,7 +225,7 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed):
   return writeBook({
     title: w.report.title(r.month), author: 'Reinschrift', names: defined,
     sheets: [
-      { name: t.sheets.report, rows: page, widths: [34, 17, 17, 16, 14, 3], charts, grid: false, tab: '1F39CF', wide: true, single: true, height: 18, ...(comment && !open ? { heights: { 1: 32, 2: 15.5 * Math.ceil(comment.text.length / 104), 3: 26 }, merges: ['A3:E3'] } : { heights: { 1: 32 } }) },
+      { name: t.sheets.report, rows: page, widths: [34, 17, 17, 16, 14, 3], charts, grid: false, tab: '1F39CF', wide: true, single: true, height: 18, heights: { 1: 32, 2: 15.5 * Math.ceil(text.length / 104) + 2, 3: 26 }, merges: ['A3:E3'] },
       { name: t.sheets.corrections, rows: corrections, widths: [5, 19, 90], grid: false, tab: '1F39CF', height: 20, heights: { 0: 32, [last + 1]: 26 }, wide: true },
       { name: t.sheets.data, rows: data, widths: [16, 14, 28, byGroup ? 28 : 14, ...(items ? [30] : []), 14, 12, 15, 15, 26, 12, 30, 30, 18, 8], frozen: 1, table: { name: t.tables.data, from: 0, to: data.length - 1, columns: columns.length }, tab: '1F39CF', wide: true },
       ...(changes.length > 1 ? [{ name: t.sheets.changes, rows: changes, widths: [7, 32, 14, 28, 15, 15, 15, 26, 30, 18, 8], frozen: 1, table: { name: t.tables.changes, from: 0, to: changes.length - 1, columns: 11 }, tab: '1F39CF', wide: true }] : []),
@@ -228,11 +237,18 @@ export function excelOf(r: Report, w: Words, comment?: Worded, signed?: Signed):
   })
 }
 
-/** A text that is only shown as long as the total is the one it was written for. */
-function whileTrue(text: string, cell: string, total: number, otherwise: string): string {
-  // Excel allows 255 characters between two quotation marks.
-  const quoted = (text.match(/[^]{1,250}/g) ?? []).map((part) => `"${part.replace(/"/g, '""')}"`).join('&')
-  return `IF(ROUND(${cell},2)=${total / 100},${quoted},"${otherwise}")`
+/** A text inside a formula. Excel allows 255 characters between two quotation marks. */
+const quoted = (text: string) => (text.match(/[^]{1,250}/g) ?? ['']).map((part) => `"${part.replace(/"/g, '""')}"`).join('&')
+
+/** The headline with its number taken from the page, so that it follows every change. */
+function headlineFormula(r: Report, w: Words, total: string, change: string): string | undefined {
+  const [t, story] = [w.report.headline(r), tell(r)]
+  if (!story.change || !story.main) {
+    const [before, after] = w.f.whole(0, r.currency).split('0')
+    return r.total < 0 ? undefined : `${quoted(t.total[0] + before)}&FIXED(${total},0)&${quoted(after + t.total[1])}`
+  }
+  const sign = quoted(w.f.percent(0).replace(/^[\d.,]+/, ''))
+  return `IF(ABS(${change})<0.0005,${quoted(t.level)},${quoted(t.change[0])}&FIXED(ABS(${change})*100,1)&${sign}&IF(${change}<0,${quoted(t.change[1])},${quoted(t.change[2])}))`
 }
 
 /** A formula that turns the cell as written into the amount that counts. */

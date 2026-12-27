@@ -8,7 +8,7 @@ import { blocks } from '../engine/leaves.ts'
 import { address } from '../engine/read.ts'
 import { moversOf, openOnes, tell } from '../engine/story.ts'
 import type { Cents, Entry } from '../engine/types.ts'
-import type { Words } from '../words/en.ts'
+import { headlineOf, type Words } from '../words/en.ts'
 import { bars, type Chart, type Series } from './chart.ts'
 import type { Signed, Worded } from './excel.ts'
 import { writeBook } from './xlsx.ts'
@@ -17,7 +17,8 @@ const [INK, NAVY, LEAD, SQUARE, MARKER] = ['1F39CF', '141D4B', '565B6C', 'DCE2F6
 const [LEFT, WIDTH] = [0.75, 11.83]
 const SIGNED = '+#,##0;\u2212#,##0'
 
-export async function slidesOf(r: Report, w: Words, comment?: Worded, signed?: Signed): Promise<Uint8Array> {
+/** `about`: a line on the cover, for the sample. */
+export async function slidesOf(r: Report, w: Words, comment?: Worded, signed?: Signed, about?: string): Promise<Uint8Array> {
   const { default: Pptx } = await import('pptxgenjs')
   const { f } = w
   const t = w.deck
@@ -46,7 +47,7 @@ export async function slidesOf(r: Report, w: Words, comment?: Worded, signed?: S
   const slide = (heading: string, notes: string[], master = 'Paper') => {
     const s = deck.addSlide({ masterName: master })
     // A long conclusion gets smaller letters instead of a second line.
-    s.addText(heading, { placeholder: 'title', ...(master === 'Paper' && heading.length > 48 && { fontSize: heading.length > 60 ? 24 : 27 }) })
+    s.addText(heading, { placeholder: 'title', ...(master === 'Cover' ? { fontSize: size } : heading.length > 48 && { fontSize: heading.length > 60 ? 24 : 27 }) })
     s.addNotes(notes.join('\n'))
     return s
   }
@@ -59,19 +60,26 @@ export async function slidesOf(r: Report, w: Words, comment?: Worded, signed?: S
   const right = { align: 'right' as const }
 
   // ---- 1: what happened
-  const cover = slide(w.report.headline(r), [comment ? `${comment.text}\n${comment.by}\n` : w.report.lead(r), t.sources, ...r.units.map((u) => `${w.unit(u.name)}: ${places(u.entries, w)}`)], 'Cover')
-  const rows = Math.ceil(w.report.headline(r).length / 18.5)
-  cover.addText(w.report.lead(r), { ...text, x: LEFT, y: 1.35 + rows * 0.77, w: 5.7, h: 1.9, fontSize: 18, color: 'FFFFFF', valign: 'top', lineSpacingMultiple: 1.1 })
+  const headline = headlineOf(r, w)
+  const size = headline.length > 44 ? 38 : 46
+  const cover = slide(headline, [comment ? `${comment.text}\n${comment.by}\n` : w.report.lead(r), t.sources, ...r.units.map((u) => `${w.unit(u.name)}: ${places(u.entries, w)}`)], 'Cover')
+  const rows = Math.ceil(headline.length / (850 / size))
+  cover.addText(w.report.lead(r), { ...text, x: LEFT, y: 1.35 + (rows * size) / 60, w: 5.7, h: 1.9, fontSize: 18, color: 'FFFFFF', valign: 'top', lineSpacingMultiple: 1.1 })
   if (open.length) cover.addText(w.excel.draft(open.length), { ...text, x: LEFT, y: 5.96, w: 6.2, h: 0.54, fontSize: 13, bold: true, fill: { color: MARKER }, margin: 9, valign: 'middle' })
   else cover.addText(signed ? w.approval.done(signed.name, signed.on) : w.approval.none, { ...text, x: LEFT, y: 5.96, w: 6.2, h: 0.54, fontSize: 14, bold: !!signed, color: signed ? 'FFFFFF' : SQUARE, valign: 'middle' })
+  if (about) cover.addText(about, { ...text, x: LEFT, y: 6.86, w: 11.83, h: 0.3, fontSize: 12, color: SQUARE, valign: 'middle' })
   const [px, py, pw, ph] = [7.33, 1, 5.25, 5.5]
   cover.addShape('rect', { x: px, y: py, w: pw, h: ph, fill: { color: 'FFFFFF' } })
   for (let i = 1; i < pw / 0.25; i++) cover.addShape('line', { x: px + i * 0.25, y: py, w: 0, h: ph, line: { color: SQUARE, width: 0.5 } })
   for (let i = 1; i < ph / 0.25; i++) cover.addShape('line', { x: px, y: py + i * 0.25, w: pw, h: 0, line: { color: SQUARE, width: 0.5 } })
   cover.addText(now, { ...text, x: px + 0.5, y: py + 0.75, w: pw - 1, h: 0.5, fontSize: 18, valign: 'bottom' })
-  cover.addText(money(r.comparable && !r.units.every((u) => u.before !== undefined) ? r.comparable.now : r.total), { ...text, x: px + 0.5, y: py + 1.25, w: pw - 1, h: 0.95, fontSize: 40, bold: true, color: INK, valign: 'middle', fit: 'shrink' })
+  cover.addText(money(r.total), { ...text, x: px + 0.5, y: py + 1.25, w: pw - 1, h: 0.95, fontSize: 40, bold: true, color: INK, valign: 'middle', fit: 'shrink' })
   for (const y of [2.32, 2.38]) cover.addShape('line', { x: px + 0.5, y: py + y, w: pw - 1, h: 0, line: { color: INK, width: 1.5 } })
-  if (r.comparable) {
+  if (r.comparable && story.fresh.length) {
+    // Some are new, so only the others can be compared.
+    const who = story.both.length > 3 ? `${f.count(story.both.length)} ${w.excel.unit}` : f.list(story.both.map((u) => w.unit(u.name)))
+    cover.addText(t.mover(who, money(r.comparable.now), money(r.comparable.before), r.previous), { ...text, x: px + 0.5, y: py + 2.95, w: pw - 1, h: 1.6, fontSize: 18, color: LEAD, valign: 'top' })
+  } else if (r.comparable) {
     cover.addText(before, { ...text, x: px + 0.5, y: py + 2.95, w: pw - 1, h: 0.4, fontSize: 18, color: LEAD, valign: 'bottom' })
     cover.addText(money(r.comparable.before), { ...text, x: px + 0.5, y: py + 3.35, w: pw - 1, h: 0.7, fontSize: 28, color: LEAD, valign: 'middle' })
     if (r.missing.length) cover.addText(t.without(r), { ...text, x: px + 0.5, y: py + 4.3, w: pw - 1, h: 0.45, fontSize: 14, color: LEAD, valign: 'middle' })
@@ -88,11 +96,12 @@ export async function slidesOf(r: Report, w: Words, comment?: Worded, signed?: S
     if (known) {
       const head = (value: string, options = {}) => cell(value, { bold: true, color: INK, border: [{ type: 'none' }, { type: 'none' }, { type: 'solid', pt: 1.5, color: INK }, { type: 'none' }], ...options })
       const sum = { bold: true, color: INK, border: [{ type: 'solid', pt: 1.5, color: INK }, { type: 'none' }, { type: 'none' }, { type: 'none' }] }
-      const change = (a: Cents, b?: Cents) => (b ? `${a > b ? '+' : ''}${f.percent((a - b) / Math.abs(b))}` : '')
+      const change = (a: Cents, b?: Cents) => (b ? `${a > b ? '+' : ''}${f.percent((a - b) / Math.abs(b))}` : a ? w.report.units.fresh : '')
       s.addTable([
         [head(w.excel.unit), head(f.monthName(r.month), right), head(f.monthName(r.previous), right), head(w.excel.change, right)],
         ...r.units.map((u) => [cell(w.unit(u.name), { bold: true }), cell(f.whole(u.now, r.currency), right), cell(u.before === undefined ? '' : f.whole(u.before, r.currency), right), cell(change(u.now, u.before), right)]),
-        [cell(w.excel.total, sum), cell(f.whole(r.total, r.currency), { ...sum, ...right }), cell(f.whole(r.comparable!.before, r.currency), { ...sum, ...right }), cell(change(r.comparable!.now, r.comparable!.before), { ...sum, ...right })],
+        ...(story.fresh.length ? [[cell(w.report.units.comparable), cell(f.whole(r.comparable!.now, r.currency), right), cell(f.whole(r.comparable!.before, r.currency), right), cell(change(r.comparable!.now, r.comparable!.before), right)]] : []),
+        [cell(w.excel.total, sum), cell(f.whole(r.total, r.currency), { ...sum, ...right }), ...(story.fresh.length ? [cell('', sum), cell('', sum)] : [cell(f.whole(r.comparable!.before, r.currency), { ...sum, ...right }), cell(change(r.total, r.comparable!.before), { ...sum, ...right })])],
         ...r.absent.map((u) => [cell(w.unit(u.name), { color: LEAD }), { ...cell(w.report.units.missing, { color: LEAD, ...right }), options: { ...cell('', { color: LEAD, ...right }).options, colspan: 3 } }]),
       ], { x: 7.2, y: 2.05, w: 5.38, colW: [1.42, 1.4, 1.4, 1.16], rowH: 0.42 })
     }
@@ -120,7 +129,7 @@ export async function slidesOf(r: Report, w: Words, comment?: Worded, signed?: S
     const s = slide(story.naive !== undefined && story.change ? t.naive(r, story.naive) : t.bridge, [t.sources, ...r.lines.map((l) => `${label(l)}: ${places(l.entries, w)}`)])
     const steps = shortened(r.lines)
     chart(s, { x: LEFT - 0.1, y: 1.6, w: 7.4, h: 5 }, `${w.run.title}: ${steps.map((l) => `${l.name} ${f.change(l.change, r.currency)}`).join(', ')}`, {
-      names: steps.map((l) => l.name), size: 1200, series: [{ name: w.excel.change, values: steps.map((l) => l.change / 100), look: 'hatched', labels: SIGNED }],
+      names: steps.map((l) => l.name), size: 1200, series: [{ name: w.excel.fix, values: steps.map((l) => l.change / 100), look: 'hatched', labels: SIGNED }],
     })
     const [x, w_] = [8.6, 3.98]
     const sum = (words: string, value: string, y: number, options: object) => {
@@ -135,15 +144,17 @@ export async function slidesOf(r: Report, w: Words, comment?: Worded, signed?: S
 
   // ---- 5: what was decided and what is still open
   const last = slide(open.length ? t.open(open.length) : r.absent.length ? w.report.missing.title(r.absent[0].name) : t.closed, [t.sources, ...r.questions.map((q) => `${w.ask(q, r).title} ${places(q.entries, w)}`)])
-  const line = (a: string, b: string, soft = false) => [cell(a, { fontSize: 16, ...(soft && { color: LEAD }) }), cell(b, { fontSize: 14, color: LEAD, ...right })]
-  last.addTable([
+  const line = (a: string, b: string) => [cell(a, { fontSize: 18 }), cell(b, { fontSize: 14, color: LEAD, ...right })]
+  const rest = [
     ...open.map((q) => line(w.ask(q, r).title, w.excel.assumed(w.ask(q, r).options[q.suggest]?.label ?? ''))),
     ...r.absent.map((u) => line(t.waiting(w.unit(u.name), money(u.before!), r.previous), w.report.units.missing)),
     ...r.questions.filter((q) => q.answer).map((q) => line(w.decided(q, r), q.by === 'memory' ? w.by.memory(r.previous) : w.by.you)),
-    ...r.lines.filter((l) => !l.question).map((l) => line(`${f.list([...new Set(l.entries.map((e) => w.unit(e.unit)))])}: ${w.line(l, r)}`, w.by.files)),
-  ].slice(0, 11), { x: LEFT, y: 1.6, w: WIDTH, colW: [WIDTH - 3.2, 3.2], rowH: 0.44 })
+  ]
+  const proven = r.lines.filter((l) => !l.question).map((l) => line(`${f.list([...new Set(l.entries.map((e) => w.unit(e.unit)))])}: ${w.line(l, r)}`, w.by.files))
+  const list = (rest.length ? rest : proven).slice(0, 9)
+  if (list.length) last.addTable(list, { x: LEFT, y: 1.6, w: WIDTH, colW: [WIDTH - 3.2, 3.2], rowH: 0.54 })
 
-  return finish((await deck.write({ outputType: 'uint8array' })) as Uint8Array<ArrayBuffer>, charts)
+  return finish((await deck.write({ outputType: 'uint8array' })) as Uint8Array<ArrayBuffer>, charts, f.locale)
 
   function label(l: Line) {
     return w.excel.causes[l.cause]
@@ -169,7 +180,7 @@ function places(entries: Entry[], w: Words): string {
 }
 
 /** Puts in the app's own charts, each with a small workbook, and the parts in the order the format asks for. */
-function finish(bytes: Uint8Array<ArrayBuffer>, charts: Chart[]): Uint8Array {
+function finish(bytes: Uint8Array<ArrayBuffer>, charts: Chart[], locale: string): Uint8Array {
   const parts: Record<string, Uint8Array> = Object.fromEntries(Object.entries(unzipSync(bytes)).filter(([path]) => !path.endsWith('/')))
   const change = (path: string, edit: (xml: string) => string) => { parts[path] = strToU8(edit(strFromU8(parts[path]))) }
   // The library keeps counting charts from one download to the next, so their real numbers are looked up.
@@ -179,6 +190,8 @@ function finish(bytes: Uint8Array<ArrayBuffer>, charts: Chart[]): Uint8Array {
     const rows = [['', ...chart.series.map((s) => s.name)], ...chart.names.map((name, k) => [name, ...chart.series.map((s) => s.values[k])])]
     parts[`ppt/embeddings/Microsoft_Excel_Worksheet${numbers[i]}.xlsx`] = writeBook({ title: '', author: 'Reinschrift', sheets: [{ name: 'Sheet1', widths: [32, 18, 18, 18, 18], rows: rows.map((row) => row.map((value) => (value === undefined ? undefined : { value }))) }] })
   })
+  // PowerPoint checks the spelling in the language the text says it is in.
+  for (const path of Object.keys(parts).filter((p) => /^ppt\/(slides|notesSlides)\/\w+\.xml$/.test(p))) change(path, (xml) => xml.replace(/lang="en-US"/g, `lang="${locale}"`))
   change('ppt/presentation.xml', (xml) => {
     const notes = /<p:notesMasterIdLst>.*?<\/p:notesMasterIdLst>/s.exec(xml)?.[0] ?? ''
     return xml.replace(notes, '').replace('</p:sldMasterIdLst>', `</p:sldMasterIdLst>${notes}`)

@@ -12,7 +12,7 @@ import { parseXml } from '../src/engine/xml.ts'
 import { excelOf } from '../src/files/excel.ts'
 import { slidesOf } from '../src/files/slides.ts'
 import { de } from '../src/words/de.ts'
-import { en } from '../src/words/en.ts'
+import { en, headlineOf } from '../src/words/en.ts'
 import { formats } from '../src/words/format.ts'
 import { book } from './desk.ts'
 
@@ -36,7 +36,7 @@ describe.each([['November', november], ['December', december], ['a draft', open]
   })
   it('has one row per amount that counts, each a formula on its own cell', () => {
     const head = clean.rows[0].map((c) => c?.value)
-    const [amount, written, cell] = ['Amount', 'As written', 'Cell'].map((title) => head.indexOf(title))
+    const [amount, written, cell] = ['Amount', 'In the file', 'Cell'].map((title) => head.indexOf(title))
     const rows = clean.rows.slice(1).filter((r) => r.length)
     const entries = [...report.entries, ...[...report.units, ...report.absent].flatMap((u) => u.earlier)].filter((e) => worth(e))
     expect(rows.length).toBe(entries.length)
@@ -58,7 +58,7 @@ describe.each([['November', november], ['December', december], ['a draft', open]
 it('says what somebody decided by hand', () => {
   const [, corrections, , , decisions] = readFile('r.xlsx', excelOf(byHand, words.en)).sheets
   const text = (sheet: typeof corrections) => sheet.rows.map((r) => r.map((c) => c?.value ?? '').join(' | ')).join('\n')
-  expect(text(corrections)).toMatch(/taken out by hand/)
+  expect(text(corrections)).toMatch(/left out by hand/)
   expect(text(decisions)).toContain('Does this amount count? | G9 in Süd_Nov_final.xlsx | Yes')
   expect(text(decisions)).toContain('Does this file count? | Sales Switzerland 11-2026.xlsx | No')
 })
@@ -67,7 +67,7 @@ it('carries the signature, and the Excel file takes it back when the total chang
   const signed = { name: 'Ada "Test" Muster', on: '2026-12-02' }
   const [plain, named, draft] = [excelOf(november, words.en), excelOf(november, words.en, undefined, signed), excelOf(open, words.en, undefined, signed)].map((b) => readFile('r.xlsx', b).sheets[0].rows[0][4])
   expect([plain?.value, named?.value, draft?.value ?? '']).toEqual(['Not approved yet', 'Checked and approved by Ada "Test" Muster on 2\u00a0December\u00a02026', ''])
-  expect(named?.formula).toMatch(/^IF\(ROUND\(B\d+,2\)=1362247\.76,"Checked .*Ada ""Test"" Muster.*","Changed since it was approved"\)$/)
+  expect(named?.formula).toMatch(/^IF\(ABS\(SUMSQ\(B6:C\d+\)\/[\d.]+-1\)<1E-12,"Checked .*Ada ""Test"" Muster.*","Changed since it was approved"\)$/)
   expect(strFromU8(unzipSync(await slidesOf(november, words.de, undefined, signed))['ppt/slides/slide1.xml'])).toContain('Geprüft und freigegeben von Ada')
 })
 
@@ -98,5 +98,5 @@ it.each([['en', november], ['de', december], ['en', open]] as const)('writes sli
     const drawn = [...strFromU8(files[path]).matchAll(/<c:numCache>(.*?)<\/c:numCache>/g)].map((m) => [...m[1].matchAll(/<c:v>([^<]*)<\/c:v>/g)].map((v) => Number(v[1])))
     expect(drawn).toEqual(drawn.map((_, i) => data.slice(1).flatMap((r) => r[i + 1]?.value ?? []).map(Number)))
   }
-  expect(strFromU8(files['ppt/slides/slide1.xml'])).toContain(words[lang].report.headline(report).replace(/&/g, '&amp;'))
+  expect(strFromU8(files['ppt/slides/slide1.xml'])).toContain(headlineOf(report, words[lang]).replace(/&/g, '&amp;'))
 })

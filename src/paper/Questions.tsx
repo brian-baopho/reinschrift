@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { MODEL } from '../ai/model.ts'
 import { meaningOf } from '../ai/notes.ts'
 import { readingOf } from '../engine/desk.ts'
-import type { Report } from '../engine/close.ts'
+import { type Report, totalWith } from '../engine/close.ts'
 import { nameKey } from '../engine/names.ts'
 import { openOnes } from '../engine/story.ts'
 import type { Question } from '../engine/types.ts'
@@ -39,6 +39,8 @@ export function Questions({ report, w, turn, onTurn, onAnswer, onTry }: Props) {
   if (!q) return null
   const all = report.questions.filter((x) => (!x.answer || x.by === 'you') && x.kind !== 'hand')
   const text = w.ask(q, report)
+  // An answer that changes the total says so, before anybody gives it.
+  const differ = !report.unknown && new Set(q.options.map((o) => totalWith(report, q, o))).size > 1
   const note = q.entries[0]?.remark ?? ''
   const says = meaningOf(note, readingOf(report.hints, note), w.f.lang)
   return (
@@ -77,10 +79,13 @@ export function Questions({ report, w, turn, onTurn, onAnswer, onTry }: Props) {
           <button key={o} type="button" onClick={() => onAnswer(q, o)} onPointerEnter={(e) => e.pointerType === 'mouse' && onTry(q, o)} onPointerLeave={() => onTry(q, undefined)} onFocus={(e) => e.target.matches(':focus-visible') && onTry(q, o)} onBlur={() => onTry(q, undefined)}>
             <b>{text.options[o].label}</b>
             {text.options[o].effect && <span>{text.options[o].effect}</span>}
+            {differ && <span>{w.questions.total(w.f.amount(totalWith(report, q, o)))}</span>}
+            {o === q.suggest && <i>{w.questions.assumed}</i>}
           </button>
         ))}
         {q.input && <Typed q={q} label={text.title} unit={text.unit} {...{ w, onAnswer, onTry }} />}
       </div>
+      <small>{q.input === 'rate' ? w.questions.rate : w.questions.leave}</small>
     </section>
   )
 }
@@ -88,12 +93,27 @@ export function Questions({ report, w, turn, onTurn, onAnswer, onTry }: Props) {
 /** An answer that is a number: an exchange rate or a missing amount. */
 function Typed({ q, label, unit, w, onAnswer, onTry }: { q: Question; label: string; unit?: string } & Pick<Props, 'w' | 'onAnswer' | 'onTry'>) {
   const [typed, setTyped] = useState('')
-  const number = numberIn(typed, q.input === 'amount')
+  /** Some lists say what a dollar costs in euros, others what a euro costs in dollars. */
+  const [turned, setTurned] = useState(false)
+  const rate = q.input === 'rate'
+  const [one, other] = turned ? [unit, q.why.currency] : [q.why.currency, unit]
+  const value = (text: string, turn: boolean) => {
+    const n = numberIn(text, !rate)
+    return n > 0 ? String(turn ? 1 / n : n) : undefined
+  }
+  const change = (text: string, turn: boolean) => {
+    setTyped(text)
+    setTurned(turn)
+    onTry(q, value(text, turn))
+  }
+  const answer = value(typed, turned)
   return (
-    <form onSubmit={(e) => { e.preventDefault(); if (number > 0) onAnswer(q, String(number)) }}>
-      <input value={typed} onChange={(e) => { setTyped(e.target.value); const n = numberIn(e.target.value, q.input === 'amount'); onTry(q, n > 0 ? String(n) : undefined) }} onBlur={() => onTry(q, undefined)} inputMode="decimal" aria-label={label} placeholder={q.input === 'rate' ? w.f.number(1.05) : w.f.amount(0)} />
-      <span>{unit}</span>
-      <button type="submit" disabled={!(number > 0)}>OK</button>
+    <form onSubmit={(e) => { e.preventDefault(); if (answer) onAnswer(q, answer) }}>
+      {rate && <span>1 {one} =</span>}
+      <input value={typed} onChange={(e) => change(e.target.value, turned)} onBlur={() => onTry(q, undefined)} inputMode="decimal" aria-label={label} placeholder={rate ? w.f.number(1.05) : w.f.amount(0)} />
+      <span>{other}</span>
+      {rate && <button type="button" className="turn" onClick={() => change(typed, !turned)} aria-label={w.questions.turn} title={w.questions.turn}>⇄</button>}
+      <button type="submit" disabled={!answer}>OK</button>
     </form>
   )
 }

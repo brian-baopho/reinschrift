@@ -49,8 +49,8 @@ export function Sources({ report: r, w, originals = {}, onShow, onAnswer }: Prop
                   <button type="button" onClick={() => onShow(s.rows)} title={w.report.source(s.rows.length)}>{file ? (sheets.length > 1 ? `${file}, ${s.table!.sheet.name}` : file) : t.moved(r.previous)}</button>
                   <small>{words(s)} {originals[file] && <a href={originals[file]} download={file} aria-label={`${t.original}: ${file}`}>{t.original}</a>} {file && turn && <button type="button" className="link" aria-label={`${turn}: ${file}`} onClick={() => onAnswer({ id }, said ? undefined : s.counts ? 'out' : 'in')}>{turn}</button>}</small>
                 </th>
-                <td data-label={t.naive}>{f.amount(s.naive)}</td>
-                <td data-label={t.counts} className={s.rows.some((e) => open.has(e)) ? 'soft' : undefined}>{s.rows.some((e) => priceless.has(e)) ? '?' : f.amount(s.counts)}</td>
+                <td data-label={t.naive}><button type="button" onClick={() => onShow(s.rows)}>{f.amount(s.naive)}</button></td>
+                <td data-label={t.counts} className={s.rows.some((e) => open.has(e)) ? 'soft' : undefined}><button type="button" onClick={() => onShow(s.rows)}>{s.rows.some((e) => priceless.has(e)) ? '?' : f.amount(s.counts)}</button></td>
               </tr>
             )
           })}

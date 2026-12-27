@@ -6,6 +6,7 @@ import { plain } from '../ai/comment.ts'
 import { MODEL } from '../ai/model.ts'
 import type { Report } from '../engine/close.ts'
 import type { Signed } from '../files/excel.ts'
+import { me } from '../me.ts'
 import { openOnes } from '../engine/story.ts'
 import type { Words } from '../words/en.ts'
 import { Approval } from './Approval.tsx'
@@ -19,9 +20,11 @@ interface Props {
   model: Model
   signed?: Signed
   onSign: (signed?: Signed) => void
+  /** Only the sample's files say that their company does not exist, and who made the app. */
+  sample: boolean
 }
 
-export function Files({ report, w, model, signed, onSign }: Props) {
+export function Files({ report, w, model, signed, onSign, sample }: Props) {
   const [state, setState] = useState<Partial<Record<Kind, State>>>({})
   // Files from before the signature do not carry it.
   useEffect(() => setState({}), [signed])
@@ -33,7 +36,8 @@ export function Files({ report, w, model, signed, onSign }: Props) {
     try {
       const found = commentFor(model, report, w)
       const comment = found && { text: plain(found.comment), by: w.model.worded(MODEL.name, found.date ?? new Date().toISOString().slice(0, 10)) }
-      const bytes = kind === 'xlsx' ? (await import('../files/excel.ts')).excelOf(report, w, comment, signed) : await (await import('../files/slides.ts')).slidesOf(report, w, comment, signed)
+      const about = sample ? w.about.file(me.name) : undefined
+      const bytes = kind === 'xlsx' ? (await import('../files/excel.ts')).excelOf(report, w, comment, signed, about) : await (await import('../files/slides.ts')).slidesOf(report, w, comment, signed, about)
       download(bytes, `${w.report.title(report.month)}.${kind}`)
       say('done')
     } catch {

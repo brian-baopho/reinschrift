@@ -16,6 +16,11 @@ export interface Mover {
 export interface Story {
   /** Change against last month, only counting who reported in both. */
   change?: { cents: Cents; share: number }
+  /** Is that most of the month? If not, the total says more than the change. */
+  main: boolean
+  /** Units with a number for both months, and those that are new. */
+  both: Share[]
+  fresh: Share[]
   /** What a quick look would have said: Excel's sum against last month's total. */
   naive?: number
   /** The customer who moved the month the most, and all others together. */
@@ -25,16 +30,13 @@ export interface Story {
   others: { count: number; now: Cents; before: Cents; change: Cents }
   /** How much of the change the mover explains. */
   part: 'whole' | 'most' | 'spread' | 'against'
-  /** Did all units move the same way? */
+  /** Did all of them move the same way? */
   units: 'fell' | 'grew' | 'mixed'
-  /** The unit that moved the most, in per cent as the reader sees it. Of two with the same figure, the one with more money. */
+  /** The one that moved the most money. */
   far?: Share
 }
 
 export const share = (now: Cents, before: Cents) => (before ? (now - before) / Math.abs(before) : 0)
-
-/** The change in per mille: what is left of it after rounding to one decimal place. */
-const shown = (u: Share) => Math.round(Math.abs(share(u.now, u.before!)) * 1000)
 
 /** Customers by how much they moved the month, counting only units that reported in both. */
 export function moversOf(r: Report): Mover[] {
@@ -57,15 +59,15 @@ export function tell(r: Report): Story {
   const total = (value: (m: Mover) => Cents) => rest.reduce((s, m) => s + value(m), 0)
   const others = { count: rest.length, now: total((m) => m.now), before: total((m) => m.before), change: total((m) => m.change) }
 
-  const both = r.units.filter((u) => u.before !== undefined)
+  const [both, fresh] = [r.units.filter((u) => u.before !== undefined), r.units.filter((u) => u.before === undefined)]
   const [moved, all] = [mover?.change ?? 0, (mover?.change ?? 0) + others.change]
   const known = r.comparable && r.detailed && moved
   return {
-    change, naive: last ? share(r.naive, last) : undefined, mover: known ? mover : undefined, others,
+    change, main: !!r.comparable && Math.abs(r.comparable.now) * 2 >= Math.abs(r.total), both, fresh, naive: last ? share(r.naive, last) : undefined, mover: known ? mover : undefined, others,
     again: !!known && !!mover.party.moved && Math.sign(mover.party.moved) === Math.sign(moved),
     part: Math.sign(moved) !== Math.sign(all) ? 'against' : Math.abs(moved) >= Math.abs(all) ? 'whole' : Math.abs(moved) >= Math.abs(all) / 2 ? 'most' : 'spread',
     units: both.every((u) => u.now < u.before!) ? 'fell' : both.every((u) => u.now > u.before!) ? 'grew' : 'mixed',
-    far: [...both].sort((a, b) => shown(b) - shown(a) || Math.abs(b.now - b.before!) - Math.abs(a.now - a.before!))[0],
+    far: [...both].sort((a, b) => Math.abs(b.now - b.before!) - Math.abs(a.now - a.before!))[0],
   }
 }
 

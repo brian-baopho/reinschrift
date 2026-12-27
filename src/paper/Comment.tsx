@@ -38,7 +38,7 @@ export function Comment({ report: r, w, model, onShow }: Props) {
     model.onHeard({ comments: { [shapeKey(shape, w.f.lang)]: got[0] } })
     setState(undefined)
   }
-  const gaps = (s: Sentence) => s.map((p, i) => (typeof p === 'string' ? p : <span key={i} className="gap">{p.gap.toLowerCase().replace('_', ' ')}</span>))
+  const gaps = (s: Sentence) => s.map((p, i) => (typeof p === 'string' ? p : <span key={i} className="gap">{t.gaps[p.gap] ?? p.gap}</span>))
   return (
     <>
       {!comment ? <p>{w.report.lead(r)}</p> : <p className="comment">

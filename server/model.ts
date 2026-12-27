@@ -16,7 +16,7 @@ const OVERTAKE = 6_000
 const WAYS = [undefined, -1, 0, 1]
 const CHOICES: Record<keyof Omit<Shape, 'month'>, unknown[]> = {
   measure: ['revenue', 'cost'], partner: ['customer', 'supplier', 'group', 'item'], senders: ['region', 'area'], change: [-1, 0, 1],
-  units: [undefined, 'fell', 'grew', 'mixed'], far: WAYS, mover: WAYS, again: [undefined, false, true], others: WAYS, missing: [0, 1, 2],
+  units: [undefined, 'fell', 'grew', 'mixed'], two: [undefined, true], far: WAYS, mover: WAYS, again: [undefined, false, true], others: WAYS, missing: [0, 1, 2],
 }
 
 /** Only what the app itself sends gets through. A month is described by choices, so it cannot carry a text. */

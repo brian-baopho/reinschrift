@@ -1,6 +1,6 @@
 // A number written by hand. If only one number is possible, it is written in ink. If several are,
-// the digits they share are in ink and every other place shows all its possible digits in pencil,
-// on top of each other. Nobody has to be told that such a number is not settled yet.
+// the digits they share are in ink. Every other place shows the assumed digit in pencil and the other
+// possible ones faintly behind it. Nobody has to be told that such a number is not settled yet.
 
 import { useEffect, useRef, useState } from 'react'
 import { advance, strokes } from './glyphs.ts'
@@ -10,14 +10,14 @@ import { still, touch } from './Tool.tsx'
 export interface Outcome {
   /** The finished text, for example "1.362.247,76". */
   text: string
-  /** How likely it is; the most likely digits are drawn a little darker. */
+  /** How likely it is. The first outcome can be read, the others shine through the more, the likelier they are. */
   weight: number
 }
 
 /** One place of the number: the characters it could hold and how strongly each is drawn. */
 export type Place = { char: string; weight: number }[]
 
-/** Lines the possible numbers up at their right edge and collects the characters of each place. */
+/** Lines the possible numbers up at their right edge and collects the characters of each place, first the one of the first number. */
 export function places(outcomes: Outcome[]): Place[] {
   const width = Math.max(...outcomes.map((o) => o.text.length))
   const sum = outcomes.reduce((s, o) => s + o.weight, 0) || 1
@@ -27,7 +27,8 @@ export function places(outcomes: Outcome[]): Place[] {
       const char = o.text[i - width + o.text.length] ?? ' '
       found.set(char, (found.get(char) ?? 0) + o.weight / sum)
     }
-    return [...found].map(([char, weight]) => ({ char, weight })).sort((a, b) => b.weight - a.weight)
+    const [first, ...rest] = [...found].map(([char, weight]) => ({ char, weight }))
+    return [first, ...rest.sort((a, b) => b.weight - a.weight)]
   })
 }
 
@@ -126,8 +127,8 @@ export function Written({ outcomes, draft = false, squares = false, label, delay
         if (sure(job.place)) continue
         const progress = Math.min(1, Math.max(0, (time - job.start) / DIGIT))
         job.place.forEach(({ char, weight }, n) => {
-          const strength = draft ? 0.95 : 0.34 + 0.6 * weight
-          for (const s of strokes(char)) pencil(lead, s, job.x, pad.top * cell, scale, progress, grey, job.seed + n * 31, strength, draft ? 3 : 2)
+          const strength = n ? 0.16 + 0.3 * weight : 0.95
+          for (const s of strokes(char)) pencil(lead, s, job.x, pad.top * cell, scale, progress, grey, job.seed + n * 31, strength, n ? 1 : 3)
         })
       }
     }

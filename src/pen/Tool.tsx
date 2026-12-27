@@ -37,12 +37,14 @@ export function Tool() {
       const height = Math.min(1, lift + Math.min(0.5, far / 900))
       el.dataset.kind = now.kind
       el.style.opacity = String(Math.min(1, (1 - lift) * 1.6))
-      el.style.transform = `translate(${x + height * 26}px, ${y - height * 34}px) rotate(${38 + height * 5 + Math.sin(time / 90) * (1 - lift) * 1.1}deg)`
+      el.style.transform = `translate(${x + height * 30}px, ${y + height * 22}px)`
+      // The hand is below the line, so the pen never covers what is already written.
+      el.style.setProperty('--lean', `${126 - height * 6 + Math.sin(time / 90) * (1 - lift) * 1.1}deg`)
       frame = lift > 0.985 && !writing ? 0 : requestAnimationFrame(step)
     }
     wake = () => {
       if (frame) return
-      ;[x, y] = [now.x + 60, now.y - 80]
+      ;[x, y] = [now.x + 80, now.y + 60]
       frame = requestAnimationFrame(step)
     }
     return () => {

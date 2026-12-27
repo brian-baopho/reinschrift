@@ -7,14 +7,15 @@ import { answer, RIGHT, run, saved, settle, total } from './hands.ts'
 
 test('from the wrong sum to a signed report and two files', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Add up these five files and November grew 8.4%. It didn’t.')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Excel says November sales grew 8.4%. They didn’t.')
   await expect(page.locator('.sketch .written')).toHaveAttribute('aria-label', '€1,913,730.60')
   await run(page)
   await expect(total(page)).toHaveAttribute('aria-label', /^Between /)
   await settle(page)
   await expect(total(page)).toHaveAttribute('aria-label', RIGHT.november)
-  await expect(page.locator('.result')).toContainText('Every digit is settled.')
-  await expect(page.locator('.report h2')).toHaveText('November closes 4.3% below October')
+  await expect(page.locator('.result')).toContainText('No open questions.')
+  const headline = 'November sales are 4.3% below October, so far without West'
+  await expect(page.locator('.report h2')).toHaveText(headline)
 
   await page.getByLabel('Checked and approved by').fill('Mira Lenz')
   await page.getByRole('button', { name: 'Sign' }).click()
@@ -31,7 +32,7 @@ test('from the wrong sum to a signed report and two files', async ({ page }) => 
   const parts = unzipSync(new Uint8Array(slides.bytes))
   const texts = Object.keys(parts).filter((f) => /slides\/slide\d+\.xml$/.test(f)).map((f) => strFromU8(parts[f]))
   expect(texts).toHaveLength(5)
-  expect(texts.join()).toContain('November closes 4.3% below October')
+  expect(texts.join()).toContain(headline)
   expect(Object.keys(parts).filter((f) => /charts\/chart\d+\.xml$/.test(f)).length).toBeGreaterThanOrEqual(2)
 })
 
@@ -60,7 +61,7 @@ test('every number of the report leads to cells', async ({ page }) => {
 test('the next month asks nothing', async ({ page }) => {
   await run(page)
   await settle(page)
-  await page.getByRole('button', { name: 'Write December' }).click()
+  await page.getByRole('button', { name: 'On to December' }).click()
   await page.locator('.skip').click()
   await expect(total(page)).toHaveAttribute('aria-label', RIGHT.december)
   await expect(page.locator('.ask')).toHaveCount(0)
@@ -75,7 +76,7 @@ test('German without starting again', async ({ page }) => {
   await page.getByRole('link', { name: 'Deutsch' }).first().click()
   await expect(page).toHaveURL(/\/de\/$/)
   await expect(page.locator('html')).toHaveAttribute('lang', 'de')
-  await answer(page, { 'Welches Datum entscheidet über den Monat?': 'Das Rechnungsdatum', 'Ist das derselbe Kunde?': 'Derselbe Kunde', 'Zählt ein Umsatz, wenn die Ware zurückkommt?': 'Nein' })
+  await answer(page, { 'Welches Datum bestimmt den Monat?': 'Rechnungsdatum', 'Ist das derselbe Kunde?': 'Derselbe Kunde', 'Zählt ein Umsatz, wenn die Ware zurückkommt?': 'Nein' })
   await expect(total(page)).toHaveAttribute('aria-label', /^1\.362\.247,76\s€$/)
 })
 

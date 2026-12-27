@@ -5,7 +5,7 @@ import { type CSSProperties, type MouseEvent, useEffect, useState } from 'react'
 import type { Line } from '../engine/close.ts'
 import { blocks, keyOf, type Leaf } from '../engine/leaves.ts'
 import { columnLetter } from '../engine/read.ts'
-import type { Entry, Sheet } from '../engine/types.ts'
+import type { Entry } from '../engine/types.ts'
 import type { Words } from '../words/en.ts'
 import { type Mark, marksOf, type Scribble } from './marks.ts'
 import { boxOf, Paper, ROW, sizeOf } from './Paper.tsx'
@@ -71,14 +71,14 @@ function Source({ leaves, view, front, w, onFront, onCell }: Pick<Props, 'leaves
   const leaf = (key: string) => leaves.find((l) => l.key === key)
   const name = (key: string) => leaf(key)?.name ?? key.split('|')[0]
   const own = counts.get(front) ?? []
-  const areas = blocks(own)
-  const cells = areas.slice(0, 3).map(({ from, to, column }) => ({ spot: own.find((s) => s.row === from && s.column === column)!, text: `${columnLetter(column)}${from + 1}${to > from ? ` ${w.cells.to} ${columnLetter(column)}${to + 1}` : ''}` }))
+  const [areas, rest] = [blocks(own).slice(0, 3), blocks(own).slice(3)]
+  const cells = areas.map(({ from, to, column }) => ({ spot: own.find((s) => s.row === from && s.column === column)!, text: `${columnLetter(column)}${from + 1}${to > from ? ` ${w.cells.to} ${columnLetter(column)}${to + 1}` : ''}` }))
   return (
     <div className="source">
       <p aria-live="polite">
         <b>{name(front)}</b>
         {cells.map(({ spot, text }) => (leaf(front)?.earlier ? <span key={text}>{text}</span> : <button key={text} type="button" title={w.fate.show(text)} onClick={() => onCell(spot)}>{text}</button>))}
-        {areas.length > 3 && <span>{w.cells.and(areas.length - 3)}</span>}
+        {rest.length > 0 && <span>{w.cells.and(rest.reduce((n, { from, to }) => n + to - from + 1, 0))}</span>}
       </p>
       {[...counts].filter(([key]) => key !== front).map(([key, spots]) => (
         <button key={key} type="button" onClick={() => onFront(key)}>{name(key)} <span>{w.cells.count(spots.length)}</span></button>
@@ -102,7 +102,7 @@ const REST = [[0.1, 0.1, -5], [0.34, 0.2, 4], [0.02, 0.42, 3], [0.3, 0.5, -4], [
 function SheetOnDesk({ leaf, index, fan, front, waiting, area, w, spots, lines, write, live, onFront, onCell }: One) {
   const { sheet, book } = leaf
   const size = sizeOf(sheet)
-  const target = place(sheet, spots, area)
+  const target = place(leaf, spots, area)
   const long = sheet.rows.length > 90
   const [rows, setRows] = useState({ from: 0, to: 27 })
   // At first only what is visible is built, the rest once the page has settled.
@@ -163,19 +163,27 @@ function SheetOnDesk({ leaf, index, fan, front, waiting, area, w, spots, lines, 
 /** The height of the strip with the name of the file, above the sheet. */
 const TAB = 31
 
-/** Finds the position of a sheet at which the cells in question can be read. */
-function place(sheet: Sheet, spots: Spot[], area: Area) {
+/** Finds the position of a sheet at which the cells in question can be read, together with what belongs to them. */
+function place({ sheet, columns, dates, names }: Leaf, spots: Spot[], area: Area) {
   const size = sizeOf(sheet)
   if (!area.width) return { x: 0, y: 0, scale: 1, turn: 0, row: 0 }
   const row = spots.length ? spots[Math.min(spots.length - 1, 4)].row : 0
-  const box = boxOf(sheet, row, spots[0]?.column ?? 0)
+  const amount = spots[0]?.column ?? 0
+  const box = boxOf(sheet, row, amount)
   const narrow = area.width < 520
-  const scale = Math.max(narrow ? 0.72 : 0.86, Math.min(1.06, (area.width - 48) / size.width))
+  const margin = narrow ? 10 : 28
+  const room = area.width - 2 * margin
+  // The date, the name and the amount should be in sight at once, and what somebody wrote beside them.
+  const note = columns.find((c) => c.role === 'remark')?.index
+  const said = note === undefined ? '' : String(sheet.rows[row]?.[note]?.value ?? '')
+  const seen = [dates, names, amount].filter((c) => c !== undefined).map((c) => boxOf(sheet, row, c))
+  const left = Math.min(...seen.map((b) => b.x)) - 4
+  const right = Math.max(...seen.map((b) => b.x + b.width), said ? boxOf(sheet, row, note!).x + Math.min(210, said.length * 7 + 8) : 0) + 8
+  const scale = Math.max(narrow ? 0.64 : 0.76, Math.min(1.06, Math.max(room / size.width, spots.length ? room / (right - left) : 0.86)))
   const [width, height] = [size.width * scale, (TAB + size.height) * scale]
-  const margin = narrow ? 14 : 28
-  // Wide sheets: the amount stands at two thirds of the desk, so that names are visible on its left and remarks on its right.
-  const wish = spots.length ? area.width * 0.66 - (box.x + box.width) * scale : margin
-  const x = width <= area.width - 2 * margin ? (area.width - width) / 2 : Math.min(margin, Math.max(area.width - margin - width, wish))
+  // If not everything fits, the amount and the note are worth more than the date.
+  const wish = !spots.length ? margin : (right - left) * scale <= room ? margin + (room - (right - left) * scale) / 2 - left * scale : area.width - margin - right * scale
+  const x = width <= room ? (area.width - width) / 2 : Math.min(margin, Math.max(area.width - margin - width, wish))
   const lift = area.top + area.height * 0.46 - (TAB + box.y + ROW / 2) * scale
   const y = height <= area.height - 40 ? area.top + 20 : Math.min(area.top + 20, Math.max(area.top + area.height - 20 - height, lift))
   return { x, y, scale, turn: narrow ? 0 : -0.6, row }

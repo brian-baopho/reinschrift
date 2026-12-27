@@ -74,6 +74,7 @@ Rules:
 - Say nothing that is not in the facts. No reasons, so no "driven by", "due to" or "because". No advice, no evaluation.
 - Copy placeholders exactly, and use each one at most once. Do not write any number yourself, not even as a word.
 - Every value fell or grew in the facts. Say it the same way, with a word such as "below" or "more" next to the placeholder.
+- If the facts say "for the second month in a row", keep these words.
 - One sentence per line. No headline, no list, nothing before or after.`,
   de: `Du schreibst den Kommentar unter einen Monatsbericht. Ihn liest eine Führungskraft mit wenig Zeit.
 
@@ -85,7 +86,9 @@ Regeln:
 - Sage, wie der Monat gelaufen ist, und wer noch keine Datei geschickt hat, falls das in den Fakten steht.
 - Sage nichts, was nicht in den Fakten steht. Keine Gründe, also kein „durch“, „aufgrund“ oder „weil“. Keine Ratschläge, keine Bewertung.
 - Übernimm Platzhalter genau so und benutze jeden höchstens einmal. Schreibe selbst keine Zahl, auch nicht als Wort.
-- Jeder Wert ist in den Fakten gefallen oder gestiegen. Sage es genauso, mit einem Wort wie „unter“ oder „mehr“ neben dem Platzhalter.
+- Jeder Wert ist in den Fakten gesunken oder gestiegen. Sage es genauso, mit einem Wort wie „unter“ oder „mehr“ neben dem Platzhalter. Umsätze und Kosten sinken oder steigen, nicht Regionen oder Kunden.
+- Schreibe im Perfekt oder im Präsens, nie im Präteritum.
+- Steht in den Fakten „zum zweiten Mal in Folge“, übernimm diese Worte.
 - Ein Satz pro Zeile. Keine Überschrift, keine Aufzählung, nichts davor oder danach.`,
 }
 

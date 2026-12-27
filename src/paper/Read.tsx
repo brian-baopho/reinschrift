@@ -70,8 +70,8 @@ export function Offer({ report: r, w, model, onShow, onAsk }: Props & { onAsk: (
   const box = useRef<HTMLElement>(null)
   const { report, names } = model.heard?.names ? { report: [], names: [] } : foreignNames(r)
   const lists = [model.heard?.notes ? [] : unknownNotes(r).filter((n) => !n.reading), names.map((note) => ({ note, entries: r.parties.find((p) => p.name === note)!.entries }))]
-  /** Lines that stay here. */
-  const [left, setLeft] = useState<string[]>([])
+  /** Lines that may go. At first none. */
+  const [ticked, setTicked] = useState<string[]>([])
   const [state, setState] = useState<'asking' | 'heard' | Trouble>()
   // The list was long and is gone now: what came of it stands where the button was.
   useEffect(() => void (state === 'heard' && box.current?.scrollIntoView({ block: 'center' })), [state])
@@ -81,7 +81,8 @@ export function Offer({ report: r, w, model, onShow, onAsk }: Props & { onAsk: (
     const next = raised.find((q) => !q.answer)
     return state === 'heard' ? <section ref={box} className="offer heard"><p role="status">{t.heard(MODEL.name, raised.length)} {next && <button type="button" className="link" onClick={() => onAsk(next)}>{t.see(raised.length)}</button>}</p></section> : null
   }
-  const [notes, words] = lists.map((list) => list.map((n) => n.note).filter((n) => !left.includes(n)))
+  const every = lists.flat().map((n) => n.note)
+  const [notes, words] = lists.map((list) => list.map((n) => n.note).filter((n) => ticked.includes(n)))
   const send = async () => {
     setState('asking')
     const [read, sort] = await Promise.all([
@@ -101,7 +102,7 @@ export function Offer({ report: r, w, model, onShow, onAsk }: Props & { onAsk: (
           <ul>
             {list.map((n) => (
               <li key={n.note}>
-                <input type="checkbox" checked={!left.includes(n.note)} onChange={(e) => setLeft(e.target.checked ? left.filter((x) => x !== n.note) : [...left, n.note])} aria-label={n.note} />
+                <input type="checkbox" checked={ticked.includes(n.note)} onChange={(e) => setTicked(e.target.checked ? [...ticked, n.note] : ticked.filter((x) => x !== n.note))} aria-label={n.note} />
                 <Snippet {...{ n, w, onShow }} />
               </li>
             ))}
@@ -109,6 +110,7 @@ export function Offer({ report: r, w, model, onShow, onAsk }: Props & { onAsk: (
         </Fragment>
       ))}
       <p>{t.offerText(MODEL.name, r.month)}</p>
+      {ticked.length < every.length && every.length > 1 && <p><button type="button" className="link" onClick={() => setTicked(every)}>{t.tick}</button></p>}
       <p><button type="button" className="go" disabled={state === 'asking' || !(notes.length + words.length)} onClick={send}>{state === 'asking' ? t.asking : t.send(notes.length + words.length)}</button> <span role="status">{(state === 'spent' || state === 'down') && t.trouble[state]}</span></p>
     </section>
   )

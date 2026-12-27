@@ -206,7 +206,7 @@ export function App({ lang: first, books: sample }: Start) {
         </header>
         {open && (
           <div className="claim">
-            <h1>{w.opening.claim(files, report.month, tell(report).naive!)} <span>{w.opening.twist}</span></h1>
+            <h1>{w.opening.claim(report.month, tell(report).naive!)} <span>{w.opening.twist}</span></h1>
             <p>{w.opening.what} <span>{w.opening.asks}</span></p>
           </div>
         )}
@@ -235,14 +235,14 @@ export function App({ lang: first, books: sample }: Start) {
           <>
             <div className="result">
               <Written className="total" {...total} draft={preview.unknown} delay={0} />
-              <p aria-live="polite">{verdict(preview, story)} {pending ? w.result.open(pending, preview.unknown ? undefined : unsettled(preview)) : job.kind === 'second' ? w.next.nothing : w.result.done}</p>
+              <p aria-live="polite">{verdict(preview, story)} {pending ? w.result.open(pending, preview.unknown ? undefined : unsettled(preview)) : job.kind === 'second' ? w.next.nothing : w.result.done(report.missing)}</p>
               {job.kind === 'own' && <Notes report={report} memory={job.memory} refused={job.refused} w={w} />}
             </div>
             {job.kind === 'own' && <Offer {...{ report, w, model }} onShow={point} onAsk={turnTo} />}
             {clicked && <Fate {...{ report, w }} spot={clicked} onCell={cell} onAnswer={answer} onTry={attempt} onAsk={turnTo} onClose={() => setView(undefined)} />}
             <Questions report={report} w={w} turn={turn} onTurn={() => { setTurn(turn + 1); setView(undefined) }} onAnswer={answer} onTry={attempt} />
             <Report report={report} w={w} originals={job.kind === 'own' ? undefined : originals} onShow={point} onAnswer={answer} model={model}>
-              <Files key={`${lang} ${numbers}`} {...{ report, w, model }} signed={signed?.numbers === numbers ? signed : undefined} onSign={(by) => setSigned(by && { ...by, numbers })} />
+              <Files key={`${lang} ${numbers}`} {...{ report, w, model }} sample={job.kind !== 'own'} signed={signed?.numbers === numbers ? signed : undefined} onSign={(by) => setSigned(by && { ...by, numbers })} />
             </Report>
             {job.kind === 'first' && <Next report={report} w={w} onGo={(books) => begin({ kind: 'second', books, memory: report.memory })} />}
             <section className="own">
@@ -263,7 +263,7 @@ export function App({ lang: first, books: sample }: Start) {
 
   function verdict(r: Data, s: ReturnType<typeof tell>) {
     if (r.unknown) return w.result.unknown
-    return s.change && s.naive !== undefined && r.naive !== r.total ? w.result.versus(s.naive, s.change.share, r.previous, r.missing) : ''
+    return s.change && s.naive !== undefined && r.naive !== r.total ? w.result.versus(s.naive, s.change.share, r.previous, r.missing, s.fresh.map((u) => u.name)) : ''
   }
 }
 
