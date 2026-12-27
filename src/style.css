@@ -171,6 +171,11 @@ a { color: inherit }
 .answers:has(> :nth-child(3)) > * + * { border-left: 0; border-top: 2px solid var(--ink) }
 .answers > button { padding: 9px 16px 11px; display: grid; align-content: start; line-height: 22px }
 .answers > :nth-child(2):last-child { border-left: 2px solid var(--ink) }
+/* on a narrow desk, long German words get the room that short ones leave */
+@media (min-width: 900px) and (max-width: 1040px) {
+  .answers { grid-auto-columns: auto }
+  .answers > button { padding-inline: 10px; hyphens: auto; overflow-wrap: anywhere }
+}
 .answers > button span, .answers > button i { font-size: 16px; color: var(--soft) }
 .answers > button i { margin-top: 4px; font: 400 13px/22px 'Playwrite DE LA', cursive; font-feature-settings: 'ss19'; color: var(--lead) }
 .ask > small { display: block; margin-top: 10px; font-size: 15.5px; line-height: 20px; color: var(--soft) }
@@ -338,7 +343,8 @@ blockquote { margin: 18px 0 0; padding: 18px 24px; border-left: 3px solid var(--
 .card > div { padding: 36px }
 .card dl > div { padding: 12px 0; border-bottom: 1px solid #c4cff3 }
 .card dt { font-size: 16px; color: #4d5679 }
-.card p { display: flex; gap: 24px; margin: 24px 0 }
+.card p { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 24px 0 }
+.card p a { overflow-wrap: anywhere }
 
 /* the back cover, where the paper ends */
 .back { position: relative; z-index: 50; margin-left: var(--side); padding: 72px var(--margin) 96px; background: var(--desk); color: #fff; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 36px 48px; align-items: start }

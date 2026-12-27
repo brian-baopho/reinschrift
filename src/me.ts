@@ -11,8 +11,8 @@ export const me = {
   },
   start: '',
   hours: '',
-  email: '',
-  linkedin: '',
+  email: 'brian.baopho@gmail.com',
+  linkedin: 'https://www.linkedin.com/in/brian-baopho/',
   cv: '',
   github: 'https://github.com/brian-baopho',
   /** Where this app is made. */

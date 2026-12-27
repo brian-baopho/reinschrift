@@ -52,9 +52,10 @@ export function Label({ w }: { w: Words }) {
 function About({ w }: { w: Words }) {
   const t = w.label
   const links = [
-    [t.github, me.github],
+    // The address itself, so that it can be copied where no mail program is set up.
+    [me.email, me.email && `mailto:${me.email}`],
     [t.linkedin, me.linkedin],
-    [t.email, me.email && `mailto:${me.email}`],
+    [t.github, me.github],
     [t.cv, me.cv],
   ].filter(([, to]) => to)
   const rows = [
@@ -76,7 +77,7 @@ function About({ w }: { w: Words }) {
       </dl>
       <p>
         {links.map(([name, to]) => (
-          <a key={name} href={to} target="_blank" rel="noreferrer">
+          <a key={name} href={to} target={to.startsWith('mailto:') ? undefined : '_blank'} rel="noreferrer">
             {name}
           </a>
         ))}

@@ -8,7 +8,7 @@
 
 [![Twenty seconds of the app: it finds the mistakes, asks three questions, writes the report, and shows the cells behind a number](docs/pictures/reinschrift.webp)](https://reinschrift.cloud.run)
 
-Made by **Pho Duc Gia Bao**, M.Sc. International Information Systems at FAU Erlangen-Nürnberg. I am looking for a **Werkstudent position** in reporting and data analysis, controlling, operations or process improvement. You can reach me on [GitHub](https://github.com/brian-baopho).
+Made by **Pho Duc Gia Bao**, M.Sc. International Information Systems at FAU Erlangen-Nürnberg. I am looking for a **Werkstudent position** in reporting and data analysis, controlling, operations or process improvement. Write to me at [brian.baopho@gmail.com](mailto:brian.baopho@gmail.com) or on [LinkedIn](https://www.linkedin.com/in/brian-baopho/).
 
 ## Try it in a minute
 

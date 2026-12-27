@@ -195,7 +195,6 @@ export const en = (f: Formats, sample: Sample = {}) => {
       more: 'About me',
       close: 'Close',
       github: 'GitHub',
-      email: 'Email',
       linkedin: 'LinkedIn',
       cv: 'CV',
       start: 'From',

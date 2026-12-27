@@ -110,4 +110,6 @@ test('who made it is one click away', async ({ page }) => {
   await expect(card).toContainText('FAU Erlangen-Nürnberg')
   await expect(card).toContainText('controlling')
   await expect(card.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/brian-baopho')
+  await expect(card.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', /linkedin\.com\/in\/brian-baopho/)
+  await expect(card.getByRole('link', { name: /@/ })).toHaveAttribute('href', 'mailto:brian.baopho@gmail.com')
 })

@@ -151,7 +151,6 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       more: 'Über mich',
       close: 'Schließen',
       github: 'GitHub',
-      email: 'E-Mail',
       linkedin: 'LinkedIn',
       cv: 'Lebenslauf',
       start: 'Ab',
