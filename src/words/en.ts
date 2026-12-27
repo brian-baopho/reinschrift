@@ -935,9 +935,11 @@ export const en = (f: Formats, sample: Sample = {}) => {
           return `There is no total in ${g.files.length > 4 ? `${few(g.files.length)} files` : g.areas.length && g.areas.length < 5 ? `the ${g.files.length === 1 ? 'file' : 'files'} from ${f.list(g.areas.map(unit))}` : f.list(g.files)}, so nothing proves that all rows are here.`
         const [n, amount] = [
           g.entries.length,
-          money(sum(g.entries, g.kind === 'paper' ? undefined : (e) => e.naive), r.currency),
+          money(sum(g.entries, g.kind === 'past' ? (e) => e.naive : undefined), r.currency),
         ]
         const what = `${big(some(n, row(g.entries[0])))} for ${amount}${n === 1 ? '' : ' together'}`
+        if (g.kind === 'nameless')
+          return `${what} ${n === 1 ? 'names' : 'name'} no ${party(r)}. ${n === 1 ? 'It is' : 'They are'} in the total${r.comparable && !r.detailed ? `, but the report cannot compare single ${party(r, true)}` : ''}.`
         if (g.kind === 'paper')
           return `${what} ${n === 1 ? 'counts' : 'count'}, although a document is still missing: ${quote(g.note)}.`
         return `${what} ${n === 1 ? 'is' : 'are'} from ${f.monthName(r.previous)} and ${n === 1 ? 'does' : 'do'} not count here. ${g.listed ? `The files for ${f.monthName(r.previous)} do not list ${n === 1 ? 'it' : 'them'} either.` : `The report for ${f.monthName(r.previous)} has only totals, so it does not show whether ${n === 1 ? 'it is' : 'they are'} in it.`}`

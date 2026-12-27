@@ -886,9 +886,19 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
           return `In ${g.files.length > 4 ? `${few(g.files.length)} Dateien` : g.areas.length && g.areas.length < 5 ? `${g.files.length === 1 ? 'der Datei' : 'den Dateien'} von ${f.list(g.areas.map((a) => (sample.regions ? unit(a) : quote(unit(a)))))}` : f.list(g.files)} steht keine Summe. Ob alle Zeilen da sind, ist deshalb nicht belegt.`
         const [n, amount] = [
           g.entries.length,
-          money(sum(g.entries, g.kind === 'paper' ? undefined : (e) => e.naive), r.currency),
+          money(sum(g.entries, g.kind === 'past' ? (e) => e.naive : undefined), r.currency),
         ]
         const what = `${big(row(g.entries[0], n))} über ${n === 1 ? '' : 'zusammen '}${amount}`
+        if (g.kind === 'nameless') {
+          const cost = r.measure === 'cost'
+          const [name, names] = {
+            customer: cost ? ['Lieferantennamen', 'Lieferanten'] : ['Kundennamen', 'Kunden'],
+            supplier: ['Lieferantennamen', 'Lieferanten'],
+            group: cost ? ['Kostenart', 'Kostenarten'] : ['Warengruppe', 'Warengruppen'],
+            item: ['Artikelnamen', 'Artikel'],
+          }[r.partner]
+          return `${what} ${n === 1 ? 'steht' : 'stehen'} ohne ${name} in den Dateien. In der Summe ${n === 1 ? 'zählt sie' : 'zählen sie'} mit${r.comparable && !r.detailed ? `, aber einzelne ${names} lassen sich so nicht vergleichen` : ''}.`
+        }
         if (g.kind === 'paper')
           return `${what} ${n === 1 ? 'zählt' : 'zählen'} mit, obwohl laut Bemerkung noch ein Beleg fehlt: ${quote(g.note)}.`
         return `${what} ${n === 1 ? 'stammt' : 'stammen'} aus dem ${f.monthName(r.previous)} und ${n === 1 ? 'zählt' : 'zählen'} hier nicht. ${g.listed ? `In den Dateien vom ${f.monthName(r.previous)} ${n === 1 ? 'steht sie' : 'stehen sie'} auch nicht.` : `Im Bericht für ${f.monthName(r.previous)} stehen nur Summen. Ob sie dort enthalten ${n === 1 ? 'ist' : 'sind'}, lässt sich nicht erkennen.`}`

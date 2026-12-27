@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { bestSpelling, groupNames } from '../src/engine/names.ts'
 import type { Report } from '../src/engine/close.ts'
-import { isVague, otherwise, reach, sourcesOf, tell } from '../src/engine/story.ts'
+import { gapsOf, isVague, otherwise, reach, sourcesOf, tell } from '../src/engine/story.ts'
+import { de } from '../src/words/de.ts'
 import { en } from '../src/words/en.ts'
 import { formats } from '../src/words/format.ts'
 import {
@@ -1232,5 +1233,73 @@ describe('names that every office writes in its own words', () => {
         ),
       ),
     ).toHaveLength(7)
+  })
+})
+
+describe('a title nobody knows', () => {
+  const costs = (name: string, title: string, big: number) =>
+    book(`Kosten ${name} Januar 2027.xlsx`, [
+      ['Datum', title, 'Betrag EUR'],
+      [day('2027-01-10'), 'Personal', big],
+      [day('2027-01-11'), 'Miete', 200],
+      [day('2027-01-12'), 'IT', 50],
+      [day('2027-01-13'), 'Energie', 40],
+    ])
+  const last = book('Kostenbericht Dezember 2026.xlsx', [
+    ['Kostenbericht Dezember 2026'],
+    ['Standort', 'Kostenart', 'Kosten'],
+    ...['Hamburg', 'Lyon'].flatMap((name) => [
+      [name, 'Personal', 250],
+      [name, 'Miete', 200],
+    ]),
+  ])
+  const hamburg = costs('Hamburg', 'Kostenart', 300)
+
+  it('is the kind of cost if the other files name kinds of cost', () => {
+    const r = close([hamburg, costs('Lyon', 'Type de coût', 310), last])
+    expect(r.partner).toBe('group')
+    expect(parties(r)).toEqual({ Personal: 610, Miete: 400, IT: 100, Energie: 80 })
+    expect(gapsOf(r).map((g) => g.kind)).not.toContain('nameless')
+  })
+
+  it.each(['Type', 'Nature', 'Rodzaj'])('may be %s', (title) => {
+    const r = close([hamburg, costs('Lyon', title, 310), last])
+    expect(parties(r)).toEqual({ Personal: 610, Miete: 400, IT: 100, Energie: 80 })
+  })
+
+  it('also counts where most files have such a title', () => {
+    const lille = costs('Lille', 'Nature', 320)
+    const r = close([hamburg, costs('Lyon', 'Type de coût', 310), lille, last])
+    expect(r.partner).toBe('group')
+    expect(parties(r)).toEqual({ Personal: 930, Miete: 600, IT: 150, Energie: 120 })
+  })
+
+  it('stays a customer if the other files name customers', () => {
+    const sales = (name: string, title: string, big: number) =>
+      book(`Umsatz ${name} Januar 2027.xlsx`, [
+        ['Datum', title, 'Umsatz EUR'],
+        [day('2027-01-10'), 'Adler', big],
+        [day('2027-01-11'), 'Biber', 200],
+      ])
+    const r = close([sales('Nord', 'Kunde', 300), sales('Lyon', 'Acheteur', 310)])
+    expect(r.partner).toBe('customer')
+    expect(parties(r)).toEqual({ Adler: 610, Biber: 400 })
+  })
+
+  it('says how much money has no name, and does not call it a drop', () => {
+    const lyon = book('Kosten Lyon Januar 2027.xlsx', [
+      ['Datum', 'Kostenart', 'Betrag EUR'],
+      [day('2027-01-10'), 'Personal', 120],
+      [day('2027-01-11'), '#NV', 310],
+      [day('2027-01-12'), '#NV', 95],
+    ])
+    const r = close([hamburg, lyon, last])
+    expect(euros(r.total)).toBe(1115)
+    expect(tell(r).mover).toBeUndefined()
+    const gap = gapsOf(r).find((g) => g.kind === 'nameless')!
+    expect(en(formats('en')).gaps.text(gap, r)).toBe(
+      'Two rows for €405.00 together name no cost type. They are in the total, but the report cannot compare single cost types.',
+    )
+    expect(de(formats('de')).gaps.text(gap, r)).toContain('ohne Kostenart in den Dateien')
   })
 })

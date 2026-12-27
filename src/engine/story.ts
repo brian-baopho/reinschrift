@@ -164,6 +164,8 @@ export type Gap =
   | { kind: 'past'; listed: boolean; entries: Entry[] }
   /** A note says that a paper is still missing. */
   | { kind: 'paper'; note: string; entries: Entry[] }
+  /** Rows that do not say who or what they are for, while others do. They count, but only in the total. */
+  | { kind: 'nameless'; entries: Entry[] }
 
 export function gapsOf(r: Report): Gap[] {
   const blind = sourcesOf(r).filter((s) => s.table && s.counts && !s.checked)
@@ -176,7 +178,9 @@ export function gapsOf(r: Report): Gap[] {
     r.entries.filter((e) => worth(e) && isWaiting(e.remark)),
     (e) => fold(e.remark),
   )
+  const nameless = r.parties.some((p) => p.now) ? r.entries.filter((e) => worth(e) && !e.name) : []
   return [
+    ...(nameless.length ? [{ kind: 'nameless' as const, entries: nameless }] : []),
     ...(blind.length
       ? [
           {

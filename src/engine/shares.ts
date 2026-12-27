@@ -52,6 +52,27 @@ export function accounts(parts: Part[]) {
   }
 }
 
+/**
+ * "Type de coût": nobody knows the title, so the words below it were taken for names of customers or suppliers. If the
+ * other files name none and share kinds of cost or products instead, that is what these words are, too.
+ */
+export function strangeTitles(parts: Part[]) {
+  const guess = (p: Part) => p.table.columns.find((c) => c.by === 'numbers' && c.role === 'party')
+  const strange = parts.filter(guess)
+  const known = parts.filter((p) => !strange.includes(p))
+  const has = (key: Kind) => known.some((p) => p.entries.some((e) => !e.covers && e[key]))
+  const kind = has('party') ? undefined : (['group', 'item'] as const).find(has)
+  if (!kind) return
+  for (const part of strange) {
+    // Two months of one table are two parts that share their columns.
+    const { index } = guess(part) ?? {}
+    if (index === undefined) continue
+    for (const p of strange.filter((p) => p.table === part.table))
+      for (const e of p.entries) if (!e.covers && !e[kind]) [e[kind], e.party] = [e.party, '']
+    part.table.columns.find((c) => c.index === index)!.role = kind
+  }
+}
+
 /** Gives every row its name. Rows that do not say it stay without one: a product group is not a customer. */
 export function nameRows(now: Part[], before: Part[], partner: Report['partner']) {
   const today = new Set(now.flatMap((p) => p.entries.map((e) => nameKey(e.item))))

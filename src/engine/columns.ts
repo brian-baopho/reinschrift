@@ -127,6 +127,8 @@ export function monthOfHeader(cell: Cell | undefined): string | undefined {
 export const NUMERIC: Role[] = ['quantity', 'price', 'amount', 'gross', 'tax', 'plan', 'before', 'rate']
 /** The usual tax rates of the countries whose files turn up here. */
 export const RATES = [0.19, 0.07, 0.2, 0.1, 0.081, 0.077, 0.21, 0.22, 0.23, 0.25]
+const KIND =
+  /^(?:typ|type|tipo|art|kind)\b(?!.*(?:buch|beleg|zahl|versand|liefer|vorgang|umsatz|doc|pay|pai|trans|entry|post|inv|fact|ship|deliver|movement))/
 const SIDES = /^(?:s|h|d|c|dr|cr|soll|haben|debit|credit)$/i
 const PERIODS = /^(?:(?:buchungs)?periode|(?:posting |fiscal )?period)(?: nr| no)?$/
 const MONTHS = /^(?:(?:buchungs|abrechnungs|kalender)?monat|(?:calendar |posting )?month)(?: nr| no)?$/
@@ -174,12 +176,14 @@ export function readColumns(heads: Row[], all: Row[]): Column[] {
       share((v) => v.kind === 'text' && /\p{L}{3}/u.test(text(v)) && !MEASURE.test(fold(text(v)))) > 0.7
     )
       known = 'unit'
-    // "Type" says invoice or credit note. If it says hardware, travel or rent, it is the kind of cost.
+    // "Type" says invoice or credit note. If it says hardware, travel or rent, it is the kind of cost. So does "Type de
+    // coût", in any language.
     if (
       known === 'status' &&
-      /^(?:typ|type|art|kind)$/.test(fold(title)) &&
+      KIND.test(fold(title)) &&
       new Set(cells.map((v) => fold(text(v)))).size > 2 &&
-      !cells.some((v) => !/\p{L}{3}/u.test(text(v)) || DOCUMENT.test(fold(text(v))))
+      share((v) => /\p{L}{3}/u.test(text(v))) > 0.7 &&
+      !cells.some((v) => DOCUMENT.test(fold(text(v))))
     )
       known = 'group'
     const month = names.map(monthOfHeader).find(Boolean)

@@ -6,7 +6,7 @@ import { check } from './check.ts'
 import { couldBeAmounts, guessAmounts, isAmount, type Table } from './columns.ts'
 import { type Desk, type Hints, isKept, keep, leaveOut } from './desk.ts'
 import { holds, lastMonth, remember, renames, sentAgain, settleLeftovers, usualAmounts } from './last.ts'
-import { accounts, groupParties, groupUnits, nameRows, partnerOf, sameGroups } from './shares.ts'
+import { accounts, groupParties, groupUnits, nameRows, partnerOf, sameGroups, strangeTitles } from './shares.ts'
 import { castParts, isCost, nameUnits, type Part, reportMonth } from './sort.ts'
 import { aboutNames } from './story.ts'
 import { monthNamed, namesDay } from './remarks.ts'
@@ -91,7 +91,10 @@ export interface Report {
   missing: string[]
   /** Only regions that reported in both months, so that a missing file does not look like a loss. */
   comparable: { now: Cents; before: Cents } | undefined
-  /** Is last month known customer by customer, and by the same names? Totals alone do not tell who moved the month. */
+  /**
+   * Are both months known customer by customer, and by the same names? Totals alone do not tell who moved the month, and
+   * rows without a name would look like a drop.
+   */
   detailed: boolean
   hints: Hints
   memory: Memory
@@ -169,6 +172,7 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
   const views = nameUnits(now, before, past?.units.map((u) => u.name) ?? [], notes)
   const measure = isCost([...now, ...before]) ? 'cost' : 'revenue'
   if (measure === 'cost') accounts([...now, ...before])
+  strangeTitles([...now, ...before])
 
   const desk: Desk = {
     month,
@@ -272,6 +276,8 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
       : undefined,
     detailed:
       both.every((u) => !blind.has(unitKey(u.name))) &&
+      weightOf(both.flatMap((u) => u.entries).filter((e) => !e.name)) <=
+        weightOf(both.flatMap((u) => u.entries)) * 0.05 &&
       (partner === 'customer' || partner === 'supplier' || sameWords(parties)),
     hints,
     memory: { month, answers: {}, total, units: [], parties: [], left: [] },
@@ -371,6 +377,9 @@ function outOfLine(entries: Entry[], earlier: Entry[], past?: Memory): Question[
     ]
   })
 }
+
+/** How much money is at stake, whichever way it goes. */
+const weightOf = (entries: Entry[]) => entries.reduce((s, e) => s + Math.abs(worth(e)), 0)
 
 /** Entries that are part of the total, without the rows a file only used for its own sums. */
 export const counted = (entries: Entry[]) => entries.filter((e) => worth(e) !== 0)
