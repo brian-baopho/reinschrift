@@ -1333,6 +1333,22 @@ describe('files from elsewhere', () => {
     expect(euros(close([file(...four, [], ...below)]).total)).toBe(343.85)
   })
 
+  it('multiplies quantity and price where nobody wrote down the amount', () => {
+    const sold = (title: string) =>
+      book('Umsatz Nord Mai 2026.xlsx', [
+        ['Datum', 'Kunde', 'Menge', title],
+        [day('2026-05-04'), 'Adler GmbH', 3, 2.5],
+        [day('2026-05-05'), 'Biber KG', 4, 5],
+        [day('2026-05-06'), 'Dachs AG', 6, 7],
+        ['Summe', null, 13, null],
+      ])
+    const file = sold('Preis')
+    // The page closes the same month again after every answer.
+    for (let i = 0; i < 2; i++) expect([euros(close([file]).total), close([file]).questions]).toEqual([69.5, []])
+    // What a price for a hundred pieces makes is not for the app to guess.
+    expect(close([sold('Preis je 100')]).questions.map((q) => q.kind)).toEqual(['column'])
+  })
+
   it('does not take empty weeks for quantity times price', () => {
     const weeks = [100, 107, 114].map((n, i) => [`Kunde ${'ABC'[i]}`, n, 0, 0])
     expect(

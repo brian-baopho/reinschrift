@@ -497,6 +497,44 @@ export function guessAmounts(table: Table): boolean {
   return true
 }
 
+/**
+ * Quantity and price, and nobody wrote down what they make. The amount gets a column of its own beside the table, with the
+ * formula the author left out. A discount in the table would make it wrong, and so would a price for a hundred.
+ */
+export function multiplied(table: Table): boolean {
+  const { sheet, columns, header, from, to } = table
+  const head = header.at(-1)
+  const made = columns.find((c) => c.title.includes(' × '))
+  const named = (role: Role) => columns.filter((c) => c !== made && roleOf(c.title) === role)
+  const [quantities, prices] = [named('quantity'), named('price')]
+  if (head === undefined || quantities.length !== 1 || prices.length !== 1) return false
+  const [quantity, price] = [quantities[0], prices[0]]
+  if (/\b(?:\d+|tsd|hundert|tausend|hundred|thousand)\b/.test(fold(price.title))) return false
+  if (columns.some((c) => /rabatt|nachlass|skonto|discount|rebate|remise/.test(fold(c.title)))) return false
+  if (!columns.some((c) => ['date', 'party', 'id'].includes(c.role))) return false
+  const title = `${quantity.title} × ${price.title}`
+  if (made && made.title !== title) return false
+  const index = made?.index ?? Math.max(...sheet.rows.map((row) => row.length))
+  if (!made) {
+    let found = 0
+    for (let r = from; r <= to; r++) {
+      const [q, p] = [quantity, price].map((c) => numberOf(sheet.rows[r]?.[c.index]))
+      if (q === undefined || p === undefined) continue
+      const look = sheet.rows[r][price.index]?.look ?? 0
+      sheet.rows[r][index] = { value: Math.round(q * p * 100) / 100, kind: 'number', look }
+      found++
+    }
+    if (!found) return false
+    sheet.rows[head][index] = { ...sheet.rows[head][price.index]!, value: title }
+    columns.push({ index, title, role: 'amount' })
+  }
+  for (const c of columns)
+    if (c.index === index) c.role = /brutto|gross/.test(fold(price.title)) ? 'gross' : 'amount'
+    else if (c === quantity) c.role = 'quantity'
+    else if (c === price) c.role = 'price'
+  return true
+}
+
 /** Every column that could hold the amounts, if no title says which one does. The likeliest comes first. */
 export function couldBeAmounts(table: Table): { column: Column; sum: number }[] {
   const rows = table.sheet.rows.slice(table.from, table.to + 1)

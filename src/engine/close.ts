@@ -3,7 +3,7 @@
 
 import { currencyOf } from './amounts.ts'
 import { check } from './check.ts'
-import { couldBeAmounts, guessAmounts, isAmount, type Table } from './columns.ts'
+import { couldBeAmounts, guessAmounts, isAmount, multiplied, type Table } from './columns.ts'
 import { type Desk, type Hints, isKept, keep, leaveOut } from './desk.ts'
 import { holds, lastMonth, remember, renames, sentAgain, settleLeftovers, usualAmounts } from './last.ts'
 import { accounts, groupParties, groupUnits, nameRows, partnerOf, sameGroups, strangeTitles } from './shares.ts'
@@ -158,7 +158,7 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
     const clear = tables.filter((t) => t.columns.some(isAmount))
     return clear.length
       ? clear
-      : tables.filter((t) => guessAmounts(t) || columns.has(t) || whichColumn(t, answers, columns))
+      : tables.filter((t) => multiplied(t) || guessAmounts(t) || columns.has(t) || whichColumn(t, answers, columns))
   })
   const month = reportMonth(usable, memory && shiftMonth(memory.month, 1))
   if (!month) return undefined
