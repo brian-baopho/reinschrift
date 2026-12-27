@@ -8,6 +8,10 @@ The pages do everything except asking the language model, so there are two ways:
 | Google Cloud Run, Frankfurt | Everything, also the language model for the visitor's own files |
 | Any web space (GitHub Pages, a USB stick) | Everything except asking the model live. The saved answers for the sample are there. Upload `dist`. |
 
+On plain web space, links sent in a chat show no picture until its address is complete: in `index.html`
+and `de/index.html`, change `content="/share-` to `content="https://<your address>/share-`. The server does
+this on its own.
+
 ## Google Cloud Run without a payment method
 
 This uses the [Starter Tier](https://docs.cloud.google.com/docs/starter-tier): no billing account, one
@@ -91,8 +95,9 @@ shows saved answers either way.
 
 Cloudflare gives every account 10,000 free "neurons" a day, for all apps together. One comment needs
 about 6, reading 60 notes about 65. The server lets one visitor ask 10 times a minute and stops at
-500 requests a day; `MODEL_DAILY_LIMIT` changes the second number, and 0 switches the model off. Without a payment method at Cloudflare the worst that can happen is that
-the allowance of a day is gone. The app then says so and carries on.
+500 requests a day; `MODEL_DAILY_LIMIT` changes the second number, and 0 switches the model off.
+Without a payment method at Cloudflare the worst that can happen is that the allowance of a day is gone.
+The app then says so and carries on.
 
 The token is a setting of the service: whoever can open the Google Cloud project can read it,
 visitors cannot.
