@@ -41,6 +41,8 @@ export function Questions({ report, w, turn, onTurn, onAnswer, onTry, tried }: P
   if (!q) return null
   const all = report.questions.filter((x) => (!x.answer || x.by === 'you') && x.kind !== 'hand')
   const text = w.ask(q, report)
+  // What counts until somebody answers stands first.
+  const options = [q.suggest, ...q.options.filter((o) => o !== q.suggest)].filter((o) => text.options[o])
   // An answer that changes the total says so, before anybody gives it.
   const differ = !report.unknown && new Set(q.options.map((o) => report.totalWith(q, o))).size > 1
   const note = q.entries[0]?.remark ?? ''
@@ -77,7 +79,7 @@ export function Questions({ report, w, turn, onTurn, onAnswer, onTry, tried }: P
         </dl>
       )}
       <div className="answers">
-        {q.options.filter((o) => text.options[o]).map((o) => (
+        {options.map((o) => (
           // The next question may appear under a pointer that rests. Only one that moves is pointing.
           <button key={o} type="button" className={tried?.[q.id] === o ? 'tried' : undefined} onClick={() => onAnswer(q, o)} onPointerMove={(e) => e.pointerType === 'mouse' && (e.movementX || e.movementY) && tried?.[q.id] !== o && onTry(q, o)} onPointerLeave={() => onTry(q, undefined)} onFocus={(e) => e.target.matches(':focus-visible') && onTry(q, o)} onBlur={() => onTry(q, undefined)}>
             <b>{text.options[o].label}</b>

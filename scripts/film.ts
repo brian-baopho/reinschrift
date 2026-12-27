@@ -85,8 +85,8 @@ async function film(part: number, address: string) {
     count++
   }
   const wait = async (ms: number) => { for (let t = 0; t < ms; t += 1000 / FPS) await take() }
-  /** Moves the hand to a button the way a hand does, and clicks. */
-  const click = async (button: string, ms = 620) => {
+  /** Moves the hand to a button the way a hand does. */
+  const point = async (button: string, ms = 620) => {
     const box = (await page.locator(button).boundingBox())!
     const [a, b, to] = [x, y, { x: box.x + box.width * 0.55, y: box.y + box.height * 0.6 }]
     for (let t = 0; t <= ms; t += 1000 / FPS) {
@@ -95,23 +95,30 @@ async function film(part: number, address: string) {
       await page.mouse.move(x, y)
       await take()
     }
+  }
+  const click = async (button: string, ms?: number) => {
+    await point(button, ms)
     await page.mouse.click(x, y)
   }
-  await scene(page, { wait, click })
+  await scene(page, { wait, point, click })
   await browser.close()
 }
 
 interface Hands {
   wait: (ms: number) => Promise<void>
+  point: (button: string, ms?: number) => Promise<void>
   click: (button: string, ms?: number) => Promise<void>
 }
 
 /** From five messy files to the finished report, with the three questions answered by hand, and back to the cells. */
-async function scene(page: Page, { wait, click }: Hands) {
+async function scene(page: Page, { wait, point, click }: Hands) {
   await wait(1700)
   await click('.sketch .go')
   while (!(await page.locator('.ask').count())) await wait(100)
-  await wait(1200)
+  await wait(1000)
+  // The other answer first, only to see what it would change.
+  await point('.answers button:last-child', 560)
+  await wait(900)
   for (let i = 0; i < 3; i++) {
     await click('.answers button:first-child', 560)
     await wait(i < 2 ? 700 : 2500)
