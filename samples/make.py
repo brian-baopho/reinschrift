@@ -30,7 +30,6 @@ PRICES = {
     "Tinte": ["2.35", "4.60", "6.80"],
     "Papier": ["3.95", "4.75", "7.20"],
 }
-GERMAN_TO_ENGLISH = {"Hefte": "Notebooks", "Stifte": "Pens", "Tinte": "Ink", "Papier": "Paper"}
 
 # Customer, name in the file, sales in thousand euros for October, November and December.
 CUSTOMERS = {
@@ -239,9 +238,10 @@ def write_switzerland(path, rows, month, modified):
     sheet["A1"] = f"Sales Switzerland {month}/2026"
     sheet["A1"].font = Font(name="Calibri", bold=True, size=12)
     sheet["A2"] = f"Exchange rate of the month: 1 CHF = {CHF_RATE[month]} EUR"
+    # An English list, but the product groups come from the German master data.
     header(sheet, 4, ["Invoice", "Date", "Customer", "Category", "Qty", "Unit price", "Net sales (CHF)", "Remarks"], "1F2A44", "FFFFFF")
     for i, r in enumerate(rows, 5):
-        for column, value in enumerate([r["number"], f"{r['day']:%m/%d/%Y}", r["written"], GERMAN_TO_ENGLISH[r["group"]], r["quantity"], float(r["price"]), float(r["amount"]), r["remark"] or None], 1):
+        for column, value in enumerate([r["number"], f"{r['day']:%m/%d/%Y}", r["written"], r["group"], r["quantity"], float(r["price"]), float(r["amount"]), r["remark"] or None], 1):
             sheet.cell(i, column, value)
         for column in (6, 7):
             sheet.cell(i, column).number_format = "#,##0.00"

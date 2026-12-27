@@ -56,6 +56,11 @@ export function marksOf(line: Pick<Line, 'cause' | 'entries'> & { open?: boolean
   const { cause, entries } = line
   if (!entries.length) return { marks, scribbles }
   const first = entries[0]
+  /** The pen only writes where the file has left room. */
+  const beside = (row: number, column: number, gap: number, text: string) => {
+    const box = boxOf(sheet, row, column)
+    if (text && !sheet.rows[row]?.[column + 1]) scribbles.push({ text, x: box.x + box.width + gap, y: box.y + box.height / 2 + 6, by })
+  }
   if (cause === 'version' || cause === 'summary') {
     const { width, height } = sizeOf(sheet)
     marks.push({ d: stroke(width * 0.1, height * 0.06, width * 0.9, height * 0.9, 3), by }, { d: stroke(width * 0.92, height * 0.08, width * 0.08, height * 0.88, 5), by })
@@ -68,7 +73,7 @@ export function marksOf(line: Pick<Line, 'cause' | 'entries'> & { open?: boolean
     else if (cause === 'typo') {
       marks.push({ d: stroke(box.x + 8, middle + 2, end - 2, middle - 2, seed), by })
       const entry = entries.find((e) => e.row === from) ?? first
-      if (worth(entry)) scribbles.push({ text: write(entry), x: end + 10, y: middle + 6, by })
+      if (worth(entry)) beside(from, column, 10, write(entry))
     } else if (WHOLE_ROW.includes(cause)) marks.push({ d: stroke(boxOf(sheet, from, 0).x + 4, middle + 1, end - 2, middle - 1, seed), by })
     else if (cause === 'month' && dateColumn !== undefined) {
       const date = boxOf(sheet, from, dateColumn, to)
@@ -82,9 +87,10 @@ export function marksOf(line: Pick<Line, 'cause' | 'entries'> & { open?: boolean
     }
   }
   if (cause === 'currency' || cause === 'scale') {
-    const [block] = blocks(entries)
-    const box = boxOf(sheet, block.from, block.column, block.to)
-    scribbles.push({ text: write(first), x: box.x + box.width + 22, y: box.y + box.height / 2 + 5, by })
+    const [{ from, to, column }] = blocks(entries)
+    const middle = Math.floor((from + to) / 2)
+    const row = Array.from({ length: to - from + 1 }, (_, i) => from + i).sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle)).find((r) => !sheet.rows[r]?.[column + 1])
+    if (row !== undefined) beside(row, column, 22, write(first))
   }
   return { marks, scribbles }
 }

@@ -267,7 +267,8 @@ export function App({ lang: first, books: sample }: Start) {
 
   function verdict(r: Data, s: ReturnType<typeof tell>) {
     if (r.unknown) return w.result.unknown
-    return s.change && s.naive !== undefined && r.naive !== r.total ? w.result.versus(s.naive, s.change.share, r.previous, r.missing, s.fresh.map((u) => u.name)) : ''
+    if (!s.change || s.naive === undefined || r.naive === r.total) return ''
+    return <>{w.result.versus(s.change.share, r.previous, [...r.missing, ...s.fresh.map((u) => u.name)])} <span className="more">{w.result.naive(s.naive, r.missing)}</span></>
   }
 }
 
@@ -300,9 +301,9 @@ function useArea(open: boolean, question: string): Area {
   const [area, setArea] = useState<Area>({ width: 0, height: 0, top: 0 })
   useLayoutEffect(() => {
     const measure = () => {
-      const card = document.querySelector<HTMLElement>('.ask')
+      const [card, desk] = ['.ask', '.desk'].map((name) => document.querySelector<HTMLElement>(name))
       setArea(innerWidth < 900
-        ? { width: innerWidth, height: innerHeight * 0.34 - 40, top: 40 }
+        ? { width: innerWidth, height: (desk?.offsetHeight ?? innerHeight * 0.34) - 40, top: 40 }
         : { width: innerWidth * 0.4, height: innerHeight - 132 - (card ? card.offsetHeight + 36 : 0), top: 132 })
     }
     measure()

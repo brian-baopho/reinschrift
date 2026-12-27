@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { groupNames } from '../src/engine/names.ts'
+import { bestSpelling, groupNames } from '../src/engine/names.ts'
 import { tell } from '../src/engine/story.ts'
 import { asked, book, broken, causes, close, day, euros, formula, francs, parties, sheet, struck, units, type Value } from './desk.ts'
 
@@ -273,6 +273,11 @@ describe('from month to month', () => {
     expect(parties(june)['Papierhaus Vennemann']).toBe(2400)
     expect(june.questions.filter((q) => !q.answer)).toEqual([])
     expect(june.missing).toEqual(['Ost'])
+  })
+
+  it('shows names without the legal form, but a weight is none', () => {
+    expect(['LEUBNITZ TINTEN KG', 'Leubnitz Tinten KG'].map((n) => bestSpelling([n]))).toEqual(['Leubnitz Tinten', 'Leubnitz Tinten'])
+    expect(bestSpelling(['Espresso Leubnitz 1 kg'])).toBe('Espresso Leubnitz 1 kg')
   })
 
   it('does not subtract a credit note for something last month already left out', () => {

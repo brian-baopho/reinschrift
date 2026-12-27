@@ -115,7 +115,8 @@ function initials(short: string, long: string): boolean {
 export function bestSpelling(names: string[]): string {
   const score = (n: string) => Number(/\p{Ll}/u.test(n)) * 4 + Number(/[äöüß]/i.test(n)) + nameKey(n).length / 100 - n.length / 1000
   let name = [...names].sort((a, b) => score(b) - score(a))[0].trim()
-  for (let end; (end = /[ ,]+([^ ,]+)$/.exec(name)) && ONLY_LEGAL.test(fold(end[1])); ) name = name.slice(0, end.index)
+  // "Leubnitz KG" is a company, "Espresso 1 kg" is a weight.
+  for (let end; (end = /[ ,]+([^ ,]+)$/.exec(name)) && ONLY_LEGAL.test(fold(end[1])) && !/\d kg$/i.test(name); ) name = name.slice(0, end.index)
   name = name.replace(/ (&|und|u\.)$/, '')
   // Old systems shout. "HEFTEREI KOLBENZ" is easier to read as "Hefterei Kolbenz"; short words may be initials.
   return /\p{Ll}/u.test(name) ? name : name.replace(/\p{Lu}{4,}/gu, (w) => w[0] + w.slice(1).toLowerCase())

@@ -2,6 +2,7 @@
 
 import type { Report } from '../engine/close.ts'
 import type { Cause, Entry, Why } from '../engine/types.ts'
+import { nameKey } from '../engine/names.ts'
 import { tell } from '../engine/story.ts'
 import { type Asked, type en, facts, named, type Sample, signed } from './en.ts'
 import type { Formats } from './format.ts'
@@ -77,7 +78,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       const amounts = some(n, 'ein Betrag', 'Beträge')
       const text = (() => {
         switch (l.cause) {
-          case 'text': return `${n === 1 ? 'ein Betrag ist' : `${f.count(n)} Beträge sind`} als Text gespeichert. Die Excel-Summe übergeht ${n === 1 ? 'ihn' : 'sie'}.`
+          case 'text': return `${n === 1 ? 'ein Betrag ist' : `${few(n)} Beträge sind`} als Text gespeichert. Die Excel-Summe übergeht ${n === 1 ? 'ihn' : 'sie'}.`
           case 'broken': return n > 1 ? `${amounts} haben gefehlt.` : why.proof === 'product' ? `${why.said ? `in der Zelle steht ${quote(why.said)}` : 'die Zelle ist leer'}. Menge mal Preis ergibt den Betrag.` : why.proof === 'total' ? `${why.said ? `in der Zelle steht ${quote(why.said)}` : 'die Zelle ist leer'}. Die Summe der Datei ergibt den Betrag.` : 'der fehlende Betrag wurde ergänzt.'
           case 'total': return n > 1 ? `${few(n)} Zeilen sind Summen der Zeilen darüber.` : `${why.label ? `Zeile ${first.row + 1}, ${quote(why.label)},` : `Zeile ${first.row + 1}`} ist die Summe der ${f.count(Number(why.rows))} Zeilen ${first.covers?.[0] && first.covers[0].row > first.row ? 'darunter' : 'darüber'}.`
           case 'summary': return 'diese Übersicht wiederholt nur die anderen Tabellen.'
@@ -90,7 +91,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
           case 'cancelled': return n === 1 && why.by ? `${why.id || 'diese Buchung'} ist storniert, ${why.by} ersetzt sie.` : `${some(n, 'eine Buchung', 'Buchungen')} ${n === 1 ? 'ist' : 'sind'} storniert.`
           case 'gross': return `die Beträge enthalten ${why.rate ? `${f.number(Number(why.rate))}\u00a0% ` : ''}Umsatzsteuer. Der Bericht rechnet netto.`
           case 'sign': return why.side ? `${some(n, 'ein Betrag', 'Beträge')} ${n === 1 ? 'steht' : 'stehen'} im ${why.side === 'debit' ? 'Soll' : 'Haben'} und ${n === 1 ? 'wird' : 'werden'} abgezogen.` : why.all ? `in dieser Liste stehen ${r.measure === 'cost' ? 'Kosten' : 'Umsätze'} mit Minus.` : `${some(n, 'eine Gutschrift', 'Gutschriften')} ${n === 1 ? 'steht' : 'stehen'} ohne Minus da.`
-          case 'currency': return `${n === 1 ? 'ein Betrag steht' : `${f.count(n)} Beträge stehen`} in ${why.currency}. 1\u00a0${why.currency} = ${f.number(Number(why.rate))}\u00a0${r.currency}${n === 1 ? '' : ', jede Zeile auf den Cent gerundet'}.`
+          case 'currency': return `${n === 1 ? 'ein Betrag steht' : `${few(n)} Beträge stehen`} in ${why.currency}. 1\u00a0${why.currency} = ${f.number(Number(why.rate))}\u00a0${r.currency}${n === 1 ? '' : ', jede Zeile auf den Cent gerundet'}.`
           case 'hidden': return `${n === 1 ? 'eine ausgeblendete Zeile zählt' : `${few(n)} ausgeblendete Zeilen zählen`} nicht.`
           case 'credited': return `diese Gutschrift gehört zu ${why.id}. Der Umsatz dazu zählte schon im ${f.monthName(String(why.month))} nicht.`
           case 'carried': return Number(why.months) > 1 ? `${why.id || 'ein Betrag'} aus dem ${f.monthName(String(why.month))} verteilt sich gleichmäßig auf ${few(Number(why.months))} Monate.` : `${why.id || 'ein Betrag'} wurde aus dem ${f.monthName(String(why.month))} übertragen.`
@@ -114,7 +115,8 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
       done: (missing) => (missing.length ? `Keine offenen Fragen. Die Zahlen bleiben vorläufig, bis ${f.list(missing.map(unit))} gemeldet ${missing.length === 1 ? 'hat' : 'haben'}.` : 'Keine offenen Fragen.'),
       unknown: 'Ohne Wechselkurs gibt es noch keine Summe.',
       range: (low, high) => `Zwischen ${low} und ${high}`,
-      versus: (naive, right, previous, missing, fresh) => `${signed(f, right)} gegenüber ${f.monthName(previous)}${missing.length + fresh.length ? `, beide Monate ohne ${f.list([...missing, ...fresh].map(unit))}` : ''}. Die Excel-Summe hätte ${signed(f, naive)} ergeben${missing.length ? `, obwohl ${f.list(missing.map(unit))} ${missing.length === 1 ? 'fehlt' : 'fehlen'}` : ''}.`,
+      versus: (right, previous, without) => `${signed(f, right)} gegenüber ${f.monthName(previous)}${without.length ? `, beide Monate ohne ${f.list(without.map(unit))}` : ''}.`,
+      naive: (naive, missing) => `Die Excel-Summe hätte ${signed(f, naive)} ergeben${missing.length ? `, obwohl ${f.list(missing.map(unit))} ${missing.length === 1 ? 'fehlt' : 'fehlen'}` : ''}.`,
       single: 'Ohne Fehler zusammengezählt.',
     },
 
@@ -153,7 +155,7 @@ export const de: typeof en = (f: Formats, sample: Sample = {}) => {
             pending: ['Zählt eine Bestellung, bevor sie bezahlt ist?', 'erst wenn das Geld da ist'],
             order: ['Zählt ein Auftrag, bevor es eine Rechnung gibt?', 'erst mit der Rechnung'],
           } as Record<string, string[]>)[why.topic]
-          return { title: text[0], evidence: `${many ? `${big(few(q.entries.length))} Zeilen, zusammen ${f.amount(Number(why.amount))}` : [who, f.amount(Number(why.amount))].filter(Boolean).join(', ')}: ${quote(why.remark)}`, options: { out: { label: 'Nein', effect: text[1] }, in: { label: 'Ja', effect: `zählt im ${now}` } } }
+          return { title: text[0], evidence: `${many ? `${big(few(q.entries.length))} Zeilen, zusammen ${f.amount(Number(why.amount))}` : [who, f.amount(Number(why.amount))].filter(Boolean).join(', ')}${many || nameKey(String(why.remark)) !== nameKey(who) ? `: ${quote(why.remark)}` : ''}`, options: { out: { label: 'Nein', effect: text[1] }, in: { label: 'Ja', effect: `zählt im ${now}` } } }
         }
         case 'period': return {
           title: many ? 'Zählen Rechnungen für spätere Monate schon jetzt?' : 'Zählt eine Rechnung für spätere Monate schon jetzt?',
