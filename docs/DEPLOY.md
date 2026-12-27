@@ -16,9 +16,8 @@ this on its own.
 
 This uses the [Starter Tier](https://docs.cloud.google.com/docs/starter-tier): no billing account, one
 shared project per Google account, one region that was fixed with the first app, and at most
-[two active web apps](https://cloud.google.com/blog/topics/developers-practitioners/the-starter-tier-for-google-ai-studio-explained)
-at a time. There is no Cloud Build on this tier, so the app is built on your computer and uploaded
-finished.
+[ten apps](https://antigravity.google/docs/apps#tier-limits) in it. There is no Cloud Build on this tier,
+so the app is built on your computer and uploaded finished.
 
 ### 1. Build and collect the files
 
@@ -76,31 +75,41 @@ gcloud run services update-traffic reinschrift \
 Without this step the app never offers the model for a visitor's files and says so. The sample
 shows saved answers either way.
 
-1. In the Cloudflare dashboard, create an API token from the template *Workers AI* and copy the
-   account ID.
-2. Write both into a file **outside** the repository, `model.yaml`:
+The model runs at Cloudflare. A small Worker there (`server/worker.ts`) asks it for the app. Cloudflare
+connects the two itself, so there is no key that somebody could lose, and the Starter Tier, which has no
+place for secrets, does not need one.
 
-   ```yaml
-   CLOUDFLARE_ACCOUNT_ID: "..."
-   CLOUDFLARE_API_TOKEN: "..."
+1. In the project folder, sign in to Cloudflare in the browser window that opens and upload the Worker.
+   `wrangler.jsonc` holds its settings.
+
+   ```bash
+   npx wrangler deploy
    ```
 
-3. Hand it to the service and delete the file:
+   It prints an address such as `https://reinschrift-model.<your name>.workers.dev`. Opened in a browser it
+   must say `{"error":"post json"}`: it is there, and it only takes the jobs of the app.
+
+2. Tell the app the address. It is not a secret.
 
    ```bash
    gcloud run services update reinschrift \
-     --project=<PROJECT_ID> --region=europe-west3 --env-vars-file=model.yaml
-   rm model.yaml
+     --project=<PROJECT_ID> --region=europe-west3 \
+     --update-env-vars=MODEL_URL=https://reinschrift-model.<your name>.workers.dev
    ```
 
-Cloudflare gives every account 10,000 free "neurons" a day, for all apps together. One comment needs
-about 6, reading 60 notes about 65. The server lets one visitor ask 10 times a minute and stops at
-500 requests a day; `MODEL_DAILY_LIMIT` changes the second number, and 0 switches the model off.
-Without a payment method at Cloudflare the worst that can happen is that the allowance of a day is gone.
-The app then says so and carries on.
+   A later upload keeps this setting. To switch the model off, use `--remove-env-vars=MODEL_URL`.
 
-The token is a setting of the service: whoever can open the Google Cloud project can read it,
-visitors cannot.
+The address of the Worker is public. Whoever finds it can do what the app can do and nothing else: the
+Worker takes the same three jobs, checks them the same way and words the prompts itself. The app lets
+one visitor ask 10 times a minute and stops at 500 requests a day (`MODEL_DAILY_LIMIT` changes that).
+The Worker counts, too, but every running copy of it for itself, so its limit is only a brake.
+
+The hard stop is Cloudflare's: 10,000 free "neurons" a day for everything in the account. One comment
+needs about 6, reading 60 notes about 65. On the free plan of Workers the worst that can happen is that
+the allowance of a day is gone. The app then says so and carries on.
+
+On a host that can keep secrets, the server can also ask the model without a Worker: set
+`CLOUDFLARE_ACCOUNT_ID` and, as a secret, `CLOUDFLARE_API_TOKEN` (template *Workers AI*).
 
 ## A project with billing
 

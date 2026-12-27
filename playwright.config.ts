@@ -13,7 +13,7 @@ export default defineConfig({
   webServer: {
     command: 'node server/index.ts',
     url: `http://localhost:${port}/healthz`,
-    env: { PORT: String(port), CLOUDFLARE_API_TOKEN: '' },
+    env: { PORT: String(port), CLOUDFLARE_API_TOKEN: '', MODEL_URL: '' },
   },
   projects: [
     { name: 'computer', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },

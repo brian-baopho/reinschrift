@@ -1,5 +1,5 @@
-// Asks the language model through the app's own server, the only place that knows the key. Where the
-// app runs without that server, there are only the saved answers, and the app says so.
+// Asks the language model through the app's own server, the only place that knows the way there.
+// Where the app runs without that server, there are only the saved answers, and the app says so.
 
 import saved from './saved.json' with { type: 'json' }
 import type { Task } from './model.ts'

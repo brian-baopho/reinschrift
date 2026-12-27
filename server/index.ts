@@ -1,7 +1,8 @@
 // The server of the app. It needs nothing but Node: it hands out the built files, compressed once at
-// build time, and passes two kinds of requests on to the language model if it knows a key.
+// build time, and passes two kinds of requests on to the language model if it knows a way there.
 //
-//   CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN   switch the language model on
+//   MODEL_URL                                     address of the Worker (worker.ts), switches the model on
+//   CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN   do the same without a Worker, but with a key
 //   MODEL_DAILY_LIMIT                             requests to the model per day, for all visitors together
 //   PORT                                          8080 if not set
 
@@ -11,7 +12,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { extname, join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
-import { createModel } from './model.ts'
+import { createModel, throughWorker, withKey } from './model.ts'
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -131,11 +132,13 @@ function pack(html: string): Entry {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_API_TOKEN: token, MODEL_DAILY_LIMIT, PORT = '8080' } = process.env
+  const { MODEL_URL, MODEL_DAILY_LIMIT, PORT = '8080' } = process.env
+  const { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_API_TOKEN: token } = process.env
   const root = fileURLToPath(new URL('../dist', import.meta.url))
   if (!existsSync(join(root, 'index.html'))) throw new Error('Build the app first: npm run build')
   const perDay = MODEL_DAILY_LIMIT ? Number(MODEL_DAILY_LIMIT) : undefined
-  const model = account && token && perDay !== 0 ? createModel({ account, token }, perDay) : undefined
+  const way = MODEL_URL ? throughWorker(MODEL_URL) : account && token ? withKey({ account, token }) : undefined
+  const model = way && perDay !== 0 ? createModel(way, perDay) : undefined
   createApp(root, model).listen(Number(PORT), () =>
     console.log(`Reinschrift on port ${PORT}, language model ${model ? 'on' : 'off'}`),
   )
