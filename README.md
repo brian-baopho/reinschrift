@@ -103,7 +103,7 @@ Reading, merging and calculating all happen in the browser. The page can only ta
 ## How it is built
 
 ```mermaid
-flowchart LR
+flowchart TB
   files["Excel files<br>of one month"] --> rules
   subgraph browser["In the visitor's browser"]
     rules["Rules read, check,<br>ask and add up"] --> report["Report"]
