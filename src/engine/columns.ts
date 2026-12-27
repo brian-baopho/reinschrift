@@ -344,7 +344,8 @@ function prove(columns: Draft[]) {
         if (a.index >= b.index || a === amount || b === amount) continue
         const makes = (rates: number[]) =>
           agree([a, b, amount], ([q, p, v]) =>
-            q === 1 || p === 1 ? undefined : rates.some((t) => close(q * p * (1 + t), v)),
+            // Nothing times nothing is nothing, and proves nothing.
+            q === 1 || p === 1 || !v ? undefined : rates.some((t) => close(q * p * (1 + t), v)),
           )
         if (makes([0])) {
           if (!['amount', 'gross', 'plan', 'before', 'tax'].includes(amount.role))

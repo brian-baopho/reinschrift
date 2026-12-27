@@ -286,6 +286,8 @@ function readCsv(file: string, bytes: Uint8Array): Book {
     // Not UTF-8, so it comes from an older Windows program.
     text = new TextDecoder(bytes[0] === 0xff ? 'utf-16le' : 'windows-1252').decode(bytes)
   }
+  // Excel for Mac can still end its lines the old way.
+  if (!text.includes('\n')) text = text.replaceAll('\r', '\n')
   const lines = text.split(/\r?\n/).filter(Boolean).slice(0, 40)
   const said = /^sep=(.)/i.exec(lines[0] ?? '')
   if (said) text = text.slice(text.indexOf('\n') + 1)

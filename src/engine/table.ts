@@ -669,8 +669,12 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
       .filter((c) => c !== amount && row[c.index]?.kind === 'text' && numberOf(row[c.index]) === undefined)
       .map((c) => text(row[c.index]))
     const [idColumn, dateColumn] = [of('id') ?? of('article'), of('date')]
+    // "Totaal" below a column of invoice numbers is a word, whatever it means.
+    const wordy = (word: string) =>
+      !/\d/.test(word) && everything.rows.length > 2 && everything.rows.every((e) => /\d/.test(e.id))
+    const idText = idColumn ? text(row[idColumn.index]) : ''
     const keyless =
-      (!idColumn || !text(row[idColumn.index]) || isTotalLabel(text(row[idColumn.index]))) &&
+      (!idText || isTotalLabel(idText) || (wordy(idText) && filled.length < 4)) &&
       (!dateColumn || !day(row, dateColumn))
     // Excel's own subtotals are called "Ahorn Ergebnis" and stand below the rows of Ahorn.
     const mine = words.map((word) => rowsOf(word, everything.rows)).find((rows) => rows.length)
@@ -758,6 +762,8 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
           (tail && !block.rows.length) ||
           (bare && (adds || summed || chained || r >= lastNumber)) ||
           (adds && (!!idColumn || !!dateColumn)) ||
+          // Nobody knows the word, but the last line is the sum of all others.
+          (r >= lastNumber && filled.length === 2 && everything.rows.length > 3 && fits(everything)) ||
           summed))
 
     entries.push(entry)

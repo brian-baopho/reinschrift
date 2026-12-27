@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { readFile } from '../src/engine/read.ts'
 import { bestSpelling, groupNames } from '../src/engine/names.ts'
 import type { Report } from '../src/engine/close.ts'
 import { gapsOf, isVague, otherwise, reach, sourcesOf, tell } from '../src/engine/story.ts'
@@ -1301,5 +1302,36 @@ describe('a title nobody knows', () => {
       'Two rows for €405.00 together name no cost type. They are in the total, but the report cannot compare single cost types.',
     )
     expect(de(formats('de')).gaps.text(gap, r)).toContain('ohne Kostenart in den Dateien')
+  })
+})
+
+describe('files from elsewhere', () => {
+  const file = (...rows: Value[][]) =>
+    book('Umsatz Nord Mai 2026.xlsx', [['Rechnung', 'Datum', 'Kunde', 'Betrag'], ...rows])
+  const four = [120.5, 83, 41.25, 99.1].map((n, i) => [`R-${i + 1}`, day(`2026-05-0${i + 4}`), `Kunde ${'ABCD'[i]}`, n])
+
+  it.each(['Totaal', 'Somme', 'Razem'])('sees the total under a word it does not know: %s', (word) => {
+    expect(euros(close([file(...four, [word, null, null, 343.85])]).total)).toBe(343.85)
+  })
+
+  it('does not count the tax below the total', () => {
+    const below: Value[][] = [
+      [null, null, 'Netto', 343.85],
+      [null, null, '19 % MwSt.', 65.33],
+      [null, null, 'Brutto', 409.18],
+    ]
+    expect(euros(close([file(...four, ...below)]).total)).toBe(343.85)
+  })
+
+  it('does not take empty weeks for quantity times price', () => {
+    const weeks = [100, 107, 114].map((n, i) => [`Kunde ${'ABC'[i]}`, n, 0, 0])
+    expect(
+      euros(close([book('Umsatz Nord Mai 2026.xlsx', [['Kunde', 'KW 19', 'KW 20', 'KW 21'], ...weeks])]).total),
+    ).toBe(321)
+  })
+
+  it('reads lines that end the way old Macs end them', () => {
+    const text = 'Rechnung;Datum;Kunde;Betrag\rR-1;04.05.2026;Adler;100,50\rR-2;05.05.2026;Biber;20,00'
+    expect(euros(close([readFile('Umsatz Nord Mai 2026.csv', new TextEncoder().encode(text))]).total)).toBe(120.5)
   })
 })

@@ -294,10 +294,10 @@ export const isDeduction = (text: string) =>
     fold(text),
   )
 
-/** Lines under a total that work with it: "zzgl. 19 % MwSt.", "davon Nord", "Vormonat", "Abweichung zum Plan". */
+/** Lines under a total that work with it: "zzgl. 19 % MwSt.", "19 % MwSt.", "davon Nord", "Vormonat", "Abweichung zum Plan". */
 export const isTailLabel = (text: string) =>
   !isCompany(text) &&
-  /^(?:zzgl|zuzuegl\w*|plus|abzuegl\w*|abzgl|inkl|incl|davon|of which|thereof|umsatzsteuer|mehrwertsteuer|mwst|ust|vat|rechnungsbetrag|zahlbetrag|(?:gesamt|total|summe)? ?(?:brutto|gross)|plan(?:umsatz|kosten|wert|zahl|summe)?|soll|ziel(?:umsatz|wert|vorgabe)?|budget|target|forecast|abweichung\w*|differenz|difference|variance|delta|vormonat|vorjahr(?:esmonat)?|(?:previous|last|prior) (?:month|year)|zum vergleich)\b/.test(
+  /^(?:[\d ,.%]*(?:mwst|ust|vat|tva|iva|btw|umsatzsteuer|mehrwertsteuer|sales tax)|zzgl|zuzuegl\w*|plus|abzuegl\w*|abzgl|inkl|incl|davon|of which|thereof|umsatzsteuer|mehrwertsteuer|mwst|ust|vat|rechnungsbetrag|zahlbetrag|(?:gesamt|total|summe)? ?(?:brutto|gross)|plan(?:umsatz|kosten|wert|zahl|summe)?|soll|ziel(?:umsatz|wert|vorgabe)?|budget|target|forecast|abweichung\w*|differenz|difference|variance|delta|vormonat|vorjahr(?:esmonat)?|(?:previous|last|prior) (?:month|year)|zum vergleich)\b/.test(
     fold(text),
   )
 
