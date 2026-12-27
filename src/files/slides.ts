@@ -63,8 +63,9 @@ export async function slidesOf(r: Report, w: Words, comment?: Worded, signed?: S
   const headline = headlineOf(r, w)
   const size = headline.length > 44 ? 38 : 46
   const cover = slide(headline, [comment ? `${comment.text}\n${comment.by}\n` : w.report.lead(r), t.sources, ...r.units.map((u) => `${w.unit(u.name)}: ${places(u.entries, w)}`)], 'Cover')
-  const rows = Math.ceil(headline.length / (850 / size))
-  cover.addText(w.report.lead(r), { ...text, x: LEFT, y: 1.35 + (rows * size) / 60, w: 5.7, h: 1.9, fontSize: 18, color: 'FFFFFF', valign: 'top', lineSpacingMultiple: 1.1 })
+  // PowerPoint breaks the headline itself. This is how many lines it will take.
+  const [rows] = headline.split(' ').reduce(([n, used], word) => (used + word.length > 900 / size ? [n + 1, word.length + 1] : [n, used + word.length + 1]), [1, 0])
+  cover.addText(w.report.lead(r), { ...text, x: LEFT, y: 1.5 + (rows * size) / 60, w: 5.7, h: 1.9, fontSize: 18, color: 'FFFFFF', valign: 'top', lineSpacingMultiple: 1.1 })
   if (open.length) cover.addText(w.excel.draft(open.length), { ...text, x: LEFT, y: 5.96, w: 6.2, h: 0.54, fontSize: 13, bold: true, fill: { color: MARKER }, margin: 9, valign: 'middle' })
   else cover.addText(signed ? w.approval.done(signed.name, signed.on) : w.approval.none, { ...text, x: LEFT, y: 5.96, w: 6.2, h: 0.54, fontSize: 14, bold: !!signed, color: signed ? 'FFFFFF' : SQUARE, valign: 'middle' })
   if (about) cover.addText(about, { ...text, x: LEFT, y: 6.86, w: 11.83, h: 0.3, fontSize: 12, color: SQUARE, valign: 'middle' })
@@ -103,7 +104,7 @@ export async function slidesOf(r: Report, w: Words, comment?: Worded, signed?: S
         ...(story.fresh.length ? [[cell(w.report.units.comparable), cell(f.whole(r.comparable!.now, r.currency), right), cell(f.whole(r.comparable!.before, r.currency), right), cell(change(r.comparable!.now, r.comparable!.before), right)]] : []),
         [cell(w.excel.total, sum), cell(f.whole(r.total, r.currency), { ...sum, ...right }), ...(story.fresh.length ? [cell('', sum), cell('', sum)] : [cell(f.whole(r.comparable!.before, r.currency), { ...sum, ...right }), cell(change(r.total, r.comparable!.before), { ...sum, ...right })])],
         ...r.absent.map((u) => [cell(w.unit(u.name), { color: LEAD }), { ...cell(w.report.units.missing, { color: LEAD, ...right }), options: { ...cell('', { color: LEAD, ...right }).options, colspan: 3 } }]),
-      ], { x: 7.2, y: 2.05, w: 5.38, colW: [1.42, 1.4, 1.4, 1.16], rowH: 0.42 })
+      ], { x: 7.2, y: 2.05, w: 5.38, colW: [1.33, 1.38, 1.38, 1.29], rowH: 0.42 })
     }
   }
 

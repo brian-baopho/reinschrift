@@ -63,6 +63,7 @@ test('the language model gets exactly the lines the visitor ticks', async ({ pag
   await page.locator('.skip').click()
   await expect(page.locator('.offer')).toContainText('ging leider wieder an uns zurück')
   expect(got).toEqual([])
+  await page.locator('.offer summary').click()
   await expect(page.locator('.offer .go')).toBeDisabled()
   await page.getByRole('checkbox', { name: 'ging leider wieder an uns zurück' }).check()
   await page.locator('.offer .go').click()

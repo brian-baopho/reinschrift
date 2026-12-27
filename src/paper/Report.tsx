@@ -25,7 +25,7 @@ interface Props {
 }
 
 /** This month, last month, the difference, and the same in per cent. Whoever is new has no difference. */
-const heads = (r: Data, w: Words) => [w.f.monthName(r.month), ...(r.comparable ? [w.f.monthName(r.previous), w.excel.change, 'in %'] : [])]
+const heads = (r: Data, w: Words) => [w.f.monthName(r.month), ...(r.comparable ? [w.f.monthName(r.previous), w.excel.change, w.excel.share] : [])]
 const cells = ({ f, report }: Words, now: Cents, before?: Cents) =>
   before === undefined ? [f.amount(now), '', '', report.units.fresh] : [f.amount(now), f.amount(before), f.plus(now - before), before ? signed(f, share(now, before)) : now ? report.units.fresh : '']
 

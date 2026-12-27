@@ -83,12 +83,12 @@ export function App({ lang: first, books: sample }: Start) {
     return () => clearTimeout(timer)
   }, [beat, running])
   // When the last line is written, the result comes into view, and on a phone the first question with it.
-  const watched = useRef(false)
+  const done = !open && !running
+  const seen = useRef(done)
   useEffect(() => {
-    const show = watched.current && !running && !open
-    watched.current = running
-    if (show) (innerWidth < 900 && document.querySelector('.ask') || document.querySelector('.result'))!.scrollIntoView({ block: innerWidth < 900 ? 'end' : 'nearest', behavior: 'smooth' })
-  }, [running, open])
+    if (done && !seen.current) bring(innerWidth < 900 && document.querySelector('.ask') || document.querySelector('.result'), innerWidth < 900 ? 'end' : 'nearest')
+    seen.current = done
+  }, [done])
 
   // The last answer settles the number. Then the clean copy comes into view below it.
   const pending = openOnes(report).length
@@ -98,7 +98,7 @@ export function App({ lang: first, books: sample }: Start) {
     waiting.current = pending
     const result = document.querySelector('.result')
     if (!settled || still() || innerWidth < 900 || result!.getBoundingClientRect().top < 0) return
-    const timer = setTimeout(() => result!.scrollIntoView({ block: 'start', behavior: 'smooth' }), 1300)
+    const timer = setTimeout(() => bring(result, 'start'), 1300)
     return () => clearTimeout(timer)
   }, [pending, running, open])
 
@@ -146,10 +146,13 @@ export function App({ lang: first, books: sample }: Start) {
     return cause === 'currency' ? `× ${w.f.number(Number(why?.rate))}` : cause === 'scale' ? `× ${w.f.number(Number(why?.factor))}` : w.f.amount(worth(e))
   }, [w])
 
+  /** On a phone a question lies on the pad, maybe out of sight. */
+  const toQuestion = () => void (innerWidth < 900 && requestAnimationFrame(() => bring(document.querySelector('.ask'), 'end')))
   const answer = (q: { id: string }, value: string | undefined) => {
     setGuess(undefined)
     if (!clicked) setView(undefined)
     setAnswers(({ [q.id]: _, ...rest }) => (value === undefined ? rest : { ...rest, [q.id]: value }))
+    if (!clicked && !q.id.startsWith('apart:')) toQuestion()
   }
   const point = (spots: Spot[]) => setView({ spots })
   const cell = (spot: Spot) => {
@@ -161,6 +164,7 @@ export function App({ lang: first, books: sample }: Start) {
   const turnTo = (q: Question) => {
     setTurn(openOnes(report).indexOf(q))
     setView(undefined)
+    toQuestion()
   }
   /** Both languages have an address of their own, but nobody has to start again to change. */
   const translate = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -238,9 +242,9 @@ export function App({ lang: first, books: sample }: Start) {
               <p aria-live="polite">{verdict(preview, story)} {pending ? w.result.open(pending, preview.unknown ? undefined : unsettled(preview)) : job.kind === 'second' ? w.next.nothing : w.result.done(report.missing)}</p>
               {job.kind === 'own' && <Notes report={report} memory={job.memory} refused={job.refused} w={w} />}
             </div>
-            {job.kind === 'own' && <Offer {...{ report, w, model }} onShow={point} onAsk={turnTo} />}
             {clicked && <Fate {...{ report, w }} spot={clicked} onCell={cell} onAnswer={answer} onTry={attempt} onAsk={turnTo} onClose={() => setView(undefined)} />}
-            <Questions report={report} w={w} turn={turn} onTurn={() => { setTurn(turn + 1); setView(undefined) }} onAnswer={answer} onTry={attempt} />
+            <Questions report={report} w={w} turn={turn} onTurn={() => { setTurn(turn + 1); setView(undefined); toQuestion() }} onAnswer={answer} onTry={attempt} tried={guess} />
+            {job.kind === 'own' && <Offer {...{ report, w, model }} onShow={point} onAsk={turnTo} />}
             <Report report={report} w={w} originals={job.kind === 'own' ? undefined : originals} onShow={point} onAnswer={answer} model={model}>
               <Files key={`${lang} ${numbers}`} {...{ report, w, model }} sample={job.kind !== 'own'} signed={signed?.numbers === numbers ? signed : undefined} onSign={(by) => setSigned(by && { ...by, numbers })} />
             </Report>
@@ -281,6 +285,8 @@ function Next({ report, w, onGo }: { report: Data; w: ReturnType<typeof en>; onG
     </section>
   )
 }
+
+const bring = (el: Element | null, block: ScrollLogicalPosition) => el?.scrollIntoView({ block, behavior: still() ? 'auto' : 'smooth' })
 
 /** The cells that raised a question. For the spellings of a name these are the names, not the amounts. */
 function spotsOf(q: Question, leaves: ReturnType<typeof leavesOf>): Spot[] {

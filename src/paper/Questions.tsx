@@ -20,6 +20,8 @@ interface Props {
   /** Also for a single name of a list: "apart:payroll" is "yes", or the name it belongs to instead. */
   onAnswer: (q: { id: string }, answer: string | undefined) => void
   onTry: (q: Question, answer: string | undefined) => void
+  /** The answer somebody points at. */
+  tried?: Record<string, string>
 }
 
 export const asked = (report: Report, turn: number): Question | undefined => {
@@ -27,7 +29,7 @@ export const asked = (report: Report, turn: number): Question | undefined => {
   return open[turn % Math.max(1, open.length)]
 }
 
-export function Questions({ report, w, turn, onTurn, onAnswer, onTry }: Props) {
+export function Questions({ report, w, turn, onTurn, onAnswer, onTry, tried }: Props) {
   const box = useRef<HTMLElement>(null)
   const first = useRef(true)
   const q = asked(report, turn)
@@ -76,7 +78,8 @@ export function Questions({ report, w, turn, onTurn, onAnswer, onTry }: Props) {
       )}
       <div className="answers">
         {q.options.filter((o) => text.options[o]).map((o) => (
-          <button key={o} type="button" onClick={() => onAnswer(q, o)} onPointerEnter={(e) => e.pointerType === 'mouse' && onTry(q, o)} onPointerLeave={() => onTry(q, undefined)} onFocus={(e) => e.target.matches(':focus-visible') && onTry(q, o)} onBlur={() => onTry(q, undefined)}>
+          // The next question may appear under a pointer that rests. Only one that moves is pointing.
+          <button key={o} type="button" className={tried?.[q.id] === o ? 'tried' : undefined} onClick={() => onAnswer(q, o)} onPointerMove={(e) => e.pointerType === 'mouse' && (e.movementX || e.movementY) && tried?.[q.id] !== o && onTry(q, o)} onPointerLeave={() => onTry(q, undefined)} onFocus={(e) => e.target.matches(':focus-visible') && onTry(q, o)} onBlur={() => onTry(q, undefined)}>
             <b>{text.options[o].label}</b>
             {text.options[o].effect && <span>{text.options[o].effect}</span>}
             {differ && <span>{w.questions.total(w.f.amount(totalWith(report, q, o)))}</span>}

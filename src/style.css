@@ -171,13 +171,8 @@ a { color: inherit }
 .answers > button span, .answers > button i { font-size: 16px; color: var(--soft) }
 .answers > button i { margin-top: 4px; font: 400 13px/22px 'Playwrite DE LA', cursive; font-feature-settings: 'ss19'; color: var(--lead) }
 .ask > small { display: block; margin-top: 10px; font-size: 15.5px; line-height: 20px; color: var(--soft) }
-.answers > button:focus-visible { background: var(--ink); color: var(--clean) }
-.answers > button:focus-visible * { color: inherit }
-/* A finger leaves no hover behind. */
-@media (hover: hover) {
-  .answers > button:hover { background: var(--ink); color: var(--clean) }
-  .answers > button:hover * { color: inherit }
-}
+.answers > .tried { background: var(--ink); color: var(--clean) }
+.answers > .tried * { color: inherit }
 .answers form { display: flex; align-items: center; gap: 12px; padding: 9px 9px 9px 16px }
 .answers form span { white-space: nowrap }
 .answers form button { background: var(--ink); color: var(--clean); font-weight: 650; line-height: 40px; padding: 0 18px }

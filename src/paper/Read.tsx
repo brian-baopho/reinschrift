@@ -63,8 +63,7 @@ export const meaning = (n: Unknown, w: Words) => {
   return says && `${w.quote(says)}. `
 }
 
-/** Asks before anything leaves the computer, and shows it line by line. It comes before the questions,
-    because notes can raise some, and names can only be compared once they are sorted. */
+/** Asks before anything leaves the computer, and shows it line by line. */
 export function Offer({ report: r, w, model, onShow, onAsk }: Props & { onAsk: (q: Question) => void }) {
   const t = w.model
   const box = useRef<HTMLElement>(null)
@@ -96,22 +95,26 @@ export function Offer({ report: r, w, model, onShow, onAsk }: Props & { onAsk: (
   return (
     <section className="offer">
       <h2>{t.offer(lists[0].length, lists[1].length)}</h2>
-      {lists.map((list, i) => list.length > 0 && (
-        <Fragment key={i}>
-          <p>{i ? <>{t.offerNames(r)} {report.join(', ')}.</> : t.offerNotes}</p>
-          <ul>
-            {list.map((n) => (
-              <li key={n.note}>
-                <input type="checkbox" checked={ticked.includes(n.note)} onChange={(e) => setTicked(e.target.checked ? [...ticked, n.note] : ticked.filter((x) => x !== n.note))} aria-label={n.note} />
-                <Snippet {...{ n, w, onShow }} />
-              </li>
-            ))}
-          </ul>
-        </Fragment>
-      ))}
-      <p>{t.offerText(MODEL.name, r.month)}</p>
-      {ticked.length < every.length && every.length > 1 && <p><button type="button" className="link" onClick={() => setTicked(every)}>{t.tick}</button></p>}
-      <p><button type="button" className="go" disabled={state === 'asking' || !(notes.length + words.length)} onClick={send}>{state === 'asking' ? t.asking : t.send(notes.length + words.length)}</button> <span role="status">{(state === 'spent' || state === 'down') && t.trouble[state]}</span></p>
+      <p>{t.offerWhy}</p>
+      <details>
+        <summary>{t.choose}</summary>
+        {lists.map((list, i) => list.length > 0 && (
+          <Fragment key={i}>
+            <p>{i ? <>{t.offerNames(r)} {report.join(', ')}.</> : t.offerNotes}</p>
+            <ul>
+              {list.map((n) => (
+                <li key={n.note}>
+                  <input type="checkbox" checked={ticked.includes(n.note)} onChange={(e) => setTicked(e.target.checked ? [...ticked, n.note] : ticked.filter((x) => x !== n.note))} aria-label={n.note} />
+                  <Snippet {...{ n, w, onShow }} />
+                </li>
+              ))}
+            </ul>
+          </Fragment>
+        ))}
+        {ticked.length < every.length && every.length > 1 && <p><button type="button" className="link" onClick={() => setTicked(every)}>{t.tick}</button></p>}
+        <p>{t.offerText(MODEL.name, r.month)}</p>
+        <p><button type="button" className="go" disabled={state === 'asking' || !(notes.length + words.length)} onClick={send}>{state === 'asking' ? t.asking : t.send(notes.length + words.length)}</button> <span role="status">{(state === 'spent' || state === 'down') && t.trouble[state]}</span></p>
+      </details>
     </section>
   )
 }
