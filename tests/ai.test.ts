@@ -2,11 +2,12 @@
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { checkTask, callModel, limiter, Spent } from '../server/model.ts'
+import { checkTask, callModel, limiter, Spent, throughWorker } from '../server/model.ts'
+import { createWorker, type Env } from '../server/worker.ts'
 import { kept } from '../src/ai/ask.ts'
 import { commentOf, faultIn, plain, shapeKey, shapeOf, type Slot, slotsOf } from '../src/ai/comment.ts'
 import { factLines, type Shape, type Way } from '../src/ai/facts.ts'
-import { readings, requests, sorted } from '../src/ai/model.ts'
+import { MODEL, readings, requests, sorted } from '../src/ai/model.ts'
 import { foreignNames } from '../src/ai/notes.ts'
 import { closeMonth, type Memory, type Report } from '../src/engine/close.ts'
 import { readFile } from '../src/engine/read.ts'
@@ -342,5 +343,64 @@ describe('the server', () => {
     await expect(callModel(host(429, '{"errors":[{"code": 4006}]}'), {})).rejects.toBeInstanceOf(Spent)
     await expect(callModel(host(500, 'busy'), {})).rejects.toThrow('500')
     expect(await callModel(host(200, '{"result":{"choices":[{"message":{"content":"fine"}}]}}'), {})).toBe('fine')
+  })
+})
+
+describe('the Worker', () => {
+  const task = { task: 'read', month: '2026-11', notes: Array.from({ length: 13 }, (_, i) => `note ${i}`) }
+  const says = (run: Env['AI']['run']): Env => ({ AI: { run } })
+  const fine = says(async () => ({ choices: [{ message: { content: 'fine' } }] }))
+  const post = (body: unknown, headers = {}) =>
+    new Request('https://worker.example', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...headers },
+      body: typeof body === 'string' ? body : JSON.stringify(body),
+    })
+  it('words the prompts itself and hands back one answer for every batch', async () => {
+    const sent: [string, object][] = []
+    const env = says(async (model, body) => {
+      sent.push([model, body])
+      return { response: `answer ${sent.length}` }
+    })
+    const reply = await createWorker().fetch(post(task), env)
+    expect([reply.status, await reply.json()]).toEqual([200, { answers: ['answer 1', 'answer 2'] }])
+    expect(sent.map(([, body]) => body)).toEqual(requests(checkTask(task)))
+    expect(new Set(sent.map(([model]) => model))).toEqual(new Set([MODEL.id]))
+  })
+  it('does nothing but the jobs of the app', async () => {
+    const env = says(async () => {
+      throw new Error('must not be asked')
+    })
+    const status = async (req: Request) => (await createWorker().fetch(req, env)).status
+    expect(await status(new Request('https://worker.example'))).toBe(405)
+    expect(await status(post(task, { 'content-type': 'text/plain' }))).toBe(405)
+    for (const bad of [
+      '',
+      '{',
+      { messages: [{ role: 'user', content: 'hello' }] },
+      { ...task, notes: ['x'.repeat(60_000)] },
+    ])
+      expect(await status(post(bad))).toBe(400)
+  })
+  it('allows every caller so much a minute and everybody so much a day', async () => {
+    const worker = createWorker(limiter(2, 3))
+    const from = async (ip: string) => (await worker.fetch(post(task, { 'cf-connecting-ip': ip }), fine)).status
+    expect([await from('a'), await from('b')]).toEqual([200, 429])
+    const busy = createWorker(limiter(1, 100))
+    expect((await busy.fetch(post(task), fine)).status).toBe(200)
+    expect((await busy.fetch(post(task), fine)).status).toBe(429)
+  })
+  it('tells the server why there is no answer', async () => {
+    const through = (env: Env) =>
+      throughWorker('https://worker.example', ((url: string, init: RequestInit) =>
+        createWorker().fetch(new Request(url, init), env)) as typeof fetch)(checkTask(task), AbortSignal.timeout(1000))
+    const fails = (message: string) =>
+      says(async () => {
+        throw new Error(message)
+      })
+    expect(await through(fine)).toEqual(['fine', 'fine'])
+    await expect(through(fails('3036: You have used up your daily free allocation'))).rejects.toBeInstanceOf(Spent)
+    await expect(through(fails('busy'))).rejects.toThrow('502')
+    await expect(through(says(async () => ({})))).rejects.toThrow('502')
   })
 })

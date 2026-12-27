@@ -1,0 +1,9 @@
+// The Worker that connects the app to the language model: npx wrangler deploy (see docs/DEPLOY.md, step 4).
+{
+  "name": "reinschrift-model",
+  "main": "server/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "ai": { "binding": "AI" },
+  "observability": { "enabled": false }
+}

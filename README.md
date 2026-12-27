@@ -80,7 +80,7 @@ So it earns its place with names. With errors it helps a little, at the price of
 
 For customers and suppliers, rules alone put 301 of 322 names together. So the model is not asked there.
 
-The sample shows saved answers of the model, with its name and the date. Without a key, without quota or without a network, everything else works, and the app says what is missing.
+The sample shows saved answers of the model, with its name and the date. Without a connection to the model, without quota or without a network, everything else works, and the app says what is missing.
 
 ## Your files stay on your computer
 
