@@ -838,6 +838,105 @@ export const trouble: Trouble[] = [
     Kanne   | 3     | 120
     Teller  | 4     | 100`,
   }],
+  ['done together with Kassel is not included in Kassel', 1100, {
+    'Paderborn November 2026.xlsx': `
+    Kunde  | Nr    | Datum      | Artikel | Menge | Umsatz | Bemerkung
+    Ahorn  | P-101 | 03.11.2026 | Wartung | 2     | 140    |
+    Birke  | P-102 | 05.11.2026 | Prüfung | 3     | 210    | zusammen mit Kassel ausgeführt
+    Distel | P-103 | 09.11.2026 | Wartung | 5     | 350    |`,
+    'Kassel November 2026.xlsx': `
+    Kunde  | Nr    | Datum      | Artikel | Menge | Umsatz
+    Birke  | K-201 | 04.11.2026 | Prüfung | 4     | 280
+    Eiche  | K-202 | 06.11.2026 | Wartung | 2     | 120`,
+  }],
+  ['the order fell through', 490, nord(`
+    Kunde  | Nr    | Datum      | Umsatz | Bemerkung
+    Ahorn  | N-101 | 03.11.2026 | 140    |
+    Birke  | N-102 | 05.11.2026 | 210    | Auftrag kam leider nicht zustande
+    Distel | N-103 | 09.11.2026 | 350    |`), ['cancelled']],
+  ['only the next delivery was cancelled', 700, nord(`
+    Kunde  | Nr    | Datum      | Umsatz | Bemerkung
+    Ahorn  | N-101 | 03.11.2026 | 140    |
+    Birke  | N-102 | 05.11.2026 | 210    | Lieferung Dezember storniert
+    Distel | N-103 | 09.11.2026 | 350    |`)],
+  ['the text of the booking gives the revenue to another region', 700, nord(`
+    Kunde  | Nr    | Datum      | Text                            | Umsatz
+    Ahorn  | N-101 | 03.11.2026 | Wartung                         | 140
+    Birke  | N-102 | 05.11.2026 | Prüfung, Umsatz steht Süd zu    | 210
+    Distel | N-103 | 09.11.2026 | Reparatur                       | 350`), ['move']],
+  ['the same in the export of an SAP system', 700, { 'export_nord_202611.csv': `
+    BELNR      | BLDAT      | BLART | KUNNR  | NAME1  | SGTXT                       | MENGE | WRBTR | WAERS
+    1800004310 | 03.11.2026 | RV    | 104200 | Ahorn  | Wartung                     | 2     | 140   | EUR
+    1800004311 | 05.11.2026 | RV    | 104201 | Birke  | Prüfung, Erlös steht Süd zu | 3     | 210   | EUR
+    1800004312 | 09.11.2026 | RV    | 104202 | Distel | Reparatur                   | 5     | 350   | EUR` }, ['move']],
+  ['one cell in euros in a table in thousands', 34800, { 'Nord 2026.xlsx': `
+    Angaben in T€
+    Kunde  | Jul 2026 | Aug 2026 | Sep 2026 | Okt 2026 | Nov 2026
+    Ahorn  | 12.1     | 13.4     | 11.9     | 12.7     | 13.1
+    Birke  | 14.2     | 16.1     | 13.8     | 17.5     | 15.3
+    Distel | 6.1      | 6.6      | 6.3      | 6.5      | 6400` }, ['typo']],
+  ['30 days at 60 make 1,800 and not 18,000', 2300, costs(`
+    Lieferant | Datum      | Text                     | Kosten
+    Ahorn     | 03.11.2026 | Lampen                   | 200
+    Birke     | 05.11.2026 | Reinigung, 30 Tage à 60  | 18000
+    Distel    | 09.11.2026 | Papier                   | 300`), ['typo']],
+  ['amounts in francs, said in words', 700, { 'Zürich November 2026.xlsx': `
+    Umsatz November 2026, Beträge in Franken
+    Kunde  | Nr    | Datum      | Umsatz
+    Ahorn  | Z-101 | 03.11.2026 | 140
+    Birke  | Z-102 | 05.11.2026 | 210
+    Distel | Z-103 | 09.11.2026 | 350` }, ['rate']],
+  ["1'250.40 is how the Swiss write", 1740.4, { 'Zürich November 2026.xlsx': `
+    Kunde  | Nr    | Datum      | Umsatz
+    Ahorn  | Z-101 | 03.11.2026 | 140
+    Birke  | Z-102 | 05.11.2026 | 1'250.40
+    Distel | Z-103 | 09.11.2026 | 350` }, ['rate']],
+  ['a word where the amount should be', 500, { 'Kosten IT November 2026.xlsx': `
+    Konto | Bezeichnung | Kostenart | Kosten | Bemerkung
+    4100  | Lizenzen    | Software  | 200    |
+    4200  | Aushilfen   | Personal  | offen  | Rechnung kommt noch
+    4300  | Toner       | Material  | 300    |` }, ['broken']],
+  ['an empty net amount beside the total and the tax', 607.98, { 'nord_products_2026-11.csv': `
+    sku     | title  | units | gross_sales | discounts | net_sales | vat   | total_sales
+    AW-1017 | Schale | 10    | 110         | -10       | 100       | 19    | 119
+    AW-1024 | Kanne  | 5     | 70          | 0         | 70        | 13.3  | 83.3
+    AW-1031 | Becher | 20    | 250         | -12.02    |           | 45.22 | 283.2
+    AW-1038 | Krug   | 4     | 220         | -20       | 200       | 38    | 238` }],
+  ['sums that are called like product groups', 1000, nord(`
+    Art.-Nr. | Artikel | Menge | Umsatz
+    1001     | Schale  | 10    | 300
+    1002     | Kanne   | 5     | 200
+    WG 10    | GESCHIRR | 15   | 500
+    2001     | Vase    | 4     | 400
+    2002     | Krug    | 2     | 100
+    WG 20    | DEKO    | 6     | 500`)],
+  ['a price ten times as high as in the other list', 1200, {
+    'Nord November 2026.xlsx': `
+    Artikel | Stück | Umsatz
+    Schale  | 10    | 300
+    Kanne   | 5     | 2000
+    Becher  | 20    | 300`,
+    'West November 2026.xlsx': `
+    Artikel | Stück | Umsatz
+    Kanne   | 3     | 120
+    Schale  | 4     | 120
+    Teller  | 8     | 160`,
+  }, ['typo']],
+  ['an overview that takes its numbers from the other sheets', 1000, { 'Nord November 2026.xlsx': `
+    == Übersicht
+    Laden | November 2026
+    Kiel  | =Kiel!B4 500
+    Husum | =Husum!B4 512
+    == Kiel
+    Artikel | Umsatz
+    Schale  | 300
+    Kanne   | 200
+    Summe   | 500
+    == Husum
+    Artikel | Umsatz
+    Schale  | 400
+    Vase    | 100
+    Summe   | 512` }, ['sum']],
 ]
 
 export function booksOf([, , files]: Trouble): Book[] {

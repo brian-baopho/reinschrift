@@ -31,7 +31,10 @@ function olderCopies(desk: Desk) {
   desk.now.forEach((a, i) => desk.now.slice(i + 1).forEach((b) => {
     if (!a.unit || a.unit !== b.unit || a.table === b.table || overlap(a, b) < 0.5) return
     const age = newer(a, b)
-    const [fresh, old] = age >= 0 ? [a, b] : [b, a]
+    const same = open(a.entries).length === open(b.entries).length && overlap(a, b) === 1
+    // "Export (1).csv" is the second download of "Export.csv".
+    const isCopy = (p: Part) => /\(\d+\)\.\w+$|\b(?:kopie|copy)\b/i.test(p.table.book.file)
+    const [fresh, old] = (same && isCopy(a) !== isCopy(b) ? isCopy(b) : age >= 0) ? [a, b] : [b, a]
     const name = (p: Part) => (a.table.book === b.table.book ? p.table.sheet.name : p.table.book.file)
     const row = (e: Entry) => `${fold(e.id)}|${fold(e.party)}|${e.written}`
     const known = new Set(old.entries.map(row))
@@ -51,6 +54,13 @@ function olderCopies(desk: Desk) {
 /** A sheet or file that only repeats what the others add up to. */
 function summaries(desk: Desk) {
   const alive = desk.now.map((part) => ({ part, entries: doubtful(part.entries, 'summary') })).filter((p) => p.entries.length)
+  // "=Kiel!C30": an overview takes its numbers from the other sheets, whatever they add up to.
+  for (const { part, entries } of alive) {
+    const { sheet, book } = part.table
+    const sheets = new Set(alive.filter((o) => o.part.table.book === book && o.part.table !== part.table).map((o) => o.part.table.sheet.name))
+    const taken = entries.filter((e) => sheets.has(/^=?\+?(?:'([^']+)'|([^'!+*/()-]+))!\$?[A-Z]{1,3}\$?\d+$/.exec(sheet.rows[e.row]?.[e.column]?.formula ?? '')?.slice(1).find(Boolean) ?? ''))
+    if (taken.length && taken.length >= entries.filter((e) => e.written).length * 0.7) for (const e of entries) drop(e, 'summary')
+  }
   // The same total twice, for one region or in one file: the table with fewer details is the summary.
   const details = (list: Entry[]) => list.length + list.filter((e) => e.id || e.date).length
   for (const { part, entries } of alive) {
@@ -62,10 +72,13 @@ function summaries(desk: Desk) {
     if (others.length < 2 || entries.length < 2) continue
     // An amount in thousands is only as exact as its last digit.
     const room = (e: Entry) => Math.max(100, (Math.abs(worth(e) / (e.written || 1)) / 10 ** (String(e.written).split('.')[1]?.length ?? 0)) * 0.51)
-    const repeats = (e: Entry) => others.some((o) => (o.entries.length > 1 || [e.unit, e.party, e.item].some((name) => name && unitKey(name) === unitKey(o.part.unit))) && [sumOf(o.entries), cents(written(o.entries))].some((s) => Math.abs(s - worth(e)) <= (worth(e) === cents(e.written!) ? 100 : room(e))))
+    const stated = (o: Part) => o.entries.filter((t) => t.covers?.length && t.written).map((t) => cents(t.written!))
+    const repeats = (e: Entry) => others.some((o) => (o.entries.length > 1 || [e.unit, e.party, e.item].some((name) => name && unitKey(name) === unitKey(o.part.unit))) && [sumOf(o.entries), cents(written(o.entries)), ...stated(o.part)].some((s) => Math.abs(s - worth(e)) <= (worth(e) === cents(e.written!) ? 100 : room(e))))
     const repeated = entries.filter((e) => worth(e) && repeats(e))
     if (repeated.length >= 2 && repeated.length >= entries.length * 0.5) for (const e of entries) drop(e, 'summary')
   }
+  // Nobody needs the amount that is missing in an overview.
+  desk.questions = desk.questions.filter((q) => q.kind !== 'broken' || !q.entries.every(isSettled))
 }
 
 /** Invoice 4418 is missing between 4417 and 4419. Was it cancelled, or has somebody forgotten it? */

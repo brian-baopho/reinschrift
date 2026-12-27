@@ -14,7 +14,7 @@ import { close, type Key, load, type Planted, setNames } from './sets.ts'
 
 /** Which corrections and questions count as having found an error of this kind. */
 const FITTING: Record<string, string[]> = {
-  old_version: ['version'], currency: ['currency', 'rate'], gross_net: ['gross'], total_row: ['total', 'summary'], duplicate: ['duplicate', 'unit'], sign: ['sign'], cancelled: ['cancelled'],
+  old_version: ['version'], currency: ['currency', 'rate'], gross_net: ['gross'], total_row: ['total', 'summary'], duplicate: ['duplicate', 'unit', 'version'], sign: ['sign'], cancelled: ['cancelled'],
   other_month: ['month', 'cutoff', 'period'], typo_amount: ['typo'], hidden: ['hidden', 'version'], broken_cell: ['broken'], text_note: ['remark', 'cancelled', 'returned', 'cutoff', 'unit', 'period', 'excluded', 'counts', 'move', 'moved'],
   unit_scale: ['scale'], number_format: ['text'], date_format: ['month', 'cutoff'], header: [], other: ['remark', 'summary', 'excluded', 'counts', 'move', 'moved'], name_variant: ['same'], checksum: ['sum'], missing_file: [],
 }

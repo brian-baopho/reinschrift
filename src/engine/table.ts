@@ -273,6 +273,20 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
   }
   const meaning = (row: (Cell | undefined)[]) => [fillOf(row[amount.index]), ...row.map(fillOf)].map((colour) => legend.get(colour ?? '')).find(Boolean) ?? []
 
+  // "WG 10 | KAFFEE" below the articles 1001 to 1015: its number looks different, and pieces and money both add up.
+  // Without such a number, three rows and three columns have to agree. Less can be a coincidence.
+  const shape = (row: (Cell | undefined)[]) => text(row[(of('article') ?? of('id') ?? of('line'))?.index ?? -1]).replace(/\d+/g, '0').replace(/\p{L}+/gu, 'a')
+  const counted = columns.filter((c) => c !== amount && (['quantity', 'before', 'plan'].includes(c.role) || isAmount(c)))
+  const sumShapes = new Set<string>()
+  const addsAll = (r: number, number: number | undefined, rows: Entry[]): boolean => {
+    if (number === undefined || !rows.length || !near(rows.reduce((s, e) => s + (e.written ?? 0), 0), number)) return false
+    const row = sheet.rows[r]
+    const others = counted.filter((c) => numberOf(row[c.index], styles.get(c)) !== undefined)
+    const right = others.filter((c) => near(rows.reduce((s, e) => s + (numberOf(sheet.rows[e.row][c.index], styles.get(c)) ?? 0), 0), numberOf(row[c.index], styles.get(c))!))
+    const strange = !!shape(row) && !rows.some((e) => shape(sheet.rows[e.row]) === shape(row))
+    return right.length === others.length && (strange ? right.length > 0 && (rows.length > 1 || sumShapes.has(shape(row))) : rows.length > 2 && right.length > 1 && !text(row[of('date')?.index ?? -1]))
+  }
+
   const entries: Entry[] = []
   let section = ''
   // The rows since the last total, all rows, and the blocks that already have their total.
@@ -345,7 +359,9 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
         section = words[0].length < 60 ? words[0] : section
         continue
       }
-      if (keyless && (cell?.kind !== 'error' || label || tail)) continue
+      // "pendent" or "offen" where the others have an amount: the row is there, and its amount is not.
+      const spoken = cell?.kind === 'text' && filled.length > 2 && !label && !tail && /\p{L}{2}/u.test(text(cell)) && !roleOf(text(cell)) && cellsOf(amount).filter(looksNumeric).length > 1
+      if (keyless && !spoken && (cell?.kind !== 'error' || label || tail)) continue
       if (cell?.kind !== 'error' && filled.length < 3) continue
       // One column per month or region: an empty cell means that there was nothing.
       if (!text(cell) && (amount.month || amount.part !== undefined)) continue
@@ -365,14 +381,18 @@ export function entriesOf(table: Table, amount: Column, month?: string): Entry[]
     // "Summe Nord" needs more than its name to be a total: "Total Büro GmbH" is a customer.
     const plainLabel = leftover === '' || (!!leftover && leftover.split(' ').length < 3 && !!(idColumn || dateColumn))
     const bare = !words.length && filled.every((c) => NUMERIC.includes(c.role) || c.role === 'ignore')
-    const isTotal = (!!balance && filled.length < 5) || (!!statistic && keyless) || !!within || (keyless && everything.rows.length > 0 && number !== undefined && (!!mine || (label && (plainLabel || adds || summed || chained)) || (tail && !block.rows.length) || (bare && (adds || summed || chained || r >= lastNumber)) || (adds && (!!idColumn || !!dateColumn)) || summed))
+    const called = addsAll(r, number, block.rows)
+    if (called) sumShapes.add(shape(row))
+    // SAP puts "*" in front of a sum and "**" in front of a sum of sums.
+    const starred = /^\*{1,4}$/.test(text(row[filled[0].index])) && (adds || summed || chained)
+    const isTotal = called || starred || (!!balance && filled.length < 5) || (!!statistic && keyless) || !!within || (keyless && everything.rows.length > 0 && number !== undefined && (!!mine || (label && (plainLabel || adds || summed || chained)) || (tail && !block.rows.length) || (bare && (adds || summed || chained || r >= lastNumber)) || (adds && (!!idColumn || !!dateColumn)) || summed))
 
     entries.push(entry)
     if (isTotal) {
       // A total right after another one adds up everything; otherwise it closes the rows above it.
       const whole = !block.rows.length || (number !== undefined && fits(everything)) || (closed.rows.length > 0 && /gesamt|grand|total|insgesamt/.test(fold(label ?? '')))
-      const name = within || (label ?? tail ?? balance ?? statistic ?? '')
-      entry.covers = !within && (label || (!tail && !balance && !statistic)) ? (mine ?? covered(whole ? everything : block)) : []
+      const name = within || (label ?? tail ?? balance ?? statistic ?? words.filter((word) => /\p{L}/u.test(word)).join(' '))
+      entry.covers = !within && (label || called || starred || (!tail && !balance && !statistic)) ? (mine ?? covered(whole && !called ? everything : block)) : []
       entry.steps.push({ cause: 'total', change: -entry.naive, by: 'files', why: { label: name, rows: entry.covers.length } })
       entry.party = name
       if (balance || statistic || within) continue

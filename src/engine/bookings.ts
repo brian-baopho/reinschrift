@@ -168,13 +168,13 @@ function sameMention(desk: Desk) {
 
 /**
  * "incl. in-house fair (3 pcs)", and the fair has a file of its own: these pieces are in both. If their
- * number fits, that is proven.
+ * number fits, that is proven. "Together with Kassel" says who did the work, and nothing about the amount.
  */
 function included(desk: Desk) {
   const words = ({ table }: Part) => fold(`${table.title} ${table.sheet.name} ${table.book.file}`).split(' ').filter((word) => word.length > 4)
   for (const part of desk.now) {
     const own = words(part)
-    for (const e of doubtful(part.entries, 'duplicate').filter((e) => e.written && /\b(?:inkl\w*|incl\w*|einschl\w*|enthaelt|enthalten|contains?|mit)\b/.test(fold(e.remark)))) {
+    for (const e of doubtful(part.entries, 'duplicate').filter((e) => e.written && /\b(?:inkl\w*|incl\w*|einschl\w*|enthaelt|enthalten|contains?)\b/.test(fold(e.remark)))) {
       const said = fold(e.remark).split(' ').filter((word) => !own.includes(word))
       const count = Number(/(\d+)\s*(?:st|stk|stck|stueck|stück|pcs?|pieces|x)\b/i.exec(e.remark)?.[1])
       for (const other of desk.now.filter((p) => p.table !== part.table && words(p).some((word) => said.includes(word)))) {
@@ -272,6 +272,8 @@ export function statusAndRemarks(desk: Desk) {
   const inside = new Set([...desk.now, ...desk.before].map((p) => unitKey(p.unit)).filter(Boolean))
   const isInsider = (e: Entry) => /^(?:region|niederlassung|filiale|zweigstelle|standort|werk|lager|branch|store|warehouse|plant)\b/.test(fold(e.party)) && unitKey(e.party) !== unitKey(e.unit) && inside.has(unitKey(e.party))
 
+  /** Vouchers that do not count this month did not count last month either. */
+  const last: [string, Entry][] = []
   /** Where things are rented out, everything comes back. That is no return of something that was sold. */
   const rents = desk.measure === 'revenue' && desk.now.some(({ table }) => /miet|verleih|\brent(?:al|als|ed)?\b|\bhire\b/.test(fold([table.title, table.sheet.name, table.book.file, ...table.columns.map((c) => c.title)].join(' '))))
   const codes = unitCodes([...desk.before, ...desk.now])
@@ -284,14 +286,19 @@ export function statusAndRemarks(desk: Desk) {
     for (const e of open(part.entries)) {
       if (e.written === undefined || !worth(e)) continue
       const why: Why = { remark: e.remark || e.item || e.status || e.party, party: who(e), amount: worth(e), id: e.id, unit: e.unit }
+      // "Prüfung, Umsatz steht Kassel zu" can stand in the text of the booking, too.
+      const note = signalIn(e.item, desk.month)?.signal === 'move' ? `${e.item} · ${e.remark}` : e.remark
       const status = statusIn(e.status, desk.month)
       if (status?.signal === 'cancelled') {
         if (!answered(e)) drop(e, 'cancelled', why)
         continue
       }
-      // Of last month only what is certain is corrected. Nobody asks about it any more.
-      if (!isNow) continue
       const said = isInsider(e) ? { signal: 'excluded' as const, topic: 'internal' } : (saidBy(e, desk.month) ?? (paper(e) ? { signal: 'excluded' as const, topic: paper(e) } : undefined))
+      // Of last month only what is certain is corrected. Nobody asks about it any more.
+      if (!isNow) {
+        if (said?.signal === 'excluded') last.push([`counts:${unitKey(e.unit)}|${said.topic}`, e])
+        continue
+      }
       if (said?.topic && said.topic === paper(e)) why.remark = e.id
       const byStatus = !said || said.signal === 'none' ? status : undefined
       const signal: Signal | undefined = byStatus?.signal ?? said?.signal ?? readingOf(desk.hints, e.remark)?.signal
@@ -300,7 +307,7 @@ export function statusAndRemarks(desk: Desk) {
       const replaced = replacing.some((o) => o !== e && !!e.id && bare(o.remark).includes(bare(e.id)))
       const other = e.remark ? mentioned(e) : undefined
       // "Machine from Fulda, please book it there": the note names another unit and asks for something.
-      const target = (signal === 'move' || ((!signal || signal === 'none') && REQUEST.test(fold(e.remark)))) ? unitNamed(desk, e.remark, e.unit, codes) : undefined
+      const target = (signal === 'move' || ((!signal || signal === 'none') && REQUEST.test(fold(e.remark)))) ? unitNamed(desk, note, e.unit, codes) : undefined
 
       if (desk.questions.some((q) => q.kind === 'unit' && q.entries.includes(e))) continue
       const twin = other && !isSettled(other) && other.unit !== e.unit && worth(other) === worth(e) && worth(e) > 0 && desk.now.some((p) => p.entries.includes(other))
@@ -345,7 +352,7 @@ export function statusAndRemarks(desk: Desk) {
         if (twin) drop(e, 'duplicate', { ...why, twin: twin.key })
         else single('remark', ['out', 'in'], leaveOut('remark'))
       } else if (signal === 'move' || target) {
-        if (target) single('move', [target, e.unit], (answer, entry) => (answer === entry.unit ? undefined : { cause: 'moved', change: 0, unit: answer }), { target })
+        if (target) single('move', [target, e.unit], (answer, entry) => (answer === entry.unit ? undefined : { cause: 'moved', change: 0, unit: answer }), { target, remark: note.split(' · ').find((part) => signalIn(part, desk.month)?.signal === 'move') ?? why.remark })
         else single('remark', ['in', 'out'], leaveOut('remark'))
       } else if (signal === 'wrong') {
         const right = amountIn(e.remark, e.written)
@@ -357,6 +364,7 @@ export function statusAndRemarks(desk: Desk) {
   for (const [id, { kind, entries, from, why }] of groups) {
     ask(desk, { id, kind, entries, options: ['out', 'in'], suggest: 'out', from: from.has('rule') ? 'rule' : 'model', why: { ...why, count: entries.length, amount: sumOf(entries) }, apply: kind === 'returned' ? leaveOut('returned') : (answer, e, now) => (answer === 'out' ? { cause: kind === 'counts' ? 'excluded' : 'period', change: -now, why: spans.get(e) ?? { topic: why.topic } } : undefined) })
   }
+  for (const [id, e] of last) follow(desk, id, [e])
 }
 
 /** Credit notes need a minus. If others in the same file have one, this one has lost it. Returns the rows it had to ask about. */

@@ -3,7 +3,7 @@
 
 import { ask, correct, type Desk, doubtful, follow, open, sumOf, who } from './desk.ts'
 import { nameKey } from './names.ts'
-import { isReturn, signalIn } from './remarks.ts'
+import { amountIn, isReturn, signalIn } from './remarks.ts'
 import type { Part } from './sort.ts'
 import { numberOf, RATES } from './columns.ts'
 import { type Cents, type Entry, type Question, type Why, worth } from './types.ts'
@@ -78,18 +78,18 @@ function onTop({ table, column, entries }: Part): (e: Entry, value: number) => n
 function besides({ table, column, entries }: Part): Witness | undefined {
   const rows = entries.filter((e) => !e.covers && e.written)
   const at = (e: Entry, index: number) => numberOf(table.sheet.rows[e.row]?.[index])
-  const [tax, gross] = ['tax', 'gross'].map((role) => table.columns.find((c) => c.role === role && c !== column && !c.month)?.index)
+  const [taxes, grosses] = ['tax', 'gross'].map((role) => table.columns.filter((c) => c.role === role && c !== column && !c.month).map((c) => c.index))
   const { sums } = column
-  const product = sums ? (e: Entry) => sums.reduce((s, c) => s + (at(e, c) ?? 0), 0)
-    : tax !== undefined && gross !== undefined ? (e: Entry) => {
-      const [t, g] = [at(e, tax), at(e, gross)]
-      // Only where tax and gross agree with each other are they two witnesses against one.
-      return t !== undefined && g && RATES.concat(0).some((r) => near(g - g / (1 + r), t)) ? g - t : undefined
-    } : undefined
-  if (!product) return undefined
-  const fits = (e: Entry) => near(product(e)!, e.written!)
-  const known = rows.filter((e) => product(e) !== undefined)
-  return known.length > 2 && known.filter(fits).length >= known.length * 0.7 ? { product, fits } : undefined
+  const ways = sums ? [(e: Entry) => sums.reduce((s, c) => s + (at(e, c) ?? 0), 0)] : taxes.flatMap((tax) => grosses.map((gross) => (e: Entry) => {
+    const [t, g] = [at(e, tax), at(e, gross)]
+    // Only where tax and gross agree with each other are they two witnesses against one.
+    return t !== undefined && g && RATES.concat(0).some((r) => near(g - g / (1 + r), t)) ? g - t : undefined
+  }))
+  // A web shop has two of them: "Gross sales" before the discount, and the total the customer pays.
+  return ways.map((product) => ({ product, fits: (e: Entry) => near(product(e)!, e.written!) })).find(({ product, fits }) => {
+    const known = rows.filter((e) => product(e) !== undefined)
+    return known.length > 2 && known.filter(fits).length >= known.length * 0.7
+  })
 }
 
 function missing(desk: Desk, part: Part) {
@@ -106,9 +106,10 @@ function missing(desk: Desk, part: Part) {
     else if (parts) correct(e, 'broken', cents(parts), { said, right: parts, proof: 'columns' })
     else if (rest && rest > 0 && sum.covers!.filter((c) => c.written === undefined).length === 1) correct(e, 'broken', cents(rest), { said, right: rest, proof: 'total', total: cents(sum.written!) })
     else if (part.month === desk.month) {
+      const named = amountIn(e.remark, 1)
       ask(desk, {
-        id: `broken:${e.key}`, kind: 'broken', entries: [e], options: ['out'], input: 'amount', suggest: 'out', why: { said, party: who(e), unit: e.unit },
-        apply: (answer, _, now) => (answer === 'out' ? undefined : { cause: 'broken', change: cents(Number(answer)) - now }),
+        id: `broken:${e.key}`, kind: 'broken', entries: [e], options: ['out', ...(named ? ['note'] : [])], input: 'amount', suggest: 'out', why: { said, party: who(e), unit: e.unit, ...(named && { right: cents(named), remark: e.remark }) },
+        apply: (answer, _, now) => (answer === 'out' ? undefined : { cause: 'broken', change: cents(answer === 'note' ? named! : Number(answer)) - now }),
       })
     }
   }
@@ -135,13 +136,15 @@ function isSlip(right: number, written: number): boolean {
 /** Slipped decimal points, extra zeros and swapped digits. */
 function slips(desk: Desk, part: Part) {
   const list = doubtful(part.entries, 'typo').filter((e) => e.written)
-  const question = (e: Entry, other: number, why: Why, suggest = 'as_is') =>
+  // One question about one cell, even if two things give the slip away.
+  const question = (e: Entry, other: number, why: Why, suggest = 'as_is') => desk.questions.some((q) => q.id === `typo:${e.key}`) || e.steps.some((s) => s.cause === 'typo') ? undefined :
     ask(desk, {
       id: `typo:${e.key}`, kind: 'typo', entries: [e], options: ['as_is', 'other'], suggest, why: { party: who(e), ...why, written: cents(e.written!), other: cents(other) },
       apply: (answer, _, now) => (answer === 'as_is' ? undefined : { cause: 'typo', change: instead(e, other, now) - now }),
     })
 
   usualPrices(list, question)
+  pricesElsewhere(desk, part, list, question)
   const byPrice = multiplies(part)
   const table = byPrice ?? besides(part)
   if (table) {
@@ -184,12 +187,19 @@ function slips(desk: Desk, part: Part) {
     if (other && !more && other !== Math.abs(e.written!) && SHIFTS.some((f) => near(other * f, Math.abs(e.written!)))) question(e, Math.sign(e.written!) * other, { note: e.remark || e.item }, 'other')
   }
 
-  // The same amount every month, and once ten times as much.
+  // "31 days @ $60.00", and in the cell 18,600.
+  if (!table) for (const e of list) {
+    const text = [e.item, e.remark].find((words) => productIn(words)) ?? ''
+    const value = productIn(text)
+    if (value && SHIFTS.some((f) => near(value * f, Math.abs(e.written!)))) question(e, Math.sign(e.written!) * value, { note: text }, 'other')
+  }
+
+  // The same amount every month, and once ten times as much. In a table in thousands, somebody may have typed it in euros.
   for (const e of list) {
     const past = e.history ?? []
     const [least, most] = [Math.min(...past), Math.max(...past)]
     if (past.length < 3 || least <= 0 || most > least * 1.3 || e.steps.some((s) => s.cause === 'typo')) continue
-    const other = [e.written! / 10, e.written! / 100, e.written! * 10].find((v) => v >= least * 0.85 && v <= most * 1.15)
+    const other = [e.written! / 10, e.written! / 100, e.written! / 1000, e.written! * 10].find((v) => v >= least * 0.85 && v <= most * 1.15)
     if (other) question(e, other, { unit: part.unit, months: past.length }, 'other')
   }
 
@@ -239,6 +249,28 @@ function usualPrices(list: Entry[], question: (e: Entry, other: number, why: Why
     const slip = SHIFTS.find((f) => near(Math.abs(odd[0].price!) * f, usual))
     if (slip) question(odd[0], odd[0].written! * slip, { price: odd[0].price!, usual, times: same.length - 1 }, 'other')
   }
+}
+
+/** Three grinders for 2,243.70, and in the list of another shop one costs 74.79. */
+function pricesElsewhere(desk: Desk, part: Part, list: Entry[], question: (e: Entry, other: number, why: Why, suggest: string) => void) {
+  const thing = (e: Entry) => fold(e.article || e.item)
+  const each = (e: Entry) => Math.abs(e.written! / e.quantity!)
+  const others = Map.groupBy([...desk.now, ...desk.before].filter((p) => p.table !== part.table).flatMap((p) => p.entries.filter((e) => !e.covers && e.quantity && e.written && thing(e))), thing)
+  const odd = list.filter((e) => e.quantity).flatMap((e) => {
+    const prices = (others.get(thing(e)) ?? []).map(each)
+    // With one list against another, the higher price is the one to look at.
+    const slip = [0.1, 0.01, 0.001, 10, 100].find((f) => prices.some((p) => near(each(e) * f, p, p * 0.005)) && (f < 1 || prices.length > 1) && prices.every((p) => Math.abs(Math.log2((each(e) * f) / p)) < 0.7))
+    return slip ? [{ e, slip, usual: each(e) * slip }] : []
+  })
+  // If all of them are odd, the whole list is written in another unit.
+  if (odd.length === 1) question(odd[0].e, odd[0].e.written! * odd[0].slip, { price: each(odd[0].e), usual: odd[0].usual, where: 'other' }, 'other')
+}
+
+/** "30 Tage à 60,00", "31 days @ $60.00": what a text multiplies. "Regal 80 x 200" is no such text. */
+function productIn(text: string): number | undefined {
+  const [, count, , each] = /(?<![\d.,])(\d{1,4}(?:[.,]\d{1,2})?)\s*((?:Tagen?|Std\.?|Stunden?|Stk\.?|Stück|Nächten?|Monaten?|Personen|days?|hours?|hrs?|pcs\.?|pieces?|nights?|months?|people)\s*)(?:@|à|a|x|×|\*|zu je|zu|je|at)\s*(?:€|\$|£|EUR|USD|CHF|GBP|Fr\.)?\s*(\d[\d.,'’]*\d|\d)(?![\d%])/iu.exec(text) ?? /(?<![\d.,])(\d{1,4})\s*(@|à|zu je)\s*(?:€|\$|£|EUR|USD|CHF|GBP|Fr\.)?()(\d[\d.,'’]*\d|\d)(?![\d%])/iu.exec(text)?.map((v, i, all) => (i === 3 ? all[4] : v)) ?? []
+  const [a, b] = [count, each].map((v) => (v ? parseNumber(v) : undefined))
+  return a && b ? Math.round(a * b * 100) / 100 : undefined
 }
 
 /** The same list without its last rows, one by one. */
@@ -371,7 +403,9 @@ export function currencyOf({ table, column, entries }: Part): string | undefined
   const rows = entries.filter((e) => !e.covers).map((e) => e.currency)
   const said = new Set(rows.filter(Boolean))
   const [only] = said.size === 1 && rows.filter(Boolean).length * 2 >= rows.length ? said : []
-  return currencyIn(column.title) ?? only ?? currencyIn(table.title.split('\n').filter((l) => !/=|kurs|rate/i.test(l)).join('\n')) ?? currencyIn(`${table.sheet.name} ${table.book.file}`)
+  // Nobody but the Swiss writes 1'250.40.
+  const swiss = !/€|\bEUR/i.test(table.around) && entries.some((e) => /\d['’]\d{3}/.test(String(table.sheet.rows[e.row]?.[e.column]?.value ?? '')))
+  return currencyIn(column.title) ?? only ?? currencyIn(table.title.split('\n').filter((l) => !/=|kurs|rate/i.test(l)).join('\n')) ?? currencyIn(`${table.sheet.name} ${table.book.file}`) ?? (swiss ? 'CHF' : undefined)
 }
 
 export function currencies(desk: Desk) {

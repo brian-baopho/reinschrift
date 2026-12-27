@@ -99,7 +99,7 @@ const MONTHS = /^(?:(?:buchungs|abrechnungs|kalender)?monat|(?:calendar |posting
 const YEARS = /^(?:(?:buchungs|kalender|geschaefts)?jahr|(?:calendar |posting |fiscal )?year)$/
 
 /** A column while it is being read: how much of it is numbers or dates, and what its title says on its own. */
-type Draft = Column & { numeric: number; dated: number; monthly: boolean; filled: number; known?: Role; values: (number | undefined)[] }
+type Draft = Column & { numeric: number; dated: number; monthly: boolean; filled: number; kinds: number; known?: Role; values: (number | undefined)[] }
 
 /** Enough rows to prove something. More of them only take longer. */
 const ENOUGH = 3000
@@ -132,7 +132,7 @@ export function readColumns(heads: Row[], all: Row[]): Column[] {
     if (numbered) role = 'date'
     if (!role && dated > 0.8) role = 'date'
     const style = numberStyle(cells.filter((v) => v.kind === 'text').map(text))
-    drafts.push({ index: c, title, role: role ?? 'ignore', ...(month && (role === 'amount' || role === 'gross') && { month }), ...(numbered && { year: -1 }), known, numeric, dated, monthly: share(looksDated) < 0.4, filled: cells.length / Math.max(1, rows.length), values: rows.map((r) => numberOf(r[c], style)) })
+    drafts.push({ index: c, title, role: role ?? 'ignore', ...(month && (role === 'amount' || role === 'gross') && { month }), ...(numbered && { year: -1 }), known, numeric, dated, monthly: share(looksDated) < 0.4, filled: cells.length / Math.max(1, rows.length), kinds: new Set(cells.map((v) => fold(text(v)))).size, values: rows.map((r) => numberOf(r[c], style)) })
   }
   for (const c of drafts) if (c.year) c.year = drafts.find((d) => YEARS.test(fold(d.title)))?.index ?? -1
   // "November" in every row says less than the date beside it.
@@ -154,7 +154,10 @@ export function readColumns(heads: Row[], all: Row[]): Column[] {
   if (units.some((c) => c.numeric < 0.2)) for (const c of units) if (c.numeric > 0.8) c.role = 'ignore'
   // "6601 | Gebäudereinigung | Fremdleistungen": the kind of cost has a name, and its number is no second one.
   const groups = drafts.filter((c) => c.role === 'group')
-  if (groups.some((c) => c.numeric < 0.2)) for (const c of groups) if (c.numeric > 0.8) c.role = 'ignore'
+  if (groups.some((c) => c.numeric < 0.2)) for (const c of groups) if (c.numeric > 0.5) c.role = 'ignore'
+  // "Strom | Energie": of two names, the one that stands for more rows is the group, and the other one says what the row is about.
+  const kinds = groups.filter((c) => c.role === 'group' && c.kinds > 1).sort((a, b) => a.kinds - b.kinds)
+  for (const c of kinds.slice(1)) c.role = drafts.some((o) => o.role === 'item') ? 'ignore' : 'item'
   for (const role of ['group', 'item', 'unit', 'line', 'ref', 'rate', 'side'] as Role[]) keepOne(drafts, role, /./)
   // Prices without a quantity are amounts.
   if (!drafts.some(isAmount)) for (const c of drafts.filter((c) => c.role === 'price').slice(-1)) if (!drafts.some((q) => q.role === 'quantity')) c.role = 'amount'

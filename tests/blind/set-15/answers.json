@@ -8,7 +8,8 @@
  "returned": "in",
  "sum:Shops_Kiel_Husum_Jan27.xlsx|Husum|C26": "rows",
  "counts:marktplatz|trial": "out",
- "broken:onlineshop_products_2027-01 (1).csv|CSV|G9": "754.75",
  "names": "yes",
- "same:1000g beans espresso leuchtfeuer|1000g espresso leuchtfeuer": "yes"
+ "same:1000g beans espresso leuchtfeuer|1000g espresso leuchtfeuer": "yes",
+ "same:1000g beans espresso nachtwache|1000g espresso nachtwache": "yes",
+ "typo:Shops_Kiel_Husum_Jan27.xlsx|Kiel|C22": "other"
 }

@@ -226,17 +226,24 @@ export function currencyIn(text: string): string | undefined {
   const code = new RegExp(`(?<![A-Za-z])(${CODES})(?![A-Za-z])`).exec(text.replace(/T(?=EUR|USD|CHF|GBP)|k(?=EUR|USD|CHF|GBP|€|\$|£)/g, ' '))
     // Exports write "net_czk" and "usd". In a sentence, small letters are mostly another word: "60 Sek", "Huf".
     ?? /(?:^|[_([/])(EUR|USD|GBP|CHF|PLN|CZK|SEK|DKK|NOK|HUF|RON|JPY|CNY|CAD|AUD)(?:$|[_)\]/.])/i.exec(text.trim()) ?? (text.length < 40 ? /(?<!\p{L})(eur|usd|gbp|chf|pln|czk|dkk)\W*$/iu.exec(text) : null)
+  // "Beträge in Franken" is about money. "Vertrieb in Franken" is a region.
+  const [, word] = /(?:\b(?:betraege?|angaben|werte?|zahlen|preise|summen|alles?|amounts?|figures|values|prices|costs|all) (?:(?:are|sind|jeweils) )?in |\b(?:schweizer|swiss|us|britische\w*|british) )(franken|francs?|dollars?|pounds?|pfund)\b/.exec(fold(text)) ?? []
+  if (word) return /^fran/.test(word) ? 'CHF' : /^dol/.test(word) ? 'USD' : 'GBP'
   return code?.[1].toUpperCase() ?? (/€|\bEuro\b/i.test(text) ? 'EUR' : /£/.test(text) ? 'GBP' : /\$/.test(text) ? 'USD' : /\bSFr\.?|\bFr\./.test(text) ? 'CHF' : /zł/.test(text) ? 'PLN' : /Kč/.test(text) ? 'CZK' : undefined)
 }
 
 /** "Kurs Arbeitsrecht 1,92" is a training, and a "monthly rate" is rent. These words are about money. */
 const RATE = new RegExp(String.raw`(?:(?<![\p{L}-])(?:(?:${CODES}|umrechnungs|wechsel|devisen|tages|monats|mittel|stichtags|durchschnitts)[ -]?)?kurse?|(?:exchange|conversion|currency|closing|average|month.end|ecb|ezb|fx)[ -]?(?:rates?|kurse?)|(?<=^\W*)rates?|(?<!\p{L})fx)(?!\p{L})((?:[^\p{L}\d\n]|(?<!\p{L})(?:${MONTH_WORD}|20\d\d|\d\d?\.\d\d?\.(?:20\d\d)?|monat|month|monatsende|ende|end|of|the|im|am|vom|zum|für|for|per|used|is|ist|war|was|avg|average|mittel|stichtag|berichtsmonat|lt|laut|nach|by|our|unsere?r?|haus|bank|hausbank|sparkasse|ezb|ecb|bundesbank|${CODES})(?!\p{L})){0,60}?)(?<![\d.,])(\d{1,4}[.,]\d{1,8})(?![.,]?\d)`, 'gimu')
 
+const SPOKEN: [RegExp, string][] = [[/(?<!\p{L})(?:(?:schweizer|swiss) )?(?:franken|francs?)(?!\p{L})/giu, 'CHF'], [/(?<!\p{L})(?:US[- ]?)?dollars?(?!\p{L})/giu, 'USD'], [/(?<!\p{L})(?:pfund|pounds?)(?: sterling)?(?!\p{L})/giu, 'GBP'], [/(?<!\p{L})euros?(?!\p{L})/giu, 'EUR']]
+
 /**
  * Finds the exchange rate of a currency into the currency of the report, however it is phrased. A rate
  * that names no currency only counts in the file whose amounts it is about.
  */
-export function rateIn(text: string, from: string, to: string, own = true): number | undefined {
+export function rateIn(said: string, from: string, to: string, own = true): number | undefined {
+  // "1 pound = 1.1482 euros"
+  const text = SPOKEN.reduce((s, [word, code]) => s.replace(word, code), said)
   if (!new RegExp(`${from}|${to}|kurs|rate|fx`, 'i').test(text)) return undefined
   // Not "1.250,00": that is an amount.
   const number = String.raw`(\d{1,4}(?:[.,]\d{1,8})?)(?![.,]?\d)`

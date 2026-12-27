@@ -3,7 +3,7 @@
 
 import { fold } from './values.ts'
 
-const FORMS = 'gmbh|mbh|ag|kg|kgaa|ohg|gbr|ug|eg|ev|e v|e k|ek|se|co|cie|haftungsbeschraenkt|inc|llc|ltd|limited|plc|corp|corporation|sa|sarl|sas|srl|spa|s a|s r l|bv|b v|nv|n v|ab|oy|as|a s|aps|sp z o o|zoo|s r o|sro|kft'
+const FORMS = 'gmbh|ggmbh|mbh|ag|kg|kgaa|ohg|gbr|ug|eg|ev|e v|e k|ek|se|co|cie|haftungsbeschraenkt|inc|llc|ltd|limited|plc|corp|corporation|sa|sarl|sas|srl|spa|s a|s r l|bv|b v|nv|n v|ab|oy|as|a s|aps|sp z o o|zoo|s r o|sro|kft'
 const LEGAL = new RegExp(`\\b(?:${FORMS})\\b`, 'g')
 const ONLY_LEGAL = new RegExp(`^(?:${FORMS})$`)
 /** Little words between two others: "Müßig u. Partner". At the end they are part of the name: "Halle E". */
@@ -103,7 +103,11 @@ function initials(short: string, long: string): boolean {
     if (plain.startsWith(w)) return true
     const later = words.slice(1).findIndex((v) => v[0] === w[w.length - 1])
     let at = 0
-    return later >= 0 && w.length >= 3 && [...w.slice(1, -1)].every((c) => (at = words[0].indexOf(c, at + 1)) > 0)
+    if (later >= 0 && w.length >= 3 && [...w.slice(1, -1)].every((c) => (at = words[0].indexOf(c, at + 1)) > 0)) return true
+    // "KOW" and "Klinikum Oberwesertal": the last word is put together from two.
+    const [start, end] = [plain, w.slice(words.length)]
+    at = 0
+    return w.length >= 3 && w.startsWith(start) && !!end && [...end].every((c) => !'aeiou'.includes(c) && (at = words.at(-1)!.indexOf(c, at + 1)) > 0)
   })
 }
 

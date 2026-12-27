@@ -20,7 +20,9 @@ A set can be scored honestly only once: before anybody looks inside. These are t
 | | | rules and language model | 45 of 60 | 0 of 3 | 4 |
 
 An error counts as found only if the app has treated it the way the key says. A total is right only if it is
-right to the cent, and one missed error is enough to get it wrong.
+right to the cent, and one missed error is enough to get it wrong. A file sent twice counts as found if one copy
+is left out, whatever the app calls the reason. An error that leaves no trace once it is read correctly, such as
+a list in another currency, counts as found if the total of its unit is right.
 
 After its first score a set is opened, and the app learns from it. `node tests/blind/score.ts` shows how it
 does on all of them today.

@@ -13,15 +13,16 @@ import { unitKey } from './words.ts'
 
 /**
  * Customers or suppliers, if most units name them. Otherwise the product groups or kinds of cost they
- * share, or the products. If last month's report knows only one of these, this month follows it.
+ * share, or the products. If last month's report shows only one of these, this month follows it.
  */
 export function partnerOf(now: Part[], before: Part[], measure: Report['measure']): Report['partner'] {
   const rows = (parts: Part[]) => parts.flatMap((p) => p.entries.filter((e) => !e.covers))
   const units = [...Map.groupBy(rows(now), (e) => e.unit).values()]
   const share = (key: Kind) => units.filter((list) => list.filter((e) => e[key]).length >= list.length / 2).length / units.length
   const partner = measure === 'cost' ? 'supplier' : 'customer'
-  const [report] = before.filter((p) => new Set(rows([p]).map((e) => e.unit)).size > 1).map((p) => KINDS.filter((key) => rows([p]).filter((e) => e[key]).length > rows([p]).length * 0.9))
-  if (report?.length === 1 && share(report[0]) >= 0.7) return report[0] === 'party' ? partner : report[0]
+  const shown = new Set(before.filter((p) => new Set(rows([p]).map((e) => e.unit).filter(Boolean)).size !== 1).flatMap((p) => KINDS.filter((key) => rows([p]).filter((e) => e[key]).length > rows([p]).length * 0.9)))
+  const [kind] = shown.size === 1 ? shown : []
+  if (kind && share(kind) >= 0.7) return kind === 'party' ? partner : kind
   if (share('party') >= 0.5) return partner
   return share('group') >= 0.5 ? 'group' : share('item') < 0.5 && units.flat().some((e) => e.party) ? partner : 'item'
 }

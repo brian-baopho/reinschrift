@@ -7,7 +7,7 @@
 import type { Signal } from './remarks.ts'
 import type { Part } from './sort.ts'
 import { type Cause, type Cents, type Entry, type Note, type Question, type Why, worth } from './types.ts'
-import { fold } from './values.ts'
+import { fold, MONTH_WORD } from './values.ts'
 
 /** What a note means, for the notes no rule understands. */
 export interface Reading {
@@ -30,8 +30,9 @@ export interface Hints {
 /** Upper case or umlauts make no difference, and the end of a very long note does not either. */
 export const noteKey = (note: string) => fold(note.slice(0, 160))
 
-/** Three readings need a word in the note that supports them. Otherwise the model sees tax in a cash discount. */
-const NEEDS: Partial<Record<Signal, RegExp>> = { credit: /gutschr|gutgeschr|erstatt|storn|korrektur|zurueck|rueck|retour|credit|refund|return|revers|\bback\b/, gross: /\b(?:mwst|ust|vat|tax|steuer|brutto|gross)/, wrong: /betrag|preis|summe|wert|amount|price|total|value|\bzu (?:hoch|viel|niedrig|wenig)|too (?:high|low|much)|\d/ }
+/** These readings need a word in the note that supports them. Otherwise the model sees tax in a cash discount, and a later month in a sale after Christmas. */
+const NEEDS: Partial<Record<Signal, RegExp>> = { credit: /gutschr|gutgeschr|erstatt|storn|korrektur|zurueck|rueck|retour|credit|refund|return|revers|\bback\b/, gross: /\b(?:mwst|ust|vat|tax|steuer|brutto|gross)/, wrong: /betrag|preis|summe|wert|amount|price|total|value|\bzu (?:hoch|viel|niedrig|wenig)|too (?:high|low|much)|\d/,
+  returned: /^(?!.*\b(?:geht nicht|nicht moeglich|ausgeschlossen|not possible|(?:kein|no) (?:umtausch|exchange))\b)/, cutoff: new RegExp(`liefer|leistung|ware|versand|abhol|abnahme|rechnung|kommt|geht|vorab|voraus|spaeter|naechst|folge|monat|\\bkw\\b|goods|deliver|ship|leave|arriv|invoice|billed|later|next|month|advance|\\b${MONTH_WORD}\\b`) }
 
 export function readingOf(hints: Hints, note: string): Reading | undefined {
   const key = noteKey(note)

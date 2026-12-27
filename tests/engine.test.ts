@@ -294,6 +294,14 @@ describe('from month to month', () => {
 })
 
 describe('what last month knows', () => {
+  it('leaves vouchers out of both months, or of none', () => {
+    const files = [book('Kasse_Nord_November_2026.xlsx', [['Artikel', 'Umsatz', 'Umsatz VM'], ['Schale', 300, 280], ['Kanne', 200, 190], ['Gutschein Verkauf', 50, 900]])]
+    const both = (answer: string) => close(files, { [close(files).questions[0].id]: answer }).comparable
+    expect(asked(close(files))).toEqual(['counts'])
+    expect(both('out')).toEqual({ now: 50000, before: 47000 })
+    expect(both('in')).toEqual({ now: 55000, before: 137000 })
+  })
+
   const before = (note?: string) => book('Bericht April 2026.xlsx', [['Region', 'Umsatz'], ['Nord', 700], ['Ost', 750], ['Weimar', 90], ...(note ? [[], [note]] : [])])
   const now = [book('Nord Mai 2026.xlsx', [HEAD, ...plain()]), other]
 
@@ -341,7 +349,7 @@ describe('what last month knows', () => {
 describe('notes', () => {
   const rows = (remark: string) => [['Datum', 'Kunde', 'Umsatz', 'Notiz'], [day('2026-11-03'), 'Adler', 100, ''], [day('2026-11-05'), 'Biber', 200, remark], [day('2026-11-09'), 'Dachs', 300, '']]
   it('does not mistake a denial for the thing itself', () => {
-    for (const quiet of ['nicht storniert', 'keine Retoure', 'Storno zurückgenommen', 'not cancelled', 'no credit note needed']) expect(asked(close([book('Umsatz_Nord_November_2026.xlsx', rows(quiet))])), quiet).toEqual([])
+    for (const quiet of ['nicht storniert', 'keine Retoure', 'Storno zurückgenommen', 'Storno zurückgenommen, Rechnung bleibt so', 'not cancelled', 'no credit note needed']) expect(asked(close([book('Umsatz_Nord_November_2026.xlsx', rows(quiet))])), quiet).toEqual([])
     for (const loud of ['Kunde nicht da, Ware retour', 'storniert, nicht berechnen']) expect(asked(close([book('Umsatz_Nord_November_2026.xlsx', rows(loud))])).length + close([book('Umsatz_Nord_November_2026.xlsx', rows(loud))]).lines.length, loud).toBeGreaterThan(0)
   })
   it('reads a comment that is pinned to a cell like a note beside it', () => {
@@ -418,6 +426,23 @@ describe('product groups', () => {
   it('are one group with and without the number in front', () => {
     const name = groupNames(['20 STIFTE', 'Stifte', '10 HEFTE', 'Hefte', '6310 Miete'])
     expect(['20 STIFTE', 'Stifte', '10 HEFTE', '6310 Miete'].map(name)).toEqual(['Stifte', 'Stifte', 'Hefte', '6310 Miete'])
+  })
+})
+
+describe('kinds of cost', () => {
+  const plant = book('Kosten_Werk_Linz_2026.xlsx', [
+    ['Konto', 'Kostenart', 'Gruppe', 'Okt', '', 'Nov', ''], ['', '', '', 'Plan', 'Ist', 'Plan', 'Ist'],
+    [4101, 'Strom', 'Energie', 300, 310, 300, 320], [4102, 'Erdgas', 'Energie', 200, 190, 200, 210], ['*', 'Energie', '', 500, 500, 500, 530],
+    [4201, 'Maschinen', 'Instandhaltung', 150, 160, 150, 140], [4202, 'Gebäude', 'Instandhaltung', 100, 90, 100, 120], ['*', 'Instandhaltung', '', 250, 250, 250, 260],
+  ])
+  const office = book('Kosten Zentrale November 2026.xlsx', [['Datum', 'Lieferant', 'Kategorie', 'Kosten'], [day('2026-11-03'), 'Ahorn', 'Energie', 80], [day('2026-11-04'), 'Birke', 'Reisen', 40], [day('2026-11-09'), 'Eiche', 'Reisen', 30]])
+  const october = book('Kostenbericht Oktober 2026.xlsx', [sheet('Bereiche', [['Bereich', 'Kosten'], ['Werk Linz', 750], ['Zentrale', 160]]), sheet('Arten', [['Kategorie', 'Kosten'], ['Energie', 585], ['Instandhaltung', 250], ['Reisen', 75]])])
+
+  it('takes the group and not the account or its name, and follows the report of last month', () => {
+    const r = close([plant, office, october])
+    expect(euros(r.total)).toBe(940)
+    expect(r.partner).toBe('group')
+    expect(parties(r)).toEqual({ Energie: 610, Instandhaltung: 260, Reisen: 70 })
   })
 })
 

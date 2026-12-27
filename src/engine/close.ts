@@ -122,7 +122,7 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
   for (const book of books) if (!usable.some((t) => t.book === book) && !notes.some((n) => n.file === book.file)) notes.push({ kind: 'no_table', file: book.file, entries: [], why: {} })
 
   const { now, before } = castParts(usable, month, notes)
-  nameUnits(now, before, past?.units.map((u) => u.name) ?? [], notes)
+  const views = nameUnits(now, before, past?.units.map((u) => u.name) ?? [], notes)
   const measure = isCost([...now, ...before]) ? 'cost' : 'revenue'
   if (measure === 'cost') accounts([...now, ...before])
 
@@ -142,7 +142,7 @@ export function closeMonth({ books, answers = {}, memory, hints = {} }: Input): 
   const old = rename(desk, past)
 
   const same = sameGroups([...now, ...before])
-  const partner = partnerOf(now, before, measure)
+  const partner = partnerOf(now, [...before, ...views], measure)
   nameRows(now, before, partner)
   for (const e of entries) if (e.column < 0) e.name = partner === 'group' ? e.group : e.party
   const { earlier, blind } = lastMonth(now, before, old)

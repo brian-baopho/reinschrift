@@ -108,7 +108,8 @@ const LABELLED = /(?<!\p{L})(?:Filiale|Region|Verkaufsgebiet|Vertriebsgebiet|Geb
 /** Names typed without capitals, as in "facilities_reading.csv", get theirs. */
 const proper = (name: string) => (name === name.toLowerCase() ? name.replace(/(?<!\p{L})(?!(?:und|and|of|am|an|der|im|bei)(?!\p{L}))\p{L}+/gu, (w) => (/^(?:it|hr|rd|qm|pr|edv|uk|usa?)$/.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1))) : name)
 
-export function nameUnits(now: Part[], before: Part[], known: string[], notes: Note[]) {
+/** Finds out who reports in which part. Returns the parts that only show last month from another side, by customer or by kind of cost. */
+export function nameUnits(now: Part[], before: Part[], known: string[], notes: Note[]): Part[] {
   const all = [...now, ...before]
   const files = [...new Set(all.map((p) => p.table.book.file))]
   // A word in every file name is the company, not the region.
@@ -146,7 +147,8 @@ export function nameUnits(now: Part[], before: Part[], known: string[], notes: N
   }
   // Last month by region, and on the next sheet the same total by customer. That is no other region.
   const total = (p: Part) => p.entries.reduce((s, e) => s + (e.covers ? 0 : (e.written ?? 0)), 0)
-  for (const view of before.filter((p) => !own(p).length && before.some((o) => o.table !== p.table && o.table.book === p.table.book && own(o).length > 1 && near(total(o), total(p))))) {
+  const views = before.filter((p) => !own(p).length && before.some((o) => o.table !== p.table && o.table.book === p.table.book && own(o).length > 1 && near(total(o), total(p))))
+  for (const view of views) {
     before.splice(before.indexOf(view), 1)
     all.splice(all.indexOf(view), 1)
     notes.push({ kind: 'other_sheet', file: view.table.book.file, entries: [], why: { sheet: view.table.sheet.name, how: 'view' } })
@@ -192,6 +194,7 @@ export function nameUnits(now: Part[], before: Part[], known: string[], notes: N
   }
   for (const part of now) unitTypos(part, notes)
   shortForms(now, before, known, notes)
+  return views
 }
 
 /** "orders_export_2027-03.csv" without the month: "orders export". */
