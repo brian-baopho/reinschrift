@@ -2,9 +2,21 @@
 
 **Drop in the Excel files of one month. Get the finished report back, and see which cells every number comes from.**
 
-![Twenty seconds of the app: it finds the mistakes, asks three questions, writes the report, and shows the cells behind a number](docs/pictures/reinschrift.webp)
+### [Open the app: reinschrift.cloud.run](https://reinschrift.cloud.run)
+
+[Auf Deutsch](https://reinschrift.cloud.run/de/). No account, nothing to install. [![CI](https://github.com/brian-baopho/monthly-report/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/brian-baopho/monthly-report/actions/workflows/ci.yml)
+
+[![Twenty seconds of the app: it finds the mistakes, asks three questions, writes the report, and shows the cells behind a number](docs/pictures/reinschrift.webp)](https://reinschrift.cloud.run)
 
 Made by **Pho Duc Gia Bao**, M.Sc. International Information Systems at FAU Erlangen-Nürnberg. I am looking for a **Werkstudent position** in reporting and data analysis, controlling, operations or process improvement. You can reach me on [GitHub](https://github.com/brian-baopho).
+
+## Try it in a minute
+
+1. Press **Find the mistakes**. The app goes through the five sample files and corrects the sum in front of you.
+2. Answer the three questions, or leave them open. The report says what is still open.
+3. Click any number to see its cells. Then take the Excel file and the slides with you.
+4. Press **On to December**: new files, new mistakes, and no question, because the app remembers your answers.
+5. Drop in Excel files of your own. They are read in your browser.
 
 ## What it does
 
@@ -32,6 +44,8 @@ The company is made up, and so are its numbers. The files are real Excel files a
 ## Ink and pencil
 
 *Reinschrift* is German for the fair copy: what you write in ink once the pencil draft is settled.
+
+![One question is open: the note says the goods were delivered on 2 December. The digits this could change are grey, and both answers show their total](docs/pictures/question.webp)
 
 - **Ink** is proven by cells. Click a number, and the file opens at the cells it comes from.
 - **Pencil** is not certain yet. While a question is open, the digits it could still change stay grey. The answer turns them into ink.
@@ -84,9 +98,24 @@ The sample shows saved answers of the model, with its name and the date. Without
 
 ## Your files stay on your computer
 
-Reading, merging and calculating all happen in the browser. The page can only talk to its own server, and nothing is sent on its own. If the model could help with your notes, the app first shows the exact lines and sends only the ones you leave ticked. Text in a cell is data, never an instruction.
+Reading, merging and calculating all happen in the browser. The page can only talk to its own server, and nothing is sent on its own. If the model could help with your notes, the app first shows the exact lines and sends only the ones you leave ticked to Cloudflare, where the model runs. Text in a cell is data, never an instruction.
 
 ## How it is built
+
+```mermaid
+flowchart LR
+  files["Excel files<br>of one month"] --> rules
+  subgraph browser["In the visitor's browser"]
+    rules["Rules read, check,<br>ask and add up"] --> report["Report"]
+    report --> out["Excel and<br>PowerPoint"]
+  end
+  out -- "next month: remembers<br>the answers" --> rules
+  rules <-. "only what the visitor allows" .-> server["Server<br>Cloud Run, Frankfurt"]
+  server <-.-> worker["Worker<br>Cloudflare"]
+  worker <-.-> model["Gemma 4 26B"]
+```
+
+Solid lines need no server and no model. Dotted lines carry words, never a calculation. No key can leak from them, because there is none: a small Worker sits next to the model in the same Cloudflare account and takes only the three jobs above.
 
 TypeScript and React, two libraries beyond that: one unzips files, one lays out slides. The reader and the writer for Excel files are part of this repository, because visitors drop files that nobody has checked.
 
@@ -97,7 +126,7 @@ TypeScript and React, two libraries beyond that: one unzips files, one lays out 
 | [`src/ai`](src/ai) | The three jobs of the language model, and the checks on what it says |
 | [`src/desk`](src/desk), [`src/paper`](src/paper), [`src/pen`](src/pen) | The files on the desk, the report, the handwriting |
 | [`src/words`](src/words) | Every sentence, in English and German |
-| [`server`](server) | Hands out the pages and passes questions to the model. Needs only Node.js |
+| [`server`](server) | Hands out the pages and passes questions to the model, through the Worker in `worker.ts`. Needs only Node.js |
 | [`tests`](tests) | Numbers, files, a real browser on two screen sizes, accessibility, [months nobody had prepared for](tests/blind) |
 
 ## Run it
@@ -109,7 +138,7 @@ npm ci
 npm run dev
 ```
 
-`npm test` checks the numbers and the files. `npm run build && npm start` runs it the way it goes online. [docs/DEPLOY.md](docs/DEPLOY.md) puts it on Google Cloud Run in Frankfurt.
+`npm test` checks the numbers and the files. `npm run build && npm start` runs it the way it goes online. [docs/DEPLOY.md](docs/DEPLOY.md) puts it on Google Cloud Run in Frankfurt and connects the language model, both without a payment method.
 
 ## License
 

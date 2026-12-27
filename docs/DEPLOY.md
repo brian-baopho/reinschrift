@@ -88,6 +88,7 @@ place for secrets, does not need one.
 
    It prints an address such as `https://reinschrift-model.<your name>.workers.dev`. Opened in a browser it
    must say `{"error":"post json"}`: it is there, and it only takes the jobs of the app.
+   A new address can need ten minutes until its certificate is ready.
 
 2. Tell the app the address. It is not a secret.
 
